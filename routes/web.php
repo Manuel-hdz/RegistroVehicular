@@ -250,6 +250,27 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::patch('/requisiciones/{requisition}/estatus', [RequisitionController::class, 'updateStatus'])->name('requisitions.status');
         });
 
+        Route::middleware('module:compras,proveedores')->group(function () {
+            Route::get('/proveedores/nuevo', [\App\Http\Controllers\SupplierController::class, 'create'])->name('suppliers.create');
+            Route::post('/proveedores', [\App\Http\Controllers\SupplierController::class, 'store'])->name('suppliers.store');
+            Route::get('/proveedores/{supplier}/editar', [\App\Http\Controllers\SupplierController::class, 'edit'])->name('suppliers.edit');
+            Route::put('/proveedores/{supplier}', [\App\Http\Controllers\SupplierController::class, 'update'])->name('suppliers.update');
+        });
+
+        Route::middleware('module:compras,pedidos')->group(function () {
+            Route::get('/pedidos/nuevo', [\App\Http\Controllers\PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
+            Route::post('/pedidos', [\App\Http\Controllers\PurchaseOrderController::class, 'store'])->name('purchase-orders.store');
+            Route::patch('/pedidos/{purchaseOrder}/autorizar', [\App\Http\Controllers\PurchaseOrderController::class, 'authorizeOrder'])->name('purchase-orders.authorize');
+            Route::patch('/pedidos/{purchaseOrder}/cancelar', [\App\Http\Controllers\PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
+        });
+
+        Route::middleware('module:compras')->group(function () {
+            Route::get('/proveedores', [\App\Http\Controllers\SupplierController::class, 'index'])->name('suppliers.index');
+            Route::get('/pedidos', [\App\Http\Controllers\PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
+            Route::get('/pedidos/{purchaseOrder}', [\App\Http\Controllers\PurchaseOrderController::class, 'show'])->name('purchase-orders.show');
+            Route::get('/pedidos/{purchaseOrder}/imprimir', [\App\Http\Controllers\PurchaseOrderController::class, 'print'])->name('purchase-orders.print');
+        });
+
         Route::middleware('module:almacen,requisiciones')->group(function () {
             Route::patch('/requisiciones/materiales/{requisitionItem}/checks', [RequisitionController::class, 'updateItemChecks'])->name('requisitions.items.checks');
         });

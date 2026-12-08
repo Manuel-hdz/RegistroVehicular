@@ -72,6 +72,11 @@ class Requisition extends Model
         'authorized_at' => 'datetime',
     ];
 
+    public function purchaseOrders(): HasMany
+    {
+        return $this->hasMany(PurchaseOrder::class)->orderBy('id');
+    }
+
     public function costCenter(): BelongsTo
     {
         return $this->belongsTo(CostCenter::class);

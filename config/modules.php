@@ -31,8 +31,10 @@ return [
             'label' => 'Compras',
             'departments' => ['compras'],
             'actions' => [
-                'ver' => 'Consultar requisiciones pendientes',
+                'ver' => 'Consultar requisiciones, pedidos y proveedores',
                 'estatus' => 'Cambiar estatus de requisiciones',
+                'pedidos' => 'Elaborar pedidos (los autoriza el administrador)',
+                'proveedores' => 'Dar de alta y editar proveedores',
             ],
         ],
         'rrhh' => [

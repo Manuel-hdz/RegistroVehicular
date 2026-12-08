@@ -836,7 +836,7 @@
 
                         @if($canAccessPurchases)
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle {{ request()->routeIs('requisitions.pending') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                <a class="nav-link dropdown-toggle {{ request()->routeIs('requisitions.pending', 'purchase-orders.*', 'suppliers.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                                     <i class="bi bi-bag-check"></i><span>Compras</span>
                                 </a>
                                 <ul class="dropdown-menu">
@@ -845,6 +845,18 @@
                                             <i class="bi bi-clock-history"></i><span>Pendientes</span>
                                         </a>
                                     </li>
+                                    @if($currentUser?->canAccessModule('compras'))
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('purchase-orders.*') ? 'active' : '' }}" href="{{ route('purchase-orders.index') }}">
+                                                <i class="bi bi-receipt"></i><span>Pedidos</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">
+                                                <i class="bi bi-truck"></i><span>Proveedores</span>
+                                            </a>
+                                        </li>
+                                    @endif
                                 </ul>
                             </li>
                         @endif
