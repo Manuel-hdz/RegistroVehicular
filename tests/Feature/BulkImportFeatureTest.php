@@ -244,8 +244,8 @@ class BulkImportFeatureTest extends TestCase
         $admin = $this->adminUser();
 
         $csv = implode("\n", [
-            'plate,identifier,vtype,model,year,serial_number,engine_number,supplier,assigned_personnel,description',
-            'ZAC-123-A,EQ-01,pickup,Frontier,2022,SN-100,ENG-200,Proveedor Uno,Luis Perez,Unidad de trabajo',
+            'plate,identifier,make_model,model,serial_number,supplier,assigned_to',
+            'ZAC-123-A,EQ-01,Nissan Frontier,2022,SN-100,Proveedor Uno,Luis Perez',
         ]);
 
         $response = $this->actingAs($admin)->post(route('bulk-imports.store', 'vehicles'), [
@@ -257,7 +257,8 @@ class BulkImportFeatureTest extends TestCase
         $vehicle = Vehicle::firstOrFail();
         $this->assertSame('ZAC-123-A', $vehicle->plate);
         $this->assertSame('EQ-01', $vehicle->identifier);
-        $this->assertSame('pickup', $vehicle->vtype);
+        $this->assertSame('Nissan Frontier', $vehicle->make_model);
+        $this->assertSame('Luis Perez', $vehicle->assigned_personnel);
         $this->assertSame('Proveedor Uno', $vehicle->supplier);
     }
 

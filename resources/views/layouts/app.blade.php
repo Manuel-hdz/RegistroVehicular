@@ -811,16 +811,20 @@
                                             <i class="bi bi-clipboard-data"></i><span>Reportes</span>
                                         </a>
                                     </li>
+                                    @if($currentUser?->canAccessSection('refacciones'))
                                     <li>
                                         <a class="dropdown-item {{ request()->routeIs('parts.*') ? 'active' : '' }}" href="{{ route('parts.index') }}">
                                             <i class="bi bi-gear-wide-connected"></i><span>Refacciones</span>
                                         </a>
                                     </li>
+                                    @endif
+                                    @if($currentUser?->canAccessSection('administracion'))
                                     <li>
                                         <a class="dropdown-item {{ request()->routeIs('vehicles.*') ? 'active' : '' }}" href="{{ route('vehicles.index') }}">
                                             <i class="bi bi-truck"></i><span>Unidades</span>
                                         </a>
                                     </li>
+                                    @endif
                                     <li>
                                         <a class="dropdown-item {{ request()->routeIs('requisitions.pending') ? 'active' : '' }}" href="{{ route('requisitions.pending') }}">
                                             <i class="bi bi-clipboard-check"></i><span>Pendientes</span>
@@ -878,6 +882,13 @@
                                             <i class="bi bi-file-earmark-spreadsheet"></i><span>Cargas masivas</span>
                                         </a>
                                     </li>
+                                    @if($currentUser?->isSystemsUser())
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('equipment-custodies.*') ? 'active' : '' }}" href="{{ route('equipment-custodies.index') }}">
+                                                <i class="bi bi-laptop"></i><span>Resguardo de equipos</span>
+                                            </a>
+                                        </li>
+                                    @endif
                                     @if(auth()->user()->role === 'superadmin')
                                         <li>
                                             <a class="dropdown-item {{ request()->routeIs('records.*') ? 'active' : '' }}" href="{{ route('records.index') }}">

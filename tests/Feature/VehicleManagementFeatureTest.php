@@ -40,7 +40,7 @@ class VehicleManagementFeatureTest extends TestCase
             'active' => '0',
             'photo' => UploadedFile::fake()->image('equipo.jpg'),
             'circulation_card' => UploadedFile::fake()->create('tarjeta.pdf', 120, 'application/pdf'),
-            'insurance_policy' => UploadedFile::fake()->create('poliza.pdf', 120, 'application/pdf'),
+            'tenure' => UploadedFile::fake()->create('tenencia.pdf', 120, 'application/pdf'),
         ]);
 
         $vehicle = Vehicle::where('plate', 'XYZ-100')->firstOrFail();
@@ -49,10 +49,10 @@ class VehicleManagementFeatureTest extends TestCase
         $this->assertTrue($vehicle->active);
         $this->assertNotNull($vehicle->photo_path);
         $this->assertNotNull($vehicle->circulation_card_path);
-        $this->assertNotNull($vehicle->insurance_policy_path);
+        $this->assertNotNull($vehicle->tenure_path);
         Storage::disk('local')->assertExists($vehicle->photo_path);
         Storage::disk('local')->assertExists($vehicle->circulation_card_path);
-        Storage::disk('local')->assertExists($vehicle->insurance_policy_path);
+        Storage::disk('local')->assertExists($vehicle->tenure_path);
     }
 
     public function test_superadmin_can_mark_vehicle_inactive(): void

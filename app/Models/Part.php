@@ -32,7 +32,7 @@ class Part extends Model
 
     public function repairs(): BelongsToMany
     {
-        return $this->belongsToMany(Repair::class)->withPivot('quantity')->withTimestamps();
+        return $this->belongsToMany(Repair::class, 'repair_part')->withPivot('quantity')->withTimestamps();
     }
 
     public function entryMaterials(): HasMany

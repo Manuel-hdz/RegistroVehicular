@@ -19,8 +19,8 @@ class Repair extends Model
     ];
 
     public function vehicle(): BelongsTo { return $this->belongsTo(Vehicle::class); }
-    public function parts(): BelongsToMany { return $this->belongsToMany(Part::class)->withPivot('quantity')->withTimestamps(); }
-    public function mechanics(): BelongsToMany { return $this->belongsToMany(Mechanic::class)->withPivot('hours')->withTimestamps(); }
+    public function parts(): BelongsToMany { return $this->belongsToMany(Part::class, 'repair_part')->withPivot('quantity')->withTimestamps(); }
+    public function mechanics(): BelongsToMany { return $this->belongsToMany(Mechanic::class, 'repair_mechanic')->withPivot('hours')->withTimestamps(); }
 
     public function partsCost(): float
     {

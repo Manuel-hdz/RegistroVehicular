@@ -9,6 +9,7 @@ use App\Http\Controllers\CostCenterController;
 use App\Http\Controllers\DepartureController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\DriverDestroyController;
+use App\Http\Controllers\EquipmentCustodyController;
 use App\Http\Controllers\GraphController;
 use App\Http\Controllers\HumanResourcesController;
 use App\Http\Controllers\MovementController;
@@ -130,6 +131,13 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::post('/cargas-masivas/bajas-personal/sisad', [BulkImportController::class, 'storeSisadTerminations'])->name('bulk-imports.terminations.sisad.store');
         Route::post('/cargas-masivas/personal/sisad', [BulkImportController::class, 'storeSisad'])->name('bulk-imports.sisad.store');
         Route::post('/cargas-masivas/{type}', [BulkImportController::class, 'store'])->name('bulk-imports.store');
+        Route::middleware(\App\Http\Middleware\SystemsOnly::class)->group(function () {
+            Route::get('/equipos', [EquipmentCustodyController::class, 'index'])->name('equipment-custodies.index');
+            Route::post('/equipos', [EquipmentCustodyController::class, 'store'])->name('equipment-custodies.store');
+            Route::patch('/equipos/{equipmentCustody}/cancelar', [EquipmentCustodyController::class, 'cancel'])->name('equipment-custodies.cancel');
+            Route::get('/equipos/{equipmentCustody}/resguardo', [EquipmentCustodyController::class, 'physicalRecord'])->name('equipment-custodies.physical-record');
+            Route::get('/equipos/exportar-excel/{type}', [EquipmentCustodyController::class, 'exportExcel'])->name('equipment-custodies.export.excel');
+        });
         Route::get('/tabla-vacaciones', [VacationPolicyController::class, 'index'])->name('vacation-policies.index');
         Route::put('/tabla-vacaciones', [VacationPolicyController::class, 'updateTable'])->name('vacation-policies.update-table');
         Route::middleware('role:superadmin')->group(function () {

@@ -19,7 +19,7 @@ class Mechanic extends Model
 
     public function repairs(): BelongsToMany
     {
-        return $this->belongsToMany(Repair::class)->withPivot('hours')->withTimestamps();
+        return $this->belongsToMany(Repair::class, 'repair_mechanic')->withPivot('hours')->withTimestamps();
     }
 
     public function personnel(): BelongsTo
