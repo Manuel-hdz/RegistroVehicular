@@ -52,7 +52,7 @@
                                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:7px;">
                                     @if($material->latestMaterialExit->status === 'en_curso')
                                         <span class="badge" style="background:#fff4cc; color:#735c00; border:1px solid #e5c84b;">En curso</span>
-                                        @if(auth()->user()?->canManageOwnedDepartment('almacen'))
+                                        @if(auth()->user()?->canPerform('almacen', 'salidas'))
                                             <form method="POST" action="{{ route('warehouse.material-exits.delivered', $material->latestMaterialExit) }}" style="margin:0;">
                                                 @csrf
                                                 @method('PATCH')

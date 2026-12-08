@@ -115,7 +115,7 @@ class VehicleManagementFeatureTest extends TestCase
             'username' => 'admin-consulta-vehiculos',
             'password' => 'secret',
             'role' => 'admin',
-            'department' => 'almacen',
+            'department' => 'mantenimiento',
             'active' => true,
         ]);
 

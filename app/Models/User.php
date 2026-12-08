@@ -14,41 +14,6 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    public const MODULE_PERMISSION_LABELS = [
-        'administracion' => 'Administración',
-        'mantenimiento' => 'Mantenimiento',
-        'rrhh' => 'Recursos Humanos',
-        'almacen' => 'Almacén',
-        'compras' => 'Compras',
-        'configuracion' => 'Configuración',
-        'conductores' => 'Conductores',
-        'ubicaciones_almacen' => 'Cambiar ubicaciones de materiales',
-    ];
-
-    private const SECTION_DEFAULTS = [
-        'administracion' => '__all__',
-        'mantenimiento' => ['mantenimiento'],
-        'rrhh' => ['rrhh', 'recursos humanos'],
-        'almacen' => ['almacen'],
-        'compras' => ['compras'],
-        'refacciones' => ['almacen', 'mantenimiento'],
-        'pendientes' => ['compras', 'almacen', 'mantenimiento'],
-        'configuracion' => ['sistemas'],
-        'conductores' => ['rrhh', 'recursos humanos'],
-    ];
-
-    private const SECTION_PERMISSION_LINKS = [
-        'administracion' => ['administracion'],
-        'mantenimiento' => ['mantenimiento'],
-        'rrhh' => ['rrhh'],
-        'almacen' => ['almacen'],
-        'compras' => ['compras'],
-        'refacciones' => ['almacen', 'mantenimiento'],
-        'pendientes' => ['compras', 'almacen', 'mantenimiento'],
-        'configuracion' => ['configuracion'],
-        'conductores' => ['conductores'],
-    ];
-
     /**
      * The attributes that are mass assignable.
      *
@@ -61,6 +26,12 @@ class User extends Authenticatable
         'role',
         'department',
         'module_permissions',
+        'module_actions',
+        'must_change_password',
+        'legacy_source',
+        'legacy_username',
+        'legacy_department',
+        'legacy_imported_at',
         'active',
         'current_session_id',
     ];
@@ -85,13 +56,29 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'active' => 'boolean',
+            'must_change_password' => 'boolean',
+            'legacy_imported_at' => 'datetime',
             'module_permissions' => 'array',
+            'module_actions' => 'array',
         ];
     }
 
+    /** Módulos del catálogo (config/modules.php). */
+    public static function modules(): array
+    {
+        return config('modules.modules', []);
+    }
+
+    /** Etiquetas de los módulos que se pueden dar como acceso especial completo. */
     public static function modulePermissionLabels(): array
     {
-        return self::MODULE_PERMISSION_LABELS;
+        return array_map(fn (array $module) => $module['label'], self::modules());
+    }
+
+    /** Acciones parciales de un módulo: clave => descripción. */
+    public static function moduleActionLabels(string $module): array
+    {
+        return self::modules()[$module]['actions'] ?? [];
     }
 
     public function costCenters(): BelongsToMany
@@ -101,10 +88,7 @@ class User extends Authenticatable
 
     public function normalizedDepartment(): string
     {
-        $value = Str::ascii(trim((string) $this->department));
-        $value = mb_strtolower($value, 'UTF-8');
-
-        return preg_replace('/\s+/', ' ', $value) ?? $value;
+        return $this->normalizeValue((string) $this->department);
     }
 
     public function isSystemsUser(): bool
@@ -117,11 +101,7 @@ class User extends Authenticatable
         $department = $this->normalizedDepartment();
 
         foreach ($departments as $candidate) {
-            $normalized = Str::ascii(trim($candidate));
-            $normalized = mb_strtolower($normalized, 'UTF-8');
-            $normalized = preg_replace('/\s+/', ' ', $normalized) ?? $normalized;
-
-            if ($department === $normalized) {
+            if ($department === $this->normalizeValue($candidate)) {
                 return true;
             }
         }
@@ -129,24 +109,28 @@ class User extends Authenticatable
         return false;
     }
 
-    public function canManageOwnedDepartment(string ...$departments): bool
+    /** Módulos que pertenecen al departamento del usuario. */
+    public function homeModules(): array
     {
-        if ($this->isSystemsUser() || $this->belongsToDepartment(...$departments)) {
-            return true;
+        if ($this->normalizedDepartment() === '') {
+            return [];
         }
 
-        foreach ($departments as $department) {
-            if ($this->hasModulePermission($department)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_keys(array_filter(
+            self::modules(),
+            fn (array $module) => $this->belongsToDepartment(...$module['departments'])
+        ));
     }
 
+    public function isHomeModule(string $module): bool
+    {
+        return in_array($module, $this->homeModules(), true);
+    }
+
+    /** Módulos con acceso especial completo (fuera de su departamento). */
     public function grantedModules(): array
     {
-        $allowed = array_keys(self::MODULE_PERMISSION_LABELS);
+        $allowed = array_keys(self::modules());
         $permissions = is_array($this->module_permissions) ? $this->module_permissions : [];
 
         return array_values(array_intersect(
@@ -160,52 +144,103 @@ class User extends Authenticatable
         return in_array($this->normalizeValue($module), $this->grantedModules(), true);
     }
 
+    /** Acciones parciales concedidas en un módulo (auxiliares o acceso parcial). */
+    public function grantedActions(string $module): array
+    {
+        $actions = is_array($this->module_actions) ? ($this->module_actions[$module] ?? []) : [];
+
+        return array_values(array_intersect(
+            array_map('strval', is_array($actions) ? $actions : []),
+            array_keys(self::moduleActionLabels($module))
+        ));
+    }
+
+    /** Control total: Sistemas, administrador de su propio módulo o acceso especial. */
+    public function hasFullModuleAccess(string $module): bool
+    {
+        if ($this->active === false || ! array_key_exists($module, self::modules())) {
+            return false;
+        }
+
+        return $this->isSystemsUser()
+            || ($this->role === 'admin' && $this->isHomeModule($module))
+            // El acceso especial completo es para administradores; a un auxiliar se le dan acciones.
+            || ($this->role !== 'user' && $this->hasModulePermission($module));
+    }
+
+    public function canAccessModule(string $module): bool
+    {
+        if ($this->active === false || ! array_key_exists($module, self::modules())) {
+            return false;
+        }
+
+        return $this->hasFullModuleAccess($module)
+            || $this->readsAllModules($module)
+            || ($this->role === 'user' && $this->isHomeModule($module))
+            || $this->grantedActions($module) !== [];
+    }
+
+    public function canPerform(string $module, string $action = 'ver'): bool
+    {
+        if ($this->hasFullModuleAccess($module)) {
+            return true;
+        }
+
+        if ($action === 'ver') {
+            return $this->canAccessModule($module);
+        }
+
+        return in_array($action, $this->grantedActions($module), true);
+    }
+
+    /** Sección de menú/rutas: un módulo o una sección compartida (refacciones, pendientes). */
     public function canAccessSection(string $section): bool
     {
-        if ($this->active === false) {
-            return false;
-        }
-
-        $normalizedSection = $this->normalizeValue($section);
-
-        if ($normalizedSection === 'conductores' && $this->hasModulePermission('conductores')) {
-            return true;
-        }
-
-        if ($normalizedSection === 'almacen') {
-            return in_array($this->role, ['admin', 'superadmin'], true)
-                || $this->belongsToDepartment('almacen');
-        }
-
-        if ($this->role === 'user') {
-            return false;
-        }
-
-        if ($this->isSystemsUser()) {
-            return true;
-        }
-
-        if ($this->belongsToDepartment('gerencia') && $normalizedSection !== 'configuracion') {
-            return true;
-        }
-
-        foreach (self::SECTION_PERMISSION_LINKS[$normalizedSection] ?? [] as $permission) {
-            if ($this->hasModulePermission($permission)) {
-                return true;
+        $section = $this->normalizeValue($section);
+        $shared = config('modules.shared_sections.'.$section);
+        if (is_array($shared)) {
+            foreach ($shared as $module) {
+                if ($this->canAccessModule($module)) {
+                    return true;
+                }
             }
+
+            return false;
         }
 
-        $defaults = self::SECTION_DEFAULTS[$normalizedSection] ?? [];
-        if ($defaults === '__all__') {
-            return true;
+        return $this->canAccessModule($section);
+    }
+
+    /** El administrador de un módulo puede asignar acciones a los auxiliares de su departamento. */
+    public function managedTeamModules(): array
+    {
+        if ($this->active === false || $this->role !== 'admin') {
+            return [];
         }
 
-        return $this->belongsToDepartment(...$defaults);
+        return array_values(array_filter(
+            $this->homeModules(),
+            fn (string $module) => self::moduleActionLabels($module) !== []
+        ));
+    }
+
+    public function canManageTeamMember(User $member): bool
+    {
+        return $member->isNot($this)
+            && $member->role === 'user'
+            && $this->managedTeamModules() !== []
+            && $member->normalizedDepartment() === $this->normalizedDepartment();
+    }
+
+    private function readsAllModules(string $module): bool
+    {
+        return $module !== 'configuracion'
+            && $this->belongsToDepartment(...config('modules.read_all_departments', []));
     }
 
     public function canManageParts(): bool
     {
-        return $this->canManageOwnedDepartment('almacen');
+        return $this->canPerform('almacen', 'materiales');
     }
 
     public function canDeleteAnyRecord(): bool
@@ -215,21 +250,17 @@ class User extends Authenticatable
 
     public function canManageWarehouseLocations(): bool
     {
-        return $this->active !== false && (
-            $this->role === 'superadmin'
-            || ($this->role === 'admin' && $this->canManageOwnedDepartment('almacen'))
-            || ($this->belongsToDepartment('almacen') && $this->hasModulePermission('ubicaciones_almacen'))
-        );
+        return $this->canPerform('almacen', 'ubicaciones');
     }
 
     public function canManageRequisitionStatus(): bool
     {
-        return $this->canManageOwnedDepartment('compras');
+        return $this->canPerform('compras', 'estatus');
     }
 
     public function canManageRequisitionItems(): bool
     {
-        return $this->canManageOwnedDepartment('almacen');
+        return $this->canPerform('almacen', 'requisiciones');
     }
 
     private function normalizeValue(string $value): string

@@ -95,6 +95,7 @@ class WarehouseLocationFeatureTest extends TestCase
     public function test_entry_records_location_per_material_and_rejects_another_cost_centers_location(): void
     {
         $user = $this->user('user', 'almacen', 'warehouse-entry-location');
+        $user->update(['module_actions' => ['almacen' => ['entradas']]]);
         $charcas = CostCenter::where('code', 'ZARPEO-CHARCAS')->firstOrFail();
         $matriz = CostCenter::where('code', 'INDIRECTOS-MATRIZ')->firstOrFail();
         $user->costCenters()->sync([$charcas->id, $matriz->id]);

@@ -11,13 +11,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [\App\Http\Middleware\AuditRequest::class]);
+        $middleware->web(append: [\App\Http\Middleware\AuditRequest::class, \App\Http\Middleware\RequirePasswordChange::class]);
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\AuditRequest::class);
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminOnly::class,
             'department' => \App\Http\Middleware\DepartmentMiddleware::class,
             'impersonation-preview' => \App\Http\Middleware\ImpersonationPreviewMiddleware::class,
-            'module-owner' => \App\Http\Middleware\ModuleOwnerMiddleware::class,
+            'module' => \App\Http\Middleware\ModuleActionMiddleware::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'section' => \App\Http\Middleware\SectionAccessMiddleware::class,
         ]);

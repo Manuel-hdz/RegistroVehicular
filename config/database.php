@@ -63,6 +63,22 @@ return [
             ]) : [],
         ],
 
+        // Base del sistema anterior (SISAD). Solo lectura y solo desde la red interna:
+        // se usa en "php artisan sisad:exportar-usuarios".
+        'sisad' => [
+            'driver' => 'mysql',
+            'host' => env('SISAD_DB_HOST', '192.168.1.152'),
+            'port' => env('SISAD_DB_PORT', '3308'),
+            'database' => env('SISAD_DB_DATABASE', 'bd_usuarios'),
+            'username' => env('SISAD_DB_USERNAME'),
+            'password' => env('SISAD_DB_PASSWORD'),
+            'charset' => 'utf8',
+            'collation' => 'utf8_general_ci',
+            'prefix' => '',
+            'strict' => false,
+            'engine' => null,
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

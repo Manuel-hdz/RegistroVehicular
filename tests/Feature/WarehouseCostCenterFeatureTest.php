@@ -320,6 +320,8 @@ class WarehouseCostCenterFeatureTest extends TestCase
             'password' => 'secret',
             'role' => 'user',
             'department' => 'almacen',
+            // Auxiliar de almacén con todas las acciones del módulo.
+            'module_actions' => ['almacen' => ['ver', 'entradas', 'salidas', 'materiales', 'ubicaciones', 'requisiciones']],
             'active' => true,
         ]);
     }

@@ -72,20 +72,33 @@
                 >×</a>
             </header>
             <div class="content">
-                <p style="margin:0 0 16px; color:#6b7280;">Asigna permisos adicionales sobre su acceso base por departamento. El permiso para cambiar ubicaciones aplica al personal de almacén en sus centros de costos autorizados.</p>
+                <p style="margin:0 0 6px; color:#6b7280;">
+                    Rol: <strong>{{ $roles[$selectedUser->role] ?? $selectedUser->role }}</strong> ·
+                    Módulo de su departamento: <strong>{{ collect($selectedUser->homeModules())->map(fn ($m) => $moduleOptions[$m] ?? $m)->implode(', ') ?: 'Ninguno' }}</strong>
+                </p>
+                <p style="margin:0 0 16px; color:#6b7280;">
+                    Un administrador controla por completo el módulo de su departamento. Un auxiliar solo puede hacer las acciones marcadas abajo.
+                </p>
                 <form method="POST" action="{{ route('users.permissions', $selectedUser) }}">
                     @csrf
                     @method('PATCH')
                     <input type="hidden" name="page" value="{{ request('page', $users->currentPage()) }}">
                     <input type="hidden" name="department" value="{{ request('department', '') }}">
+                    <h3 style="font-size:1rem; margin:0 0 8px;">Acceso especial completo a otros módulos</h3>
                     <div class="grid grid-3">
                         @foreach($moduleOptions as $moduleKey => $label)
+                            @continue(in_array($moduleKey, $selectedUser->homeModules(), true) && $selectedUser->role === 'admin')
                             <label style="display:flex; align-items:center; gap:10px; margin:0; padding:14px 16px; border:1px solid #d9e3dd; border-radius:16px; background:#fff; text-transform:none; letter-spacing:0; color:#173629;">
                                 <input type="checkbox" name="module_permissions[]" value="{{ $moduleKey }}" {{ in_array($moduleKey, old('module_permissions', $selectedUser->grantedModules()), true) ? 'checked' : '' }}>
                                 <span style="font-weight:700;">{{ $label }}</span>
                             </label>
                         @endforeach
                     </div>
+                    <h3 style="font-size:1rem; margin:18px 0 8px;">Acciones por módulo (auxiliares o acceso parcial)</h3>
+                    @include('users.partials.module-actions', [
+                        'modules' => $moduleCatalog,
+                        'selected' => old('module_actions', collect(array_keys($moduleCatalog))->mapWithKeys(fn ($m) => [$m => $selectedUser->grantedActions($m)])->all()),
+                    ])
                     <div class="actions" style="margin-top:18px;">
                         <a class="btn btn-secondary" href="{{ route('users.index', array_filter(['department' => request('department', ''), 'page' => request('page', $users->currentPage())])) }}">Cancelar</a>
                         <button type="submit" class="btn btn-primary">Guardar permisos</button>

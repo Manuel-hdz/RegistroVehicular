@@ -42,7 +42,7 @@ class ImpersonationPreviewFeatureTest extends TestCase
             ->get(route('public.dashboard'))
             ->assertOk()
             ->assertSee('Vista activa como ' . $warehouseUser->name)
-            ->assertDontSee(route('parts.index'))
+            ->assertDontSee(route('personnel.index'))
             ->assertDontSee('Recursos Humanos')
             ->assertDontSee('Compras');
 
@@ -51,7 +51,7 @@ class ImpersonationPreviewFeatureTest extends TestCase
                 'impersonation.origin_user_id' => $superadmin->id,
                 'impersonation.preview_user_id' => $warehouseUser->id,
             ])
-            ->get(route('parts.index'))
+            ->get(route('personnel.index'))
             ->assertForbidden();
 
         $this->actingAs($superadmin)

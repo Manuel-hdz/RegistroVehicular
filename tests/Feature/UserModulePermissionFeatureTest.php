@@ -11,7 +11,7 @@ class UserModulePermissionFeatureTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_conductores_permission_grants_a_regular_user_access_to_the_driver_module(): void
+    public function test_conductores_actions_grant_an_auxiliary_access_to_the_driver_module(): void
     {
         $user = User::create([
             'name' => 'Usuario Conductores',
@@ -19,9 +19,13 @@ class UserModulePermissionFeatureTest extends TestCase
             'password' => 'secret',
             'role' => 'user',
             'department' => 'compras',
+            // Un auxiliar no recibe acceso especial completo; se le asignan acciones.
             'module_permissions' => ['conductores'],
             'active' => true,
         ]);
+        $this->actingAs($user)->get(route('drivers.index'))->assertForbidden();
+        $user->update(['module_actions' => ['conductores' => ['ver', 'editar']]]);
+        $user = $user->fresh();
 
         $this->actingAs($user)
             ->get(route('drivers.index'))
