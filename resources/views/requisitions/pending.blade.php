@@ -5,6 +5,8 @@
         'pending' => 'background:#fff4cc; color:#8a6500;',
         'reviewing' => 'background:#dbeafe; color:#1d4ed8;',
         'approved' => 'background:#dcfce7; color:#166534;',
+        'in_process' => 'background:#e0f2fe; color:#0369a1;',
+        'in_transit' => 'background:#ffedd5; color:#c2410c;',
         'purchased' => 'background:#ede9fe; color:#6d28d9;',
         'delivered' => 'background:#dbeafe; color:#1d4ed8;',
         'cancelled' => 'background:#fee2e2; color:#b91c1c;',
@@ -46,12 +48,28 @@
                     <span style="padding:6px 10px; border-radius:999px; font-weight:700; {{ $badgeStyles[$requisition->status] ?? 'background:#e5e7eb; color:#374151;' }}">
                         {{ $requisition->status_label }}
                     </span>
+                    @if($requisition->priority === 'urgente')
+                        <span style="padding:6px 10px; border-radius:999px; font-weight:700; background:#fee2e2; color:#b91c1c;">Urgente</span>
+                    @endif
+                    @if($requisition->legacy_source)
+                        <span style="padding:6px 10px; border-radius:999px; font-weight:700; background:#e5e7eb; color:#374151;">SISAD</span>
+                    @endif
                 </div>
                 <p style="margin:8px 0 0; color:#4b5563;">
                     Solicitante: <strong>{{ $requisition->requester_name }}</strong>
+                    @if($requisition->department)
+                        · Departamento: <strong>{{ ucfirst($requisition->department) }}</strong>
+                    @endif
                     · Centro de costos: <strong>{{ $requisition->costCenter?->code }} - {{ $requisition->costCenter?->name }}</strong>
-                    · Registrada: {{ optional($requisition->created_at)->format('d/m/Y H:i') }}
+                    · Fecha: {{ optional($requisition->requested_on ?? $requisition->created_at)->format('d/m/Y') }}
+                    · Prioridad: <strong>{{ $requisition->priority_label }}</strong>
                 </p>
+                @if($requisition->justification)
+                    <p style="margin:6px 0 0; color:#4b5563;">Justificación: {{ $requisition->justification }}</p>
+                @endif
+                @if($requisition->authorizedBy && $requisition->authorizedBy->id !== $requisition->requested_by_user_id)
+                    <p style="margin:6px 0 0; color:#166534;">Autorizó: {{ $requisition->authorizedBy->name }}</p>
+                @endif
             </div>
             <div style="padding:10px 14px; border-radius:12px; background:#f7faf8; border:1px solid #dbe7df; text-align:center; min-width:240px;">
                 <div style="font-size:28px; font-weight:800; color:#0f5132; line-height:1;">{{ $requisition->items->count() }}</div>
@@ -66,8 +84,9 @@
                         <th>#</th>
                         <th>Material</th>
                         <th>Cantidad</th>
-                        <th>Equipo destino</th>
+                        <th>Equipo destino / aplicación</th>
                         <th>Justificacion</th>
+                        <th>Estado</th>
                         <th>Encargado</th>
                         <th>En almacen</th>
                         @if(auth()->user()?->canDeleteAnyRecord())<th>Acciones</th>@endif
@@ -78,12 +97,14 @@
                         <tr>
                             <td>{{ $loop->iteration }}</td>
                             <td>{{ $item->material_name }}</td>
-                            <td>{{ number_format((float) $item->quantity, 2) }}</td>
+                            <td>{{ number_format((float) $item->quantity, 2) }} {{ $item->unit }}</td>
                             <td>
-                                {{ $item->equipmentVehicle?->identifier ?: 'Sin equipo especifico' }}
+                                {{ $item->equipmentVehicle?->identifier ?: ($item->legacy_equipment ?: 'Sin equipo especifico') }}
                                 {{ $item->equipmentVehicle?->plate ? ' / '.$item->equipmentVehicle->plate : '' }}
+                                @if($item->application)<div style="color:#6b7280; font-size:.85rem;">{{ $item->application }}</div>@endif
                             </td>
                             <td>{{ $item->justification ?: 'Sin justificacion' }}</td>
+                            <td>{{ $item->status_label }}</td>
                             <td>
                                 @if($canManageRequisitionItems)
                                     <form method="POST" action="{{ route('requisitions.items.checks', $item) }}" class="item-check-form">

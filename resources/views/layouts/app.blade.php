@@ -958,6 +958,13 @@
                                 </span>
                             @endif
                         </li>
+                        @if($currentUser)
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('requisitions.index', 'requisitions.create') ? 'active' : '' }}" href="{{ route('requisitions.index') }}">
+                                    <i class="bi bi-clipboard-check"></i><span>Requisiciones</span>
+                                </a>
+                            </li>
+                        @endif
                         @if($currentUser?->managedTeamModules())
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('team.*') ? 'active' : '' }}" href="{{ route('team.index') }}">

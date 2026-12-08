@@ -59,4 +59,58 @@ return [
         // Centro de costos que reciben los usuarios importados (igual que al crear un usuario).
         'default_cost_center_code' => 'INDIRECTOS-MATRIZ',
     ],
+
+    'requisitions' => [
+        // Valor de requisitions.legacy_source para las requisiciones que vienen de SISAD.
+        'source' => 'sisad',
+
+        // Se migran las abiertas (cualquier fecha) y todas las de los últimos N años.
+        'history_years' => 2,
+
+        // Estados de SISAD que cierran una requisición (en mayúsculas y sin acentos).
+        'closed_states' => ['ENTREGADA', 'CANCELADA', 'NO AUTORIZADA'],
+
+        // Base de SISAD => departamento en este sistema. Una base que no esté aquí se
+        // importa sin departamento (solo la ve Sistemas) y se reporta.
+        'databases' => [
+            'bd_almacen' => 'almacen',
+            'bd_aseguramiento' => 'calidad',
+            'bd_clinica' => 'clinica',
+            'bd_desarrollo' => 'desarrollo',
+            'bd_gerencia' => 'gerencia',
+            'bd_laboratorio' => 'laboratorio',
+            'bd_lampisteria' => 'lampisteria',
+            'bd_mantenimiento' => 'mantenimiento',
+            'bd_mantenimientoe' => 'mantenimiento',
+            'bd_paileria' => 'paileria',
+            'bd_produccion' => 'produccion',
+            'bd_recursos' => 'recursos humanos',
+            'bd_seguridad' => 'seguridad industrial',
+        ],
+
+        // requisiciones.estado de SISAD => estatus de la requisición.
+        'states' => [
+            'ENVIADA' => 'pending',
+            'COTIZANDO' => 'reviewing',
+            'EN PROCESO' => 'in_process',
+            'EN TRANSITO' => 'in_transit',
+            'PEDIDO' => 'purchased',
+            'ENTREGADA' => 'delivered',
+            'CANCELADA' => 'cancelled',
+            'NO AUTORIZADA' => 'rejected',
+            'POR AUTORIZAR' => 'awaiting_authorization',
+        ],
+
+        // detalle_requisicion.estado de SISAD => estado de la partida.
+        'item_states' => [
+            0 => 'pending', 1 => 'pending', 2 => 'ordered', 3 => 'cancelled', 4 => 'quoting',
+            5 => 'in_process', 6 => 'in_transit', 7 => 'delivered', 8 => 'pending', 9 => 'cancelled',
+        ],
+
+        // requisiciones.prioridad de SISAD => prioridad.
+        'priorities' => ['URGENTE' => 'urgente', 'ALTA' => 'urgente', 'MEDIA' => 'media', 'NORMAL' => 'media', 'BAJA' => 'baja'],
+
+        // Centro de costos para las requisiciones importadas (la cuenta de SISAD se guarda aparte).
+        'default_cost_center_code' => 'INDIRECTOS-MATRIZ',
+    ],
 ];

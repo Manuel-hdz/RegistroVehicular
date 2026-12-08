@@ -32,8 +32,6 @@ Route::middleware('impersonation-preview')->group(function () {
 Route::view('/', 'landing');
 Route::get('/comedor', [ComedorController::class, 'index'])->name('comedor.index');
 Route::post('/comedor', [ComedorController::class, 'store'])->name('comedor.store');
-Route::get('/requisitar', [RequisitionController::class, 'create'])->name('requisitions.create');
-Route::post('/requisitar', [RequisitionController::class, 'store'])->name('requisitions.store');
 
 Route::prefix('registroVehicular')->group(function () {
     Route::redirect('/', '/registroVehicular/dashboard');
@@ -92,6 +90,13 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class])->group(fu
 });
 
 Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersonation-preview'])->group(function () {
+    // Requisiciones: cualquier usuario con sesión elabora; el admin de su departamento autoriza.
+    Route::get('/requisitar', [RequisitionController::class, 'create'])->name('requisitions.create');
+    Route::post('/requisitar', [RequisitionController::class, 'store'])->name('requisitions.store');
+    Route::get('/requisiciones', [RequisitionController::class, 'index'])->name('requisitions.index');
+    Route::patch('/requisiciones/{requisition}/autorizar', [RequisitionController::class, 'authorizeRequisition'])->name('requisitions.authorize');
+    Route::patch('/requisiciones/{requisition}/no-autorizar', [RequisitionController::class, 'reject'])->name('requisitions.reject');
+
     Route::get('/mi-equipo', [TeamPermissionController::class, 'index'])->name('team.index');
     Route::patch('/mi-equipo/{member}', [TeamPermissionController::class, 'update'])->name('team.update');
     Route::post('/vista-usuario', [UserController::class, 'startPreview'])->name('impersonation.start');
