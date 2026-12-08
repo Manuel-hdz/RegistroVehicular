@@ -14,9 +14,11 @@ use App\Http\Controllers\GraphController;
 use App\Http\Controllers\HumanResourcesController;
 use App\Http\Controllers\MovementController;
 use App\Http\Controllers\PacmanScoreController;
+use App\Http\Controllers\PasswordChangeController;
 use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\PublicDashboardController;
 use App\Http\Controllers\RequisitionController;
+use App\Http\Controllers\TeamPermissionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VacationPolicyController;
 use App\Http\Controllers\VehicleController;
@@ -48,16 +50,19 @@ Route::prefix('registroVehicular')->group(function () {
         Route::put('/movements/{movement}/checkin', [MovementController::class, 'checkin'])->name('movements.checkin');
 
         Route::middleware('section:conductores')->group(function () {
-            Route::resource('conductores', DriverController::class)
-                ->parameters(['conductores' => 'driver'])
-                ->names('drivers')
-                ->only(['index', 'create', 'store', 'edit', 'update']);
+            Route::get('/conductores', [DriverController::class, 'index'])->name('drivers.index');
+            Route::middleware('module:conductores,editar')->group(function () {
+                Route::resource('conductores', DriverController::class)
+                    ->parameters(['conductores' => 'driver'])
+                    ->names('drivers')
+                    ->only(['create', 'store', 'edit', 'update']);
+            });
             Route::delete('/conductores/{driver}', DriverDestroyController::class)
                 ->middleware('role:superadmin')
                 ->name('drivers.destroy');
         });
 
-        Route::middleware('role:admin')->group(function () {
+        Route::middleware('module:administracion,salidas')->group(function () {
             Route::get('/departures', [DepartureController::class, 'index'])->name('departures.index');
             Route::get('/departures/export', [DepartureController::class, 'export'])->name('departures.export');
             Route::get('/departures/export-excel', [DepartureController::class, 'exportExcel'])->name('departures.export.excel');
@@ -81,39 +86,53 @@ Route::prefix('registroVehicular')->group(function () {
 });
 });
 
+Route::middleware(['auth', \App\Http\Middleware\SingleSession::class])->group(function () {
+    Route::get('/cambiar-contrasena', [PasswordChangeController::class, 'edit'])->name('password.change');
+    Route::put('/cambiar-contrasena', [PasswordChangeController::class, 'update'])->name('password.change.update');
+});
+
 Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersonation-preview'])->group(function () {
+    Route::get('/mi-equipo', [TeamPermissionController::class, 'index'])->name('team.index');
+    Route::patch('/mi-equipo/{member}', [TeamPermissionController::class, 'update'])->name('team.update');
     Route::post('/vista-usuario', [UserController::class, 'startPreview'])->name('impersonation.start');
     Route::delete('/vista-usuario', [UserController::class, 'stopPreview'])->name('impersonation.stop');
 
     Route::prefix('mantenimiento')->middleware('section:mantenimiento')->group(function () {
         Route::get('/', [\App\Http\Controllers\MaintenanceController::class, 'index'])->name('maintenance.index');
         Route::get('/backlog', [\App\Http\Controllers\MaintenanceBacklogController::class, 'index'])->name('maintenance.backlog.index');
-        Route::post('/backlog', [\App\Http\Controllers\MaintenanceBacklogController::class, 'store'])->name('maintenance.backlog.store');
-        Route::put('/backlog/{backlogItem}', [\App\Http\Controllers\MaintenanceBacklogController::class, 'update'])->name('maintenance.backlog.update');
-        Route::put('/vehiculos/{vehicle}', [\App\Http\Controllers\MaintenanceController::class, 'update'])->name('maintenance.update');
+        Route::post('/backlog', [\App\Http\Controllers\MaintenanceBacklogController::class, 'store'])->middleware('module:mantenimiento,backlog')->name('maintenance.backlog.store');
+        Route::put('/backlog/{backlogItem}', [\App\Http\Controllers\MaintenanceBacklogController::class, 'update'])->middleware('module:mantenimiento,backlog')->name('maintenance.backlog.update');
+        Route::put('/vehiculos/{vehicle}', [\App\Http\Controllers\MaintenanceController::class, 'update'])->middleware('module:mantenimiento,unidades')->name('maintenance.update');
+        Route::get('/mecanicos', [\App\Http\Controllers\MechanicController::class, 'index'])->name('mechanics.index');
         Route::resource('mecanicos', \App\Http\Controllers\MechanicController::class)
             ->parameters(['mecanicos' => 'mechanic'])
             ->names('mechanics')
-            ->only(['index', 'create', 'store', 'edit', 'update']);
+            ->only(['create', 'store', 'edit', 'update'])
+            ->middleware('module:mantenimiento,mecanicos');
+        Route::get('/reparaciones', [\App\Http\Controllers\RepairController::class, 'index'])->name('repairs.index');
         Route::resource('reparaciones', \App\Http\Controllers\RepairController::class)
             ->parameters(['reparaciones' => 'repair'])
             ->names('repairs')
-            ->only(['index', 'create', 'store']);
+            ->only(['create', 'store'])
+            ->middleware('module:mantenimiento,reparaciones');
     });
 
     Route::prefix('administracion')->group(function () {
         Route::middleware('section:administracion')->group(function () {
             Route::get('/vehiculos/{vehicle}/documentos/{document}', [VehicleController::class, 'document'])->name('vehicles.document');
-            Route::get('/vehiculos-csv/plantilla', [BulkImportController::class, 'template'])
-                ->defaults('type', 'vehicles')
-                ->name('vehicles.import.template');
-            Route::post('/vehiculos-csv', [BulkImportController::class, 'store'])
-                ->defaults('type', 'vehicles')
-                ->name('vehicles.import.store');
-            Route::resource('vehiculos', VehicleController::class)
-                ->parameters(['vehiculos' => 'vehicle'])
-                ->names('vehicles')
-                ->only(['index', 'create', 'store', 'edit', 'update']);
+            Route::get('/vehiculos', [VehicleController::class, 'index'])->name('vehicles.index');
+            Route::middleware('module:administracion,editar')->group(function () {
+                Route::get('/vehiculos-csv/plantilla', [BulkImportController::class, 'template'])
+                    ->defaults('type', 'vehicles')
+                    ->name('vehicles.import.template');
+                Route::post('/vehiculos-csv', [BulkImportController::class, 'store'])
+                    ->defaults('type', 'vehicles')
+                    ->name('vehicles.import.store');
+                Route::resource('vehiculos', VehicleController::class)
+                    ->parameters(['vehiculos' => 'vehicle'])
+                    ->names('vehicles')
+                    ->only(['create', 'store', 'edit', 'update']);
+            });
         });
 
         Route::middleware(['role:superadmin', 'section:administracion'])->group(function () {
@@ -155,18 +174,23 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::prefix('rrhh')->group(function () {
         Route::middleware('section:rrhh')->group(function () {
             Route::get('/', [HumanResourcesController::class, 'index'])->name('hr.index');
-            Route::resource('personal', PersonnelController::class)
-                ->parameters(['personal' => 'personnel'])
-                ->names('personnel')
-                ->only(['index', 'create', 'store', 'edit', 'update']);
+            Route::get('/personal', [PersonnelController::class, 'index'])->name('personnel.index');
+            Route::middleware('module:rrhh,personal')->group(function () {
+                Route::resource('personal', PersonnelController::class)
+                    ->parameters(['personal' => 'personnel'])
+                    ->names('personnel')
+                    ->only(['create', 'store', 'edit', 'update']);
+                Route::patch('/personal/{personnel}/deactivate', [PersonnelController::class, 'deactivate'])->name('personnel.deactivate');
+                Route::patch('/personal/{personnel}/reactivate', [PersonnelController::class, 'reactivate'])->name('personnel.reactivate');
+            });
             Route::get('/personal/{personnel}/foto', [PersonnelController::class, 'photo'])->name('personnel.photo');
-            Route::patch('/personal/{personnel}/deactivate', [PersonnelController::class, 'deactivate'])->name('personnel.deactivate');
-            Route::patch('/personal/{personnel}/reactivate', [PersonnelController::class, 'reactivate'])->name('personnel.reactivate');
             Route::get('/cardex', [CardexController::class, 'index'])->name('cardex.index');
-            Route::post('/cardex', [CardexController::class, 'store'])->name('cardex.store');
-            Route::get('/cardex/importar', [CardexImportController::class, 'index'])->name('cardex.import.index');
-            Route::get('/cardex/importar/plantilla', [CardexImportController::class, 'template'])->name('cardex.import.template');
-            Route::post('/cardex/importar', [CardexImportController::class, 'store'])->name('cardex.import.store');
+            Route::middleware('module:rrhh,cardex')->group(function () {
+                Route::post('/cardex', [CardexController::class, 'store'])->name('cardex.store');
+                Route::get('/cardex/importar', [CardexImportController::class, 'index'])->name('cardex.import.index');
+                Route::get('/cardex/importar/plantilla', [CardexImportController::class, 'template'])->name('cardex.import.template');
+                Route::post('/cardex/importar', [CardexImportController::class, 'store'])->name('cardex.import.store');
+            });
             Route::get('/registrosComedor', [ComedorController::class, 'records'])->name('comedor.records');
         });
 
@@ -181,30 +205,30 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::middleware('section:almacen')->group(function () {
             Route::get('/entradas-salidas', [WarehouseMovementController::class, 'index'])->name('warehouse.movements');
             Route::get('/materiales', [WarehouseMovementController::class, 'inventory'])->name('warehouse.inventory');
-            Route::patch('/materiales/entradas/{entryMaterial}/ubicacion', [WarehouseMovementController::class, 'updateMaterialLocation'])->name('warehouse.materials.location');
+            Route::patch('/materiales/entradas/{entryMaterial}/ubicacion', [WarehouseMovementController::class, 'updateMaterialLocation'])->middleware('module:almacen,ubicaciones')->name('warehouse.materials.location');
             Route::get('/reportes', [WarehouseReportController::class, 'index'])->name('warehouse.reports.index');
             Route::get('/reportes/exportar', [WarehouseReportController::class, 'export'])->name('warehouse.reports.export');
             Route::get('/reportes/exportar-excel', [WarehouseReportController::class, 'exportExcel'])->name('warehouse.reports.export-excel');
             Route::get('/ubicaciones', [WarehouseLocationController::class, 'index'])->name('warehouse.locations.index');
-            Route::post('/ubicaciones', [WarehouseLocationController::class, 'store'])->name('warehouse.locations.store');
-            Route::patch('/ubicaciones/{warehouseLocation}', [WarehouseLocationController::class, 'update'])->name('warehouse.locations.update');
+            Route::post('/ubicaciones', [WarehouseLocationController::class, 'store'])->middleware('module:almacen,ubicaciones')->name('warehouse.locations.store');
+            Route::patch('/ubicaciones/{warehouseLocation}', [WarehouseLocationController::class, 'update'])->middleware('module:almacen,ubicaciones')->name('warehouse.locations.update');
             Route::get('/pacman/puntajes', [PacmanScoreController::class, 'index'])->name('warehouse.pacman-scores.index');
             Route::post('/pacman/puntajes', [PacmanScoreController::class, 'store'])->name('warehouse.pacman-scores.store');
             Route::get('/entradas-salidas/salidas/{warehouseMaterialExit}/vale', [WarehouseMovementController::class, 'voucher'])->name('warehouse.material-exits.voucher');
         });
 
-        Route::middleware(['section:almacen', 'module-owner:almacen'])->group(function () {
-            Route::post('/entradas-salidas/materiales', [WarehouseMovementController::class, 'storeMaterial'])->name('warehouse.materials.store');
-            Route::post('/entradas-salidas/salidas', [WarehouseMovementController::class, 'storeMaterialExit'])->name('warehouse.material-exits.store');
-            Route::patch('/entradas-salidas/salidas/{warehouseMaterialExit}/recibido', [WarehouseMovementController::class, 'markExitDelivered'])->name('warehouse.material-exits.delivered');
-            Route::put('/entradas-salidas/materiales/{part}', [WarehouseMovementController::class, 'updateMaterial'])->name('warehouse.materials.update');
+        Route::middleware('section:almacen')->group(function () {
+            Route::post('/entradas-salidas/materiales', [WarehouseMovementController::class, 'storeMaterial'])->middleware('module:almacen,entradas')->name('warehouse.materials.store');
+            Route::post('/entradas-salidas/salidas', [WarehouseMovementController::class, 'storeMaterialExit'])->middleware('module:almacen,salidas')->name('warehouse.material-exits.store');
+            Route::patch('/entradas-salidas/salidas/{warehouseMaterialExit}/recibido', [WarehouseMovementController::class, 'markExitDelivered'])->middleware('module:almacen,salidas')->name('warehouse.material-exits.delivered');
+            Route::put('/entradas-salidas/materiales/{part}', [WarehouseMovementController::class, 'updateMaterial'])->middleware('module:almacen,materiales')->name('warehouse.materials.update');
         });
 
         Route::middleware('section:refacciones')->group(function () {
             Route::get('/refacciones', [\App\Http\Controllers\PartController::class, 'index'])->name('parts.index');
         });
 
-        Route::middleware(['section:almacen', 'module-owner:almacen'])->group(function () {
+        Route::middleware('module:almacen,materiales')->group(function () {
             Route::get('/refacciones/create', [\App\Http\Controllers\PartController::class, 'create'])->name('parts.create');
             Route::post('/refacciones', [\App\Http\Controllers\PartController::class, 'store'])->name('parts.store');
             Route::get('/refacciones/{part}/edit', [\App\Http\Controllers\PartController::class, 'edit'])->name('parts.edit');
@@ -217,11 +241,11 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/pendientes', [RequisitionController::class, 'pending'])->name('requisitions.pending');
         });
 
-        Route::middleware(['section:compras', 'module-owner:compras'])->group(function () {
+        Route::middleware('module:compras,estatus')->group(function () {
             Route::patch('/requisiciones/{requisition}/estatus', [RequisitionController::class, 'updateStatus'])->name('requisitions.status');
         });
 
-        Route::middleware(['section:almacen', 'module-owner:almacen'])->group(function () {
+        Route::middleware('module:almacen,requisiciones')->group(function () {
             Route::patch('/requisiciones/materiales/{requisitionItem}/checks', [RequisitionController::class, 'updateItemChecks'])->name('requisitions.items.checks');
         });
     });

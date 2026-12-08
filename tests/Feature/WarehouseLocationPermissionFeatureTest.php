@@ -22,8 +22,8 @@ class WarehouseLocationPermissionFeatureTest extends TestCase
 
         $this->actingAs($superadmin)->get(route('users.index', ['selected_user' => $user->id]))
             ->assertOk()->assertSee('Cambiar ubicaciones de materiales');
-        $this->get(route('users.create'))->assertOk()->assertSee('ubicaciones_almacen');
-        $this->patch(route('users.permissions', $user), ['module_permissions' => ['ubicaciones_almacen']])
+        $this->get(route('users.create'))->assertOk()->assertSee('module_actions[almacen][]', false);
+        $this->patch(route('users.permissions', $user), ['module_actions' => ['almacen' => ['ubicaciones']]])
             ->assertSessionHasNoErrors()->assertRedirect();
         $this->assertTrue($user->fresh()->canManageWarehouseLocations());
         $this->assertSame('user', $user->fresh()->role);
@@ -36,7 +36,7 @@ class WarehouseLocationPermissionFeatureTest extends TestCase
             ->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame('Rack actualizado', $location->fresh()->name);
         $this->get(route('users.index'))->assertForbidden();
-        $this->patch(route('users.permissions', $user), ['module_permissions' => ['ubicaciones_almacen']])->assertForbidden();
+        $this->patch(route('users.permissions', $user), ['module_actions' => ['almacen' => ['ubicaciones']]])->assertForbidden();
 
         $this->actingAs($superadmin)->patch(route('users.permissions', $user), [])->assertRedirect();
         $this->actingAs($user->fresh())->get(route('warehouse.locations.index', ['cost_center_id' => $center->id]))->assertForbidden();
@@ -48,7 +48,7 @@ class WarehouseLocationPermissionFeatureTest extends TestCase
         $this->actingAs($superadmin)->post(route('users.store'), [
             'name' => 'Almacen autorizado', 'username' => 'almacen-autorizado', 'password' => 'secret123',
             'role' => 'user', 'department' => 'almacen', 'active' => 1,
-            'special_permissions' => 1, 'module_permissions' => ['ubicaciones_almacen'],
+            'special_permissions' => 1, 'module_actions' => ['almacen' => ['ubicaciones']],
         ])->assertSessionHasNoErrors()->assertRedirect();
         $this->assertTrue(User::where('username', 'almacen-autorizado')->firstOrFail()->canManageWarehouseLocations());
     }
@@ -65,7 +65,7 @@ class WarehouseLocationPermissionFeatureTest extends TestCase
         $this->actingAs($user)->get(route('warehouse.inventory', ['cost_center_id' => $center->id]))
             ->assertOk()->assertDontSee('Guardar ubicación');
         $this->patch($url, $data)->assertForbidden();
-        $user->update(['module_permissions' => ['ubicaciones_almacen']]);
+        $user->update(['module_actions' => ['almacen' => ['ubicaciones']]]);
         $this->actingAs($user->fresh())->get(route('warehouse.inventory', ['cost_center_id' => $center->id]))
             ->assertOk()->assertSee('Guardar ubicación')->assertSee($url, false);
         $this->patch($url, $data + ['quantity' => 99])->assertSessionHasNoErrors()
@@ -78,7 +78,7 @@ class WarehouseLocationPermissionFeatureTest extends TestCase
     public function test_special_permission_cannot_change_materials_outside_authorized_centers_or_use_an_invalid_destination(): void
     {
         $user = $this->warehouseUser();
-        $user->update(['module_permissions' => ['ubicaciones_almacen']]);
+        $user->update(['module_actions' => ['almacen' => ['ubicaciones']]]);
         $center = $user->costCenters()->firstOrFail();
         $other = CostCenter::whereKeyNot($center->id)->firstOrFail();
         $material = $this->entryMaterial($center);

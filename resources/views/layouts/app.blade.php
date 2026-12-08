@@ -606,7 +606,7 @@
 @php($canUsePreviewMode = $originalUser instanceof \App\Models\User && $originalUser->role === 'superadmin')
 @php($previewOptions = $canUsePreviewMode ? \App\Models\User::where('active', true)->orderBy('name')->get(['id', 'name', 'username']) : collect())
 @php($canAccessConfiguration = $currentUser?->canAccessSection('configuracion') ?? false)
-@php($canAccessAdministration = (($currentUser?->role ?? '') !== 'user') && ($currentUser?->canAccessSection('administracion') ?? false))
+@php($canAccessAdministration = $currentUser?->canAccessSection('administracion') ?? false)
 @php($canAccessMaintenance = $currentUser?->canAccessSection('mantenimiento') ?? false)
 @php($canAccessHumanResources = $currentUser?->canAccessSection('rrhh') ?? false)
 @php($canAccessDrivers = $currentUser?->canAccessSection('conductores') ?? false)
@@ -676,7 +676,7 @@
                                             <i class="bi bi-arrow-left-right"></i><span>Movimientos</span>
                                         </a>
                                     </li>
-                                    @if(auth()->user()->role !== 'user')
+                                    @if($currentUser?->canPerform('administracion', 'salidas'))
                                         <li>
                                             <a class="dropdown-item {{ request()->routeIs('departures.*') ? 'active' : '' }}" href="{{ route('departures.index') }}">
                                                 <i class="bi bi-box-arrow-up-right"></i><span>Salidas</span>
@@ -957,6 +957,18 @@
                                     <span>{{ trim(auth()->user()->name ?? '') !== '' ? auth()->user()->name : auth()->user()->username }}</span>
                                 </span>
                             @endif
+                        </li>
+                        @if($currentUser?->managedTeamModules())
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('team.*') ? 'active' : '' }}" href="{{ route('team.index') }}">
+                                    <i class="bi bi-people"></i><span>Mi equipo</span>
+                                </a>
+                            </li>
+                        @endif
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light btn-sm" href="{{ route('password.change') }}" title="Cambiar contraseña">
+                                <i class="bi bi-key"></i>
+                            </a>
                         </li>
                         <li class="nav-item">
                             <form action="{{ route('logout') }}" method="POST" class="d-inline">

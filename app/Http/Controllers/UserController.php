@@ -33,6 +33,8 @@ class UserController extends Controller
             'departments' => $departments,
             'selectedUser' => $selectedUser,
             'moduleOptions' => User::modulePermissionLabels(),
+            'moduleCatalog' => User::modules(),
+            'roles' => $this->roles(),
             'costCenters' => $this->costCenters(),
         ]);
     }
@@ -43,6 +45,7 @@ class UserController extends Controller
             'roles' => $this->roles(),
             'departments' => $this->departments(),
             'moduleOptions' => User::modulePermissionLabels(),
+            'moduleCatalog' => User::modules(),
             'costCenters' => $this->costCenters(),
         ]);
     }
@@ -65,8 +68,13 @@ class UserController extends Controller
 
         $data['active'] = $request->has('active');
         $data['password'] = bcrypt($data['password']);
+        // La contraseña la define Sistemas: es temporal y el usuario debe cambiarla al entrar.
+        $data['must_change_password'] = true;
         $data['module_permissions'] = $request->has('special_permissions')
             ? collect($request->input('module_permissions', []))->map(fn ($permission) => (string) $permission)->unique()->values()->all()
+            : [];
+        $data['module_actions'] = $request->has('special_permissions')
+            ? self::sanitizeModuleActions($request->input('module_actions', []), array_keys(User::modules()))
             : [];
         $costCenterIds = collect($data['cost_center_ids'] ?? [])
             ->map(fn ($id) => (int) $id)
@@ -116,6 +124,8 @@ class UserController extends Controller
         $data['active'] = $request->has('active');
         if (! empty($data['password'])) {
             $data['password'] = bcrypt($data['password']);
+            // Si Sistemas asigna la contraseña de otra persona, queda como temporal.
+            $data['must_change_password'] = $request->user()->isNot($user);
         } else {
             unset($data['password']);
         }
@@ -135,6 +145,7 @@ class UserController extends Controller
         $data = $request->validate([
             'module_permissions' => ['nullable', 'array'],
             'module_permissions.*' => ['string', Rule::in(array_keys(User::modulePermissionLabels()))],
+            'module_actions' => ['nullable', 'array'],
             'page' => ['nullable', 'integer'],
             'department' => ['nullable', 'string'],
         ]);
@@ -147,6 +158,7 @@ class UserController extends Controller
 
         $user->update([
             'module_permissions' => $permissions,
+            'module_actions' => self::sanitizeModuleActions($request->input('module_actions', []), array_keys(User::modules())),
         ]);
 
         return redirect()->route('users.index', array_filter([
@@ -199,9 +211,9 @@ class UserController extends Controller
     private function roles(): array
     {
         return [
-            'superadmin' => 'SuperAdmin',
-            'admin' => 'Administrador',
-            'user' => 'Usuario',
+            'superadmin' => 'SuperAdmin (Sistemas)',
+            'admin' => 'Administrador de módulo',
+            'user' => 'Auxiliar',
         ];
     }
 
@@ -215,7 +227,40 @@ class UserController extends Controller
             'almacen' => 'Almacen',
             'sistemas' => 'Sistemas',
             'calidad' => 'Calidad',
+            // Departamentos que llegan de SISAD; su módulo se agregará al migrarlo.
+            'clinica' => 'Clínica',
+            'contabilidad' => 'Contabilidad',
+            'desarrollo' => 'Desarrollo',
+            'laboratorio' => 'Laboratorio',
+            'lampisteria' => 'Lampistería',
+            'paileria' => 'Pailería',
+            'produccion' => 'Producción',
+            'seguridad industrial' => 'Seguridad Industrial',
         ];
+    }
+
+    /**
+     * Deja solo módulos y acciones del catálogo: [modulo => [acciones]].
+     *
+     * @param  array<string>  $allowedModules
+     */
+    public static function sanitizeModuleActions(mixed $input, array $allowedModules): array
+    {
+        $result = [];
+        foreach (is_array($input) ? $input : [] as $module => $actions) {
+            if (! in_array($module, $allowedModules, true) || ! is_array($actions)) {
+                continue;
+            }
+            $valid = array_values(array_intersect(
+                array_unique(array_map('strval', $actions)),
+                array_keys(User::moduleActionLabels($module))
+            ));
+            if ($valid !== []) {
+                $result[$module] = $valid;
+            }
+        }
+
+        return $result;
     }
 
     private function costCenters()

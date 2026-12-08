@@ -25,7 +25,7 @@ class DepartmentAccessFeatureTest extends TestCase
         $this->actingAs($user)->get(route('requisitions.pending'))->assertOk();
     }
 
-    public function test_administrator_can_access_warehouse_regardless_of_department(): void
+    public function test_administrator_only_accesses_another_module_with_special_access(): void
     {
         $user = User::create([
             'name' => 'Administrador',
@@ -36,7 +36,10 @@ class DepartmentAccessFeatureTest extends TestCase
             'active' => true,
         ]);
 
-        $this->actingAs($user)->get(route('warehouse.inventory'))->assertOk();
+        $this->actingAs($user)->get(route('warehouse.inventory'))->assertForbidden();
+
+        $user->update(['module_permissions' => ['almacen']]);
+        $this->actingAs($user->fresh())->get(route('warehouse.inventory'))->assertOk();
     }
 
     public function test_warehouse_department_can_access_warehouse_with_regular_role(): void
@@ -79,7 +82,8 @@ class DepartmentAccessFeatureTest extends TestCase
         ]);
 
         $this->actingAs($user)->get(route('requisitions.pending'))->assertOk();
-        $this->actingAs($user)->get(route('vehicles.index'))->assertOk();
+        // Un administrador solo ve el módulo de su departamento.
+        $this->actingAs($user)->get(route('vehicles.index'))->assertForbidden();
         $this->actingAs($user)->get(route('personnel.index'))->assertForbidden();
     }
 
@@ -150,7 +154,9 @@ class DepartmentAccessFeatureTest extends TestCase
         ]);
 
         $this->actingAs($user)->get(route('movements.index'))->assertOk();
-        $this->actingAs($user)->get(route('personnel.index'))->assertForbidden();
+        // Auxiliar: consulta su módulo, pero no modifica sin acciones asignadas.
+        $this->actingAs($user)->get(route('personnel.index'))->assertOk();
+        $this->actingAs($user)->get(route('personnel.create'))->assertForbidden();
         $this->actingAs($user)->get(route('vehicles.index'))->assertForbidden();
         $this->actingAs($user)->get(route('parts.index'))->assertForbidden();
         $this->actingAs($user)->get(route('requisitions.pending'))->assertForbidden();

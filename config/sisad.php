@@ -1,0 +1,62 @@
+<?php
+
+/*
+ * Migración desde SISAD (sistema anterior).
+ *
+ * La exportación corre en una PC de la red interna que alcanza el servidor de SISAD
+ * (conexión "sisad" en config/database.php, variables SISAD_DB_* en el .env de esa PC).
+ * La importación corre en Hostinger por SSH y solo lee el archivo exportado.
+ */
+return [
+
+    // Carpeta donde se guardan y leen los archivos de exportación.
+    'export_path' => storage_path('app/sisad'),
+
+    'users' => [
+        // Valor de users.legacy_source para los usuarios que vienen de SISAD.
+        'source' => 'sisad',
+
+        // depto de SISAD (en minúsculas y sin acentos) => departamento en este sistema.
+        // Valores tomados de bd_usuarios.usuarios (exportación del 2026-12-08).
+        // Un depto que no esté aquí se importa sin departamento y se reporta.
+        'departments' => [
+            'almacen' => 'almacen',
+            'compras' => 'compras',
+            'recursoshumanos' => 'recursos humanos',
+            'recursos humanos' => 'recursos humanos',
+            'sistemas' => 'sistemas',
+            'gerenciatecnica' => 'gerencia',
+            'direcciongral' => 'gerencia',
+            // Las áreas de mantenimiento de SISAD forman un solo departamento (se guarda el original).
+            'mttoconcreto' => 'mantenimiento',
+            'mttomina' => 'mantenimiento',
+            'mttoelectrico' => 'mantenimiento',
+            'llantas' => 'mantenimiento',
+            // Departamentos sin módulo todavía: sus usuarios no ven nada hasta migrar su módulo.
+            'clinica' => 'clinica',
+            'contabilidad' => 'contabilidad',
+            'desarrollo' => 'desarrollo',
+            'laboratorio' => 'laboratorio',
+            'lampisteria' => 'lampisteria',
+            'paileria' => 'paileria',
+            'produccion' => 'produccion',
+            'seguridadindustrial' => 'seguridad industrial',
+            // "Panel" es una cuenta técnica de SISAD: queda sin departamento para revisarla.
+        ],
+
+        // tipo_usuario de SISAD => rol en este sistema.
+        //  - administrador: Administrador de módulo (control total de su módulo).
+        //  - auxiliar/externo: Auxiliar (consulta su módulo; su administrador le asigna acciones).
+        // Nadie se importa como superadmin: ese rol se asigna a mano.
+        'roles' => [
+            'administrador' => 'admin',
+            'gerencia' => 'admin',
+            'auxiliar' => 'user',
+            'externo' => 'user',
+        ],
+        'default_role' => 'user',
+
+        // Centro de costos que reciben los usuarios importados (igual que al crear un usuario).
+        'default_cost_center_code' => 'INDIRECTOS-MATRIZ',
+    ],
+];

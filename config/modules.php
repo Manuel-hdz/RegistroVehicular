@@ -1,0 +1,91 @@
+<?php
+
+/*
+ * Catálogo de módulos y permisos.
+ *
+ * Reglas (ver App\Models\User):
+ * - Sistemas (departamento) y SuperAdmin: todo.
+ * - Administrador ("admin"): control total del módulo de su departamento, y de otros
+ *   módulos solo si tiene acceso especial (users.module_permissions).
+ * - Auxiliar ("user"): solo las acciones marcadas en users.module_actions[modulo].
+ *   Cualquier acción concedida incluye poder consultar el módulo.
+ * - Gerencia: consulta todos los módulos excepto Configuración, sin modificar.
+ *
+ * "departments" usa los valores normalizados de users.department.
+ */
+return [
+    'modules' => [
+        'almacen' => [
+            'label' => 'Almacén',
+            'departments' => ['almacen'],
+            'actions' => [
+                'ver' => 'Consultar inventario, movimientos y reportes',
+                'entradas' => 'Registrar entradas de material',
+                'salidas' => 'Registrar salidas y entregas',
+                'materiales' => 'Editar materiales y refacciones',
+                'ubicaciones' => 'Cambiar ubicaciones de materiales',
+                'requisiciones' => 'Marcar materiales de requisiciones',
+            ],
+        ],
+        'compras' => [
+            'label' => 'Compras',
+            'departments' => ['compras'],
+            'actions' => [
+                'ver' => 'Consultar requisiciones pendientes',
+                'estatus' => 'Cambiar estatus de requisiciones',
+            ],
+        ],
+        'rrhh' => [
+            'label' => 'Recursos Humanos',
+            'departments' => ['recursos humanos', 'rrhh'],
+            'actions' => [
+                'ver' => 'Consultar personal, cardex y comedor',
+                'personal' => 'Registrar y editar personal (altas y bajas)',
+                'cardex' => 'Registrar e importar cardex',
+            ],
+        ],
+        'conductores' => [
+            'label' => 'Conductores',
+            'departments' => ['recursos humanos', 'rrhh'],
+            'actions' => [
+                'ver' => 'Consultar conductores',
+                'editar' => 'Registrar y editar conductores',
+            ],
+        ],
+        'mantenimiento' => [
+            'label' => 'Mantenimiento',
+            'departments' => ['mantenimiento'],
+            'actions' => [
+                'ver' => 'Consultar mantenimiento, backlog, mecánicos y reparaciones',
+                'unidades' => 'Actualizar estado de mantenimiento de unidades',
+                'backlog' => 'Registrar y actualizar backlog',
+                'reparaciones' => 'Registrar reparaciones',
+                'mecanicos' => 'Registrar y editar mecánicos',
+            ],
+        ],
+        'administracion' => [
+            'label' => 'Vehículos y salidas',
+            'departments' => ['mantenimiento'],
+            'actions' => [
+                'ver' => 'Consultar vehículos y documentos',
+                'editar' => 'Registrar, editar e importar vehículos',
+                'salidas' => 'Consultar y exportar reporte de salidas',
+            ],
+        ],
+        'configuracion' => [
+            'label' => 'Configuración',
+            'departments' => ['sistemas'],
+            // Sin acciones parciales: solo acceso completo (Sistemas o acceso especial).
+            'actions' => [],
+        ],
+    ],
+
+    // Secciones de menú que comparten varios módulos: se ven si el usuario consulta alguno.
+    'shared_sections' => [
+        'refacciones' => ['almacen', 'mantenimiento'],
+        'pendientes' => ['compras', 'almacen', 'mantenimiento'],
+    ],
+
+    // Departamentos con acceso de consulta a todo (menos Configuración).
+    'read_all_departments' => ['gerencia'],
+];
