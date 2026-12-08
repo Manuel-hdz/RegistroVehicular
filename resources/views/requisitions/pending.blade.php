@@ -74,6 +74,19 @@
             <div style="padding:10px 14px; border-radius:12px; background:#f7faf8; border:1px solid #dbe7df; text-align:center; min-width:240px;">
                 <div style="font-size:28px; font-weight:800; color:#0f5132; line-height:1;">{{ $requisition->items->count() }}</div>
                 <div style="color:#6b7280;">materiales solicitados</div>
+                @if($requisition->purchaseOrders->isNotEmpty())
+                    <div style="margin-top:6px; font-size:.85rem;">
+                        Pedidos:
+                        @foreach($requisition->purchaseOrders as $purchaseOrder)
+                            <a href="{{ route('purchase-orders.show', $purchaseOrder) }}" style="{{ $purchaseOrder->status === 'cancelled' ? 'text-decoration:line-through;' : '' }}">{{ $purchaseOrder->folio }}</a>
+                        @endforeach
+                    </div>
+                @endif
+                @if($canCreatePurchaseOrders && ! $requisition->isFinalStatus())
+                    <a class="btn btn-sm btn-primary" style="margin-top:8px;" href="{{ route('purchase-orders.create', ['requisicion' => $requisition->id]) }}">
+                        <i class="bi bi-receipt me-1"></i>Generar pedido
+                    </a>
+                @endif
             </div>
         </div>
 

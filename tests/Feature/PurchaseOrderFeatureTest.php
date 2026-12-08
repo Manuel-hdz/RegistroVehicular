@@ -1,0 +1,188 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CostCenter;
+use App\Models\PurchaseOrder;
+use App\Models\Requisition;
+use App\Models\Supplier;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PurchaseOrderFeatureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Supplier $supplier;
+
+    private Requisition $requisition;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $costCenter = CostCenter::firstOrCreate(['code' => 'CC-PO'], ['name' => 'Taller', 'active' => true]);
+        $this->supplier = Supplier::create(['rfc' => 'ABC010203XY1', 'business_name' => 'Refacciones del Norte', 'active' => true]);
+        $this->requisition = Requisition::create([
+            'folio' => 'MAC-1226-0001',
+            'department' => 'mantenimiento',
+            'cost_center_id' => $costCenter->id,
+            'requester_name' => 'Jefe de taller',
+            'status' => Requisition::STATUS_PENDING,
+        ]);
+        $this->requisition->items()->createMany([
+            ['line_number' => 1, 'material_name' => 'Filtro', 'quantity' => 2, 'unit' => 'PZA', 'status' => 'pending'],
+            ['line_number' => 2, 'material_name' => 'Aceite', 'quantity' => 4, 'unit' => 'LT', 'status' => 'pending'],
+        ]);
+    }
+
+    private function user(string $username, string $role, string $department, array $actions = []): User
+    {
+        return User::create([
+            'name' => ucfirst($username), 'username' => $username, 'password' => 'secret',
+            'role' => $role, 'department' => $department, 'active' => true,
+            'module_actions' => $actions,
+        ]);
+    }
+
+    private function payload(array $override = []): array
+    {
+        $items = $this->requisition->items()->get();
+
+        return array_merge([
+            'requisition_id' => $this->requisition->id,
+            'supplier_id' => $this->supplier->id,
+            'ordered_on' => '2026-12-08',
+            'currency' => 'MXN',
+            'tax_percent' => 16,
+            'discount_percent' => 10,
+            'order_channel' => 'electronica',
+            'items' => [
+                ['include' => '1', 'requisition_item_id' => $items[0]->id, 'description' => 'Filtro hidráulico', 'unit' => 'PZA', 'quantity' => 2, 'unit_price' => 100],
+                ['include' => '1', 'requisition_item_id' => $items[1]->id, 'description' => 'Aceite 15W40', 'unit' => 'LT', 'quantity' => 4, 'unit_price' => 50],
+            ],
+        ], $override);
+    }
+
+    public function test_compras_auxiliar_order_waits_for_admin_authorization(): void
+    {
+        $aux = $this->user('aux-compras', 'user', 'compras', ['compras' => ['pedidos']]);
+        $admin = $this->user('admin-compras', 'admin', 'compras');
+
+        $this->actingAs($aux)->get(route('purchase-orders.create', ['requisicion' => $this->requisition->id]))
+            ->assertOk()->assertSee('Refacciones del Norte')->assertSee('por autorizar');
+
+        $response = $this->actingAs($aux)->post(route('purchase-orders.store'), $this->payload());
+        $order = PurchaseOrder::with('items')->firstOrFail();
+        $response->assertRedirect(route('purchase-orders.show', $order));
+
+        $this->assertSame(PurchaseOrder::STATUS_AWAITING_AUTHORIZATION, $order->status);
+        $this->assertSame('PED-1226-0001', $order->folio);
+        $this->assertSame('400.00', $order->subtotal);
+        $this->assertSame('40.00', $order->discount_amount);
+        $this->assertSame('57.60', $order->tax_amount);
+        $this->assertSame('417.60', $order->total);
+        $this->assertCount(2, $order->items);
+        // Sin autorizar, la requisición no cambia.
+        $this->assertSame(Requisition::STATUS_PENDING, $this->requisition->fresh()->status);
+
+        $this->actingAs($aux)->patch(route('purchase-orders.authorize', $order))->assertForbidden();
+        $this->actingAs($admin)->patch(route('purchase-orders.authorize', $order))->assertRedirect();
+
+        $order->refresh();
+        $this->assertSame(PurchaseOrder::STATUS_AUTHORIZED, $order->status);
+        $this->assertSame($admin->id, $order->authorized_by_user_id);
+        $this->assertSame(Requisition::STATUS_PURCHASED, $this->requisition->fresh()->status);
+        $this->assertSame(['ordered'], $this->requisition->items()->pluck('status')->unique()->values()->all());
+    }
+
+    public function test_admin_order_is_authorized_and_partial_order_leaves_requisition_in_process(): void
+    {
+        $admin = $this->user('admin-compras', 'admin', 'compras');
+        $payload = $this->payload();
+        $payload['items'][1]['include'] = '0';
+
+        $this->actingAs($admin)->post(route('purchase-orders.store'), $payload)->assertRedirect();
+
+        $order = PurchaseOrder::firstOrFail();
+        $this->assertSame(PurchaseOrder::STATUS_AUTHORIZED, $order->status);
+        $this->assertSame(1, $order->items()->count());
+        $this->assertSame(Requisition::STATUS_IN_PROCESS, $this->requisition->fresh()->status);
+
+        // El material ya pedido no se puede volver a pedir.
+        $this->actingAs($admin)->post(route('purchase-orders.store'), $this->payload())
+            ->assertSessionHasErrors('items');
+        $this->assertSame(1, PurchaseOrder::count());
+    }
+
+    public function test_cancel_requires_reason_and_returns_items_to_pending(): void
+    {
+        $admin = $this->user('admin-compras', 'admin', 'compras');
+        $this->actingAs($admin)->post(route('purchase-orders.store'), $this->payload());
+        $order = PurchaseOrder::firstOrFail();
+
+        $this->actingAs($admin)->patch(route('purchase-orders.cancel', $order), [])->assertSessionHasErrors('cancellation_reason');
+        $this->actingAs($admin)->patch(route('purchase-orders.cancel', $order), ['cancellation_reason' => 'Proveedor sin existencia'])
+            ->assertRedirect();
+
+        $this->assertSame(PurchaseOrder::STATUS_CANCELLED, $order->fresh()->status);
+        $this->assertSame(['pending'], $this->requisition->items()->pluck('status')->unique()->values()->all());
+        $this->assertSame(Requisition::STATUS_IN_PROCESS, $this->requisition->fresh()->status);
+
+        // Ya cancelado, los materiales vuelven a estar disponibles para otro pedido.
+        $this->actingAs($admin)->post(route('purchase-orders.store'), $this->payload())->assertRedirect();
+        $this->assertSame(2, PurchaseOrder::count());
+    }
+
+    public function test_cannot_order_unauthorized_requisition_or_without_permission(): void
+    {
+        $admin = $this->user('admin-compras', 'admin', 'compras');
+        $viewer = $this->user('aux-compras', 'user', 'compras');
+        $mtto = $this->user('admin-mtto', 'admin', 'mantenimiento');
+
+        $this->actingAs($viewer)->get(route('purchase-orders.index'))->assertOk();
+        $this->actingAs($viewer)->post(route('purchase-orders.store'), $this->payload())->assertForbidden();
+        $this->actingAs($mtto)->get(route('purchase-orders.index'))->assertForbidden();
+
+        $this->requisition->update(['status' => Requisition::STATUS_AWAITING_AUTHORIZATION]);
+        $this->actingAs($admin)->post(route('purchase-orders.store'), $this->payload())->assertSessionHasErrors('requisition_id');
+        $this->assertSame(0, PurchaseOrder::count());
+    }
+
+    public function test_print_view_shows_order_and_watermark_until_authorized(): void
+    {
+        $aux = $this->user('aux-compras', 'user', 'compras', ['compras' => ['pedidos']]);
+        $this->actingAs($aux)->post(route('purchase-orders.store'), $this->payload());
+        $order = PurchaseOrder::firstOrFail();
+
+        $this->actingAs($aux)->get(route('purchase-orders.print', $order))
+            ->assertOk()->assertSee('PED-1226-0001')->assertSee('Refacciones del Norte')->assertSee('POR AUTORIZAR')
+            ->assertSee('417.60');
+        $this->actingAs($aux)->get(route('purchase-orders.show', $order))->assertOk()->assertSee('Filtro hidráulico');
+    }
+
+    public function test_supplier_catalog_permissions_and_rfc_validation(): void
+    {
+        $admin = $this->user('admin-compras', 'admin', 'compras');
+        $viewer = $this->user('aux-compras', 'user', 'compras');
+
+        $this->actingAs($viewer)->get(route('suppliers.index'))->assertOk()->assertSee('Refacciones del Norte');
+        $this->actingAs($viewer)->get(route('suppliers.create'))->assertForbidden();
+
+        $this->actingAs($admin)->post(route('suppliers.store'), ['rfc' => 'malo', 'business_name' => 'X'])
+            ->assertSessionHasErrors('rfc');
+        $this->actingAs($admin)->post(route('suppliers.store'), ['rfc' => 'abc010203xy1', 'business_name' => 'Duplicado', 'active' => '1'])
+            ->assertSessionHasErrors('rfc');
+        $this->actingAs($admin)->post(route('suppliers.store'), ['rfc' => 'xyz9901015a3', 'business_name' => 'Ferretera', 'active' => '1'])
+            ->assertRedirect();
+        $this->assertDatabaseHas('suppliers', ['rfc' => 'XYZ9901015A3', 'active' => true]);
+
+        // Un RFC heredado de SISAD que no cumple el formato se puede seguir editando si no se cambia.
+        $legacy = Supplier::create(['rfc' => 'X1', 'business_name' => 'Viejo', 'active' => true, 'legacy_source' => 'sisad']);
+        $this->actingAs($admin)->put(route('suppliers.update', $legacy), ['rfc' => 'X1', 'business_name' => 'Viejo SA'])
+            ->assertRedirect();
+        $this->assertSame('Viejo SA', $legacy->fresh()->business_name);
+        $this->assertFalse($legacy->fresh()->active);
+    }
+}

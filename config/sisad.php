@@ -113,4 +113,28 @@ return [
         // Centro de costos para las requisiciones importadas (la cuenta de SISAD se guarda aparte).
         'default_cost_center_code' => 'INDIRECTOS-MATRIZ',
     ],
+
+    'purchasing' => [
+        'source' => 'sisad',
+
+        // Pedidos de los últimos N años (los proveedores se pasan todos).
+        'history_years' => 2,
+
+        // Un proveedor queda activo si tuvo pedido en los últimos N años.
+        'active_supplier_years' => 2,
+
+        // pedido.estado de SISAD (es el estado de pago) => [estatus del pedido, estado de pago].
+        'states' => [
+            'NO PAGADO' => ['authorized', 'unpaid'],
+            'PAGADO' => ['authorized', 'paid'],
+            'RECIBIDO' => ['received', 'unpaid'],
+            'CANCELADO' => ['cancelled', 'unpaid'],
+        ],
+
+        // detalles_pedido.estado de SISAD => estado de la partida del pedido.
+        'item_states' => [1 => 'pending', 2 => 'received', 3 => 'cancelled'],
+
+        'currencies' => ['PESOS' => 'MXN', 'DOLARES' => 'USD'],
+    ],
 ];
+
