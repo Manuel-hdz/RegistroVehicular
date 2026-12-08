@@ -2,7 +2,7 @@
 
 @php
     $oldItems = old('items', [
-        ['material_name' => '', 'quantity' => 1, 'equipment_vehicle_id' => '', 'justification' => ''],
+        ['material_name' => '', 'quantity' => 1, 'unit' => 'PZA', 'application' => '', 'equipment_vehicle_id' => '', 'justification' => ''],
     ]);
 @endphp
 
@@ -12,7 +12,12 @@
         <div>
             <h2 style="margin:0 0 6px;">Solicitud de materiales y refacciones</h2>
             <p style="margin:0; color:#4b5563;">
-                Captura tu solicitud para el area de compras. Puedes agregar varios materiales en un solo envio.
+                Departamento: <strong>{{ $departmentLabel }}</strong>.
+                @if($needsAuthorization)
+                    Tu requisición llegará a Compras cuando la autorice el administrador de tu departamento.
+                @else
+                    Tu requisición se enviará directo a Compras.
+                @endif
             </p>
         </div>
     </div>
@@ -23,9 +28,17 @@
     <div class="card">
         <h3 style="margin-top:0">Datos principales</h3>
         <div class="grid grid-3">
-            <div style="grid-column: span 2;">
+            <div>
                 <label for="requester_name">Solicitante</label>
-                <input id="requester_name" name="requester_name" value="{{ old('requester_name') }}" required>
+                <input id="requester_name" name="requester_name" value="{{ old('requester_name', auth()->user()->name) }}" required maxlength="150">
+            </div>
+            <div>
+                <label for="priority">Prioridad</label>
+                <select id="priority" name="priority" required>
+                    @foreach(\App\Models\Requisition::PRIORITIES as $key => $label)
+                        <option value="{{ $key }}" @selected(old('priority', 'media') === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
             </div>
             <div style="grid-column: span 1;">
                 <label for="cost_center_id">Centro de costos</label>
@@ -40,6 +53,14 @@
                 @if($costCenters->isEmpty())
                     <small style="color:#b45309;">No hay centros de costos activos. Pide a administración que registre uno.</small>
                 @endif
+            </div>
+            <div style="grid-column: 1 / -1;">
+                <label for="justification">Justificación técnica</label>
+                <textarea id="justification" name="justification" maxlength="1000" required placeholder="Para qué se necesita el material">{{ old('justification') }}</textarea>
+            </div>
+            <div style="grid-column: 1 / -1;">
+                <label for="observations">Observaciones (opcional)</label>
+                <textarea id="observations" name="observations" maxlength="1000">{{ old('observations') }}</textarea>
             </div>
         </div>
     </div>
@@ -70,6 +91,14 @@
                         <div>
                             <label>Cantidad</label>
                             <input type="number" step="0.01" min="0.01" name="items[{{ $index }}][quantity]" value="{{ $item['quantity'] ?? 1 }}" required>
+                        </div>
+                        <div>
+                            <label>Unidad</label>
+                            <input name="items[{{ $index }}][unit]" value="{{ $item['unit'] ?? 'PZA' }}" maxlength="20" required>
+                        </div>
+                        <div>
+                            <label>Aplicación</label>
+                            <input name="items[{{ $index }}][application]" value="{{ $item['application'] ?? '' }}" maxlength="150" placeholder="Dónde o en qué se usará">
                         </div>
                         <div>
                             <label>Equipo destino</label>
@@ -122,6 +151,14 @@
                         <input type="number" step="0.01" min="0.01" name="items[__INDEX__][quantity]" value="1" required>
                     </div>
                     <div>
+                        <label>Unidad</label>
+                        <input name="items[__INDEX__][unit]" value="PZA" maxlength="20" required>
+                    </div>
+                    <div>
+                        <label>Aplicación</label>
+                        <input name="items[__INDEX__][application]" value="" maxlength="150" placeholder="Dónde o en qué se usará">
+                    </div>
+                    <div>
                         <label>Equipo destino</label>
                         <select name="items[__INDEX__][equipment_vehicle_id]">
                             <option value="">Sin equipo especifico</option>
@@ -148,7 +185,7 @@
 
     <div class="card actions-stick">
         <div class="row" style="justify-content: space-between; align-items:center;">
-            <small style="color:#4b5563;">La solicitud se guardara como pendiente para revision del area de compras.</small>
+            <small style="color:#4b5563;">{{ $needsAuthorization ? 'Quedará por autorizar.' : 'Se enviará a Compras.' }}</small>
             <button type="submit" class="btn btn-primary" {{ $costCenters->isEmpty() ? 'disabled' : '' }}>Guardar solicitud</button>
         </div>
     </div>

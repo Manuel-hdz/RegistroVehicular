@@ -14,8 +14,24 @@ class RequisitionFeatureTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_user_can_submit_requisition_with_items(): void
+    public function test_guest_is_sent_to_login_from_requisition_form(): void
     {
+        $this->get(route('requisitions.create'))->assertRedirect(route('login'));
+        $this->post(route('requisitions.store'), [])->assertRedirect(route('login'));
+        $this->assertSame(0, Requisition::count());
+    }
+
+    public function test_logged_user_can_submit_requisition_with_items(): void
+    {
+        $user = User::create([
+            'name' => 'Luis Herrera',
+            'username' => 'luis-aux',
+            'password' => 'secret',
+            'role' => 'user',
+            'department' => 'mantenimiento',
+            'active' => true,
+        ]);
+
         $costCenter = CostCenter::create([
             'code' => 'CC-01',
             'name' => 'Mantenimiento planta',
@@ -28,9 +44,11 @@ class RequisitionFeatureTest extends TestCase
             'active' => true,
         ]);
 
-        $response = $this->post(route('requisitions.store'), [
+        $response = $this->actingAs($user)->post(route('requisitions.store'), [
             'requester_name' => 'Luis Herrera',
             'cost_center_id' => $costCenter->id,
+            'priority' => 'urgente',
+            'justification' => 'Mantenimiento preventivo de la unidad 100.',
             'items' => [
                 [
                     'material_name' => 'Balatas delanteras',
@@ -49,11 +67,14 @@ class RequisitionFeatureTest extends TestCase
 
         $requisition = Requisition::with('items')->firstOrFail();
 
-        $response->assertRedirect(route('requisitions.create'));
+        $response->assertRedirect(route('requisitions.index'));
         $this->assertSame('Luis Herrera', $requisition->requester_name);
         $this->assertSame($costCenter->id, $requisition->cost_center_id);
         $this->assertNull($requisition->vehicle_id);
-        $this->assertSame('pending', $requisition->status);
+        $this->assertSame(Requisition::STATUS_AWAITING_AUTHORIZATION, $requisition->status);
+        $this->assertSame('mantenimiento', $requisition->department);
+        $this->assertSame($user->id, $requisition->requested_by_user_id);
+        $this->assertMatchesRegularExpression('/^MAC-\d{4}-0001$/', $requisition->folio);
         $this->assertCount(2, $requisition->items);
         $this->assertSame('Balatas delanteras', $requisition->items[0]->material_name);
     }
@@ -144,12 +165,12 @@ class RequisitionFeatureTest extends TestCase
         ]);
 
         $response = $this->actingAs($admin)->patch(route('requisitions.status', $requisition), [
-            'status' => 'approved',
+            'status' => Requisition::STATUS_REVIEWING,
             'status_context' => 'pending',
         ]);
 
         $response->assertRedirect(route('requisitions.pending', ['status' => 'pending']));
-        $this->assertSame('approved', $requisition->fresh()->status);
+        $this->assertSame(Requisition::STATUS_REVIEWING, $requisition->fresh()->status);
     }
 
     public function test_admin_can_update_material_check_flags(): void
@@ -225,7 +246,7 @@ class RequisitionFeatureTest extends TestCase
         ]);
 
         $response = $this->actingAs($admin)->patch(route('requisitions.status', $requisition), [
-            'status' => Requisition::STATUS_APPROVED,
+            'status' => Requisition::STATUS_IN_PROCESS,
             'status_context' => 'delivered',
         ]);
 

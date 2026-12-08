@@ -6,7 +6,9 @@ use App\Models\CostCenter;
 use App\Models\Part;
 use App\Models\Requisition;
 use App\Models\RequisitionItem;
+use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\SystemAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,41 +17,79 @@ use Illuminate\View\View;
 
 class RequisitionController extends Controller
 {
-    public function create(): View
+    /** Estado de requisición => estado que reciben sus partidas abiertas. */
+    private const ITEM_STATUS_FOR = [
+        Requisition::STATUS_PENDING => 'pending',
+        Requisition::STATUS_REVIEWING => 'quoting',
+        Requisition::STATUS_IN_PROCESS => 'in_process',
+        Requisition::STATUS_IN_TRANSIT => 'in_transit',
+        Requisition::STATUS_PURCHASED => 'ordered',
+        Requisition::STATUS_DELIVERED => 'delivered',
+        Requisition::STATUS_CANCELLED => 'cancelled',
+    ];
+
+    public function create(Request $request): View
     {
+        $user = $request->user();
+
         return view('requisitions.create', [
             'costCenters' => CostCenter::where('active', true)->orderBy('code')->get(),
             'vehicles' => Vehicle::where('active', true)->orderBy('identifier')->orderBy('plate')->get(),
             'partSuggestions' => Part::where('active', true)->orderBy('name')->pluck('name'),
+            'departmentLabel' => $user->department ? ucwords($user->department) : 'Sin departamento',
+            'needsAuthorization' => $this->needsAuthorization($user),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $user = $request->user();
         $data = $request->validate([
             'cost_center_id' => ['required', 'exists:cost_centers,id'],
             'requester_name' => ['required', 'string', 'max:150'],
+            'priority' => ['required', Rule::in(array_keys(Requisition::PRIORITIES))],
+            'justification' => ['required', 'string', 'max:1000'],
+            'observations' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.material_name' => ['required', 'string', 'max:180'],
             'items.*.quantity' => ['required', 'numeric', 'min:0.01'],
+            'items.*.unit' => ['nullable', 'string', 'max:20'],
+            'items.*.application' => ['nullable', 'string', 'max:150'],
             'items.*.equipment_vehicle_id' => ['nullable', 'exists:vehicles,id'],
             'items.*.justification' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $requisition = DB::transaction(function () use ($data) {
+        $needsAuthorization = $this->needsAuthorization($user);
+
+        $requisition = DB::transaction(function () use ($data, $user, $needsAuthorization) {
             $requisition = Requisition::create([
+                'folio' => Requisition::nextFolio($user->department),
+                'department' => $user->department,
                 'cost_center_id' => $data['cost_center_id'],
                 'requester_name' => $data['requester_name'],
+                'requested_by_user_id' => $user->id,
+                'prepared_by_name' => $user->name,
+                'requested_on' => now()->toDateString(),
+                'priority' => $data['priority'],
+                'justification' => $data['justification'],
+                'observations' => $data['observations'] ?? null,
                 'vehicle_id' => null,
-                'status' => Requisition::STATUS_PENDING,
+                'status' => $needsAuthorization ? Requisition::STATUS_AWAITING_AUTHORIZATION : Requisition::STATUS_PENDING,
+                // Lo que captura un administrador (o Sistemas) queda autorizado por él mismo.
+                'authorized_by_user_id' => $needsAuthorization ? null : $user->id,
+                'authorized_at' => $needsAuthorization ? null : now(),
             ]);
 
-            foreach ($data['items'] as $item) {
+            foreach (array_values($data['items']) as $index => $item) {
                 $requisition->items()->create([
+                    'line_number' => $index + 1,
                     'material_name' => $item['material_name'],
                     'quantity' => $item['quantity'],
+                    'unit' => $item['unit'] ?? null,
+                    'application' => $item['application'] ?? null,
                     'equipment_vehicle_id' => $item['equipment_vehicle_id'] ?? null,
                     'justification' => $item['justification'] ?? null,
+                    'status' => 'pending',
                 ]);
             }
 
@@ -57,16 +97,93 @@ class RequisitionController extends Controller
         });
 
         return redirect()
-            ->route('requisitions.create')
-            ->with('status', 'Solicitud enviada correctamente. Folio: ' . $requisition->folio);
+            ->route('requisitions.index')
+            ->with('status', 'Requisición '.$requisition->folio.($needsAuthorization
+                ? ' guardada. Queda por autorizar por el administrador de tu departamento.'
+                : ' enviada a Compras.'));
     }
 
+    /** Requisiciones del departamento del usuario (Sistemas ve todas). */
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+        $selectedStatus = $request->string('status')->toString();
+        $statuses = Requisition::allStatuses();
+        $search = trim($request->string('search')->toString());
+
+        $requisitions = Requisition::with(['costCenter', 'items.equipmentVehicle', 'authorizedBy'])
+            ->when(! $user->isSystemsUser(), function ($query) use ($user) {
+                $query->where(function ($query) use ($user) {
+                    $query->where('requested_by_user_id', $user->id);
+                    if ($user->normalizedDepartment() !== '') {
+                        $query->orWhereRaw('LOWER(department) = ?', [$user->normalizedDepartment()]);
+                    }
+                });
+            })
+            ->when($selectedStatus !== '' && array_key_exists($selectedStatus, $statuses), fn ($query) => $query->where('status', $selectedStatus))
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->where('folio', 'like', '%'.$search.'%')
+                ->orWhere('requester_name', 'like', '%'.$search.'%')
+                ->orWhereHas('items', fn ($items) => $items->where('material_name', 'like', '%'.$search.'%'))))
+            ->orderByDesc('requested_on')
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->appends($request->query());
+
+        return view('requisitions.index', [
+            'requisitions' => $requisitions,
+            'statuses' => $statuses,
+            'selectedStatus' => $selectedStatus,
+            'search' => $search,
+            'awaitingCount' => $this->awaitingFor($user)->count(),
+        ]);
+    }
+
+    public function authorizeRequisition(Request $request, Requisition $requisition): RedirectResponse
+    {
+        abort_unless($requisition->canBeAuthorizedBy($request->user()), 403);
+        $data = $request->validate(['authorization_comment' => ['nullable', 'string', 'max:255']]);
+
+        $requisition->update([
+            'status' => Requisition::STATUS_PENDING,
+            'authorized_by_user_id' => $request->user()->id,
+            'authorized_at' => now(),
+            'authorization_comment' => $data['authorization_comment'] ?? null,
+        ]);
+        $this->audit('updated', 'Requisición '.$requisition->folio.' autorizada.', $requisition);
+
+        return back()->with('status', 'Requisición '.$requisition->folio.' autorizada y enviada a Compras.');
+    }
+
+    public function reject(Request $request, Requisition $requisition): RedirectResponse
+    {
+        abort_unless($requisition->canBeAuthorizedBy($request->user()), 403);
+        $data = $request->validate(['authorization_comment' => ['required', 'string', 'max:255']], [
+            'authorization_comment.required' => 'Indica el motivo para no autorizar.',
+        ]);
+
+        DB::transaction(function () use ($requisition, $request, $data) {
+            $requisition->update([
+                'status' => Requisition::STATUS_REJECTED,
+                'authorized_by_user_id' => $request->user()->id,
+                'authorized_at' => now(),
+                'authorization_comment' => $data['authorization_comment'],
+            ]);
+            $requisition->items()->update(['status' => 'cancelled', 'status_changed_on' => now()->toDateString()]);
+        });
+        $this->audit('updated', 'Requisición '.$requisition->folio.' no autorizada.', $requisition);
+
+        return back()->with('status', 'Requisición '.$requisition->folio.' no autorizada.');
+    }
+
+    /** Vista de Compras: solo requisiciones autorizadas. */
     public function pending(): View
     {
         $selectedStatus = request()->string('status')->toString();
         $statuses = Requisition::statuses();
 
-        $requisitions = Requisition::with(['costCenter', 'vehicle', 'items.equipmentVehicle'])
+        $requisitions = Requisition::with(['costCenter', 'vehicle', 'items.equipmentVehicle', 'authorizedBy'])
+            ->whereNotIn('status', [Requisition::STATUS_AWAITING_AUTHORIZATION, Requisition::STATUS_REJECTED])
             ->when(
                 $selectedStatus !== '' && array_key_exists($selectedStatus, $statuses),
                 fn ($query) => $query->where('status', $selectedStatus)
@@ -90,17 +207,32 @@ class RequisitionController extends Controller
             'status' => ['required', Rule::in(array_keys(Requisition::statuses()))],
         ]);
 
-        if ($requisition->isFinalStatus()) {
+        if ($requisition->isFinalStatus() || $requisition->isAwaitingAuthorization()) {
             return redirect()
                 ->route('requisitions.pending', array_filter([
                     'status' => $request->input('status_context'),
                 ]))
-                ->with('status', 'Esta requisicion ya esta cerrada y no permite mas cambios de estatus.');
+                ->with('status', $requisition->isAwaitingAuthorization()
+                    ? 'Esta requisicion aun no esta autorizada.'
+                    : 'Esta requisicion ya esta cerrada y no permite mas cambios de estatus.');
         }
 
-        $requisition->update([
-            'status' => $data['status'],
-        ]);
+        DB::transaction(function () use ($requisition, $data) {
+            $requisition->update(['status' => $data['status']]);
+
+            // Como en SISAD: las partidas abiertas toman el estado de la requisición.
+            $itemStatus = self::ITEM_STATUS_FOR[$data['status']] ?? null;
+            if ($itemStatus) {
+                $requisition->items()
+                    ->whereNotIn('status', ['cancelled', 'delivered'])
+                    ->update([
+                        'status' => $itemStatus,
+                        'status_changed_on' => now()->toDateString(),
+                        'is_ordered' => in_array($itemStatus, ['ordered', 'in_transit', 'delivered'], true),
+                        'is_in_storage' => $itemStatus === 'delivered',
+                    ]);
+            }
+        });
 
         return redirect()
             ->route('requisitions.pending', array_filter([
@@ -116,14 +248,42 @@ class RequisitionController extends Controller
             'value' => ['required', 'boolean'],
         ]);
 
-        $requisitionItem->update([
-            $data['field'] => (bool) $data['value'],
-        ]);
+        $changes = [$data['field'] => (bool) $data['value']];
+        $isOrdered = $data['field'] === 'is_ordered' ? (bool) $data['value'] : $requisitionItem->is_ordered;
+        $isInStorage = $data['field'] === 'is_in_storage' ? (bool) $data['value'] : $requisitionItem->is_in_storage;
+        if ($requisitionItem->status !== 'cancelled') {
+            $changes['status'] = $isInStorage ? 'delivered' : ($isOrdered ? 'ordered' : 'pending');
+            $changes['status_changed_on'] = now()->toDateString();
+        }
+
+        $requisitionItem->update($changes);
 
         return redirect()
             ->route('requisitions.pending', array_filter([
                 'status' => $request->input('status_context'),
             ]))
             ->with('status', 'Verificacion del material actualizada correctamente.');
+    }
+
+    private function needsAuthorization(User $user): bool
+    {
+        return ! ($user->isSystemsUser() || $user->role === 'admin');
+    }
+
+    private function awaitingFor(User $user)
+    {
+        return Requisition::query()
+            ->where('status', Requisition::STATUS_AWAITING_AUTHORIZATION)
+            ->when(! $user->isSystemsUser(), fn ($query) => $user->role === 'admin' && $user->normalizedDepartment() !== ''
+                ? $query->whereRaw('LOWER(department) = ?', [$user->normalizedDepartment()])
+                : $query->whereRaw('1 = 0'));
+    }
+
+    private function audit(string $action, string $description, Requisition $requisition): void
+    {
+        app(SystemAudit::class)->record($action, $description, [
+            'subject_type' => 'requisitions',
+            'subject_id' => $requisition->id,
+        ]);
     }
 }

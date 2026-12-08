@@ -144,7 +144,7 @@ class ModulePermissionFeatureTest extends TestCase
 
     public function test_migration_keeps_what_existing_users_could_do_before(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 2])->assertSuccessful();
 
         $insert = fn (string $username, string $role, string $department, array $permissions = []) => DB::table('users')->insertGetId([
             'name' => $username, 'username' => $username, 'password' => bcrypt('secret'),
