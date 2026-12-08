@@ -13,12 +13,14 @@ class WarehouseEntry extends Model
 
     protected $fillable = [
         'cost_center_id',
+        'purchase_order_id',
         'registered_by_user_id',
         'registered_by_username',
         'entry_key',
         'entry_type',
         'entry_date',
         'invoice_path',
+        'invoice_number',
     ];
 
     protected $casts = [
@@ -28,6 +30,11 @@ class WarehouseEntry extends Model
     public function materials(): HasMany
     {
         return $this->hasMany(WarehouseEntryMaterial::class);
+    }
+
+    public function purchaseOrder(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrder::class);
     }
 
     public function costCenter(): BelongsTo

@@ -10,7 +10,7 @@ class WarehouseEntryMaterial extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['warehouse_entry_id', 'part_id', 'warehouse_location_id', 'quantity', 'duplicate_authorized_by'];
+    protected $fillable = ['warehouse_entry_id', 'part_id', 'purchase_order_item_id', 'warehouse_location_id', 'quantity', 'duplicate_authorized_by'];
 
     protected $casts = [
         'quantity' => 'decimal:2',
@@ -19,6 +19,11 @@ class WarehouseEntryMaterial extends Model
     public function entry(): BelongsTo
     {
         return $this->belongsTo(WarehouseEntry::class, 'warehouse_entry_id');
+    }
+
+    public function purchaseOrderItem(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrderItem::class);
     }
 
     public function part(): BelongsTo

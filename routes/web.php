@@ -223,6 +223,12 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         });
 
         Route::middleware('section:almacen')->group(function () {
+            Route::get('/recepciones', [\App\Http\Controllers\PurchaseOrderReceiptController::class, 'index'])->name('warehouse.receipts.index');
+            Route::get('/recepciones/{purchaseOrder}', [\App\Http\Controllers\PurchaseOrderReceiptController::class, 'create'])->middleware('module:almacen,entradas')->name('warehouse.receipts.create');
+            Route::post('/recepciones/{purchaseOrder}', [\App\Http\Controllers\PurchaseOrderReceiptController::class, 'store'])->middleware('module:almacen,entradas')->name('warehouse.receipts.store');
+        });
+
+        Route::middleware('section:almacen')->group(function () {
             Route::post('/entradas-salidas/materiales', [WarehouseMovementController::class, 'storeMaterial'])->middleware('module:almacen,entradas')->name('warehouse.materials.store');
             Route::post('/entradas-salidas/salidas', [WarehouseMovementController::class, 'storeMaterialExit'])->middleware('module:almacen,salidas')->name('warehouse.material-exits.store');
             Route::patch('/entradas-salidas/salidas/{warehouseMaterialExit}/recibido', [WarehouseMovementController::class, 'markExitDelivered'])->middleware('module:almacen,salidas')->name('warehouse.material-exits.delivered');
