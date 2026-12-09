@@ -119,6 +119,18 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             ->names('mechanics')
             ->only(['create', 'store', 'edit', 'update'])
             ->middleware('module:mantenimiento,mecanicos');
+        Route::middleware('module:mantenimiento,servicios')->group(function () {
+            Route::get('/servicios-externos/nueva', [\App\Http\Controllers\ServiceOrderController::class, 'create'])->name('service-orders.create');
+            Route::post('/servicios-externos', [\App\Http\Controllers\ServiceOrderController::class, 'store'])->name('service-orders.store');
+            Route::get('/servicios-externos/{serviceOrder}/editar', [\App\Http\Controllers\ServiceOrderController::class, 'edit'])->name('service-orders.edit');
+            Route::put('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'update'])->name('service-orders.update');
+            Route::patch('/servicios-externos/{serviceOrder}/complementar', [\App\Http\Controllers\ServiceOrderController::class, 'complete'])->name('service-orders.complete');
+            Route::delete('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'destroy'])->name('service-orders.destroy');
+        });
+        Route::get('/servicios-externos', [\App\Http\Controllers\ServiceOrderController::class, 'index'])->name('service-orders.index');
+        Route::get('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'show'])->name('service-orders.show');
+        Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
+        Route::get('/equipos/{vehicle}/historial', [\App\Http\Controllers\ServiceOrderController::class, 'equipment'])->name('service-orders.equipment');
         Route::get('/reparaciones', [\App\Http\Controllers\RepairController::class, 'index'])->name('repairs.index');
         Route::resource('reparaciones', \App\Http\Controllers\RepairController::class)
             ->parameters(['reparaciones' => 'repair'])

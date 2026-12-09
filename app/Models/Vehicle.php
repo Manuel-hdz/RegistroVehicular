@@ -53,6 +53,11 @@ class Vehicle extends Model
         return $this->belongsTo(CostCenter::class);
     }
 
+    public function serviceActivities(): HasMany
+    {
+        return $this->hasMany(ServiceOrderActivity::class);
+    }
+
     public function movements(): HasMany
     {
         return $this->hasMany(Movement::class);
