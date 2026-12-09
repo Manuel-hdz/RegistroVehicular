@@ -26,10 +26,10 @@ class SisadPersonnelImportFeatureTest extends TestCase
         ], $overrides);
     }
 
-    private function file(array $employees, array $beneficiaries = [], array $movements = []): string
+    private function file(array $employees, array $beneficiaries = [], array $movements = [], array $extra = []): string
     {
         $path = tempnam(sys_get_temp_dir(), 'personal').'.json';
-        file_put_contents($path, json_encode(['type' => 'personal', 'employees' => $employees, 'beneficiaries' => $beneficiaries, 'movements' => $movements]));
+        file_put_contents($path, json_encode(['type' => 'personal', 'employees' => $employees, 'beneficiaries' => $beneficiaries, 'movements' => $movements] + $extra));
 
         return $path;
     }
@@ -94,6 +94,29 @@ class SisadPersonnelImportFeatureTest extends TestCase
         $this->assertSame(2, Personnel::count());
         $this->assertSame(1, $existing->beneficiaries()->count());
         $this->assertSame(5, \App\Models\PersonnelMovement::count());
+    }
+
+    public function test_import_brings_trainings_and_appointments(): void
+    {
+        $course = ['clave' => 'CAP1212038', 'nombre' => 'LA ELECTRICIDAD ES PARA LOS ESPECIALISTAS', 'norma' => 'NOM-029-STPS-2011', 'tema' => null,
+            'descripcion' => null, 'horas' => 1.0, 'modalidad' => 1, 'objetivo' => 4, 'inicio' => '2012-11-15', 'fin' => '2012-11-15',
+            'tipo_instructor' => 'INTERNO', 'instructor' => 'ALEJANDRO PACHECO', 'registro_stps' => null];
+        $file = $this->file([$this->employee()], [], [], [
+            'trainings' => [$course, array_merge($course, ['clave' => 'CAP0', 'nombre' => 'SIN ASISTENTES', 'modalidad' => 0, 'objetivo' => 0])],
+            'training_attendees' => [['rfc' => 'PEJU800101AB1', 'clave' => 'CAP1212038'], ['rfc' => 'OTRO000000XX0', 'clave' => 'CAP1212038'], ['rfc' => 'PEJU800101AB1', 'clave' => 'NOEXISTE']],
+            'appointments' => [['id' => 60, 'rfc' => 'PEJU800101AB1', 'fecha' => '2015-09-21', 'area' => 'SAN ALBERTO', 'puesto' => 'SUPERVISOR', 'objetivo' => 'REVISAR OBRA']],
+        ]);
+
+        $this->artisan('sisad:importar-personal', ['archivo' => $file, '--aplicar' => true])->assertSuccessful();
+        $this->artisan('sisad:importar-personal', ['archivo' => $file, '--aplicar' => true])->assertSuccessful();
+
+        $person = Personnel::where('employee_number', '1500')->firstOrFail();
+        $this->assertSame(2, \App\Models\Training::count());
+        $this->assertSame(['CAP1212038'], $person->trainings()->pluck('legacy_code')->all());
+        $this->assertSame('interno', $person->trainings()->first()->instructor_type);
+        $this->assertNull(\App\Models\Training::where('legacy_code', 'CAP0')->value('modality'));
+        $this->assertSame(1, $person->appointments()->count());
+        $this->assertSame('SUPERVISOR', $person->appointments()->first()->position);
     }
 
     public function test_salary_permission_beneficiaries_and_history(): void

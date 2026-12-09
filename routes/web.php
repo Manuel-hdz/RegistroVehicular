@@ -194,8 +194,23 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
                 Route::patch('/personal/{personnel}/reactivate', [PersonnelController::class, 'reactivate'])->name('personnel.reactivate');
                 Route::post('/personal/{personnel}/beneficiarios', [PersonnelController::class, 'storeBeneficiary'])->name('personnel.beneficiaries.store');
                 Route::delete('/personal/{personnel}/beneficiarios/{beneficiary}', [PersonnelController::class, 'destroyBeneficiary'])->name('personnel.beneficiaries.destroy');
+                Route::post('/personal/{personnel}/nombramientos', [PersonnelController::class, 'storeAppointment'])->name('personnel.appointments.store');
+                Route::delete('/personal/{personnel}/nombramientos/{appointment}', [PersonnelController::class, 'destroyAppointment'])->name('personnel.appointments.destroy');
             });
             Route::get('/personal/{personnel}/foto', [PersonnelController::class, 'photo'])->name('personnel.photo');
+            Route::get('/personal/{personnel}/nombramientos/{appointment}/carta', [PersonnelController::class, 'appointmentLetter'])->name('personnel.appointments.letter');
+            Route::middleware('module:rrhh,personal')->group(function () {
+                Route::get('/capacitaciones/nueva', [\App\Http\Controllers\TrainingController::class, 'create'])->name('trainings.create');
+                Route::post('/capacitaciones', [\App\Http\Controllers\TrainingController::class, 'store'])->name('trainings.store');
+                Route::get('/capacitaciones/{training}/editar', [\App\Http\Controllers\TrainingController::class, 'edit'])->name('trainings.edit');
+                Route::put('/capacitaciones/{training}', [\App\Http\Controllers\TrainingController::class, 'update'])->name('trainings.update');
+                Route::delete('/capacitaciones/{training}', [\App\Http\Controllers\TrainingController::class, 'destroy'])->name('trainings.destroy');
+                Route::post('/capacitaciones/{training}/asistentes', [\App\Http\Controllers\TrainingController::class, 'addAttendees'])->name('trainings.attendees.store');
+                Route::delete('/capacitaciones/{training}/asistentes/{personnel}', [\App\Http\Controllers\TrainingController::class, 'removeAttendee'])->name('trainings.attendees.destroy');
+            });
+            Route::get('/capacitaciones', [\App\Http\Controllers\TrainingController::class, 'index'])->name('trainings.index');
+            Route::get('/capacitaciones/{training}', [\App\Http\Controllers\TrainingController::class, 'show'])->name('trainings.show');
+            Route::get('/capacitaciones/{training}/dc3', [\App\Http\Controllers\TrainingController::class, 'dc3'])->name('trainings.dc3');
             Route::get('/cardex', [CardexController::class, 'index'])->name('cardex.index');
             Route::middleware('module:rrhh,cardex')->group(function () {
                 Route::post('/cardex', [CardexController::class, 'store'])->name('cardex.store');

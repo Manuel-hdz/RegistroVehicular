@@ -64,7 +64,7 @@ class PersonnelController extends Controller
             }
         }
 
-        $selectedPersonnel?->load(['beneficiaries', 'movements.user']);
+        $selectedPersonnel?->load(['beneficiaries', 'movements.user', 'trainings', 'appointments']);
         $canSeeSalary = (bool) $request->user()?->canPerform('rrhh', 'sueldos');
         $canEditPersonnel = (bool) $request->user()?->canPerform('rrhh', 'personal');
 
@@ -102,6 +102,34 @@ class PersonnelController extends Controller
         $beneficiary->delete();
 
         return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Beneficiario eliminado.');
+    }
+
+    public function storeAppointment(Request $request, Personnel $personnel): RedirectResponse
+    {
+        $data = $request->validate([
+            'appointed_on' => ['required', 'date'],
+            'area' => ['nullable', 'string', 'max:120'],
+            'position' => ['required', 'string', 'max:120'],
+            'objective' => ['nullable', 'string', 'max:2000'],
+        ]);
+        $personnel->appointments()->create($data + ['user_id' => $request->user()->id]);
+
+        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Nombramiento registrado. Ya puedes imprimir la carta.');
+    }
+
+    public function destroyAppointment(Personnel $personnel, \App\Models\PersonnelAppointment $appointment): RedirectResponse
+    {
+        abort_unless($appointment->personnel_id === $personnel->id, 404);
+        $appointment->delete();
+
+        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Nombramiento eliminado.');
+    }
+
+    public function appointmentLetter(Personnel $personnel, \App\Models\PersonnelAppointment $appointment): View
+    {
+        abort_unless($appointment->personnel_id === $personnel->id, 404);
+
+        return view('personnel.appointment-letter', ['personnel' => $personnel, 'appointment' => $appointment, 'company' => config('compras.company')]);
     }
 
     public function create(): View

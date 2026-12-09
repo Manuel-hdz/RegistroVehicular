@@ -157,4 +157,14 @@ class Personnel extends Model
     {
         return $this->hasMany(AttendancePunch::class);
     }
+
+    public function trainings(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Training::class)->withTimestamps()->orderByDesc('starts_on');
+    }
+
+    public function appointments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(PersonnelAppointment::class)->orderByDesc('appointed_on')->orderByDesc('id');
+    }
 }

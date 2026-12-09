@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Corre en una PC de la red interna. Solo lee bd_recursos de SISAD: empleados con sus datos, fotos reducidas,
- * beneficiarios e historial de bajas y cambios de puesto. Deja un JSON para sisad:importar-personal.
+ * beneficiarios, historial de bajas y cambios de puesto, capacitaciones y nombramientos. Deja un JSON para sisad:importar-personal.
  * El archivo trae datos personales y sueldos: hay que borrarlo del servidor al terminar la importación.
  */
 class SisadExportPersonnel extends Command
@@ -108,6 +108,24 @@ class SisadExportPersonnel extends Command
                 'observaciones' => self::text($row->observaciones),
             ])->filter(fn ($row) => $row['rfc'] && $row['fecha'])->values()->all();
 
+        $trainings = collect($db->select('SELECT * FROM bd_recursos.capacitaciones'))
+            ->map(fn ($row) => [
+                'clave' => self::text($row->id_capacitacion), 'nombre' => self::text($row->nom_capacitacion), 'norma' => self::text($row->norma),
+                'tema' => self::text($row->tema), 'descripcion' => self::text($row->descripcion),
+                'horas' => is_numeric($row->hrs_capacitacion) ? (float) $row->hrs_capacitacion : null,
+                'modalidad' => (int) $row->modalidad ?: null, 'objetivo' => (int) $row->objetivo ?: null,
+                'inicio' => self::date($row->fecha_inicio), 'fin' => self::date($row->fecha_fin),
+                'tipo_instructor' => self::text($row->tipo_instructor), 'instructor' => self::text($row->instructor),
+                'registro_stps' => self::text($row->reg_instructor_stps),
+            ])->filter(fn ($row) => $row['clave'] && $row['nombre'])->values()->all();
+        $trainingAttendees = collect($db->select('SELECT empleados_rfc_empleado AS rfc, capacitaciones_id_capacitacion AS clave FROM bd_recursos.empleados_reciben_capacitaciones'))
+            ->map(fn ($row) => ['rfc' => self::text($row->rfc), 'clave' => self::text($row->clave)])
+            ->filter(fn ($row) => $row['rfc'] && $row['clave'])->values()->all();
+        $appointments = collect($db->select('SELECT * FROM bd_recursos.nombramientos'))
+            ->map(fn ($row) => ['id' => (int) $row->id, 'rfc' => self::text($row->empleados_rfc_empleado), 'fecha' => self::date($row->fecha),
+                'area' => self::text($row->area), 'puesto' => self::text($row->puesto), 'objetivo' => self::text($row->objetivo)])
+            ->filter(fn ($row) => $row['rfc'] && $row['fecha'] && $row['puesto'])->values()->all();
+
         $path = $this->option('output') ?: config('sisad.export_path').DIRECTORY_SEPARATOR.'personal-'.now()->format('Ymd-His').'.json';
         if (! is_dir(dirname($path))) {
             mkdir(dirname($path), 0775, true);
@@ -120,10 +138,14 @@ class SisadExportPersonnel extends Command
             'employees' => $employees,
             'beneficiaries' => $beneficiaries,
             'movements' => $movements,
+            'trainings' => $trainings,
+            'training_attendees' => $trainingAttendees,
+            'appointments' => $appointments,
         ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR));
 
         $this->info(count($employees).' empleados ('.$withPhoto.' con foto), '.count($beneficiaries).' beneficiarios y '
-            .count($movements).' movimientos exportados a: '.$path);
+            .count($movements).' movimientos, '.count($trainings).' capacitaciones ('.count($trainingAttendees).' asistencias) y '
+            .count($appointments).' nombramientos exportados a: '.$path);
         $this->warn('El archivo trae datos personales y sueldos: bórralo del servidor al terminar la importación.');
 
         return self::SUCCESS;
