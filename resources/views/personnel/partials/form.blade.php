@@ -69,6 +69,15 @@
         <div><label>Departamento</label><input name="department" value="{{ $value('department') }}" maxlength="120"></div>
         <div><label>Centro de costos</label><input name="cost_control_name" value="{{ $value('cost_control_name') }}" maxlength="120"></div>
         <div><label>Fecha de ingreso</label><input type="date" name="hire_date" value="{{ $dateValue('hire_date') }}"></div>
+        <div>
+            <label>Turno (checador)</label>
+            <select name="work_shift_id">
+                <option value="">Sin turno</option>
+                @foreach(\App\Models\WorkShift::where('active', true)->orWhere('id', $value('work_shift_id'))->orderBy('start_time')->get() as $shiftOption)
+                    <option value="{{ $shiftOption->id }}" @selected((string) $value('work_shift_id') === (string) $shiftOption->id)>{{ $shiftOption->name }} ({{ $shiftOption->schedule_label }})</option>
+                @endforeach
+            </select>
+        </div>
         <div><label>Jornada (horas)</label><input type="number" name="workday_hours" min="1" max="24" value="{{ $value('workday_hours') }}"></div>
         @if(auth()->user()?->canPerform('rrhh', 'sueldos'))
             <div><label>Sueldo diario</label><input type="number" name="daily_salary" min="0" step="0.01" value="{{ $value('daily_salary') }}"></div>

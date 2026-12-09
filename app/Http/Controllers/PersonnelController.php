@@ -272,6 +272,7 @@ class PersonnelController extends Controller
             'blood_type' => ['nullable', 'string', 'max:5'],
             'daily_salary' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'workday_hours' => ['nullable', 'integer', 'min:1', 'max:24'],
+            'work_shift_id' => ['nullable', 'exists:work_shifts,id'],
             'cost_control_name' => ['nullable', 'string', 'max:120'],
             'education_level' => ['nullable', 'string', 'max:30'],
             'career' => ['nullable', 'string', 'max:120'],

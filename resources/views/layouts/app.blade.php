@@ -762,7 +762,7 @@
 
                         @if($canAccessHumanResources)
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle {{ request()->routeIs('hr.*') || request()->routeIs('personnel.*') || request()->routeIs('cardex.*') || request()->routeIs('drivers.*') || request()->routeIs('comedor.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                <a class="nav-link dropdown-toggle {{ request()->routeIs('hr.*') || request()->routeIs('personnel.*') || request()->routeIs('cardex.*') || request()->routeIs('drivers.*') || request()->routeIs('comedor.*') || request()->routeIs('attendance.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                                     <i class="bi bi-people"></i><span>Recursos Humanos</span>
                                 </a>
                                 <ul class="dropdown-menu">
@@ -774,6 +774,16 @@
                                     <li>
                                         <a class="dropdown-item {{ request()->routeIs('cardex.index') ? 'active' : '' }}" href="{{ route('cardex.index') }}">
                                             <i class="bi bi-calendar3-week"></i><span>Kardex</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('attendance.daily') || request()->routeIs('attendance.period') ? 'active' : '' }}" href="{{ route('attendance.daily') }}">
+                                            <i class="bi bi-fingerprint"></i><span>Asistencia</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('attendance.shifts') ? 'active' : '' }}" href="{{ route('attendance.shifts') }}">
+                                            <i class="bi bi-clock"></i><span>Turnos</span>
                                         </a>
                                     </li>
                                     <li>
