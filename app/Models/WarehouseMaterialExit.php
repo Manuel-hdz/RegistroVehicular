@@ -34,6 +34,7 @@ class WarehouseMaterialExit extends Model
         'equipment',
         'notes',
         'warehouse_transfer_id',
+        'inventory_count_id',
     ];
 
     protected static function booted(): void

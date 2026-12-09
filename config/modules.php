@@ -25,6 +25,7 @@ return [
                 'materiales' => 'Editar materiales y refacciones',
                 'ubicaciones' => 'Cambiar ubicaciones de materiales',
                 'requisiciones' => 'Marcar materiales de requisiciones',
+                'inventario' => 'Inventario físico, mínimos y máximos',
             ],
         ],
         'compras' => [
