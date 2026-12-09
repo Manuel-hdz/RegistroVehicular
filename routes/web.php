@@ -127,6 +127,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::put('/backlog/{backlogItem}', [\App\Http\Controllers\MaintenanceBacklogController::class, 'update'])->middleware('module:mantenimiento,backlog')->name('maintenance.backlog.update');
         Route::put('/vehiculos/{vehicle}', [\App\Http\Controllers\MaintenanceController::class, 'update'])->middleware('module:mantenimiento,unidades')->name('maintenance.update');
         Route::get('/mecanicos', [\App\Http\Controllers\MechanicController::class, 'index'])->name('mechanics.index');
+        Route::post('/mecanicos/sincronizar', [\App\Http\Controllers\MechanicController::class, 'sync'])->middleware('module:mantenimiento,mecanicos')->name('mechanics.sync');
         Route::resource('mecanicos', \App\Http\Controllers\MechanicController::class)
             ->parameters(['mecanicos' => 'mechanic'])
             ->names('mechanics')

@@ -33,8 +33,8 @@
         <input id="mechanic_employee_display" value="{{ $mechanic && ! old('personnel_id') ? optional($mechanic->personnel)->employee_number : '' }}" readonly>
     </div>
     <div>
-        <label>Salario diario</label>
-        <input type="number" step="0.01" name="daily_salary" value="{{ old('daily_salary', $mechanic?->daily_salary ?? 0) }}" min="0" required>
+        <label>Salario diario (solo si RH no lo tiene)</label>
+        <input type="number" step="0.01" name="daily_salary" value="{{ old('daily_salary', $mechanic?->daily_salary ?: '') }}" min="0" placeholder="Se toma del expediente de RH">
     </div>
     <div>
         <label class="check-inline"><input type="checkbox" name="active" value="1" @checked($mechanic ? old('active', $mechanic->active) : true)> Activo</label>
