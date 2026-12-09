@@ -53,6 +53,7 @@ class Personnel extends Model
         'food_allowance',
         'notes',
         'sisad_synced_at',
+        'work_shift_id',
     ];
 
     protected $casts = [
@@ -145,5 +146,15 @@ class Personnel extends Model
     public function movements(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(PersonnelMovement::class)->orderByDesc('moved_on')->orderByDesc('id');
+    }
+
+    public function workShift(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(WorkShift::class);
+    }
+
+    public function punches(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(AttendancePunch::class);
     }
 }

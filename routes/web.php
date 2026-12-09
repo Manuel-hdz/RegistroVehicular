@@ -30,6 +30,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('impersonation-preview')->group(function () {
 Route::view('/', 'landing');
+// Checadas que manda la PC de la red interna (php artisan checador:enviar). Se autentica con ATTENDANCE_SYNC_TOKEN.
+Route::prefix('checador')->middleware('throttle:60,1')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->group(function () {
+    Route::get('/ultima', [\App\Http\Controllers\AttendanceSyncController::class, 'last'])->name('attendance.sync.last');
+    Route::post('/checadas', [\App\Http\Controllers\AttendanceSyncController::class, 'store'])->name('attendance.sync.store');
+});
 Route::get('/comedor', [ComedorController::class, 'index'])->name('comedor.index');
 Route::post('/comedor', [ComedorController::class, 'store'])->name('comedor.store');
 
@@ -199,6 +204,15 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
                 Route::post('/cardex/importar', [CardexImportController::class, 'store'])->name('cardex.import.store');
             });
             Route::get('/registrosComedor', [ComedorController::class, 'records'])->name('comedor.records');
+            Route::get('/asistencia', [\App\Http\Controllers\AttendanceController::class, 'daily'])->name('attendance.daily');
+            Route::get('/asistencia/periodo', [\App\Http\Controllers\AttendanceController::class, 'period'])->name('attendance.period');
+            Route::get('/asistencia/turnos', [\App\Http\Controllers\AttendanceController::class, 'shifts'])->name('attendance.shifts');
+            Route::post('/asistencia/cardex', [\App\Http\Controllers\AttendanceController::class, 'toCardex'])->middleware('module:rrhh,cardex')->name('attendance.to-cardex');
+            Route::middleware('module:rrhh,personal')->group(function () {
+                Route::post('/asistencia/turnos', [\App\Http\Controllers\AttendanceController::class, 'storeShift'])->name('attendance.shifts.store');
+                Route::put('/asistencia/turnos/{shift}', [\App\Http\Controllers\AttendanceController::class, 'updateShift'])->name('attendance.shifts.update');
+                Route::post('/asistencia/turnos/asignar', [\App\Http\Controllers\AttendanceController::class, 'assignShift'])->name('attendance.shifts.assign');
+            });
         });
 
         Route::middleware(['role:superadmin', 'section:rrhh'])->group(function () {
