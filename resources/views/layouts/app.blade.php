@@ -812,6 +812,11 @@
                                         </a>
                                     </li>
                                     <li>
+                                        <a class="dropdown-item {{ request()->routeIs('warehouse.legacy-history') ? 'active' : '' }}" href="{{ route('warehouse.legacy-history') }}">
+                                            <i class="bi bi-clock-history"></i><span>Historial de SISAD</span>
+                                        </a>
+                                    </li>
+                                    <li>
                                         <a class="dropdown-item {{ request()->routeIs('warehouse.reports.*') ? 'active' : '' }}" href="{{ route('warehouse.reports.index') }}">
                                             <i class="bi bi-clipboard-data"></i><span>Reportes</span>
                                         </a>

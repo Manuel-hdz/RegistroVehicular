@@ -21,13 +21,18 @@ class Part extends Model
         });
     }
 
-    protected $fillable = ['clave', 'name', 'characteristics', 'unit_cost', 'active', 'entry_type', 'entry_date', 'invoice_path'];
+    protected $fillable = [
+        'clave', 'name', 'characteristics', 'unit_cost', 'active', 'entry_type', 'entry_date', 'invoice_path',
+        'legacy_code', 'unit', 'category', 'line', 'min_stock', 'max_stock', 'barcode', 'currency',
+    ];
 
     protected $casts = [
         'unit_cost' => 'decimal:2',
         'active' => 'boolean',
         'entry_date' => 'datetime',
         'characteristics' => 'array',
+        'min_stock' => 'decimal:2',
+        'max_stock' => 'decimal:2',
     ];
 
     public function repairs(): BelongsToMany
