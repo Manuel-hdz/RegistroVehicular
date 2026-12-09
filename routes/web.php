@@ -270,7 +270,25 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::patch('/pedidos/{purchaseOrder}/cancelar', [\App\Http\Controllers\PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
         });
 
+        Route::middleware('module:compras,pagos')->group(function () {
+            Route::get('/pagos/nuevo', [\App\Http\Controllers\SupplierPaymentController::class, 'create'])->name('supplier-payments.create');
+            Route::post('/pagos', [\App\Http\Controllers\SupplierPaymentController::class, 'store'])->name('supplier-payments.store');
+            Route::patch('/pagos/{supplierPayment}/cancelar', [\App\Http\Controllers\SupplierPaymentController::class, 'cancel'])->name('supplier-payments.cancel');
+        });
+
+        Route::middleware('module:compras,caja_chica')->group(function () {
+            Route::post('/caja-chica', [\App\Http\Controllers\PettyCashController::class, 'storeFund'])->name('petty-cash.funds.store');
+            Route::post('/caja-chica/{pettyCashFund}/entregas', [\App\Http\Controllers\PettyCashController::class, 'storeMovement'])->name('petty-cash.movements.store');
+            Route::patch('/caja-chica/entregas/{pettyCashMovement}/comprobar', [\App\Http\Controllers\PettyCashController::class, 'settle'])->name('petty-cash.movements.settle');
+            Route::patch('/caja-chica/{pettyCashFund}/cerrar', [\App\Http\Controllers\PettyCashController::class, 'close'])->name('petty-cash.close');
+        });
+
         Route::middleware('module:compras')->group(function () {
+            Route::get('/pagos', [\App\Http\Controllers\SupplierPaymentController::class, 'index'])->name('supplier-payments.index');
+            Route::get('/por-pagar', [\App\Http\Controllers\SupplierPaymentController::class, 'payables'])->name('supplier-payments.payables');
+            Route::get('/pagos/{supplierPayment}', [\App\Http\Controllers\SupplierPaymentController::class, 'show'])->name('supplier-payments.show');
+            Route::get('/caja-chica', [\App\Http\Controllers\PettyCashController::class, 'index'])->name('petty-cash.index');
+            Route::get('/caja-chica/{pettyCashFund}', [\App\Http\Controllers\PettyCashController::class, 'show'])->name('petty-cash.show');
             Route::get('/proveedores', [\App\Http\Controllers\SupplierController::class, 'index'])->name('suppliers.index');
             Route::get('/pedidos', [\App\Http\Controllers\PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
             Route::get('/pedidos/{purchaseOrder}', [\App\Http\Controllers\PurchaseOrderController::class, 'show'])->name('purchase-orders.show');

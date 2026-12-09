@@ -180,7 +180,7 @@ class PurchaseOrderController extends Controller
 
     public function show(PurchaseOrder $purchaseOrder): View
     {
-        $purchaseOrder->load(['supplier', 'requisition', 'items', 'createdBy', 'authorizedBy', 'warehouseEntries.materials']);
+        $purchaseOrder->load(['supplier', 'requisition', 'items', 'createdBy', 'authorizedBy', 'warehouseEntries.materials', 'paymentAllocations.payment']);
 
         return view('purchase-orders.show', ['order' => $purchaseOrder]);
     }

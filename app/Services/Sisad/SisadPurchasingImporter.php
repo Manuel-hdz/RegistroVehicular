@@ -224,11 +224,25 @@ class SisadPurchasingImporter
                 'authorized_at' => $date->copy()->startOfDay(),
             ];
 
+            $attributes['paid_amount'] = $paymentStatus === 'paid' ? $attributes['total'] : 0;
+
             $order = $existing->get($legacyFolio);
             if ($order) {
-                $changed = $order->status !== $status
-                    || $order->payment_status !== $paymentStatus
-                    || $order->items->pluck('status', 'line_number')->sortKeys()->all() !== collect($items)->pluck('status', 'line_number')->sortKeys()->all();
+                // Lo capturado en este sistema manda: un pago registrado aquí no se deshace, y si
+                // el pedido ya se recibió aquí en almacén no se tocan sus partidas ni su estatus.
+                if ($order->payment_status !== 'unpaid' && $paymentStatus === 'unpaid') {
+                    $paymentStatus = $order->payment_status;
+                    unset($attributes['payment_status'], $attributes['paid_amount'], $attributes['paid_on']);
+                }
+                $receivedHere = $order->warehouseEntries()->exists();
+                if ($receivedHere) {
+                    $status = $order->status;
+                    $attributes['status'] = $order->status;
+                }
+
+                $itemsChanged = ! $receivedHere
+                    && $order->items->pluck('status', 'line_number')->sortKeys()->all() !== collect($items)->pluck('status', 'line_number')->sortKeys()->all();
+                $changed = $order->status !== $status || $order->payment_status !== $paymentStatus || $itemsChanged;
                 if (! $changed) {
                     $result['orders']['sin cambios']++;
 
@@ -236,8 +250,10 @@ class SisadPurchasingImporter
                 }
                 if ($apply) {
                     $order->update($attributes);
-                    $order->items()->delete();
-                    $order->items()->createMany($items);
+                    if ($itemsChanged) {
+                        $order->items()->delete();
+                        $order->items()->createMany($items);
+                    }
                 }
                 $result['orders']['actualizado']++;
 

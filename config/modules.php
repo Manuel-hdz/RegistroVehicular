@@ -35,6 +35,8 @@ return [
                 'estatus' => 'Cambiar estatus de requisiciones',
                 'pedidos' => 'Elaborar pedidos (los autoriza el administrador)',
                 'proveedores' => 'Dar de alta y editar proveedores',
+                'pagos' => 'Registrar pagos a proveedores',
+                'caja_chica' => 'Manejar caja chica',
             ],
         ],
         'rrhh' => [

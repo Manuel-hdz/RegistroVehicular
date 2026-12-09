@@ -841,7 +841,7 @@
 
                         @if($canAccessPurchases)
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle {{ request()->routeIs('requisitions.pending', 'purchase-orders.*', 'suppliers.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                <a class="nav-link dropdown-toggle {{ request()->routeIs('requisitions.pending', 'purchase-orders.*', 'suppliers.*', 'supplier-payments.*', 'petty-cash.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                                     <i class="bi bi-bag-check"></i><span>Compras</span>
                                 </a>
                                 <ul class="dropdown-menu">
@@ -859,6 +859,16 @@
                                         <li>
                                             <a class="dropdown-item {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">
                                                 <i class="bi bi-truck"></i><span>Proveedores</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('supplier-payments.*') ? 'active' : '' }}" href="{{ route('supplier-payments.payables') }}">
+                                                <i class="bi bi-cash-stack"></i><span>Pagos</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('petty-cash.*') ? 'active' : '' }}" href="{{ route('petty-cash.index') }}">
+                                                <i class="bi bi-wallet2"></i><span>Caja chica</span>
                                             </a>
                                         </li>
                                     @endif
