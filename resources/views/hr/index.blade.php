@@ -15,7 +15,7 @@
             <p style="margin:0 0 14px; color:#4b5563;">
                 Altas, edicion y consulta de datos del personal.
             </p>
-            <div class="row">
+            <div class="btn-row">
                 <a href="{{ route('personnel.index') }}" class="btn btn-primary">Ir a personal</a>
                 <a href="{{ route('personnel.create') }}" class="btn btn-secondary">Alta de personal</a>
             </div>
@@ -26,7 +26,7 @@
             <p style="margin:0 0 14px; color:#4b5563;">
                 Control de asistencias por fecha y claves administrativas.
             </p>
-            <div class="row">
+            <div class="btn-row">
                 <a href="{{ route('cardex.index') }}" class="btn btn-primary">Abrir kardex</a>
             </div>
         </div>

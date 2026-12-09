@@ -3,10 +3,14 @@
 @section('content')
 @php($qty = fn ($n) => rtrim(rtrim(number_format((float) $n, 2), '0'), '.'))
 <div class="card">
-    <h2 style="margin:0 0 6px;">Kárdex</h2>
-    <p style="margin:0; color:#6b7280;">Entradas y salidas de un material en el almacén, con saldo y costo de cada movimiento.</p>
+    <div class="page-head">
+        <div>
+            <h2>Kárdex</h2>
+            <p>Entradas y salidas de un material en el almacén, con saldo y costo de cada movimiento.</p>
+        </div>
+    </div>
 
-    <form method="GET" action="{{ route('warehouse.kardex') }}" class="grid grid-3" style="margin-top:14px;">
+    <form method="GET" action="{{ route('warehouse.kardex') }}" class="filter-bar">
         @if($part)<input type="hidden" name="part_id" value="{{ $part->id }}">@endif
         <div>
             <label>Almacén</label>
@@ -18,21 +22,21 @@
         </div>
         <div><label>Desde</label><input type="date" name="desde" value="{{ $from->format('Y-m-d') }}"></div>
         <div><label>Hasta</label><input type="date" name="hasta" value="{{ $to->format('Y-m-d') }}"></div>
-        <div style="display:flex; gap:8px; align-items:flex-end;">
-            <button class="btn btn-secondary" type="submit">Consultar</button>
+        <div class="filter-actions">
+            <button class="btn btn-secondary" type="submit"><i class="bi bi-arrow-repeat"></i> Consultar</button>
             @if($part)<button class="btn btn-outline-primary" type="submit" name="exportar" value="1"><i class="bi bi-download"></i> CSV</button>@endif
         </div>
     </form>
 
-    <form method="GET" action="{{ route('warehouse.kardex') }}" style="display:flex; gap:8px; align-items:flex-end; margin-top:14px; flex-wrap:wrap;">
+    <form method="GET" action="{{ route('warehouse.kardex') }}" class="filter-bar">
         <input type="hidden" name="cost_center_id" value="{{ $selectedCostCenter->id }}">
         <input type="hidden" name="desde" value="{{ $from->format('Y-m-d') }}">
         <input type="hidden" name="hasta" value="{{ $to->format('Y-m-d') }}">
-        <div style="flex:1; min-width:240px;">
+        <div class="filter-wide">
             <label>{{ $part ? 'Cambiar de material' : 'Material' }}</label>
             <input name="buscar" value="{{ $search }}" placeholder="Clave, clave SISAD, equivalencia o nombre">
         </div>
-        <button class="btn btn-secondary" type="submit"><i class="bi bi-search"></i> Buscar</button>
+        <div class="filter-actions"><button class="btn btn-secondary" type="submit"><i class="bi bi-search"></i> Buscar</button></div>
     </form>
 
     @if($matches->isNotEmpty())

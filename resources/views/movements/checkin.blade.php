@@ -16,7 +16,7 @@
         </div>
         <div>
             <label>Combustible entrada</label>
-            <div class="row" style="gap:8px;">
+            <div class="field-pair">
                 <select name="fuel_in_base" required>
                     <option value="reserve" @selected(old('fuel_in_base')==='reserve')>Reserva</option>
                     <option value="1/4" @selected(old('fuel_in_base')==='1/4')>1/4</option>
@@ -30,17 +30,17 @@
                     <option value="above" @selected(old('fuel_in_dir')==='above')>Arriba de</option>
                 </select>
             </div>
-            <small style="color:#555;">Se almacenará como porcentaje aproximado.</small>
+            <small class="form-hint">Se almacenará como porcentaje aproximado.</small>
         </div>
         <div>
             <label>Fecha/Hora entrada</label>
             <input type="datetime-local" name="arrived_at" value="{{ old('arrived_at', now()->format('Y-m-d\TH:i')) }}" required>
         </div>
-        <div class="grid" style="grid-column: 1/-1;">
+        <div style="grid-column: 1/-1;">
             <label>Notas</label>
             <textarea name="notes_in">{{ old('notes_in') }}</textarea>
         </div>
-        <div style="grid-column: 1/-1;" class="row actions-stick">
+        <div class="form-actions actions-stick" style="grid-column:1/-1; margin-top:4px;">
             <a class="btn btn-secondary" href="{{ route('movements.index') }}">Cancelar</a>
             <button class="btn btn-warning" type="submit">Guardar Entrada</button>
         </div>

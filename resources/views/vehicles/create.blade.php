@@ -11,7 +11,7 @@
             'vehicle' => null,
             'idPrefix' => 'create_vtype',
         ])
-        <div style="grid-column: 1/-1;" class="row">
+        <div class="form-actions" style="grid-column:1/-1; margin-top:4px;">
             <a class="btn btn-secondary" href="{{ route('vehicles.index') }}">Cancelar</a>
             <button class="btn btn-primary" type="submit">Guardar</button>
         </div>

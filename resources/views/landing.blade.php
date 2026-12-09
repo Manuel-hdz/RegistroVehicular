@@ -13,7 +13,7 @@
             <p style="margin:0 0 18px; color:rgba(255,255,255,.84); max-width:38rem;">
                 Unifica movimientos, mantenimiento, almacen, RRHH y compras en una experiencia mas limpia, con mejor lectura y acciones compactas.
             </p>
-            <div class="row" style="align-items:center;">
+            <div class="btn-row">
                 <a class="btn btn-warning" href="/registroVehicular">
                     <i class="bi bi-speedometer2"></i>Entrar al sistema
                 </a>
@@ -63,7 +63,7 @@
     <p style="max-width:42rem; margin:0 auto 16px;">
         El objetivo del rediseño es bajar friccion: menos botones estirados, mejores jerarquias y acciones mas faciles de encontrar en escritorio y movil.
     </p>
-    <div class="row" style="justify-content:center;">
+    <div class="btn-row" style="justify-content:center;">
         <a class="btn btn-primary" href="/registroVehicular">Abrir plataforma</a>
     </div>
 </section>

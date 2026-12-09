@@ -2,23 +2,24 @@
 
 @section('content')
 <div class="card">
-    <h2 style="margin:0 0 12px;">Usuarios</h2>
-    <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:14px;">
-        <form method="GET" action="{{ route('users.index') }}" style="display:flex; align-items:flex-end; gap:8px; flex:0 0 33.333%; max-width:33.333%; min-width:260px; margin:0;">
-            <input type="hidden" name="page" value="1">
-            <div style="width:100%;">
-                <label>Departamento</label>
-                <select name="department" onchange="this.form.submit()">
-                    @foreach($departments as $key => $label)
-                        <option value="{{ $key }}" @selected(request('department', '') === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-        </form>
-        <div style="display:flex; align-items:flex-end; margin-left:auto;">
-            <a href="{{ route('users.create') }}" class="btn btn-primary" style="margin-bottom:1px;">Nuevo usuario</a>
+    <div class="page-head">
+        <div>
+            <h2>Usuarios</h2>
+            <p>Cuentas de acceso, centros de costos y permisos por módulo.</p>
         </div>
+        <a href="{{ route('users.create') }}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
     </div>
+    <form method="GET" action="{{ route('users.index') }}" class="filter-bar">
+        <input type="hidden" name="page" value="1">
+        <div style="max-width:320px;">
+            <label>Departamento</label>
+            <select name="department" onchange="this.form.submit()">
+                @foreach($departments as $key => $label)
+                    <option value="{{ $key }}" @selected(request('department', '') === $key)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+    </form>
 
     <div class="table-responsive">
         <table class="table table-striped align-middle" style="width:100%">
@@ -45,7 +46,7 @@
                         <td>{{ count($u->grantedModules()) > 0 ? implode(', ', array_map(fn ($module) => $moduleOptions[$module] ?? $module, $u->grantedModules())) : 'Sin permisos extra' }}</td>
                         <td>{{ $u->active ? 'Si' : 'No' }}</td>
                         <td>
-                            <div class="row" style="justify-content:flex-end; gap:8px;">
+                            <div class="table-actions">
                                 <a class="btn btn-secondary" href="{{ route('users.index', array_filter(['selected_user' => $u->id, 'department' => request('department', ''), 'page' => $users->currentPage()])) }}">Permisos</a>
                                 <a class="btn btn-secondary" href="{{ route('users.edit', $u) }}?page={{ $users->currentPage() }}">Editar</a>
                                 @include('partials.delete-record', ['deletableRecord' => $u])
@@ -56,12 +57,12 @@
             </tbody>
         </table>
     </div>
-    <div style="margin-top:12px;">{{ $users->links() }}</div>
+    <div class="pager">{{ $users->links() }}</div>
 </div>
 
 @if($selectedUser)
     <div class="backdrop" id="permissionsBackdrop" aria-hidden="false" role="dialog" aria-modal="true" aria-labelledby="permissionsTitle">
-        <div class="modal" role="document" style="width:min(860px, 94vw);">
+        <div class="modal" role="document" style="width:min(860px, 94vw); max-height:90vh; overflow-y:auto;">
             <header>
                 <strong id="permissionsTitle">Permisos de {{ $selectedUser->name }}</strong>
                 <a
@@ -85,12 +86,12 @@
                     <input type="hidden" name="page" value="{{ request('page', $users->currentPage()) }}">
                     <input type="hidden" name="department" value="{{ request('department', '') }}">
                     <h3 style="font-size:1rem; margin:0 0 8px;">Acceso especial completo a otros módulos</h3>
-                    <div class="grid grid-3">
+                    <div class="check-grid">
                         @foreach($moduleOptions as $moduleKey => $label)
                             @continue(in_array($moduleKey, $selectedUser->homeModules(), true) && $selectedUser->role === 'admin')
-                            <label style="display:flex; align-items:center; gap:10px; margin:0; padding:14px 16px; border:1px solid #d9e3dd; border-radius:16px; background:#fff; text-transform:none; letter-spacing:0; color:#173629;">
+                            <label class="check-card">
                                 <input type="checkbox" name="module_permissions[]" value="{{ $moduleKey }}" {{ in_array($moduleKey, old('module_permissions', $selectedUser->grantedModules()), true) ? 'checked' : '' }}>
-                                <span style="font-weight:700;">{{ $label }}</span>
+                                <span>{{ $label }}</span>
                             </label>
                         @endforeach
                     </div>

@@ -13,11 +13,11 @@
             <label>Contrase&ntilde;a</label>
             <input type="password" name="password" required>
         </div>
-        <label style="display:flex; gap:8px; align-items:center; margin:4px 0 12px 0;">
+        <label class="check-inline" style="margin:4px 0 8px;">
             <input type="checkbox" name="remember" value="1"> Recordarme
         </label>
-        <div class="row">
-            <button class="btn btn-primary" type="submit">Iniciar sesi&oacute;n</button>
+        <div class="btn-row">
+            <button class="btn btn-primary" type="submit" style="flex:1;">Iniciar sesi&oacute;n</button>
         </div>
     </form>
 </div>

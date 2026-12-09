@@ -31,7 +31,7 @@
         </div>
         <div>
             <label for="fuel_out_base">Combustible salida</label>
-            <div class="row" style="gap:8px;">
+            <div class="field-pair">
                 <select id="fuel_out_base" name="fuel_out_base" required>
                     <option value="reserve" @selected(old('fuel_out_base')==='reserve')>Reserva</option>
                     <option value="1/4" @selected(old('fuel_out_base')==='1/4')>1/4</option>
@@ -45,7 +45,7 @@
                     <option value="above" @selected(old('fuel_out_dir')==='above')>Arriba de</option>
                 </select>
             </div>
-            <small style="color:#555;">Se almacenará como porcentaje aproximado.</small>
+            <small class="form-hint">Se almacenará como porcentaje aproximado.</small>
         </div>
         <div>
             <label for="departed_at">Fecha/Hora salida</label>
@@ -55,11 +55,11 @@
             <label for="destination">Destino</label>
             <input id="destination" type="text" name="destination" value="{{ old('destination') }}">
         </div>
-        <div class="grid" style="grid-column: 1/-1;">
+        <div style="grid-column: 1/-1;">
             <label for="notes_out">Notas</label>
             <textarea id="notes_out" name="notes_out">{{ old('notes_out') }}</textarea>
         </div>
-        <div style="grid-column: 1/-1;" class="row actions-stick">
+        <div class="form-actions actions-stick" style="grid-column:1/-1; margin-top:4px;">
             <a class="btn btn-secondary" href="{{ route('movements.index') }}">Cancelar</a>
             <button class="btn btn-primary" type="submit">Guardar Salida</button>
         </div>

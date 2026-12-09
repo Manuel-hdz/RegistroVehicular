@@ -14,7 +14,7 @@
         Encabezados recomendados: <strong>nombre, clave, fecha</strong>.
         Tambien se acepta el archivo sin encabezado, en ese orden de columnas.
     </p>
-    <div class="row" style="margin-bottom:12px;">
+    <div class="btn-row" style="margin-bottom:12px;">
         <a class="btn btn-secondary" href="{{ route('cardex.import.template') }}">Descargar plantilla CSV</a>
     </div>
     <div class="table-responsive">
@@ -59,7 +59,7 @@
                 @endforeach
             </div>
         </div>
-        <div style="grid-column: 1/-1;" class="row">
+        <div class="form-actions" style="grid-column:1/-1; margin-top:4px;">
             <button class="btn btn-primary" type="submit">Importar CSV</button>
             <a class="btn btn-secondary" href="{{ route('cardex.index') }}">Ir a Kardex</a>
         </div>

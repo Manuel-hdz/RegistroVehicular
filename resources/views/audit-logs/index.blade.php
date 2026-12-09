@@ -35,7 +35,7 @@
         <div><label for="audit-from">Desde</label><input id="audit-from" type="date" name="date_from" value="{{ request('date_from') }}"></div>
         <div><label for="audit-to">Hasta</label><input id="audit-to" type="date" name="date_to" value="{{ request('date_to') }}"></div>
         <div><label for="audit-search">Buscar</label><input id="audit-search" name="search" maxlength="150" value="{{ request('search') }}" placeholder="Usuario, descripción, registro o ruta"></div>
-        <div class="row" style="grid-column:1/-1;">
+        <div class="btn-row" style="grid-column:1/-1;">
             <button type="submit" class="btn btn-primary">Consultar</button>
             <a href="{{ route('audit-logs.index') }}" class="btn btn-secondary">Limpiar</a>
         </div>
