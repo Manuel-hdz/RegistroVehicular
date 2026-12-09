@@ -3,19 +3,6 @@
 @section('content')
 @push('head')
 <style>
-    .vehicle-toolbar {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 10px;
-        align-items: end;
-    }
-    .vehicle-titlebar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
     .vehicle-profile {
         display: grid;
         grid-template-columns: 320px 1fr;
@@ -117,65 +104,9 @@
         color: #9ca3af;
         background: #f8fafc;
     }
-    .vehicle-details {
-        border: 1px solid #d1d5db;
-        border-radius: 12px;
-        padding: 12px;
-        background: #fff;
-    }
-    .vehicle-fields {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px 14px;
-    }
-    .vehicle-field {
-        border-bottom: 1px solid #eef2f7;
-        padding-bottom: 6px;
-    }
-    .vehicle-field small {
-        color: #6b7280;
-        display: block;
-        font-size: 12px;
-        margin-bottom: 2px;
-    }
-    .vehicle-description {
-        margin-top: 14px;
-        padding: 12px;
-        border-radius: 12px;
-        background: #f8fafc;
-        border: 1px solid #e5e7eb;
-        white-space: pre-wrap;
-    }
-    .empty-fields-box {
-        border: 1px dashed #f59e0b;
-        background: #fffbeb;
-        border-radius: 12px;
-        padding: 10px 12px;
-        margin-top: 12px;
-    }
-    .empty-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 8px;
-    }
-    .empty-pill {
-        display: inline-flex;
-        border-radius: 999px;
-        padding: 3px 10px;
-        background: #fff;
-        border: 1px solid #f59e0b;
-        font-size: 12px;
-        font-weight: 700;
-        color: #92400e;
-    }
-    .vehicle-actions {
-        margin-top: 12px;
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
+    .vehicle-sections { display:grid; gap:14px; min-width:0; }
+    .vehicle-sections h3 { margin:0; font-size:1.35rem; }
+    .vehicle-missing { font-size:13px; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 12px; }
     .vehicle-image-lightbox {
         position: fixed;
         inset: 0;
@@ -212,30 +143,40 @@
         cursor: pointer;
     }
     @media (max-width: 992px){
-        .vehicle-toolbar {
-            grid-template-columns: 1fr;
-        }
         .vehicle-profile {
             grid-template-columns: 1fr;
         }
-        .vehicle-fields {
-            grid-template-columns: 1fr;
-        }
+    }
+    @media (max-width: 576px){
+        .vehicle-hero { min-height: 120px; }
+        .vehicle-photo { min-height: 0; }
     }
 </style>
 @endpush
 
 <div class="card">
-    <div class="vehicle-titlebar">
+    <div class="page-head">
         <div>
-            <h2 style="margin:0;">Consulta de unidades</h2>
-            <p style="margin:8px 0 0; color:#4b5563;">Revisa la ficha de cada unidad, sus documentos y datos de identificacion.</p>
+            <h2>Consulta de unidades</h2>
+            <p>Revisa la ficha de cada unidad, sus documentos y datos de identificación.</p>
         </div>
         <div class="page-actions">
             <button class="btn btn-secondary" type="button" onclick="document.getElementById('vehicleCsvImport').toggleAttribute('hidden')"><i class="bi bi-file-earmark-spreadsheet"></i> Carga masiva CSV</button>
-            <a class="btn btn-primary" href="{{ route('vehicles.create') }}">Nueva unidad</a>
+            <a class="btn btn-primary" href="{{ route('vehicles.create') }}"><i class="bi bi-plus-lg"></i> Nueva unidad</a>
         </div>
     </div>
+    <form method="GET" action="{{ route('vehicles.index') }}" class="filter-bar" style="margin:16px 0 0;">
+        <div class="filter-wide">
+            <label>Seleccionar unidad</label>
+            <select id="vehicleSelect" class="searchable-select" name="vehicle_id" data-placeholder="Buscar por clave, nombre, placa, marca, serie, área o asignado..." onchange="this.form.submit()">
+                @foreach($vehicles as $vehicleOption)
+                    <option value="{{ $vehicleOption->id }}" data-search="{{ implode(' ', array_filter([$vehicleOption->identifier, $vehicleOption->unit_name, $vehicleOption->plate, $vehicleOption->make_model, $vehicleOption->model, $vehicleOption->serial_number, $vehicleOption->additional_serial_number, $vehicleOption->engine_type, $vehicleOption->area, $vehicleOption->family, $vehicleOption->equipment_status, $vehicleOption->supplier, $vehicleOption->assigned_personnel])) }}" {{ (int) $selectedVehicleId === (int) $vehicleOption->id ? 'selected' : '' }}>
+                        {{ $vehicleOption->identifier ?: ($vehicleOption->unit_name ?: ($vehicleOption->plate ?: 'Equipo sin clave')) }}{{ $vehicleOption->plate ? ' - '.$vehicleOption->plate : '' }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+    </form>
 </div>
 
 <div class="card" id="vehicleCsvImport" {{ ($errors->has('csv_file') || session('import_errors')) ? '' : 'hidden' }}>
@@ -255,28 +196,19 @@
         <details style="margin-top:12px;"><summary style="cursor:pointer; font-weight:700;">Ver líneas omitidas ({{ count(session('import_errors')) }})</summary><ul style="margin-bottom:0;">@foreach(session('import_errors') as $importError)<li>{{ $importError }}</li>@endforeach</ul></details>
     @endif
 </div>
-<div class="card">
-    <form method="GET" action="{{ route('vehicles.index') }}" class="vehicle-toolbar">
-        <div>
-            <label>Seleccionar unidad</label>
-            <select id="vehicleSelect" class="searchable-select" name="vehicle_id" data-placeholder="Buscar por clave, nombre, placa, marca, serie, área o asignado..." onchange="this.form.submit()">
-                @foreach($vehicles as $vehicleOption)
-                    <option value="{{ $vehicleOption->id }}" data-search="{{ implode(' ', array_filter([$vehicleOption->identifier, $vehicleOption->unit_name, $vehicleOption->plate, $vehicleOption->make_model, $vehicleOption->model, $vehicleOption->serial_number, $vehicleOption->additional_serial_number, $vehicleOption->engine_type, $vehicleOption->area, $vehicleOption->family, $vehicleOption->equipment_status, $vehicleOption->supplier, $vehicleOption->assigned_personnel])) }}" {{ (int) $selectedVehicleId === (int) $vehicleOption->id ? 'selected' : '' }}>
-                        {{ $vehicleOption->identifier ?: ($vehicleOption->unit_name ?: ($vehicleOption->plate ?: 'Equipo sin clave')) }}{{ $vehicleOption->plate ? ' - '.$vehicleOption->plate : '' }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        @if($selectedVehicle)
-            <a class="btn btn-secondary" href="{{ route('vehicles.edit', $selectedVehicle) }}">Editar</a>
-        @else
-            <button type="button" class="btn btn-secondary" disabled>Editar</button>
-        @endif
-    </form>
-</div>
+@php
+    $v = $selectedVehicle;
+    $date = fn ($value) => $value ? $value->format('d/m/Y') : null;
+    $field = function (string $label, $value, bool $wide = false) {
+        $html = '<div'.($wide ? ' class="wide"' : '').'><dt>'.e($label).'</dt>';
+        $html .= filled($value) ? '<dd>'.e($value).'</dd>' : '<dd class="empty">Sin capturar</dd>';
+
+        return $html.'</div>';
+    };
+@endphp
 
 @if(!$selectedVehicle)
-    <div class="error">No hay vehículos registrados para mostrar la ficha.</div>
+    <div class="card"><p class="text-soft" style="margin:0;">No hay vehículos registrados para mostrar la ficha.</p></div>
 @else
     <div class="card">
         <div class="vehicle-profile">
@@ -323,53 +255,62 @@
                 </div>
             </div>
 
-            <div class="vehicle-details">
-                <h3 style="margin-top:0;">{{ $selectedVehicle->unit_name ?: ($selectedVehicle->identifier ?: 'Ficha de unidad') }}</h3>
-                <div class="vehicle-fields">
-                    <div class="vehicle-field"><small>Clave</small><strong>{{ $selectedVehicle->identifier ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Centro de costos</small><strong>{{ $selectedVehicle->costCenter?->name ?: 'Sin asignar' }}</strong></div>
-                    <div class="vehicle-field"><small>Nombre de unidad</small><strong>{{ $selectedVehicle->unit_name ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Fecha de alta</small><strong>{{ $selectedVehicle->registration_date ? $selectedVehicle->registration_date->format('d/m/Y') : '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Marca/modelo</small><strong>{{ $selectedVehicle->make_model ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Modelo</small><strong>{{ $selectedVehicle->model ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Placa</small><strong>{{ $selectedVehicle->plate ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Número de serie</small><strong>{{ $selectedVehicle->serial_number ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Serie eq. adicional</small><strong>{{ $selectedVehicle->additional_serial_number ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Tipo de motor</small><strong>{{ $selectedVehicle->engine_type ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Filtros de motor</small><strong>{{ $selectedVehicle->engine_filters ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Área</small><strong>{{ $selectedVehicle->area ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Familia</small><strong>{{ $selectedVehicle->family ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Fecha de fabricación</small><strong>{{ $selectedVehicle->manufacture_date ? $selectedVehicle->manufacture_date->format('d/m/Y') : '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Asignado</small><strong>{{ $selectedVehicle->assigned_personnel ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Estado</small><strong>{{ $selectedVehicle->equipment_status ?: '-' }}</strong></div>
-                    <div class="vehicle-field"><small>Proveedor</small><strong>{{ $selectedVehicle->supplier ?: '-' }}</strong></div>
+            <div class="vehicle-sections">
+                <h3>{{ $v->unit_name ?: ($v->identifier ?: 'Ficha de unidad') }}</h3>
+
+                <section>
+                    <h4 class="section-title"><i class="bi bi-card-text"></i> Identificación</h4>
+                    <dl class="info-list">
+                        {!! $field('Clave', $v->identifier) !!}
+                        {!! $field('Nombre de unidad', $v->unit_name) !!}
+                        {!! $field('Placa', $v->plate) !!}
+                        {!! $field('Marca/modelo', $v->make_model) !!}
+                        {!! $field('Modelo', $v->model) !!}
+                        {!! $field('Fecha de alta', $date($v->registration_date)) !!}
+                        {!! $field('Número de serie', $v->serial_number) !!}
+                        {!! $field('Serie eq. adicional', $v->additional_serial_number) !!}
+                        {!! $field('Fecha de fabricación', $date($v->manufacture_date)) !!}
+                    </dl>
+                </section>
+
+                <section>
+                    <h4 class="section-title"><i class="bi bi-geo-alt"></i> Asignación</h4>
+                    <dl class="info-list">
+                        {!! $field('Centro de costos', $v->costCenter?->name) !!}
+                        {!! $field('Área', $v->area) !!}
+                        {!! $field('Familia', $v->family) !!}
+                        {!! $field('Asignado', $v->assigned_personnel) !!}
+                        {!! $field('Estado', $v->equipment_status) !!}
+                        {!! $field('Proveedor', $v->supplier) !!}
+                    </dl>
+                </section>
+
+                <section>
+                    <h4 class="section-title"><i class="bi bi-gear"></i> Motor</h4>
+                    <dl class="info-list">
+                        {!! $field('Tipo de motor', $v->engine_type) !!}
+                        {!! $field('Filtros de motor', $v->engine_filters, true) !!}
+                    </dl>
+                </section>
+
+                @if(count($emptyFields) > 0)
+                    <div class="vehicle-missing"><i class="bi bi-exclamation-circle"></i> Falta capturar: {{ implode(', ', $emptyFields) }}.</div>
+                @endif
+
+                <div class="btn-row">
+                    <a class="btn btn-primary" href="{{ route('vehicles.edit', $v) }}"><i class="bi bi-pencil"></i> Editar ficha</a>
                 </div>
 
-
-
-                <div class="empty-fields-box">
-                    <strong>Campos vacios detectados</strong>
-                    @if(count($emptyFields) > 0)
-                        <div class="empty-list">
-                            @foreach($emptyFields as $fieldLabel)
-                                <span class="empty-pill">{{ $fieldLabel }}</span>
-                            @endforeach
-                        </div>
-                    @else
-                        <p style="margin:8px 0 0; color:#166534;">Esta unidad ya tiene capturados sus campos principales.</p>
-                    @endif
-                </div>
-
-                <div class="vehicle-actions">
-                    <a class="btn btn-secondary" href="{{ route('vehicles.edit', $selectedVehicle) }}">Editar ficha</a>
-                    @if(auth()->check() && auth()->user()->role === 'superadmin')
-                        <form action="{{ route('vehicles.destroy', $selectedVehicle) }}" method="POST" onsubmit="return confirm('Eliminar vehiculo?');">
+                @if(auth()->check() && auth()->user()->role === 'superadmin')
+                    <details class="danger-zone">
+                        <summary>Eliminar unidad</summary>
+                        <form action="{{ route('vehicles.destroy', $v) }}" method="POST" onsubmit="return confirm('¿Eliminar vehículo?');">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-link text-danger btn-sm" type="submit">Eliminar unidad</button>
+                            <button class="btn btn-danger btn-sm" type="submit"><i class="bi bi-trash"></i> Eliminar unidad</button>
                         </form>
-                    @endif
-                </div>
+                    </details>
+                @endif
             </div>
         </div>
     </div>
@@ -434,9 +375,8 @@
                 const normalize = value => (value || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
                 const term = normalize(filter);
                 filteredOptions = originalOptions.filter(function (opt) {
-                    if (!opt.value) return;
-                    const text = opt.textContent;
-                    return !term || text.toLowerCase().includes(term);
+                    if (!opt.value) return false;
+                    return !term || normalize(opt.textContent + ' ' + (opt.dataset.search || '')).includes(term);
                 });
 
                 filteredOptions.forEach(function (opt) {

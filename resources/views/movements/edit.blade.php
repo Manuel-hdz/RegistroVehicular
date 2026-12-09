@@ -2,10 +2,18 @@
 
 @section('content')
 <div class="card">
-    <h2 style="margin-top:0">Editar Movimiento (Solo SuperAdmin)</h2>
-    <form method="POST" action="{{ route('movements.update', $movement) }}" class="grid grid-3">
+    <div class="page-head">
+        <div>
+            <h2>Editar movimiento</h2>
+            <p>Folio {{ $movement->id }} · Solo SuperAdmin</p>
+        </div>
+    </div>
+    <form method="POST" action="{{ route('movements.update', $movement) }}">
         @csrf
         @method('PUT')
+        <section class="form-section">
+        <h3><i class="bi bi-box-arrow-right"></i> Salida</h3>
+        <div class="form-grid">
         <div>
             <label>Vehículo</label>
             <select class="searchable-select" name="vehicle_id" required>
@@ -72,6 +80,12 @@
             <label>Notas salida</label>
             <textarea name="notes_out">{{ old('notes_out', $movement->notes_out) }}</textarea>
         </div>
+        </div>
+        </section>
+
+        <section class="form-section">
+        <h3><i class="bi bi-box-arrow-in-left"></i> Entrada</h3>
+        <div class="form-grid">
         <div>
             <label>Odómetro entrada (km)</label>
             <input type="number" name="odometer_in" value="{{ old('odometer_in', $movement->odometer_in) }}" min="0">
@@ -110,7 +124,10 @@
             <label>Notas entrada</label>
             <textarea name="notes_in">{{ old('notes_in', $movement->notes_in) }}</textarea>
         </div>
-        <div class="form-actions actions-stick" style="grid-column:1/-1; margin-top:4px;">
+        </div>
+        </section>
+
+        <div class="form-actions actions-stick">
             <a class="btn btn-secondary" href="{{ route('movements.index') }}">Cancelar</a>
             <button class="btn btn-primary" type="submit">Guardar Cambios</button>
         </div>
