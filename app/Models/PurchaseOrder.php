@@ -93,6 +93,11 @@ class PurchaseOrder extends Model
         return $this->hasMany(PurchaseOrderItem::class)->orderBy('line_number');
     }
 
+    public function warehouseEntries(): HasMany
+    {
+        return $this->hasMany(WarehouseEntry::class)->orderBy('id');
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id');
@@ -175,6 +180,60 @@ class PurchaseOrder extends Model
         $next = $last ? ((int) substr($last, strlen($base))) + 1 : 1;
 
         return $base.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+    }
+
+    /** Se puede recibir en almacén: autorizado y con partidas pendientes. */
+    public function isReceivable(): bool
+    {
+        return $this->status === self::STATUS_AUTHORIZED
+            && $this->items()->where('status', 'pending')->exists();
+    }
+
+    /**
+     * Después de una recepción: cada partida queda recibida cuando llega lo pedido, el pedido
+     * queda "Recibido" cuando ya no le falta nada, y los materiales de la requisición que
+     * llegaron completos pasan a "Entregada"; la requisición se cierra cuando todo llegó.
+     */
+    public function syncReceipts(): void
+    {
+        $items = $this->items()->get();
+        foreach ($items as $item) {
+            if ($item->status === 'pending' && (float) $item->received_quantity >= (float) $item->quantity) {
+                $item->update(['status' => 'received']);
+            }
+        }
+
+        if ($this->status === self::STATUS_AUTHORIZED && $items->every(fn ($item) => $item->fresh()->status !== 'pending')) {
+            $this->update(['status' => self::STATUS_RECEIVED]);
+        }
+
+        $requisition = $this->requisition;
+        if (! $requisition) {
+            return;
+        }
+
+        $today = now()->toDateString();
+        foreach ($items->whereNotNull('requisition_item_id') as $item) {
+            $requisitionItem = $item->requisitionItem;
+            if (! $requisitionItem || in_array($requisitionItem->status, ['cancelled', 'delivered'], true)) {
+                continue;
+            }
+
+            $received = (float) PurchaseOrderItem::query()
+                ->where('requisition_item_id', $requisitionItem->id)
+                ->whereHas('purchaseOrder', fn ($query) => $query->where('status', '!=', self::STATUS_CANCELLED))
+                ->sum('received_quantity');
+            $changes = ['delivered_quantity' => $received];
+            if ($received >= (float) $requisitionItem->quantity) {
+                $changes += ['status' => 'delivered', 'is_ordered' => true, 'is_in_storage' => true, 'status_changed_on' => $today];
+            }
+            $requisitionItem->update($changes);
+        }
+
+        if (! $requisition->isFinalStatus()
+            && ! $requisition->items()->whereNotIn('status', ['delivered', 'cancelled'])->exists()) {
+            $requisition->update(['status' => Requisition::STATUS_DELIVERED]);
+        }
     }
 
     /**

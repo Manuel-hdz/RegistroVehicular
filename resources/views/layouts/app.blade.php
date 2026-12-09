@@ -802,6 +802,11 @@
                                         </a>
                                     </li>
                                     <li>
+                                        <a class="dropdown-item {{ request()->routeIs('warehouse.receipts.*') ? 'active' : '' }}" href="{{ route('warehouse.receipts.index') }}">
+                                            <i class="bi bi-box-arrow-in-down"></i><span>Recepción de pedidos</span>
+                                        </a>
+                                    </li>
+                                    <li>
                                         <a class="dropdown-item {{ request()->routeIs('warehouse.inventory') ? 'active' : '' }}" href="{{ route('warehouse.inventory') }}">
                                             <i class="bi bi-boxes"></i><span>Inventario</span>
                                         </a>

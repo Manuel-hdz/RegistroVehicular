@@ -29,6 +29,9 @@
         </div>
         <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap;">
             <a class="btn btn-secondary" href="{{ route('purchase-orders.print', $order) }}" target="_blank"><i class="bi bi-printer me-1"></i>Imprimir / PDF</a>
+            @if($order->isReceivable() && auth()->user()->canPerform('almacen', 'entradas'))
+                <a class="btn btn-primary" href="{{ route('warehouse.receipts.create', $order) }}"><i class="bi bi-box-arrow-in-down me-1"></i>Recibir en almacén</a>
+            @endif
             <a class="btn btn-secondary" href="{{ route('purchase-orders.index') }}">Volver</a>
         </div>
     </div>
@@ -94,6 +97,21 @@
         </table>
     </div>
 </div>
+
+@if($order->warehouseEntries->isNotEmpty())
+    <div class="card" style="margin-top:12px;">
+        <h3 style="margin-top:0;">Recepciones en almacén</h3>
+        @foreach($order->warehouseEntries as $entry)
+            <div>
+                <strong>{{ $entry->entry_key }}</strong> · {{ $entry->entry_date?->format('d/m/Y H:i') }}
+                · {{ $entry->registered_by_username }}
+                @if($entry->invoice_number) · Factura {{ $entry->invoice_number }} @endif
+                @if($entry->invoice_path) · <a href="{{ asset('storage/'.$entry->invoice_path) }}" target="_blank">archivo</a> @endif
+                · {{ $entry->materials->count() }} materiales
+            </div>
+        @endforeach
+    </div>
+@endif
 
 @if($order->canBeCancelledBy(auth()->user()))
     <div class="card" style="margin-top:12px;">

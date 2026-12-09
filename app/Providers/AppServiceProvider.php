@@ -10,6 +10,7 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Para compatibilidad con MySQL con límite de índice 767 bytes
         Schema::defaultStringLength(191);
+
+        // El sistema usa Bootstrap: sin esto la paginación sale con el estilo de Tailwind (flechas gigantes).
+        Paginator::useBootstrapFive();
 
         foreach (['created', 'updated', 'deleted'] as $action) {
             Event::listen('eloquent.'.$action.': *', function (string $event, array $payload) use ($action): void {

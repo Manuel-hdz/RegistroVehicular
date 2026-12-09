@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ManagesWarehouseEntries;
 use App\Models\CostCenter;
 use App\Models\Part;
 use App\Models\WarehouseEntry;
@@ -20,6 +21,8 @@ use Illuminate\View\View;
 
 class WarehouseMovementController extends Controller
 {
+    use ManagesWarehouseEntries;
+
     public function index(Request $request): View
     {
         [$costCenters, $selectedCostCenter] = $this->warehouseContext($request);
@@ -374,98 +377,10 @@ class WarehouseMovementController extends Controller
         return view('warehouse.exit-voucher', ['exit' => $warehouseMaterialExit]);
     }
 
-    private function normalizeCharacteristics(string $rawCharacteristics): array
-    {
-        return Part::normalizeCharacteristics($rawCharacteristics);
-    }
-
-    private function validateDuplicateMaterials(array $materials, int $costCenterId): array
-    {
-        $baseNames = collect($materials)->map(fn ($material) => Part::normalizeBaseName($material['name']))->unique();
-        $known = Part::whereIn('base_name', $baseNames)
-            ->whereHas('entryMaterials.entry', fn ($query) => $query->where('cost_center_id', $costCenterId))
-            ->lockForUpdate()->get()
-            ->groupBy(fn (Part $part) => Part::normalizeBaseName($part->name))
-            ->map(fn ($parts) => $parts->map(fn (Part $part) => $this->partIdentity($part))->all())
-            ->all();
-
-        foreach ($materials as $index => &$material) {
-            $baseName = Part::normalizeBaseName($material['name']);
-            if ($baseName === '') {
-                throw ValidationException::withMessages(["materials.$index.name" => 'Escribe el nombre del material.']);
-            }
-            $identity = Part::identityKey($material['name'], $material['characteristics'] ?? '');
-            $identities = $known[$baseName] ?? [];
-            $isDuplicate = $identities !== [] && ! in_array($identity, $identities, true);
-            $authorizedBy = (string) Str::of($material['duplicate_authorized_by'] ?? '')->squish();
-            if ($isDuplicate && $authorizedBy === '') {
-                throw ValidationException::withMessages([
-                    "materials.$index.duplicate_authorized_by" => 'Material duplicado: ya existe un material con el mismo nombre base. Selecciona el existente o captura el nombre de quien autoriza agregar el duplicado.',
-                ]);
-            }
-            $material['duplicate_authorized_by'] = $isDuplicate ? $authorizedBy : null;
-            $known[$baseName][] = $identity;
-        }
-        unset($material);
-
-        return $materials;
-    }
-
     /**
      * @param  array{name:string, quantity:mixed, characteristics?:string|null, part_id?:mixed, warehouse_location_id:mixed}  $materialData
      * @param  array<int, string>  $characteristics
      */
-    private function resolveMaterialPart(array $materialData, array $characteristics): Part
-    {
-        $name = (string) Str::of($materialData['name'])->squish();
-        $identityKey = Part::identityKey($name, $characteristics);
-
-        if (! empty($materialData['part_id'])) {
-            $selectedPart = Part::find((int) $materialData['part_id']);
-            if ($selectedPart && $this->partIdentity($selectedPart) === $identityKey) {
-                return $selectedPart;
-            }
-        }
-
-        $clave = $this->generateMaterialClave($name, $characteristics);
-        $matchingPart = Part::where('identity_key', $identityKey)->first();
-
-        return $matchingPart ?? Part::create([
-            'clave' => $clave,
-            'name' => $name,
-            'characteristics' => $characteristics,
-            'unit_cost' => 0,
-            'active' => true,
-        ]);
-    }
-
-    private function partIdentity(Part $part): string
-    {
-        return Part::identityKey($part->name, $part->characteristics);
-    }
-
-    private function generateMaterialClave(string $name, array $characteristics = []): string
-    {
-        $cleanName = Str::of($name)
-            ->ascii()
-            ->upper()
-            ->replaceMatches('/[^A-Z0-9\s]/', '')
-            ->trim();
-
-        $prefix = $cleanName
-            ->replaceMatches('/\s+/', '')
-            ->substr(0, 6)
-            ->padRight(6, 'X');
-
-        $identity = (string) $cleanName.'|'.implode('|', $characteristics);
-        $hash = 0;
-        for ($index = 0; $index < strlen($identity); $index++) {
-            $hash = (($hash << 5) - $hash + ord($identity[$index])) & 0xFFFFFFFF;
-        }
-        $suffix = strtoupper(substr(str_pad(dechex($hash), 6, '0', STR_PAD_LEFT), 0, 6));
-
-        return 'MAT-'.$prefix.'-'.$suffix;
-    }
 
     public function updateMaterial(Request $request, Part $part): RedirectResponse
     {
@@ -494,52 +409,5 @@ class WarehouseMovementController extends Controller
     /**
      * @return array{0: \Illuminate\Support\Collection<int, CostCenter>, 1: CostCenter}
      */
-    private function warehouseContext(Request $request): array
-    {
-        $costCenters = $request->user()->costCenters()
-            ->where('cost_centers.active', true)
-            ->orderBy('cost_centers.name')
-            ->get();
 
-        if ($costCenters->isEmpty()) {
-            $defaultCostCenter = CostCenter::query()
-                ->where('code', 'INDIRECTOS-MATRIZ')
-                ->where('active', true)
-                ->first();
-
-            if ($defaultCostCenter) {
-                $costCenters = collect([$defaultCostCenter]);
-            }
-        }
-
-        abort_if($costCenters->isEmpty(), 403, 'El usuario no tiene centros de costos asignados.');
-
-        $hasExplicitSelection = $request->has('cost_center_id');
-        $requestedId = (int) ($hasExplicitSelection
-            ? $request->input('cost_center_id')
-            : $request->session()->get('warehouse.cost_center_id', 0));
-        $selectedCostCenter = $requestedId > 0
-            ? $costCenters->firstWhere('id', $requestedId)
-            : null;
-
-        if ($hasExplicitSelection) {
-            abort_unless($selectedCostCenter, 403, 'No tienes acceso al centro de costos seleccionado.');
-        }
-
-        $selectedCostCenter ??= $costCenters->first();
-
-        $request->session()->put('warehouse.cost_center_id', $selectedCostCenter->id);
-
-        return [$costCenters, $selectedCostCenter];
-    }
-
-    private function authorizedCostCenter(Request $request, int $costCenterId): CostCenter
-    {
-        [$costCenters] = $this->warehouseContext($request);
-        $costCenter = $costCenters->firstWhere('id', $costCenterId);
-
-        abort_unless($costCenter, 403, 'No tienes acceso al centro de costos seleccionado.');
-
-        return $costCenter;
-    }
 }
