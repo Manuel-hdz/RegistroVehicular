@@ -584,6 +584,7 @@
         .filter-bar > .filter-wide { flex:2 1 280px; }
         .filter-bar > .filter-actions { flex:0 0 auto; display:flex; gap:8px; flex-wrap:wrap; }
         .filter-bar label { margin-bottom:4px; }
+        .page-head + .filter-bar { margin-top:16px; }
         .form-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px 16px; }
         .form-grid > .wide { grid-column:1 / -1; }
         .form-grid > .span-2 { grid-column:span 2; }

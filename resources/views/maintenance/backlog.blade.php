@@ -8,25 +8,29 @@
     $statuses = \App\Models\MaintenanceBacklogItem::STATUSES;
 @endphp
 <div class="card mb-3">
-    <h2>BackLog</h2>
-    <p class="text-muted mb-0">Piezas requeridas, compradas y utilizadas por equipo y centro de costos.</p>
-</div>
-@if($costCenters->isEmpty())
-    <div class="alert alert-info">No tienes centros de costos activos asignados. Solicita su asignación en Configuración de usuarios para consultar y registrar piezas.</div>
-@else
-    <form method="GET" class="card mb-3">
-        <div class="row g-3 align-items-end">
-            <div class="col-md-5">
-                <label for="cost-center" class="form-label">Centro de costos</label>
-                <select id="cost-center" name="cost_center_id" class="form-select">
+    <div class="page-head">
+        <div>
+            <h2>BackLog</h2>
+            <p>Piezas requeridas, compradas y utilizadas por equipo y centro de costos.</p>
+        </div>
+    </div>
+    @if($costCenters->isNotEmpty())
+        <form method="GET" class="filter-bar" style="margin:16px 0 0;">
+            <div style="max-width:420px;">
+                <label for="cost-center">Centro de costos</label>
+                <select id="cost-center" name="cost_center_id">
                     @foreach($costCenters as $center)
                         <option value="{{ $center->id }}" @selected($center->id === $selectedCostCenter->id)>{{ $center->code }} · {{ $center->name }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2"><button class="btn btn-primary" type="submit">Consultar</button></div>
-        </div>
-    </form>
+            <div class="filter-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-arrow-repeat"></i> Consultar</button></div>
+        </form>
+    @endif
+</div>
+@if($costCenters->isEmpty())
+    <div class="alert alert-info">No tienes centros de costos activos asignados. Solicita su asignación en Configuración de usuarios para consultar y registrar piezas.</div>
+@else
     <div class="card mb-3">
         <h3>Equipos</h3>
         <div class="table-responsive" style="max-height:360px; overflow:auto;">
@@ -53,7 +57,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div><h3 class="mb-1">{{ $selectedVehicle->identifier ?: $selectedVehicle->plate }} · Piezas asignadas</h3>
                 <small>{{ $selectedCostCenter->name }} · {{ $items->total() }} registros</small></div>
-                <button type="button" class="btn btn-primary" id="add-backlog">Dar de alta pieza</button>
+                <button type="button" class="btn btn-primary" id="add-backlog"><i class="bi bi-plus-lg"></i> Dar de alta pieza</button>
             </div>
             <div class="table-responsive">
                 <table class="table align-middle">
@@ -68,7 +72,7 @@
                             <td>{{ $systems[$item->system_type] }}</td>
                             <td><span class="badge {{ ['bajo' => 'bg-success', 'medio' => 'bg-warning text-dark', 'alto' => 'bg-danger'][$item->criticality] }}"><span aria-hidden="true">&#9679;</span> {{ $criticalities[$item->criticality] }}</span></td>
                             <td>{{ $statuses[$item->status] }}</td>
-                            <td><button type="button" class="btn btn-sm btn-outline-secondary edit-backlog" data-item="{{ json_encode($item->only(['id', 'quantity', 'unit', 'description', 'unit_cost', 'system_type', 'criticality', 'status'])) }}" data-url="{{ route('maintenance.backlog.update', $item) }}">Editar</button> @include('partials.delete-record', ['deletableRecord' => $item])</td>
+                            <td><div class="table-actions"><button type="button" class="btn btn-sm btn-outline-secondary edit-backlog" data-item="{{ json_encode($item->only(['id', 'quantity', 'unit', 'description', 'unit_cost', 'system_type', 'criticality', 'status'])) }}" data-url="{{ route('maintenance.backlog.update', $item) }}">Editar</button> @include('partials.delete-record', ['deletableRecord' => $item])</div></td>
                         </tr>
                     @empty
                         <tr><td colspan="10">No hay piezas registradas para este equipo en el centro seleccionado. Usa «Dar de alta pieza» para comenzar.</td></tr>

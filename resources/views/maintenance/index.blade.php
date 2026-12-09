@@ -16,7 +16,8 @@
   .maint-unit { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid #e5e7eb; border-radius:18px; background:#fff; min-width:0; }
   .maint-unit > div { min-width:0; }
   .maint-unit .maint-icon { flex:0 0 auto; border-color:transparent; background:transparent; padding:6px; box-shadow:none; }
-  .maint-meta { font-size:14px; color:#555; margin-top:4px; }
+  .maint-unit .pill { margin-top:6px; }
+  .maint-link { display:inline-block; margin-top:8px; font-size:14px; font-weight:600; }
   .maint-note { font-size:14px; color:#9a3412; margin-top:6px; overflow-wrap:anywhere; }
   @media (max-width: 576px){
     .maint-icon svg { width: 64px; height: 64px; }
@@ -48,11 +49,11 @@
                 </button>
                 <div>
                     <strong>{{ $title }}</strong>
-                    <div class="maint-meta">Estado: {{ $v->availability === 'available' ? 'Disponible' : 'No disponible' }}</div>
+                    <div><span class="pill {{ $v->availability === 'available' ? 'pill-ok' : 'pill-danger' }}">{{ $v->availability === 'available' ? 'Disponible' : 'No disponible' }}</span></div>
                     @if($v->maintenance_note)
                         <div class="maint-note">{{ $v->maintenance_note }}</div>
                     @endif
-                    <a class="btn btn-link" style="padding-left:0;" href="{{ route('repairs.index', ['vehicle_id' => $v->id]) }}">Historial de reparaciones</a>
+                    <a class="maint-link" href="{{ route('repairs.index', ['vehicle_id' => $v->id]) }}">Historial de reparaciones</a>
                 </div>
         </div>
     @empty

@@ -2,11 +2,18 @@
 
 @section('content')
 <div class="card">
-    <h2 style="margin-top:0">Registrar Entrada</h2>
-    <p>
-        Vehículo: <strong>{{ $movement->vehicle->identifier }}</strong> — Conductor: <strong>{{ $movement->driver->name }}</strong><br>
-        Salida: {{ $movement->departed_at->format('Y-m-d H:i') }}, Odómetro: {{ $movement->odometer_out }} km, Comb.: {{ $movement->fuel_out }}%
-    </p>
+    <div class="page-head">
+        <div>
+            <h2>Registrar entrada</h2>
+            <p>{{ $movement->vehicle->identifier }} · {{ $movement->driver->name }}</p>
+        </div>
+    </div>
+    <div class="stat-grid" style="margin:16px 0 18px; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));">
+        <div class="stat-tile"><small>Salida</small><strong>{{ $movement->departed_at->format('Y-m-d H:i') }}</strong></div>
+        <div class="stat-tile"><small>Odómetro salida</small><strong>{{ number_format($movement->odometer_out) }} km</strong></div>
+        <div class="stat-tile"><small>Combustible salida</small><strong>{{ $movement->fuel_out }}%</strong></div>
+        <div class="stat-tile"><small>Destino</small><strong>{{ $movement->destination ?: '—' }}</strong></div>
+    </div>
     <form method="POST" action="{{ route('movements.checkin', $movement) }}" class="grid grid-3">
         @csrf
         @method('PUT')
@@ -42,7 +49,7 @@
         </div>
         <div class="form-actions actions-stick" style="grid-column:1/-1; margin-top:4px;">
             <a class="btn btn-secondary" href="{{ route('movements.index') }}">Cancelar</a>
-            <button class="btn btn-warning" type="submit">Guardar Entrada</button>
+            <button class="btn btn-warning" type="submit"><i class="bi bi-check-lg"></i> Guardar entrada</button>
         </div>
     </form>
     
