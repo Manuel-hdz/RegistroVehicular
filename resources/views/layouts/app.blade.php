@@ -817,6 +817,16 @@
                                         </a>
                                     </li>
                                     <li>
+                                        <a class="dropdown-item {{ request()->routeIs('warehouse.valuation') ? 'active' : '' }}" href="{{ route('warehouse.valuation') }}">
+                                            <i class="bi bi-cash-stack"></i><span>Inventario valorizado</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('warehouse.exit-costs') ? 'active' : '' }}" href="{{ route('warehouse.exit-costs') }}">
+                                            <i class="bi bi-receipt-cutoff"></i><span>Costo de salidas</span>
+                                        </a>
+                                    </li>
+                                    <li>
                                         <a class="dropdown-item {{ request()->routeIs('warehouse.legacy-history') ? 'active' : '' }}" href="{{ route('warehouse.legacy-history') }}">
                                             <i class="bi bi-clock-history"></i><span>Historial de SISAD</span>
                                         </a>

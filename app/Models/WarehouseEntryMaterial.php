@@ -10,11 +10,21 @@ class WarehouseEntryMaterial extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['warehouse_entry_id', 'part_id', 'purchase_order_item_id', 'warehouse_location_id', 'quantity', 'duplicate_authorized_by'];
+    protected $fillable = [
+        'warehouse_entry_id', 'part_id', 'purchase_order_item_id', 'warehouse_location_id', 'quantity', 'duplicate_authorized_by',
+        'unit_cost', 'currency',
+    ];
 
     protected $casts = [
         'quantity' => 'decimal:2',
+        'unit_cost' => 'decimal:4',
+        'remaining_quantity' => 'decimal:2',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(fn (WarehouseEntryMaterial $layer) => \App\Services\WarehouseCosting::fillLayerDefaults($layer));
+    }
 
     public function entry(): BelongsTo
     {

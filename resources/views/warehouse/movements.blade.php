@@ -597,6 +597,10 @@
                                 <input class="entry-material-quantity" type="text" inputmode="decimal" name="materials[{{ $materialIndex }}][quantity]" value="{{ $oldMaterial['quantity'] ?? 1 }}" required autocomplete="off">
                             </div>
                             <div style="margin-top:10px;">
+                                <label>Costo unitario (opcional)</label>
+                                <input class="entry-material-unit-cost" type="text" inputmode="decimal" name="materials[{{ $materialIndex }}][unit_cost]" value="{{ $oldMaterial['unit_cost'] ?? '' }}" autocomplete="off" placeholder="Si lo dejas vacío se usa el último costo del material">
+                            </div>
+                            <div style="margin-top:10px;">
                                 <label>Ubicación</label>
                                 <select class="entry-material-location" name="materials[{{ $materialIndex }}][warehouse_location_id]" required>
                                     <option value="">Selecciona una ubicación</option>
@@ -1154,6 +1158,10 @@
                 '<div style="margin-top:10px;">' +
                     '<label>Cantidad</label>' +
                     '<input class="entry-material-quantity" type="text" inputmode="decimal" name="materials[' + index + '][quantity]" value="1" required autocomplete="off">' +
+                '</div>' +
+                '<div style="margin-top:10px;">' +
+                    '<label>Costo unitario (opcional)</label>' +
+                    '<input class="entry-material-unit-cost" type="text" inputmode="decimal" name="materials[' + index + '][unit_cost]" autocomplete="off" placeholder="Si lo dejas vacío se usa el último costo del material">' +
                 '</div>' +
                 '<div style="margin-top:10px;">' +
                     '<label>Ubicación</label>' +

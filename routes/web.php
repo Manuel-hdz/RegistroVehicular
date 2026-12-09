@@ -230,6 +230,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/salidas/{folio}/vale', [\App\Http\Controllers\WarehouseExitController::class, 'voucher'])->name('warehouse.exits.voucher');
             Route::patch('/salidas/{folio}/entregado', [\App\Http\Controllers\WarehouseExitController::class, 'delivered'])->middleware('module:almacen,salidas')->name('warehouse.exits.delivered');
             Route::get('/traspasos', [\App\Http\Controllers\WarehouseTransferController::class, 'index'])->name('warehouse.transfers.index');
+            Route::get('/valorizado', [\App\Http\Controllers\WarehouseValuationController::class, 'index'])->name('warehouse.valuation');
+            Route::get('/costo-salidas', [\App\Http\Controllers\WarehouseValuationController::class, 'exitCosts'])->name('warehouse.exit-costs');
             Route::get('/traspasos/nuevo', [\App\Http\Controllers\WarehouseTransferController::class, 'create'])->middleware('module:almacen,salidas')->name('warehouse.transfers.create');
             Route::post('/traspasos', [\App\Http\Controllers\WarehouseTransferController::class, 'store'])->middleware('module:almacen,salidas')->name('warehouse.transfers.store');
             Route::get('/traspasos/{warehouseTransfer}', [\App\Http\Controllers\WarehouseTransferController::class, 'show'])->whereNumber('warehouseTransfer')->name('warehouse.transfers.show');

@@ -146,7 +146,8 @@ class SisadImportWarehouse extends Command
                     $opening['negativos']++;
                 }
                 if ($stock > 0) {
-                    $openingLines[] = ['code' => $code, 'quantity' => $stock, 'location' => $record['ubicacion'] ?? null];
+                    $openingLines[] = ['code' => $code, 'quantity' => $stock, 'location' => $record['ubicacion'] ?? null,
+                        'unit_cost' => $attributes['unit_cost'], 'currency' => $attributes['currency']];
                     $opening['materiales']++;
                     $opening['piezas'] += $stock;
                     $opening['valor'] += $stock * $attributes['unit_cost'];
@@ -184,6 +185,7 @@ class SisadImportWarehouse extends Command
                         $rows[] = [
                             'warehouse_entry_id' => $entry->id, 'part_id' => $partIds[strtoupper($line['code'])],
                             'warehouse_location_id' => $locationId, 'quantity' => $line['quantity'],
+                            'unit_cost' => $line['unit_cost'], 'currency' => $line['currency'], 'remaining_quantity' => $line['quantity'],
                             'created_at' => now(), 'updated_at' => now(),
                         ];
                     }
