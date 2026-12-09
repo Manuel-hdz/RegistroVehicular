@@ -171,6 +171,7 @@ class VehicleController extends Controller
             'engine_filters' => ['nullable', 'string', 'max:2000'],
             'area' => ['nullable', 'string', 'max:120'],
             'family' => ['nullable', 'string', 'max:120'],
+            'meter_type' => ['nullable', 'in:horas,km'],
             'manufacture_date' => ['nullable', 'date'],
             'assigned_personnel' => ['nullable', 'string', 'max:150'],
             'equipment_status' => ['nullable', 'string', 'max:100'],

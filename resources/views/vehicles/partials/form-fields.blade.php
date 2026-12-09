@@ -32,6 +32,14 @@
         </div>
         <div><label>Área</label><input name="area" value="{{ $value('area') }}"></div>
         <div><label>Familia</label><input name="family" value="{{ $value('family') }}"></div>
+        <div>
+            <label for="{{ $idPrefix }}_meter_type">Se mide en</label>
+            <select id="{{ $idPrefix }}_meter_type" name="meter_type">
+                <option value="">Sin medidor</option>
+                <option value="horas" @selected(old('meter_type', $vehicle->meter_type ?? '') === 'horas')>Horas (horómetro)</option>
+                <option value="km" @selected(old('meter_type', $vehicle->meter_type ?? '') === 'km')>Kilómetros (odómetro)</option>
+            </select>
+        </div>
         <div><label>Asignado</label><input name="assigned_personnel" value="{{ $value('assigned_personnel') }}"></div>
         <div><label>Estado</label><input name="equipment_status" value="{{ $value('equipment_status') }}"></div>
         <div><label>Proveedor</label><input name="supplier" value="{{ $value('supplier') }}"></div>

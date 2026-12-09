@@ -54,7 +54,7 @@
                         <div class="maint-note">{{ $v->maintenance_note }}</div>
                     @endif
                     <a class="maint-link" href="{{ route('repairs.index', ['vehicle_id' => $v->id]) }}">Historial de reparaciones</a>
-                    <a class="maint-link" href="{{ route('service-orders.equipment', $v) }}">Servicios externos</a>
+                    <a class="maint-link" href="{{ route('service-orders.equipment', $v) }}">Ficha: preventivo y servicios</a>
                 </div>
         </div>
     @empty

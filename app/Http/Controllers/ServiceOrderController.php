@@ -126,7 +126,7 @@ class ServiceOrderController extends Controller
     }
 
     /** Historial de servicios externos de un equipo. */
-    public function equipment(Request $request, Vehicle $vehicle): View
+    public function equipment(Request $request, Vehicle $vehicle, \App\Services\PreventiveSchedule $schedule): View
     {
         $activities = $vehicle->serviceActivities()->with('serviceOrder')
             ->join('service_orders', 'service_orders.id', '=', 'service_order_activities.service_order_id')
@@ -140,6 +140,11 @@ class ServiceOrderController extends Controller
                 ->select('service_orders.currency', DB::raw('SUM(service_order_activities.cost) AS amount'), DB::raw('COUNT(*) AS lines_count'))
                 ->groupBy('service_orders.currency')->get(),
             'canEdit' => $request->user()->canPerform('mantenimiento', 'servicios'),
+            'preventive' => $schedule->rows(collect([$vehicle]))->first(),
+            'plans' => \App\Models\MaintenancePlan::where('active', true)->orderBy('step')->get()->filter(fn ($plan) => $plan->appliesTo($vehicle))->values(),
+            'readings' => $vehicle->meterReadings()->with('user:id,name')->latest('read_on')->latest('id')->limit(10)->get(),
+            'services' => $vehicle->preventiveServices()->with(['plan:id,name', 'user:id,name'])->latest('done_on')->latest('id')->limit(15)->get(),
+            'canPreventive' => $request->user()->canPerform('mantenimiento', 'preventivo'),
         ]);
     }
 
