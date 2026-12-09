@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** Inventario valorizado (PEPS) a una fecha y costo de las salidas por destino, cuenta, equipo, etc. */
+/** Inventario valorizado (PEPS) a cualquier fecha y costo de las salidas por destino, cuenta, equipo, etc. */
 class WarehouseValuationController extends Controller
 {
     use ManagesWarehouseEntries;
@@ -29,7 +29,8 @@ class WarehouseValuationController extends Controller
         [$costCenters, $selectedCostCenter] = $this->warehouseContext($request);
         $date = $request->date('fecha') ?? now();
         $search = trim((string) $request->query('search', ''));
-        $query = $this->valuationQuery($selectedCostCenter->id, $date->copy()->endOfDay(), $search);
+        $category = trim((string) $request->query('categoria', ''));
+        $query = $this->valuationQuery($selectedCostCenter->id, $date->copy()->endOfDay(), $search, $category);
 
         if ($request->query('exportar')) {
             $rows = $query->get();
@@ -37,15 +38,15 @@ class WarehouseValuationController extends Controller
             return response()->streamDownload(function () use ($rows) {
                 $out = fopen('php://output', 'w');
                 fwrite($out, "\xEF\xBB\xBF");
-                fputcsv($out, ['Clave', 'Material', 'Unidad', 'Existencia', 'Costo promedio', 'Valor', 'Moneda']);
+                fputcsv($out, ['Clave', 'Material', 'Categoría', 'Unidad', 'Existencia', 'Costo promedio', 'Valor', 'Moneda']);
                 foreach ($rows as $row) {
-                    fputcsv($out, [$row->clave, $row->name, $row->unit, round($row->quantity, 2), round($row->total_value / max($row->quantity, 0.0001), 4), round($row->total_value, 2), $row->currency]);
+                    fputcsv($out, [$row->clave, $row->name, $row->category, $row->unit, round($row->quantity, 2), round($row->total_value / max($row->quantity, 0.0001), 4), round($row->total_value, 2), $row->currency]);
                 }
                 fclose($out);
             }, 'inventario-valorizado-'.$date->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
         }
 
-        $totals = DB::query()->fromSub($this->valuationQuery($selectedCostCenter->id, $date->copy()->endOfDay(), $search), 'v')
+        $totals = DB::query()->fromSub($this->valuationQuery($selectedCostCenter->id, $date->copy()->endOfDay(), $search, $category), 'v')
             ->groupBy('currency')->selectRaw('currency, SUM(total_value) AS total_value, COUNT(*) AS materials')->get();
 
         return view('warehouse.valuation', [
@@ -53,6 +54,8 @@ class WarehouseValuationController extends Controller
             'selectedCostCenter' => $selectedCostCenter,
             'date' => $date,
             'search' => $search,
+            'category' => $category,
+            'categories' => DB::table('parts')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'rows' => $query->paginate(50)->withQueryString(),
             'totals' => $totals,
         ]);
@@ -91,7 +94,7 @@ class WarehouseValuationController extends Controller
         ]);
     }
 
-    private function valuationQuery(int $costCenterId, Carbon $at, string $search): Builder
+    private function valuationQuery(int $costCenterId, Carbon $at, string $search, string $category = ''): Builder
     {
         $used = DB::table('warehouse_exit_costs as c')
             ->join('warehouse_material_exits as x', 'x.id', '=', 'c.warehouse_material_exit_id')
@@ -107,9 +110,10 @@ class WarehouseValuationController extends Controller
             ->where('e.cost_center_id', $costCenterId)
             ->where('e.entry_date', '<=', $at)
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('p.clave', 'like', "%{$search}%")->orWhere('p.name', 'like', "%{$search}%")))
-            ->groupBy('m.part_id', 'p.clave', 'p.name', 'p.unit', 'm.currency')
+            ->when($category !== '', fn ($q) => $q->where('p.category', $category))
+            ->groupBy('m.part_id', 'p.clave', 'p.name', 'p.category', 'p.unit', 'm.currency')
             ->havingRaw('SUM(m.quantity - COALESCE(u.used, 0)) > 0.004')
-            ->selectRaw('m.part_id, p.clave, p.name, p.unit, m.currency AS currency,
+            ->selectRaw('m.part_id, p.clave, p.name, p.category, p.unit, m.currency AS currency,
                 SUM(m.quantity - COALESCE(u.used, 0)) AS quantity,
                 SUM((m.quantity - COALESCE(u.used, 0)) * COALESCE(m.unit_cost, 0)) AS total_value')
             ->orderBy('p.name');

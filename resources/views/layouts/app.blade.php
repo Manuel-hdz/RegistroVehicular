@@ -822,6 +822,11 @@
                                         </a>
                                     </li>
                                     <li>
+                                        <a class="dropdown-item {{ request()->routeIs('warehouse.entry-report') ? 'active' : '' }}" href="{{ route('warehouse.entry-report') }}">
+                                            <i class="bi bi-box-arrow-in-down"></i><span>Entradas por periodo</span>
+                                        </a>
+                                    </li>
+                                    <li>
                                         <a class="dropdown-item {{ request()->routeIs('warehouse.kardex') ? 'active' : '' }}" href="{{ route('warehouse.kardex') }}">
                                             <i class="bi bi-journal-text"></i><span>Kárdex</span>
                                         </a>

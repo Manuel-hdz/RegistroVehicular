@@ -21,6 +21,15 @@
             <input type="date" name="fecha" value="{{ $date->format('Y-m-d') }}">
         </div>
         <div>
+            <label>Categoría</label>
+            <select name="categoria">
+                <option value="">Todas</option>
+                @foreach($categories as $value)
+                    <option value="{{ $value }}" @selected($category === $value)>{{ $value }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
             <label>Buscar</label>
             <input name="search" value="{{ $search }}" placeholder="Clave o nombre">
         </div>
@@ -56,7 +65,7 @@
                 @forelse($rows as $row)
                     <tr>
                         <td>{{ $row->clave }}</td>
-                        <td>{{ $row->name }}</td>
+                        <td>{{ $row->name }}@if($row->category)<div class="warehouse-history-meta">{{ $row->category }}</div>@endif</td>
                         <td style="text-align:right;">{{ $qty($row->quantity) }} {{ $row->unit }}</td>
                         <td style="text-align:right;">{{ $money($row->total_value / max((float) $row->quantity, 0.0001)) }}</td>
                         <td style="text-align:right; font-weight:700;">{{ $money($row->total_value) }}</td>

@@ -232,6 +232,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/traspasos', [\App\Http\Controllers\WarehouseTransferController::class, 'index'])->name('warehouse.transfers.index');
             Route::get('/valorizado', [\App\Http\Controllers\WarehouseValuationController::class, 'index'])->name('warehouse.valuation');
             Route::get('/kardex', [\App\Http\Controllers\WarehouseKardexController::class, 'index'])->name('warehouse.kardex');
+            Route::get('/entradas-periodo', [\App\Http\Controllers\WarehouseEntryReportController::class, 'index'])->name('warehouse.entry-report');
             Route::get('/etiquetas', [\App\Http\Controllers\WarehouseLabelController::class, 'index'])->name('warehouse.labels');
             Route::get('/materiales/{part}/ficha', [\App\Http\Controllers\WarehouseMaterialCardController::class, 'show'])->name('warehouse.material-card');
             Route::put('/materiales/{part}/ficha', [\App\Http\Controllers\WarehouseMaterialCardController::class, 'update'])->middleware('module:almacen,materiales')->name('warehouse.material-card.update');
