@@ -45,11 +45,12 @@ class WarehouseStock
         $stock = self::forCostCenter($costCenterId)->filter(fn ($quantity) => $quantity > 0);
 
         return Part::query()->whereIn('id', $stock->keys())->orderBy('name')
+            ->with('equivalences:id,part_id,code')
             ->get(['id', 'clave', 'legacy_code', 'barcode', 'name', 'characteristics', 'unit'])
             ->map(fn (Part $part) => [
                 'id' => $part->id,
                 'clave' => $part->clave,
-                'codes' => collect([$part->clave, $part->legacy_code, $part->barcode])->filter()->map(fn ($code) => mb_strtoupper(trim($code)))->unique()->values()->all(),
+                'codes' => collect([$part->clave, $part->legacy_code, $part->barcode])->merge($part->equivalences->pluck('code'))->filter()->map(fn ($code) => mb_strtoupper(trim($code)))->unique()->values()->all(),
                 'name' => $part->name,
                 'characteristics' => is_array($part->characteristics) ? implode(', ', $part->characteristics) : '',
                 'unit' => $part->unit,

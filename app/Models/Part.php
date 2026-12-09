@@ -24,6 +24,7 @@ class Part extends Model
     protected $fillable = [
         'clave', 'name', 'characteristics', 'unit_cost', 'active', 'entry_type', 'entry_date', 'invoice_path',
         'legacy_code', 'unit', 'category', 'line', 'min_stock', 'max_stock', 'barcode', 'currency',
+        'photo_path', 'application',
     ];
 
     protected $casts = [
@@ -38,6 +39,16 @@ class Part extends Model
     public function repairs(): BelongsToMany
     {
         return $this->belongsToMany(Repair::class, 'repair_part')->withPivot('quantity')->withTimestamps();
+    }
+
+    public function equivalences(): HasMany
+    {
+        return $this->hasMany(PartEquivalence::class)->orderBy('code');
+    }
+
+    public function stockLevels(): HasMany
+    {
+        return $this->hasMany(WarehouseStockLevel::class);
     }
 
     public function entryMaterials(): HasMany
