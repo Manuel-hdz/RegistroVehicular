@@ -1,0 +1,100 @@
+@extends('layouts.app')
+
+@section('content')
+@php($statuses = \App\Services\PreventiveSchedule::STATUSES)
+@php($pills = ['vencido' => 'pill-danger', 'proximo' => 'pill-warn', 'al_dia' => 'pill-ok', 'sin_lectura' => 'pill-info'])
+@php($unit = fn ($vehicle) => $vehicle->meter_type === 'km' ? 'km' : 'h')
+<div class="card">
+    <div class="page-head">
+        <div>
+            <h2>Mantenimiento preventivo</h2>
+            <p>Qué equipos ya les toca servicio según su última lectura de horómetro u odómetro y sus gamas.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" href="{{ route('maintenance-plans.index') }}"><i class="bi bi-list-ol"></i> Gamas</a>
+        </div>
+    </div>
+    <div class="stat-grid" style="margin-bottom:14px;">
+        @foreach($statuses as $key => $label)
+            <a class="stat-tile" href="{{ route('preventive.index', array_filter(['area' => $area, 'buscar' => $search, 'estado' => $status === $key ? null : $key])) }}" style="text-decoration:none; color:inherit; {{ $status === $key ? 'outline:2px solid currentColor;' : '' }}">
+                <small>{{ $label }}</small><strong><span class="pill {{ $pills[$key] }}">{{ $counts[$key] ?? 0 }}</span></strong>
+            </a>
+        @endforeach
+    </div>
+    <form method="GET" action="{{ route('preventive.index') }}" class="filter-bar">
+        <div>
+            <label>Área</label>
+            <select name="area">
+                <option value="">Todas</option>
+                @foreach(['CONCRETO' => 'Concreto', 'MINA' => 'Mina'] as $key => $label)<option value="{{ $key }}" @selected($area === $key)>{{ $label }}</option>@endforeach
+            </select>
+        </div>
+        <div>
+            <label>Estado</label>
+            <select name="estado">
+                <option value="">Todos</option>
+                @foreach($statuses as $key => $label)<option value="{{ $key }}" @selected($status === $key)>{{ $label }}</option>@endforeach
+            </select>
+        </div>
+        <div class="filter-wide"><label>Buscar</label><input name="buscar" value="{{ $search }}" placeholder="Equipo, nombre o familia"></div>
+        <div class="filter-actions"><button class="btn btn-secondary" type="submit">Consultar</button></div>
+    </form>
+
+    @if($canEdit)<form method="POST" action="{{ route('preventive.readings.store') }}">@csrf @endif
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>Equipo</th><th>Familia</th><th style="text-align:right;">Última lectura</th><th>Último servicio</th>
+                    <th style="text-align:right;">Toca a las</th><th>Gama</th><th style="text-align:right;">Faltan</th><th>Estado</th>
+                    @if($canEdit)<th style="width:130px;">Nueva lectura</th>@endif
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($rows as $row)
+                    @php($v = $row['vehicle'])
+                    <tr>
+                        <td><a href="{{ route('service-orders.equipment', $v) }}"><strong>{{ $v->identifier }}</strong></a><div class="text-soft" style="font-size:12px;">{{ $v->unit_name }}</div></td>
+                        <td>{{ $v->family }}<div class="text-soft" style="font-size:12px;">{{ $v->area }}</div></td>
+                        <td style="text-align:right; white-space:nowrap;">
+                            @if($row['reading'] !== null){{ number_format($row['reading'], 1) }} {{ $unit($v) }}<div class="text-soft" style="font-size:12px;">{{ \Illuminate\Support\Carbon::parse($row['read_on'])->format('d/m/Y') }}</div>@else — @endif
+                        </td>
+                        <td>
+                            @if($row['last'])
+                                {{ $row['last']->plan?->name ?? 'Servicio' }}<div class="text-soft" style="font-size:12px;">{{ number_format($row['last']->reading, 1) }} {{ $unit($v) }} · {{ $row['last']->done_on->format('d/m/Y') }}</div>
+                            @else
+                                <span class="text-soft">Sin registrar</span>
+                            @endif
+                        </td>
+                        <td style="text-align:right;">{{ number_format($row['next']) }} {{ $unit($v) }}</td>
+                        <td><a href="{{ route('preventive.sheet', [$v, $row['plan'], 'a' => $row['next']]) }}" target="_blank" title="Hoja de trabajo">{{ $row['plan']->name }}</a></td>
+                        <td style="text-align:right; white-space:nowrap;">{{ $row['remaining'] === null ? '—' : number_format($row['remaining'], 1).' '.$unit($v) }}</td>
+                        <td><span class="pill {{ $pills[$row['status']] }}">{{ $statuses[$row['status']] }}</span></td>
+                        @if($canEdit)
+                            <td><input type="number" name="readings[{{ $v->id }}]" value="{{ old('readings.'.$v->id) }}" min="0" step="0.1" aria-label="Nueva lectura de {{ $v->identifier }}"></td>
+                        @endif
+                    </tr>
+                @empty
+                    <tr><td colspan="{{ $canEdit ? 9 : 8 }}" class="empty-row">No hay equipos con gama para ese filtro.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    @if($canEdit)
+        @error('readings')<div class="text-danger" style="margin-top:8px;">{{ $message }}</div>@enderror
+        @foreach($errors->getMessages() as $key => $messages)
+            @if(str_starts_with($key, 'readings.'))<div class="text-danger">{{ $messages[0] }}</div>@endif
+        @endforeach
+        @if($rows->isNotEmpty())
+            <div class="filter-bar" style="margin:12px 0 0;">
+                <div><label>Fecha de las lecturas</label><input type="date" name="read_on" value="{{ old('read_on', now()->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" required></div>
+                <div class="filter-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Guardar lecturas</button></div>
+            </div>
+        @endif
+        </form>
+    @endif
+    @if($withoutPlan > 0)
+        <p class="text-soft" style="font-size:13px; margin:10px 0 0;">{{ $withoutPlan }} equipo(s) activos no tienen gama para su familia y no aparecen aquí.</p>
+    @endif
+</div>
+@endsection

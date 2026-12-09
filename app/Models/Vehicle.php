@@ -30,6 +30,7 @@ class Vehicle extends Model
         'engine_filters',
         'area',
         'family',
+        'meter_type',
         'manufacture_date',
         'equipment_status',
         'supplier',
@@ -51,6 +52,16 @@ class Vehicle extends Model
     public function costCenter(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(CostCenter::class);
+    }
+
+    public function meterReadings(): HasMany
+    {
+        return $this->hasMany(MeterReading::class);
+    }
+
+    public function preventiveServices(): HasMany
+    {
+        return $this->hasMany(PreventiveService::class);
     }
 
     public function serviceActivities(): HasMany

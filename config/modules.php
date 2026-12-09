@@ -68,6 +68,7 @@ return [
                 'reparaciones' => 'Registrar reparaciones',
                 'mecanicos' => 'Registrar y editar mecánicos',
                 'servicios' => 'Registrar y complementar órdenes de servicio externo',
+                'preventivo' => 'Capturar lecturas, servicios preventivos y gamas',
             ],
         ],
         'administracion' => [

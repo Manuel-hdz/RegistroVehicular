@@ -766,7 +766,7 @@
 
                         @if($canAccessMaintenance)
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle {{ request()->routeIs('maintenance.*') || request()->routeIs('repairs.*') || request()->routeIs('mechanics.*') || request()->routeIs('service-orders.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                <a class="nav-link dropdown-toggle {{ request()->routeIs('maintenance.*') || request()->routeIs('repairs.*') || request()->routeIs('mechanics.*') || request()->routeIs('service-orders.*') || request()->routeIs('preventive.*') || request()->routeIs('maintenance-plans.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                                     <i class="bi bi-tools"></i><span>Mantenimiento</span>
                                 </a>
                                 <ul class="dropdown-menu">
@@ -783,6 +783,11 @@
                                     <li>
                                         <a class="dropdown-item {{ request()->routeIs('maintenance.backlog.*') ? 'active' : '' }}" href="{{ route('maintenance.backlog.index') }}">
                                             <i class="bi bi-list-check"></i><span>BackLog</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('preventive.*') || request()->routeIs('maintenance-plans.*') ? 'active' : '' }}" href="{{ route('preventive.index') }}">
+                                            <i class="bi bi-speedometer2"></i><span>Preventivo</span>
                                         </a>
                                     </li>
                                     <li>

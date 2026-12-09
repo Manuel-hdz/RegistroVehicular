@@ -26,7 +26,7 @@ class SisadExportMaintenance extends Command
             'area' => self::text($row->area), 'familia' => self::text($row->familia), 'fabricacion' => self::date($row->fecha_fabrica),
             'asignado' => self::text($row->asignado), 'estado' => self::text($row->estado), 'proveedor' => self::text($row->proveedor),
             'descripcion' => self::text($row->descripcion), 'disponibilidad' => self::text($row->disponibilidad),
-            'control_costos' => self::text($row->id_control_costos),
+            'control_costos' => self::text($row->id_control_costos), 'metrica' => self::text($row->metrica),
         ])->filter(fn ($row) => $row['clave'])->values()->all();
 
         $activities = collect($db->select('SELECT * FROM bd_mantenimiento.actividades_realizadas'))
@@ -49,14 +49,23 @@ class SisadExportMaintenance extends Command
                 ->filter(fn ($m) => $m['descripcion'])->values()->all(),
         ])->filter(fn ($row) => $row['folio'])->values()->all();
 
+        $tasks = collect($db->select('SELECT ga.gama_id_gama, a.sistema, a.aplicacion, a.descripcion FROM bd_mantenimiento.gama_actividades ga
+            JOIN bd_mantenimiento.actividades a ON a.id_actividad = ga.actividades_id_actividad ORDER BY ga.gama_id_gama, a.id_actividad'))->groupBy('gama_id_gama');
+        $plans = collect($db->select('SELECT * FROM bd_mantenimiento.gama'))->map(fn ($row) => [
+            'clave' => trim($row->id_gama), 'nombre' => self::text($row->nom_gama), 'descripcion' => self::text($row->descripcion),
+            'area' => self::text($row->area_aplicacion), 'familia' => self::text($row->familia_aplicacion), 'ciclo' => (int) $row->ciclo_servicio,
+            'tareas' => $tasks->get($row->id_gama, collect())->map(fn ($t) => ['sistema' => self::text($t->sistema), 'aplicacion' => self::text($t->aplicacion),
+                'descripcion' => self::text($t->descripcion)])->filter(fn ($t) => $t['descripcion'])->values()->all(),
+        ])->filter(fn ($row) => $row['clave'] !== '' && $row['familia'])->values()->all();
+
         $path = $this->option('output') ?: config('sisad.export_path').DIRECTORY_SEPARATOR.'mantenimiento-'.now()->format('Ymd-His').'.json';
         if (! is_dir(dirname($path))) {
             mkdir(dirname($path), 0775, true);
         }
         file_put_contents($path, json_encode(['source' => 'sisad', 'type' => 'mantenimiento', 'generated_at' => now()->toIso8601String(),
-            'equipment' => $equipment, 'orders' => $orders], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR));
+            'equipment' => $equipment, 'orders' => $orders, 'plans' => $plans], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR));
 
-        $this->info(count($equipment).' equipos y '.count($orders).' órdenes de servicio exportados a: '.$path);
+        $this->info(count($equipment).' equipos, '.count($orders).' órdenes de servicio y '.count($plans).' gamas exportados a: '.$path);
 
         return self::SUCCESS;
     }

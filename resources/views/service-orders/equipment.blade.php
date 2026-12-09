@@ -24,6 +24,96 @@
     </div>
 </div>
 
+@php($unit = $vehicle->meter_type === 'km' ? 'km' : 'h')
+<div class="card">
+    <div class="split-head">
+        <h3 class="section-title"><i class="bi bi-speedometer2"></i> Preventivo</h3>
+        @if($preventive)
+            <span class="pill {{ ['vencido' => 'pill-danger', 'proximo' => 'pill-warn', 'al_dia' => 'pill-ok', 'sin_lectura' => 'pill-info'][$preventive['status']] }}">
+                {{ \App\Services\PreventiveSchedule::STATUSES[$preventive['status']] }}: toca {{ $preventive['plan']->name }} a las {{ number_format($preventive['next']) }} {{ $unit }}{{ $preventive['remaining'] !== null ? ' (faltan '.number_format($preventive['remaining'], 1).')' : '' }}
+            </span>
+        @endif
+    </div>
+    @if($plans->isEmpty())
+        <p class="text-soft">No hay gamas activas para la familia «{{ $vehicle->family ?: 'sin familia' }}». <a href="{{ route('maintenance-plans.index') }}">Ver gamas</a></p>
+    @else
+        <p class="text-soft" style="margin-top:0;">Gamas:
+            @foreach($plans as $plan)<a href="{{ route('preventive.sheet', [$vehicle, $plan]) }}" target="_blank">{{ $plan->name }}</a>{{ $loop->last ? '' : ' · ' }}@endforeach
+        </p>
+    @endif
+    @if($canPreventive)
+        <div class="pf-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin-bottom:12px;">
+            <form method="POST" action="{{ route('preventive.reading.store', $vehicle) }}" class="panel-soft">
+                @csrf
+                <strong>Registrar lectura</strong>
+                <div class="form-grid" style="margin-top:8px;">
+                    <div><label>Fecha</label><input type="date" name="read_on" value="{{ now()->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" required></div>
+                    <div><label>Lectura ({{ $unit }})</label><input type="number" name="reading" min="0" step="0.1" required></div>
+                </div>
+                @error('reading')<div class="text-danger">{{ $message }}</div>@enderror
+                <button class="btn btn-sm btn-primary" type="submit" style="margin-top:8px;"><i class="bi bi-save"></i> Guardar lectura</button>
+            </form>
+            <form method="POST" action="{{ route('preventive.service.store', $vehicle) }}" class="panel-soft">
+                @csrf
+                <strong>Registrar servicio preventivo hecho</strong>
+                <div class="form-grid" style="margin-top:8px;">
+                    <div>
+                        <label>Gama</label>
+                        <select name="maintenance_plan_id">
+                            <option value="">Sin gama</option>
+                            @foreach($plans as $plan)<option value="{{ $plan->id }}" @selected($preventive && $preventive['plan']->id === $plan->id)>{{ $plan->name }}</option>@endforeach
+                        </select>
+                    </div>
+                    <div><label>Fecha</label><input type="date" name="done_on" value="{{ now()->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" required></div>
+                    <div><label>Lectura ({{ $unit }})</label><input type="number" name="reading" min="0" step="0.1" value="{{ $preventive['reading'] ?? '' }}" required></div>
+                    <div><label>Notas</label><input name="notes" maxlength="500"></div>
+                </div>
+                <button class="btn btn-sm btn-primary" type="submit" style="margin-top:8px;"><i class="bi bi-check2"></i> Registrar servicio</button>
+            </form>
+        </div>
+    @endif
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+        <div class="table-responsive">
+            <table class="table table-sm align-middle" style="width:100%;">
+                <thead><tr><th>Servicio</th><th>Fecha</th><th style="text-align:right;">Lectura</th>@if($canPreventive)<th></th>@endif</tr></thead>
+                <tbody>
+                    @forelse($services as $service)
+                        <tr>
+                            <td>{{ $service->plan?->name ?? 'Servicio' }}@if($service->notes)<div class="text-soft" style="font-size:12px;">{{ $service->notes }}</div>@endif</td>
+                            <td>{{ $service->done_on->format('d/m/Y') }}</td>
+                            <td style="text-align:right;">{{ number_format($service->reading, 1) }}</td>
+                            @if($canPreventive)
+                                <td><form method="POST" action="{{ route('preventive.service.destroy', [$vehicle, $service]) }}" onsubmit="return confirm('¿Eliminar este servicio?');">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger p-0" title="Eliminar" aria-label="Eliminar servicio"><i class="bi bi-x-lg"></i></button></form></td>
+                            @endif
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="empty-row">Sin servicios preventivos registrados.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle" style="width:100%;">
+                <thead><tr><th>Lectura</th><th>Fecha</th><th>Capturó</th>@if($canPreventive)<th></th>@endif</tr></thead>
+                <tbody>
+                    @forelse($readings as $reading)
+                        <tr>
+                            <td>{{ number_format($reading->reading, 1) }} {{ $unit }}@if($reading->notes)<div class="text-soft" style="font-size:12px;">{{ $reading->notes }}</div>@endif</td>
+                            <td>{{ $reading->read_on->format('d/m/Y') }}</td>
+                            <td>{{ $reading->user?->name ?? '—' }}</td>
+                            @if($canPreventive)
+                                <td><form method="POST" action="{{ route('preventive.reading.destroy', [$vehicle, $reading]) }}" onsubmit="return confirm('¿Eliminar esta lectura?');">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger p-0" title="Eliminar" aria-label="Eliminar lectura"><i class="bi bi-x-lg"></i></button></form></td>
+                            @endif
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="empty-row">Sin lecturas.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 <div class="card">
     <h3 class="section-title"><i class="bi bi-clock-history"></i> Historial de servicios externos</h3>
     <div class="table-responsive">

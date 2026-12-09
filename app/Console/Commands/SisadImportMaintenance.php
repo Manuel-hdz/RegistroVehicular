@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\CostCenter;
+use App\Models\MaintenancePlan;
 use App\Models\ServiceOrder;
 use App\Models\Supplier;
 use App\Models\Vehicle;
@@ -36,7 +37,7 @@ class SisadImportMaintenance extends Command
 
         $config = config('sisad.maintenance');
         $stats = ['equipos_nuevos' => 0, 'equipos_actualizados' => 0, 'ordenes_nuevas' => 0, 'ordenes_actualizadas' => 0, 'actividades' => 0,
-            'sin_equipo' => 0];
+            'sin_equipo' => 0, 'gamas' => 0];
         $warnings = [];
 
         $run = function () use ($data, $config, &$stats, &$warnings) {
@@ -72,6 +73,9 @@ class SisadImportMaintenance extends Command
                 ], fn ($value) => $value !== null && $value !== ''));
                 $vehicle->equipment_status = $active ? 'ACTIVO' : 'BAJA';
                 $vehicle->active = $active;
+                if (! $vehicle->meter_type && ($row['metrica'] ?? null)) {
+                    $vehicle->meter_type = Str::upper($row['metrica']) === 'ODOMETRO' ? 'km' : 'horas';
+                }
                 if ($isNew) {
                     $vehicle->availability = Str::upper((string) $row['disponibilidad']) === 'INACTIVO' ? 'unavailable' : 'available';
                 }
@@ -142,6 +146,33 @@ class SisadImportMaintenance extends Command
                 }
                 $stats[$isNew ? 'ordenes_nuevas' : 'ordenes_actualizadas'] += ($isNew || $changed) ? 1 : 0;
             }
+
+            // Gamas: solo las que no existen, para no pisar lo que ya se haya ajustado aquí.
+            $existing = MaintenancePlan::pluck('code')->map(fn ($code) => Str::upper($code))->flip();
+            // Una gama sin tareas sigue activa para que cuente en la rotación, salvo que otra del mismo paso sí tenga tareas.
+            $slot = fn ($row) => Str::upper(trim((string) $row['familia'])).'|'.Str::upper(trim((string) $row['area'])).'|'.self::step($row);
+            $withTasks = collect($data['plans'] ?? [])->filter(fn ($row) => $row['tareas'] !== [])->map($slot)->flip();
+            foreach ($data['plans'] ?? [] as $row) {
+                $code = Str::limit(trim($row['clave']), 20, '');
+                if ($existing->has(Str::upper($code))) {
+                    continue;
+                }
+                $plan = MaintenancePlan::create([
+                    'code' => $code,
+                    'name' => Str::limit($row['nombre'] ?: $code, 150, ''),
+                    'description' => $row['descripcion'],
+                    'area' => $row['area'] ? Str::limit(trim($row['area']), 60, '') : null,
+                    'family' => Str::limit(trim($row['familia']), 120, ''),
+                    'step' => self::step($row),
+                    'active' => $row['tareas'] !== [] || ! $withTasks->has($slot($row)),
+                ]);
+                foreach ($row['tareas'] as $index => $task) {
+                    $plan->tasks()->create(['line' => $index + 1, 'system' => $task['sistema'] ? Str::limit($task['sistema'], 120, '') : null,
+                        'application' => $task['aplicacion'] ? Str::limit($task['aplicacion'], 120, '') : null, 'description' => $task['descripcion']]);
+                }
+                $existing->put(Str::upper($code), true);
+                $stats['gamas']++;
+            }
         };
 
         DB::beginTransaction();
@@ -165,6 +196,7 @@ class SisadImportMaintenance extends Command
             ['Órdenes de servicio actualizadas', $stats['ordenes_actualizadas']],
             ['Actividades cargadas', $stats['actividades']],
             ['Actividades sin equipo registrado', $stats['sin_equipo']],
+            ['Gamas nuevas', $stats['gamas']],
         ]);
         foreach (array_slice($warnings, 0, 30) as $warning) {
             $this->warn($warning);
@@ -175,6 +207,15 @@ class SisadImportMaintenance extends Command
         $this->comment($this->option('aplicar') ? 'Listo.' : 'Simulación: no se guardó nada. Repite con --aplicar para cargar.');
 
         return self::SUCCESS;
+    }
+
+    /** "A las N": el número del nombre de la gama (GAMA 500 ALPHA → 500); en SISAD el ciclo casi siempre dice 250. */
+    private static function step(array $row): int
+    {
+        preg_match_all('/\d+/', (string) $row['nombre'], $numbers);
+        $step = collect($numbers[0])->map(fn ($n) => (int) $n)->first(fn ($n) => $n >= 50);
+
+        return $step ?: max(1, (int) $row['ciclo']);
     }
 
     private static function key(string $name): string

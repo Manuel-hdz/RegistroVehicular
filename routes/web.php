@@ -127,6 +127,21 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::patch('/servicios-externos/{serviceOrder}/complementar', [\App\Http\Controllers\ServiceOrderController::class, 'complete'])->name('service-orders.complete');
             Route::delete('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'destroy'])->name('service-orders.destroy');
         });
+        Route::middleware('module:mantenimiento,preventivo')->group(function () {
+            Route::post('/preventivo/lecturas', [\App\Http\Controllers\PreventiveController::class, 'storeReadings'])->name('preventive.readings.store');
+            Route::post('/equipos/{vehicle}/lecturas', [\App\Http\Controllers\PreventiveController::class, 'storeReading'])->name('preventive.reading.store');
+            Route::delete('/equipos/{vehicle}/lecturas/{reading}', [\App\Http\Controllers\PreventiveController::class, 'destroyReading'])->name('preventive.reading.destroy');
+            Route::post('/equipos/{vehicle}/servicios-preventivos', [\App\Http\Controllers\PreventiveController::class, 'storeService'])->name('preventive.service.store');
+            Route::delete('/equipos/{vehicle}/servicios-preventivos/{service}', [\App\Http\Controllers\PreventiveController::class, 'destroyService'])->name('preventive.service.destroy');
+            Route::get('/gamas/nueva', [\App\Http\Controllers\MaintenancePlanController::class, 'create'])->name('maintenance-plans.create');
+            Route::post('/gamas', [\App\Http\Controllers\MaintenancePlanController::class, 'store'])->name('maintenance-plans.store');
+            Route::get('/gamas/{plan}/editar', [\App\Http\Controllers\MaintenancePlanController::class, 'edit'])->name('maintenance-plans.edit');
+            Route::put('/gamas/{plan}', [\App\Http\Controllers\MaintenancePlanController::class, 'update'])->name('maintenance-plans.update');
+            Route::delete('/gamas/{plan}', [\App\Http\Controllers\MaintenancePlanController::class, 'destroy'])->name('maintenance-plans.destroy');
+        });
+        Route::get('/preventivo', [\App\Http\Controllers\PreventiveController::class, 'index'])->name('preventive.index');
+        Route::get('/equipos/{vehicle}/gama/{plan}', [\App\Http\Controllers\PreventiveController::class, 'sheet'])->name('preventive.sheet');
+        Route::get('/gamas', [\App\Http\Controllers\MaintenancePlanController::class, 'index'])->name('maintenance-plans.index');
         Route::get('/servicios-externos', [\App\Http\Controllers\ServiceOrderController::class, 'index'])->name('service-orders.index');
         Route::get('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'show'])->name('service-orders.show');
         Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
