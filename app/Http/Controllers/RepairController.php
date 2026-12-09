@@ -14,7 +14,7 @@ class RepairController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Repair::with(['vehicle','parts','mechanics'])->orderByDesc('started_at');
+        $query = Repair::with(['vehicle','parts','mechanics.personnel'])->orderByDesc('started_at');
         if ($request->filled('vehicle_id')) { $query->where('vehicle_id', $request->integer('vehicle_id')); }
         $repairs = $query->paginate(20)->appends($request->query());
         $vehicles = Vehicle::orderBy('identifier')->orderBy('plate')->get();
@@ -25,7 +25,7 @@ class RepairController extends Controller
     {
         $vehicles = Vehicle::orderBy('identifier')->orderBy('plate')->get();
         $parts = Part::orderBy('name')->where('active', true)->get();
-        $mechanics = Mechanic::orderBy('name')->where('active', true)->get();
+        $mechanics = Mechanic::with('personnel')->orderBy('name')->where('active', true)->get();
         return view('repairs.create', compact('vehicles','parts','mechanics'));
     }
 
@@ -60,7 +60,7 @@ class RepairController extends Controller
         // Attach mechanics
         foreach (($data['mechanics'] ?? []) as $row) {
             if (!empty($row['id']) && isset($row['hours'])) {
-                $repair->mechanics()->attach($row['id'], ['hours' => (float)$row['hours']]);
+                $repair->mechanics()->attach($row['id'], ['hours' => (float)$row['hours'], 'hourly_cost' => Mechanic::with('personnel')->find($row['id'])->hourlyCost()]);
             }
         }
 

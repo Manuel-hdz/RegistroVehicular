@@ -14,11 +14,39 @@ use Illuminate\View\View;
 
 class MechanicController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $mechanics = Mechanic::with('personnel')->orderBy('name')->paginate(20);
+        $mechanics = Mechanic::with('personnel')->orderByDesc('active')->orderBy('name')->paginate(50);
 
-        return view('mechanics.index', compact('mechanics'));
+        return view('mechanics.index', [
+            'mechanics' => $mechanics,
+            'canEdit' => $request->user()->canPerform('mantenimiento', 'mecanicos'),
+            'pending' => $this->mechanicPersonnel()->whereDoesntHave('mechanics')->count(),
+        ]);
+    }
+
+    /**
+     * Enlaza la lista con RH: da de alta al personal activo con puesto de mecánico que falte
+     * y desactiva a los mecánicos que RH ya tiene de baja. No reactiva a quien se desactivó aquí.
+     */
+    public function sync(): RedirectResponse
+    {
+        $added = 0;
+        DB::transaction(function () use (&$added) {
+            foreach ($this->mechanicPersonnel()->whereDoesntHave('mechanics')->get() as $person) {
+                Mechanic::create(['personnel_id' => $person->id, 'name' => $person->full_name, 'daily_salary' => 0, 'active' => true]);
+                $added++;
+            }
+        });
+        $removed = Mechanic::where('active', true)->whereHas('personnel', fn ($q) => $q->where('active', false))->update(['active' => false]);
+
+        return redirect()->route('mechanics.index')->with('status', "Lista actualizada con RH: {$added} alta(s), {$removed} baja(s).");
+    }
+
+    private function mechanicPersonnel()
+    {
+        return Personnel::where('active', true)
+            ->where(fn ($q) => $q->where('position', 'like', '%MECANIC%')->orWhere('position', 'like', '%MECÁNIC%')->orWhere('position', 'like', '%mecánic%'));
     }
 
     public function create(): View
@@ -39,13 +67,14 @@ class MechanicController extends Controller
 
         $data = $request->validate([
             'personnel_id' => $personnelRules,
-            'daily_salary' => ['required', 'numeric', 'min:0'],
+            'daily_salary' => ['nullable', 'numeric', 'min:0'],
             'active' => ['nullable', 'boolean'],
         ]);
 
         $personnel = Personnel::findOrFail($data['personnel_id']);
 
         $data['name'] = $personnel->full_name;
+        $data['daily_salary'] = $data['daily_salary'] ?? 0;
         $data['active'] = $request->has('active');
         if (!$supportsPersonnelLink) {
             unset($data['personnel_id']);
@@ -75,13 +104,14 @@ class MechanicController extends Controller
 
         $data = $request->validate([
             'personnel_id' => $personnelRules,
-            'daily_salary' => ['required', 'numeric', 'min:0'],
+            'daily_salary' => ['nullable', 'numeric', 'min:0'],
             'active' => ['nullable', 'boolean'],
         ]);
 
         $personnel = Personnel::findOrFail($data['personnel_id']);
 
         $data['name'] = $personnel->full_name;
+        $data['daily_salary'] = $data['daily_salary'] ?? 0;
         $data['active'] = $request->has('active');
         if (!$supportsPersonnelLink) {
             unset($data['personnel_id']);

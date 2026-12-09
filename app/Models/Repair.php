@@ -20,7 +20,7 @@ class Repair extends Model
 
     public function vehicle(): BelongsTo { return $this->belongsTo(Vehicle::class); }
     public function parts(): BelongsToMany { return $this->belongsToMany(Part::class, 'repair_part')->withPivot('quantity')->withTimestamps(); }
-    public function mechanics(): BelongsToMany { return $this->belongsToMany(Mechanic::class, 'repair_mechanic')->withPivot('hours')->withTimestamps(); }
+    public function mechanics(): BelongsToMany { return $this->belongsToMany(Mechanic::class, 'repair_mechanic')->withPivot('hours', 'hourly_cost')->withTimestamps(); }
 
     public function partsCost(): float
     {
@@ -29,7 +29,8 @@ class Repair extends Model
 
     public function laborCost(): float
     {
-        return (float) $this->mechanics->sum(fn($m) => ((float)$m->daily_salary / 8.0) * (float)$m->pivot->hours);
+        // Reparaciones anteriores a guardar el costo por hora usan el costo vigente del mecánico.
+        return (float) $this->mechanics->sum(fn($m) => (float) ($m->pivot->hourly_cost ?? $m->hourlyCost()) * (float) $m->pivot->hours);
     }
 
     public function totalCost(): float

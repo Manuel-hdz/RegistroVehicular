@@ -19,7 +19,25 @@ class Mechanic extends Model
 
     public function repairs(): BelongsToMany
     {
-        return $this->belongsToMany(Repair::class, 'repair_mechanic')->withPivot('hours')->withTimestamps();
+        return $this->belongsToMany(Repair::class, 'repair_mechanic')->withPivot('hours', 'hourly_cost')->withTimestamps();
+    }
+
+    /** Sueldo diario: el del expediente de RH; si RH no lo tiene, el capturado aquí. */
+    public function effectiveDailySalary(): float
+    {
+        return (float) ($this->personnel?->daily_salary > 0 ? $this->personnel->daily_salary : $this->daily_salary);
+    }
+
+    /** Horas de su jornada según RH (8 si no está capturada). */
+    public function workdayHours(): int
+    {
+        return (int) ($this->personnel?->workday_hours ?: 8);
+    }
+
+    /** Costo de mano de obra por hora: sueldo diario entre horas de jornada. */
+    public function hourlyCost(): float
+    {
+        return round($this->effectiveDailySalary() / $this->workdayHours(), 2);
     }
 
     public function personnel(): BelongsTo

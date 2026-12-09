@@ -55,7 +55,7 @@
                             <select name="mechanics[{{ $i }}][id]">
                                 <option value="">—</option>
                                 @foreach($mechanics as $m)
-                                    <option value="{{ $m->id }}">{{ $m->name }} (${{ number_format($m->daily_salary,2) }}/día)</option>
+                                    <option value="{{ $m->id }}">{{ $m->name }} (${{ number_format($m->hourlyCost(),2) }}/hora)</option>
                                 @endforeach
                             </select>
                             <input type="number" step="0.25" name="mechanics[{{ $i }}][hours]" min="0" value="1" aria-label="Horas">
