@@ -34,7 +34,7 @@
         @forelse($totals as $total)
             <div class="card" style="margin:0; padding:12px 16px;">
                 <small style="color:#6b7280; font-weight:700;">Valor en {{ $total->currency }}</small>
-                <div style="font-size:1.4rem; font-weight:800;">{{ $money($total->value) }}</div>
+                <div style="font-size:1.4rem; font-weight:800;">{{ $money($total->total_value) }}</div>
                 <small style="color:#6b7280;">{{ number_format($total->materials) }} materiales</small>
             </div>
         @empty
@@ -58,8 +58,8 @@
                         <td>{{ $row->clave }}</td>
                         <td>{{ $row->name }}</td>
                         <td style="text-align:right;">{{ $qty($row->quantity) }} {{ $row->unit }}</td>
-                        <td style="text-align:right;">{{ $money($row->value / max((float) $row->quantity, 0.0001)) }}</td>
-                        <td style="text-align:right; font-weight:700;">{{ $money($row->value) }}</td>
+                        <td style="text-align:right;">{{ $money($row->total_value / max((float) $row->quantity, 0.0001)) }}</td>
+                        <td style="text-align:right; font-weight:700;">{{ $money($row->total_value) }}</td>
                         <td>{{ $row->currency }}</td>
                     </tr>
                 @empty
