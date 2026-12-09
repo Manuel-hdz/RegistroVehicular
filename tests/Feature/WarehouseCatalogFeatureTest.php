@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\CostCenter;
 use App\Models\Part;
+use App\Models\PurchaseOrder;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Models\WarehouseEntry;
 use App\Models\WarehouseMaterialExit;
@@ -116,5 +118,43 @@ class WarehouseCatalogFeatureTest extends TestCase
         $this->actingAs($viewer)->get(route('warehouse.labels'))->assertOk()->assertSee('Etiquetas con código de barras');
         $this->actingAs($viewer)->get(route('warehouse.labels', ['materials' => [['part_id' => $this->balero->id, 'quantity' => 3]]]))
             ->assertOk()->assertSee('3 etiquetas')->assertSee('data-code="BAL6205"', false);
+    }
+
+    public function test_entries_per_period_and_valuation_at_date(): void
+    {
+        $viewer = $this->user('consulta', ['ver']);
+        $this->balero->update(['category' => 'Rodamientos']);
+        $filtro = Part::create(['name' => 'Filtro de aire', 'clave' => 'FIL1', 'category' => 'Filtros', 'active' => true]);
+        $supplier = Supplier::create(['rfc' => 'ABC010203XY1', 'business_name' => 'Rodamientos del Norte', 'active' => true]);
+        $order = PurchaseOrder::create(['folio' => 'PED-1226-0009', 'supplier_id' => $supplier->id, 'ordered_on' => now()->subDays(10), 'status' => PurchaseOrder::STATUS_AUTHORIZED]);
+
+        $opening = WarehouseEntry::create(['cost_center_id' => $this->matriz->id, 'entry_type' => \App\Console\Commands\SisadImportWarehouse::OPENING_TYPE, 'entry_date' => now()->subDays(20)]);
+        $opening->materials()->create(['part_id' => $this->balero->id, 'quantity' => 3, 'unit_cost' => 70, 'currency' => 'MXN']);
+        $purchase = WarehouseEntry::create(['cost_center_id' => $this->matriz->id, 'entry_type' => 'Compra', 'entry_date' => now()->subDays(5),
+            'purchase_order_id' => $order->id, 'invoice_number' => 'F-778']);
+        $purchase->materials()->create(['part_id' => $this->balero->id, 'quantity' => 4, 'unit_cost' => 100, 'currency' => 'MXN']);
+        $purchase->materials()->create(['part_id' => $filtro->id, 'quantity' => 2, 'unit_cost' => 50, 'currency' => 'USD']);
+
+        $params = ['cost_center_id' => $this->matriz->id, 'desde' => now()->subMonth()->format('Y-m-d'), 'hasta' => now()->format('Y-m-d')];
+        $response = $this->actingAs($viewer)->get(route('warehouse.entry-report', $params))->assertOk()
+            ->assertSee('Rodamientos del Norte')->assertSee('F-778');
+        $totals = $response->viewData('totals')->keyBy('currency');
+        $this->assertEqualsWithDelta(400.0, (float) $totals['MXN']->amount, 0.01); // sin el saldo inicial
+        $this->assertEqualsWithDelta(100.0, (float) $totals['USD']->amount, 0.01);
+
+        $bySupplier = $this->actingAs($viewer)->get(route('warehouse.entry-report', [...$params, 'agrupar' => 'proveedor']))->assertOk()->viewData('rows');
+        $this->assertSame('Rodamientos del Norte', $bySupplier->first()->grupo);
+        $this->actingAs($viewer)->get(route('warehouse.entry-report', [...$params, 'tipo' => \App\Console\Commands\SisadImportWarehouse::OPENING_TYPE]))
+            ->assertOk()->assertDontSee('F-778');
+        $csv = $this->actingAs($viewer)->get(route('warehouse.entry-report', [...$params, 'exportar' => 1]))->assertOk()->streamedContent();
+        $this->assertStringContainsString('PED-1226-0009', $csv);
+
+        // Inventario a una fecha anterior a la compra y filtrado por categoría.
+        $before = $this->actingAs($viewer)->get(route('warehouse.valuation', ['cost_center_id' => $this->matriz->id, 'fecha' => now()->subDays(10)->format('Y-m-d')]))
+            ->assertOk()->viewData('rows');
+        $this->assertCount(1, $before);
+        $this->assertEqualsWithDelta(210.0, (float) $before->first()->total_value, 0.01);
+        $filters = $this->actingAs($viewer)->get(route('warehouse.valuation', ['cost_center_id' => $this->matriz->id, 'categoria' => 'Filtros']))->assertOk()->viewData('rows');
+        $this->assertSame(['FIL1'], collect($filters->items())->pluck('clave')->all());
     }
 }
