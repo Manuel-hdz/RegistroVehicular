@@ -185,4 +185,17 @@ class PurchaseOrderFeatureTest extends TestCase
         $this->assertSame('Viejo SA', $legacy->fresh()->business_name);
         $this->assertFalse($legacy->fresh()->active);
     }
+
+    public function test_pagination_uses_bootstrap_style(): void
+    {
+        foreach (range(1, 30) as $n) {
+            Supplier::create(['rfc' => sprintf('PAG%06dAA1', $n), 'business_name' => 'Proveedor '.$n, 'active' => true]);
+        }
+        $viewer = $this->user('aux-compras', 'user', 'compras');
+
+        $this->actingAs($viewer)->get(route('suppliers.index'))
+            ->assertOk()
+            ->assertSee('class="page-link"', false)
+            ->assertDontSee('w-5 h-5', false);
+    }
 }
