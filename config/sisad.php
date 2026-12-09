@@ -114,6 +114,28 @@ return [
         'default_cost_center_code' => 'INDIRECTOS-MATRIZ',
     ],
 
+    'maintenance' => [
+        'source' => 'sisad',
+
+        // control de costos del equipo en SISAD => código del centro de costos aquí. Los que no estén quedan sin centro.
+        'cost_centers' => [
+            'CONT004' => 'ZARPEO-SAN-MARTIN',
+            'CONT008' => 'INDIRECTOS-MATRIZ',
+            'CONT037' => 'ZARPEO-ASIENTOS',
+            'CONT041' => 'CONTRAPOZOS-CHARCAS',
+            'CONT042' => 'CONTRAPOZOS-BACIS',
+        ],
+
+        // depto de la orden de servicio (minúsculas) => departamento.
+        'departments' => ['mttoconcreto' => 'mtto_concreto', 'mttomina' => 'mtto_mina', 'produccion' => 'produccion'],
+
+        // clasificación (sin acentos, minúsculas) => clasificación.
+        'classifications' => ['servicios' => 'servicios', 'reparacion' => 'reparacion', 'fabricacion' => 'fabricacion',
+            'reconstruccion' => 'reconstruccion', 'garantia' => 'garantia'],
+
+        'currencies' => ['PESOS' => 'MXN', 'DOLARES' => 'USD', 'EUROS' => 'EUR'],
+    ],
+
     'purchasing' => [
         'source' => 'sisad',
 

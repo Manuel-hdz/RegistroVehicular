@@ -28,7 +28,7 @@
 
                 var input = document.createElement('input');
                 input.type = 'text';
-                input.placeholder = 'Buscar personal...';
+                input.placeholder = select.dataset.placeholder || 'Buscar personal...';
                 input.className = 'searchable-input';
                 input.autocomplete = 'off';
 

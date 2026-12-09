@@ -67,6 +67,7 @@ return [
                 'backlog' => 'Registrar y actualizar backlog',
                 'reparaciones' => 'Registrar reparaciones',
                 'mecanicos' => 'Registrar y editar mecánicos',
+                'servicios' => 'Registrar y complementar órdenes de servicio externo',
             ],
         ],
         'administracion' => [
