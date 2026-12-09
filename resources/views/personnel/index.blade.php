@@ -257,6 +257,14 @@
 
 <div class="card">
     <form method="GET" action="{{ route('personnel.index') }}" class="personnel-toolbar">
+        <div style="max-width:170px;">
+            <label>Mostrar</label>
+            <select name="estado" onchange="this.form.personnel_id.value=''; this.form.submit()">
+                <option value="activos" @selected($status === 'activos')>Activos</option>
+                <option value="bajas" @selected($status === 'bajas')>Bajas</option>
+                <option value="todos" @selected($status === 'todos')>Todos</option>
+            </select>
+        </div>
         <div>
             <label>Seleccionar personal</label>
             <select id="personnelSelect" class="searchable-select" name="personnel_id" data-placeholder="Buscar por nombre, empleado, puesto, departamento, CURP o RFC..." onchange="this.form.submit()">
@@ -345,7 +353,24 @@
                     <div class="personnel-field"><small>Domicilio</small><strong>{{ $selectedPersonnel->address ?: '-' }}</strong></div>
                     <div class="personnel-field"><small>Contacto emergencia</small><strong>{{ $selectedPersonnel->emergency_contact_name ?: '-' }}</strong></div>
                     <div class="personnel-field"><small>Telefono emergencia</small><strong>{{ $selectedPersonnel->emergency_contact_phone ?: '-' }}</strong></div>
+                    <div class="personnel-field"><small>Centro de costos</small><strong>{{ $selectedPersonnel->cost_control_name ?: '-' }}</strong></div>
+                    <div class="personnel-field"><small>Jornada</small><strong>{{ $selectedPersonnel->workday_hours ? $selectedPersonnel->workday_hours.' horas' : '-' }}</strong></div>
+                    @if($canSeeSalary)
+                        <div class="personnel-field"><small>Sueldo diario</small><strong>{{ $selectedPersonnel->daily_salary !== null ? '$'.number_format((float) $selectedPersonnel->daily_salary, 2) : '-' }}</strong></div>
+                    @endif
+                    <div class="personnel-field"><small>Tipo de sangre</small><strong>{{ $selectedPersonnel->blood_type ?: '-' }}</strong></div>
+                    <div class="personnel-field"><small>Escolaridad</small><strong>{{ collect([$selectedPersonnel->education_level, $selectedPersonnel->career, $selectedPersonnel->education_document])->filter()->implode(' · ') ?: '-' }}</strong></div>
+                    <div class="personnel-field"><small>Lugar de nacimiento</small><strong>{{ collect([$selectedPersonnel->birthplace, $selectedPersonnel->nationality])->filter()->implode(' · ') ?: '-' }}</strong></div>
+                    <div class="personnel-field"><small>Dependientes económicos</small><strong>{{ $selectedPersonnel->dependents ?? '-' }}</strong></div>
+                    <div class="personnel-field"><small>Discapacidad</small><strong>{{ $selectedPersonnel->disability ?: 'Ninguna' }}</strong></div>
+                    <div class="personnel-field"><small>Derecho a alimentos</small><strong>{{ $selectedPersonnel->food_allowance ? 'Sí' : 'No' }}</strong></div>
+                    @if($selectedPersonnel->notes)
+                        <div class="personnel-field" style="grid-column:1/-1;"><small>Observaciones</small><strong style="font-weight:500;">{{ $selectedPersonnel->notes }}</strong></div>
+                    @endif
                 </div>
+                @if($selectedPersonnel->sisad_synced_at)
+                    <p class="text-muted" style="margin:8px 0 0; font-size:.85rem;">Datos traídos de SISAD el {{ $selectedPersonnel->sisad_synced_at->format('d/m/Y H:i') }}.</p>
+                @endif
 
                 <div class="empty-fields-box">
                     <strong>Campos vacios detectados</strong>
@@ -362,9 +387,17 @@
 
                 <div class="discreet-action">
                     @if($selectedPersonnel->active)
-                        <form method="POST" action="{{ route('personnel.deactivate', $selectedPersonnel) }}" onsubmit="return confirm('Dar de baja a este personal?');">
+                        <form method="POST" action="{{ route('personnel.deactivate', $selectedPersonnel) }}" onsubmit="return confirm('Dar de baja a este personal?');" style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;">
                             @csrf
                             @method('PATCH')
+                            <div>
+                                <label style="margin-bottom:4px;">Fecha de baja</label>
+                                <input type="date" name="terminated_at" value="{{ now()->format('Y-m-d') }}" style="min-width:170px;">
+                            </div>
+                            <div>
+                                <label style="margin-bottom:4px;">Motivo</label>
+                                <input name="reason" maxlength="500" placeholder="Renuncia, término de contrato…" style="min-width:220px;">
+                            </div>
                             <button class="btn btn-link text-danger btn-sm" type="submit">Dar de baja</button>
                         </form>
                     @else
@@ -380,6 +413,69 @@
                     @endif
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">Beneficiarios</h3>
+        <div class="table-responsive">
+            <table class="table align-middle" style="width:100%;">
+                <thead><tr><th>Nombre</th><th>Parentesco</th><th style="text-align:right;">Edad</th><th style="text-align:right;">Porcentaje</th>@if($canEditPersonnel)<th></th>@endif</tr></thead>
+                <tbody>
+                    @forelse($selectedPersonnel->beneficiaries as $beneficiary)
+                        <tr>
+                            <td>{{ $beneficiary->name }}</td>
+                            <td>{{ $beneficiary->relationship ?: '-' }}</td>
+                            <td style="text-align:right;">{{ $beneficiary->age ?? '-' }}</td>
+                            <td style="text-align:right;">{{ $beneficiary->percentage !== null ? rtrim(rtrim(number_format((float) $beneficiary->percentage, 2), '0'), '.').'%' : '-' }}</td>
+                            @if($canEditPersonnel)
+                                <td>
+                                    <form method="POST" action="{{ route('personnel.beneficiaries.destroy', [$selectedPersonnel, $beneficiary]) }}" onsubmit="return confirm('¿Eliminar a este beneficiario?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Eliminar"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            @endif
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="text-muted">Sin beneficiarios registrados.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if($canEditPersonnel)
+            <form method="POST" action="{{ route('personnel.beneficiaries.store', $selectedPersonnel) }}" class="grid grid-3" style="margin-top:8px;">
+                @csrf
+                <div><label>Nombre *</label><input name="name" required maxlength="150"></div>
+                <div><label>Parentesco</label><input name="relationship" maxlength="60"></div>
+                <div><label>Edad</label><input type="number" name="age" min="0" max="120"></div>
+                <div><label>Porcentaje</label><input type="number" name="percentage" min="0" max="100" step="0.01"></div>
+                <div style="display:flex; align-items:flex-end;"><button class="btn btn-outline-primary" type="submit"><i class="bi bi-plus-lg"></i> Agregar beneficiario</button></div>
+            </form>
+        @endif
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">Historial de altas, bajas y puestos</h3>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle" style="width:100%;">
+                <thead><tr><th>Fecha</th><th>Movimiento</th><th>Departamento</th><th>Puesto</th><th>Observaciones</th><th>Registró</th></tr></thead>
+                <tbody>
+                    @forelse($selectedPersonnel->movements as $movement)
+                        <tr>
+                            <td>{{ $movement->moved_on->format('d/m/Y') }}</td>
+                            <td><span class="badge {{ match ($movement->type) { 'baja' => 'text-bg-danger', 'cambio_puesto' => 'text-bg-info', default => 'text-bg-success' } }}">{{ $movement->type_label }}</span></td>
+                            <td>{{ $movement->department ?: '-' }}</td>
+                            <td>{{ $movement->position ?: '-' }}</td>
+                            <td>{{ $movement->notes }}</td>
+                            <td>{{ $movement->source === 'sisad' ? 'SISAD' : ($movement->user?->name ?? 'Sistema') }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="text-muted">Sin movimientos registrados.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 @endif

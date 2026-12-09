@@ -16,11 +16,15 @@ class PersonnelController extends Controller
 {
     public function index(Request $request): View
     {
-        $personnelList = Personnel::orderBy('last_name')
+        $status = in_array($request->query('estado'), ['activos', 'bajas', 'todos'], true) ? $request->query('estado') : 'activos';
+        $selectedPersonnelId = (int) $request->input('personnel_id');
+        $personnelList = Personnel::query()
+            ->when($status !== 'todos', fn ($query) => $query->where(fn ($q) => $q->where('active', $status === 'activos')
+                ->when($selectedPersonnelId > 0, fn ($w) => $w->orWhere('id', $selectedPersonnelId))))
+            ->orderBy('last_name')
             ->orderBy('first_name')
             ->get();
 
-        $selectedPersonnelId = (int) $request->input('personnel_id');
         if ($selectedPersonnelId <= 0 && $personnelList->isNotEmpty()) {
             $selectedPersonnelId = (int) $personnelList->first()->id;
         }
@@ -60,12 +64,44 @@ class PersonnelController extends Controller
             }
         }
 
+        $selectedPersonnel?->load(['beneficiaries', 'movements.user']);
+        $canSeeSalary = (bool) $request->user()?->canPerform('rrhh', 'sueldos');
+        $canEditPersonnel = (bool) $request->user()?->canPerform('rrhh', 'personal');
+
         return view('personnel.index', compact(
+            'status',
+            'canSeeSalary',
+            'canEditPersonnel',
             'personnelList',
             'selectedPersonnelId',
             'selectedPersonnel',
             'emptyFields'
         ));
+    }
+
+    public function storeBeneficiary(Request $request, Personnel $personnel): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'relationship' => ['nullable', 'string', 'max:60'],
+            'age' => ['nullable', 'integer', 'min:0', 'max:120'],
+            'percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
+        ]);
+        $total = (float) $personnel->beneficiaries()->sum('percentage') + (float) ($data['percentage'] ?? 0);
+        if ($total > 100.001) {
+            return back()->withErrors(['percentage' => 'Los porcentajes de los beneficiarios suman más de 100%.'])->withInput();
+        }
+        $personnel->beneficiaries()->create($data);
+
+        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Beneficiario agregado.');
+    }
+
+    public function destroyBeneficiary(Personnel $personnel, \App\Models\PersonnelBeneficiary $beneficiary): RedirectResponse
+    {
+        abort_unless($beneficiary->personnel_id === $personnel->id, 404);
+        $beneficiary->delete();
+
+        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Beneficiario eliminado.');
     }
 
     public function create(): View
@@ -81,6 +117,7 @@ class PersonnelController extends Controller
         $data['terminated_at'] = $data['active'] ? null : now()->toDateString();
 
         $personnel = Personnel::create($data);
+        $this->recordMovement($personnel, $personnel->active ? 'alta' : 'baja', $personnel->active ? ($personnel->hire_date ?? now()) : now());
 
         return redirect()->route('personnel.index', ['personnel_id' => $personnel->id])
             ->with('status', 'Personal creado.');
@@ -107,7 +144,15 @@ class PersonnelController extends Controller
             $data['terminated_at'] = $personnel->terminated_at ?: now()->toDateString();
         }
 
-        $personnel->update($data);
+        $wasActive = (bool) $personnel->active;
+        $personnel->fill($data);
+        $positionChanged = $personnel->isDirty('position') || $personnel->isDirty('department');
+        $personnel->save();
+        if ($wasActive !== (bool) $personnel->active) {
+            $this->recordMovement($personnel, $personnel->active ? 'reingreso' : 'baja', $personnel->active ? ($personnel->hire_date ?? now()) : $personnel->terminated_at);
+        } elseif ($positionChanged) {
+            $this->recordMovement($personnel, 'cambio_puesto', now());
+        }
 
         return redirect()->route('personnel.index', ['personnel_id' => $personnel->id])
             ->with('status', 'Personal actualizado.');
@@ -117,6 +162,7 @@ class PersonnelController extends Controller
     {
         $request->validate([
             'terminated_at' => ['nullable', 'date'],
+            'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
         $terminatedAt = $request->input('terminated_at');
@@ -128,6 +174,7 @@ class PersonnelController extends Controller
             'active' => false,
             'terminated_at' => $terminatedAt,
         ]);
+        $this->recordMovement($personnel, 'baja', $terminatedAt, $request->input('reason'));
 
         return redirect()->route('personnel.index', ['personnel_id' => $personnel->id])
             ->with('status', 'Personal dado de baja.');
@@ -144,6 +191,7 @@ class PersonnelController extends Controller
             'terminated_at' => null,
             'hire_date' => $data['rehire_date'],
         ]);
+        $this->recordMovement($personnel, 'reingreso', $data['rehire_date']);
 
         return redirect()->route('personnel.index', ['personnel_id' => $personnel->id])
             ->with('status', 'Personal reactivado.');
@@ -179,6 +227,19 @@ class PersonnelController extends Controller
         return response()->file(Storage::disk('local')->path($photoPath));
     }
 
+    private function recordMovement(Personnel $personnel, string $type, mixed $date, ?string $notes = null): void
+    {
+        $personnel->movements()->create([
+            'type' => $type,
+            'moved_on' => $date ?? now(),
+            'department' => $personnel->department,
+            'position' => $personnel->position,
+            'notes' => $notes ? mb_substr($notes, 0, 500) : null,
+            'source' => 'sistema',
+            'user_id' => auth()->id(),
+        ]);
+    }
+
     private function validatePayload(Request $request, ?int $personnelId = null): array
     {
         $employeeUnique = 'unique:personnels,employee_number';
@@ -186,7 +247,7 @@ class PersonnelController extends Controller
             $employeeUnique .= ',' . $personnelId;
         }
 
-        return $request->validate([
+        $data = $request->validate([
             'employee_number' => ['required', 'string', 'max:50', $employeeUnique],
             'first_name' => ['required', 'string', 'max:120'],
             'last_name' => ['required', 'string', 'max:120'],
@@ -208,10 +269,28 @@ class PersonnelController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'emergency_contact_name' => ['nullable', 'string', 'max:150'],
             'emergency_contact_phone' => ['nullable', 'string', 'max:40'],
+            'blood_type' => ['nullable', 'string', 'max:5'],
+            'daily_salary' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'workday_hours' => ['nullable', 'integer', 'min:1', 'max:24'],
+            'cost_control_name' => ['nullable', 'string', 'max:120'],
+            'education_level' => ['nullable', 'string', 'max:30'],
+            'career' => ['nullable', 'string', 'max:120'],
+            'birthplace' => ['nullable', 'string', 'max:120'],
+            'nationality' => ['nullable', 'string', 'max:60'],
+            'dependents' => ['nullable', 'integer', 'min:0', 'max:30'],
+            'disability' => ['nullable', 'string', 'max:120'],
+            'food_allowance' => ['nullable', 'boolean'],
+            'notes' => ['nullable', 'string', 'max:2000'],
             'photo' => ['nullable', 'image', 'max:3072'],
             'photo_cropped' => ['nullable', 'string'],
             'active' => ['nullable', 'boolean'],
         ]);
+        $data['food_allowance'] = $request->boolean('food_allowance');
+        if (! $request->user()?->canPerform('rrhh', 'sueldos')) {
+            unset($data['daily_salary']);
+        }
+
+        return $data;
     }
 
     private function storePhoto(Request $request): ?string
