@@ -231,6 +231,17 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::patch('/salidas/{folio}/entregado', [\App\Http\Controllers\WarehouseExitController::class, 'delivered'])->middleware('module:almacen,salidas')->name('warehouse.exits.delivered');
             Route::get('/traspasos', [\App\Http\Controllers\WarehouseTransferController::class, 'index'])->name('warehouse.transfers.index');
             Route::get('/valorizado', [\App\Http\Controllers\WarehouseValuationController::class, 'index'])->name('warehouse.valuation');
+            Route::get('/minimos', [\App\Http\Controllers\WarehouseStockAlertController::class, 'index'])->name('warehouse.stock-alerts');
+            Route::patch('/minimos/{part}', [\App\Http\Controllers\WarehouseStockAlertController::class, 'updateLevel'])->middleware('module:almacen,inventario')->name('warehouse.stock-levels.update');
+            Route::post('/minimos/requisicion', [\App\Http\Controllers\WarehouseStockAlertController::class, 'requisition'])->middleware('module:almacen,inventario')->name('warehouse.stock-alerts.requisition');
+            Route::get('/inventario-fisico', [\App\Http\Controllers\InventoryCountController::class, 'index'])->name('warehouse.counts.index');
+            Route::post('/inventario-fisico', [\App\Http\Controllers\InventoryCountController::class, 'store'])->middleware('module:almacen,inventario')->name('warehouse.counts.store');
+            Route::get('/inventario-fisico/{inventoryCount}', [\App\Http\Controllers\InventoryCountController::class, 'show'])->name('warehouse.counts.show');
+            Route::get('/inventario-fisico/{inventoryCount}/csv', [\App\Http\Controllers\InventoryCountController::class, 'export'])->name('warehouse.counts.export');
+            Route::patch('/inventario-fisico/{inventoryCount}/partidas', [\App\Http\Controllers\InventoryCountController::class, 'saveLines'])->middleware('module:almacen,inventario')->name('warehouse.counts.lines');
+            Route::post('/inventario-fisico/{inventoryCount}/csv', [\App\Http\Controllers\InventoryCountController::class, 'import'])->middleware('module:almacen,inventario')->name('warehouse.counts.import');
+            Route::patch('/inventario-fisico/{inventoryCount}/aplicar', [\App\Http\Controllers\InventoryCountController::class, 'apply'])->middleware('module:almacen,inventario')->name('warehouse.counts.apply');
+            Route::patch('/inventario-fisico/{inventoryCount}/cancelar', [\App\Http\Controllers\InventoryCountController::class, 'cancel'])->middleware('module:almacen,inventario')->name('warehouse.counts.cancel');
             Route::get('/costo-salidas', [\App\Http\Controllers\WarehouseValuationController::class, 'exitCosts'])->name('warehouse.exit-costs');
             Route::get('/traspasos/nuevo', [\App\Http\Controllers\WarehouseTransferController::class, 'create'])->middleware('module:almacen,salidas')->name('warehouse.transfers.create');
             Route::post('/traspasos', [\App\Http\Controllers\WarehouseTransferController::class, 'store'])->middleware('module:almacen,salidas')->name('warehouse.transfers.store');

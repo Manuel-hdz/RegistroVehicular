@@ -822,6 +822,16 @@
                                         </a>
                                     </li>
                                     <li>
+                                        <a class="dropdown-item {{ request()->routeIs('warehouse.stock-alerts') ? 'active' : '' }}" href="{{ route('warehouse.stock-alerts') }}">
+                                            <i class="bi bi-exclamation-triangle"></i><span>Mínimos y máximos</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('warehouse.counts.*') ? 'active' : '' }}" href="{{ route('warehouse.counts.index') }}">
+                                            <i class="bi bi-clipboard-check"></i><span>Inventario físico</span>
+                                        </a>
+                                    </li>
+                                    <li>
                                         <a class="dropdown-item {{ request()->routeIs('warehouse.exit-costs') ? 'active' : '' }}" href="{{ route('warehouse.exit-costs') }}">
                                             <i class="bi bi-receipt-cutoff"></i><span>Costo de salidas</span>
                                         </a>

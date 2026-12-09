@@ -140,6 +140,12 @@ class SisadImportWarehouse extends Command
                 }
                 $catalog[$status]++;
                 $partIds[strtoupper($code)] = $part->id;
+                if ($apply && ($attributes['min_stock'] > 0 || $attributes['max_stock'] > 0)) {
+                    \App\Models\WarehouseStockLevel::updateOrCreate(
+                        ['cost_center_id' => $costCenter->id, 'part_id' => $part->id],
+                        ['min_quantity' => $attributes['min_stock'], 'max_quantity' => max($attributes['max_stock'], $attributes['min_stock'])],
+                    );
+                }
 
                 $stock = round((float) ($record['existencia'] ?? 0), 2);
                 if ($stock < 0) {

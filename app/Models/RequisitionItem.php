@@ -37,6 +37,7 @@ class RequisitionItem extends Model
         'currency',
         'delivered_quantity',
         'comments',
+        'part_id',
         'legacy_material_code',
         'legacy_equipment',
         'legacy_cost_account',
