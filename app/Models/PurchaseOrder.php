@@ -23,6 +23,7 @@ class PurchaseOrder extends Model
 
     public const PAYMENT_STATUSES = [
         'unpaid' => 'No pagado',
+        'partial' => 'Pago parcial',
         'paid' => 'Pagado',
     ];
 
@@ -46,6 +47,7 @@ class PurchaseOrder extends Model
         'discount_amount',
         'tax_amount',
         'total',
+        'paid_amount',
         'delivery_terms',
         'payment_terms',
         'delivery_time',
@@ -76,6 +78,7 @@ class PurchaseOrder extends Model
         'discount_amount' => 'decimal:2',
         'tax_amount' => 'decimal:2',
         'total' => 'decimal:2',
+        'paid_amount' => 'decimal:2',
     ];
 
     public function supplier(): BelongsTo
@@ -121,6 +124,49 @@ class PurchaseOrder extends Model
     public function isAwaitingAuthorization(): bool
     {
         return $this->status === self::STATUS_AWAITING_AUTHORIZATION;
+    }
+
+    public function paymentAllocations(): HasMany
+    {
+        return $this->hasMany(SupplierPaymentAllocation::class);
+    }
+
+    /** Lo que falta por pagar. */
+    public function getBalanceAttribute(): float
+    {
+        return max(0, round((float) $this->total - (float) $this->paid_amount, 2));
+    }
+
+    /** Se puede pagar: autorizado o recibido, con saldo. */
+    public function isPayable(): bool
+    {
+        return in_array($this->status, [self::STATUS_AUTHORIZED, self::STATUS_RECEIVED], true)
+            && $this->payment_status !== 'paid'
+            && $this->balance > 0;
+    }
+
+    /** Recalcula lo pagado a partir de los pagos vigentes. */
+    public function refreshPayment(): void
+    {
+        $paid = round((float) $this->paymentAllocations()
+            ->whereHas('payment', fn ($query) => $query->where('status', SupplierPayment::STATUS_APPLIED))
+            ->sum('amount'), 2);
+        $lastPaidOn = SupplierPayment::query()
+            ->where('status', SupplierPayment::STATUS_APPLIED)
+            ->whereHas('allocations', fn ($query) => $query->where('purchase_order_id', $this->id))
+            ->max('paid_on');
+
+        $status = match (true) {
+            $paid <= 0 => 'unpaid',
+            $paid + 0.009 >= (float) $this->total => 'paid',
+            default => 'partial',
+        };
+
+        $this->update([
+            'paid_amount' => $paid,
+            'payment_status' => $status,
+            'paid_on' => $status === 'paid' ? $lastPaidOn : null,
+        ]);
     }
 
     public function isActive(): bool

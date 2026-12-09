@@ -98,6 +98,29 @@
     </div>
 </div>
 
+<div class="card" style="margin-top:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+            <h3 style="margin:0;">Pago: {{ $order->payment_status_label }}</h3>
+            <div style="color:#4b5563;">
+                Pagado ${{ number_format((float) $order->paid_amount, 2) }} de ${{ number_format((float) $order->total, 2) }} {{ $order->currency }}
+                · Saldo <strong>${{ number_format($order->balance, 2) }}</strong>
+                @if($order->paid_on) · Liquidado el {{ $order->paid_on->format('d/m/Y') }} @endif
+            </div>
+        </div>
+        @if($order->isPayable() && auth()->user()->canPerform('compras', 'pagos'))
+            <a class="btn btn-primary btn-sm" href="{{ route('supplier-payments.create', ['proveedor' => $order->supplier_id, 'pedidos' => [$order->id]]) }}">Registrar pago</a>
+        @endif
+    </div>
+    @foreach($order->paymentAllocations as $allocation)
+        <div style="margin-top:4px; {{ $allocation->payment?->status === 'cancelled' ? 'text-decoration:line-through; color:#9ca3af;' : '' }}">
+            <a href="{{ route('supplier-payments.show', $allocation->payment) }}">{{ $allocation->payment?->folio }}</a>
+            · {{ $allocation->payment?->paid_on?->format('d/m/Y') }} · {{ $allocation->payment?->method_label }}
+            · ${{ number_format((float) $allocation->amount, 2) }}
+        </div>
+    @endforeach
+</div>
+
 @if($order->warehouseEntries->isNotEmpty())
     <div class="card" style="margin-top:12px;">
         <h3 style="margin-top:0;">Recepciones en almacén</h3>

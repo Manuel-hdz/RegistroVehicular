@@ -128,4 +128,29 @@ class SisadPurchasingImportFeatureTest extends TestCase
         $this->assertSame(PurchaseOrder::STATUS_RECEIVED, $order->status);
         $this->assertCount(2, $order->items);
     }
+
+    public function test_reimport_keeps_payments_and_receipts_captured_here(): void
+    {
+        $this->artisan('sisad:importar-compras', ['archivo' => $this->file(), '--aplicar' => true]);
+        $order = PurchaseOrder::where('legacy_folio', 'PED12260102')->firstOrFail();
+
+        // Aquí se pagó una parte y se recibió en almacén.
+        $order->update(['payment_status' => 'partial', 'paid_amount' => 100]);
+        \App\Models\WarehouseEntry::create([
+            'cost_center_id' => \App\Models\CostCenter::where('code', 'INDIRECTOS-MATRIZ')->value('id'),
+            'purchase_order_id' => $order->id, 'entry_type' => 'Compra', 'entry_date' => now(),
+        ]);
+        $order->items()->where('line_number', 1)->update(['status' => 'received', 'received_quantity' => 2]);
+        $order->update(['status' => PurchaseOrder::STATUS_RECEIVED]);
+
+        // SISAD sigue diciendo "NO PAGADO" y la partida 1 por recibir.
+        $this->artisan('sisad:importar-compras', ['archivo' => $this->file(), '--aplicar' => true])->assertSuccessful();
+
+        $order->refresh();
+        $this->assertSame('partial', $order->payment_status);
+        $this->assertSame('100.00', $order->paid_amount);
+        $this->assertSame(PurchaseOrder::STATUS_RECEIVED, $order->status);
+        $this->assertSame('received', $order->items()->where('line_number', 1)->value('status'));
+        $this->assertSame('2.00', $order->items()->where('line_number', 1)->value('received_quantity'));
+    }
 }
