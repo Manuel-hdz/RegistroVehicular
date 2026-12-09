@@ -26,7 +26,17 @@ class WarehouseMaterialExit extends Model
         'status',
         'delivered_at',
         'voucher_number',
+        'exit_folio',
+        'department',
+        'shift',
+        'account',
+        'subaccount',
+        'equipment',
+        'notes',
+        'warehouse_transfer_id',
     ];
+
+    public const SHIFTS = ['Primera', 'Segunda', 'Tercera'];
 
     protected $casts = [
         'quantity' => 'decimal:2',
@@ -42,6 +52,20 @@ class WarehouseMaterialExit extends Model
     public function costCenter(): BelongsTo
     {
         return $this->belongsTo(CostCenter::class);
+    }
+
+    public function transfer(): BelongsTo
+    {
+        return $this->belongsTo(WarehouseTransfer::class, 'warehouse_transfer_id');
+    }
+
+    /** Siguiente folio de vale con varios materiales: SAL-MMAA-NNNN. */
+    public static function nextFolio(): string
+    {
+        $prefix = 'SAL-'.now()->format('my').'-';
+        $last = static::where('exit_folio', 'like', $prefix.'%')->lockForUpdate()->max('exit_folio');
+
+        return $prefix.str_pad((string) ((int) substr((string) $last, -4) + 1), 4, '0', STR_PAD_LEFT);
     }
 
     public function registeredBy(): BelongsTo

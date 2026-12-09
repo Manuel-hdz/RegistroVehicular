@@ -21,6 +21,7 @@ class WarehouseEntry extends Model
         'entry_date',
         'invoice_path',
         'invoice_number',
+        'warehouse_transfer_id',
     ];
 
     protected $casts = [

@@ -225,6 +225,16 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::middleware('section:almacen')->group(function () {
             Route::get('/recepciones', [\App\Http\Controllers\PurchaseOrderReceiptController::class, 'index'])->name('warehouse.receipts.index');
             Route::get('/historial-sisad', [\App\Http\Controllers\LegacyWarehouseHistoryController::class, 'index'])->name('warehouse.legacy-history');
+            Route::get('/salidas/nueva', [\App\Http\Controllers\WarehouseExitController::class, 'create'])->middleware('module:almacen,salidas')->name('warehouse.exits.create');
+            Route::post('/salidas', [\App\Http\Controllers\WarehouseExitController::class, 'store'])->middleware('module:almacen,salidas')->name('warehouse.exits.store');
+            Route::get('/salidas/{folio}/vale', [\App\Http\Controllers\WarehouseExitController::class, 'voucher'])->name('warehouse.exits.voucher');
+            Route::patch('/salidas/{folio}/entregado', [\App\Http\Controllers\WarehouseExitController::class, 'delivered'])->middleware('module:almacen,salidas')->name('warehouse.exits.delivered');
+            Route::get('/traspasos', [\App\Http\Controllers\WarehouseTransferController::class, 'index'])->name('warehouse.transfers.index');
+            Route::get('/traspasos/nuevo', [\App\Http\Controllers\WarehouseTransferController::class, 'create'])->middleware('module:almacen,salidas')->name('warehouse.transfers.create');
+            Route::post('/traspasos', [\App\Http\Controllers\WarehouseTransferController::class, 'store'])->middleware('module:almacen,salidas')->name('warehouse.transfers.store');
+            Route::get('/traspasos/{warehouseTransfer}', [\App\Http\Controllers\WarehouseTransferController::class, 'show'])->whereNumber('warehouseTransfer')->name('warehouse.transfers.show');
+            Route::patch('/traspasos/{warehouseTransfer}/recibir', [\App\Http\Controllers\WarehouseTransferController::class, 'receive'])->middleware('module:almacen,entradas')->name('warehouse.transfers.receive');
+            Route::patch('/traspasos/{warehouseTransfer}/cancelar', [\App\Http\Controllers\WarehouseTransferController::class, 'cancel'])->middleware('module:almacen,salidas')->name('warehouse.transfers.cancel');
             Route::get('/recepciones/{purchaseOrder}', [\App\Http\Controllers\PurchaseOrderReceiptController::class, 'create'])->middleware('module:almacen,entradas')->name('warehouse.receipts.create');
             Route::post('/recepciones/{purchaseOrder}', [\App\Http\Controllers\PurchaseOrderReceiptController::class, 'store'])->middleware('module:almacen,entradas')->name('warehouse.receipts.store');
         });

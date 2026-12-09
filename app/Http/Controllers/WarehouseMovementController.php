@@ -369,9 +369,15 @@ class WarehouseMovementController extends Controller
             ->with('status', 'Material marcado como entregado.');
     }
 
-    public function voucher(Request $request, WarehouseMaterialExit $warehouseMaterialExit): View
+    public function voucher(Request $request, WarehouseMaterialExit $warehouseMaterialExit): View|RedirectResponse
     {
         $this->authorizedCostCenter($request, (int) $warehouseMaterialExit->cost_center_id);
+        if ($warehouseMaterialExit->exit_folio) {
+            return redirect()->route('warehouse.exits.voucher', $warehouseMaterialExit->exit_folio);
+        }
+        if ($warehouseMaterialExit->warehouse_transfer_id) {
+            return redirect()->route('warehouse.transfers.show', $warehouseMaterialExit->warehouse_transfer_id);
+        }
         $warehouseMaterialExit->load(['part', 'costCenter', 'registeredBy']);
 
         return view('warehouse.exit-voucher', ['exit' => $warehouseMaterialExit]);

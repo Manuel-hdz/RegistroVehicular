@@ -298,10 +298,14 @@
                 <i class="bi bi-box-arrow-in-down-left"></i>
                 <span>Entradas</span>
             </button>
-            <button class="btn btn-secondary" type="button" data-bs-toggle="modal" data-bs-target="#materialExitModal">
+            <a class="btn btn-secondary" href="{{ route('warehouse.exits.create', ['cost_center_id' => $selectedCostCenter->id]) }}">
                 <i class="bi bi-box-arrow-up-right"></i>
                 <span>Salidas</span>
-            </button>
+            </a>
+            <a class="btn btn-secondary" href="{{ route('warehouse.transfers.index', ['cost_center_id' => $selectedCostCenter->id]) }}">
+                <i class="bi bi-truck"></i>
+                <span>Traspasos</span>
+            </a>
             <a class="btn btn-secondary" href="{{ route('warehouse.inventory', ['cost_center_id' => $selectedCostCenter->id]) }}">
                 <i class="bi bi-boxes"></i>
                 <span>Inventario</span>
