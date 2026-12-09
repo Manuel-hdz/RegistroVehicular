@@ -47,7 +47,7 @@
                     <tr>
                         <td>{{ $material->clave ?? 'Sin clave' }}</td>
                         <td>
-                            <div style="font-weight:800;">{{ $material->name }}</div>
+                            <div style="font-weight:800;"><a href="{{ route('warehouse.material-card', $material) }}">{{ $material->name }}</a></div>
                             @if($material->latestMaterialExit?->status)
                                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:7px;">
                                     @if($material->latestMaterialExit->status === 'en_curso')

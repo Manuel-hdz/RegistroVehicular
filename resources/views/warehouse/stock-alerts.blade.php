@@ -66,7 +66,7 @@
                             <td><input type="checkbox" form="replenishForm" name="items[{{ $row['id'] }}][selected]" value="1" class="pick" data-alert="{{ $row['alert'] ? 1 : 0 }}" style="width:auto;"></td>
                         @endif
                         <td>{{ $row['clave'] }}</td>
-                        <td>{{ $row['name'] }}</td>
+                        <td><a href="{{ route('warehouse.material-card', $row['id']) }}">{{ $row['name'] }}</a></td>
                         <td style="text-align:right; {{ $row['alert'] ? 'color:#b91c1c; font-weight:800;' : '' }}">{{ $qty($row['stock']) }} {{ $row['unit'] }}</td>
                         @if($canManage)
                             <td><input type="number" step="0.01" min="0" name="min_quantity" form="level-{{ $row['id'] }}" value="{{ $row['min'] }}"></td>

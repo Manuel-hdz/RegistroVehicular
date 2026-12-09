@@ -822,6 +822,16 @@
                                         </a>
                                     </li>
                                     <li>
+                                        <a class="dropdown-item {{ request()->routeIs('warehouse.kardex') ? 'active' : '' }}" href="{{ route('warehouse.kardex') }}">
+                                            <i class="bi bi-journal-text"></i><span>Kárdex</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('warehouse.labels') ? 'active' : '' }}" href="{{ route('warehouse.labels') }}">
+                                            <i class="bi bi-upc-scan"></i><span>Etiquetas</span>
+                                        </a>
+                                    </li>
+                                    <li>
                                         <a class="dropdown-item {{ request()->routeIs('warehouse.stock-alerts') ? 'active' : '' }}" href="{{ route('warehouse.stock-alerts') }}">
                                             <i class="bi bi-exclamation-triangle"></i><span>Mínimos y máximos</span>
                                         </a>

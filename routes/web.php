@@ -231,6 +231,13 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::patch('/salidas/{folio}/entregado', [\App\Http\Controllers\WarehouseExitController::class, 'delivered'])->middleware('module:almacen,salidas')->name('warehouse.exits.delivered');
             Route::get('/traspasos', [\App\Http\Controllers\WarehouseTransferController::class, 'index'])->name('warehouse.transfers.index');
             Route::get('/valorizado', [\App\Http\Controllers\WarehouseValuationController::class, 'index'])->name('warehouse.valuation');
+            Route::get('/kardex', [\App\Http\Controllers\WarehouseKardexController::class, 'index'])->name('warehouse.kardex');
+            Route::get('/etiquetas', [\App\Http\Controllers\WarehouseLabelController::class, 'index'])->name('warehouse.labels');
+            Route::get('/materiales/{part}/ficha', [\App\Http\Controllers\WarehouseMaterialCardController::class, 'show'])->name('warehouse.material-card');
+            Route::put('/materiales/{part}/ficha', [\App\Http\Controllers\WarehouseMaterialCardController::class, 'update'])->middleware('module:almacen,materiales')->name('warehouse.material-card.update');
+            Route::post('/materiales/{part}/foto', [\App\Http\Controllers\WarehouseMaterialCardController::class, 'photo'])->middleware('module:almacen,materiales')->name('warehouse.material-card.photo');
+            Route::post('/materiales/{part}/equivalencias', [\App\Http\Controllers\WarehouseMaterialCardController::class, 'storeEquivalence'])->middleware('module:almacen,materiales')->name('warehouse.material-card.equivalences.store');
+            Route::delete('/materiales/{part}/equivalencias/{equivalence}', [\App\Http\Controllers\WarehouseMaterialCardController::class, 'destroyEquivalence'])->middleware('module:almacen,materiales')->name('warehouse.material-card.equivalences.destroy');
             Route::get('/minimos', [\App\Http\Controllers\WarehouseStockAlertController::class, 'index'])->name('warehouse.stock-alerts');
             Route::patch('/minimos/{part}', [\App\Http\Controllers\WarehouseStockAlertController::class, 'updateLevel'])->middleware('module:almacen,inventario')->name('warehouse.stock-levels.update');
             Route::post('/minimos/requisicion', [\App\Http\Controllers\WarehouseStockAlertController::class, 'requisition'])->middleware('module:almacen,inventario')->name('warehouse.stock-alerts.requisition');
