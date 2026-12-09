@@ -187,6 +187,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
                     ->only(['create', 'store', 'edit', 'update']);
                 Route::patch('/personal/{personnel}/deactivate', [PersonnelController::class, 'deactivate'])->name('personnel.deactivate');
                 Route::patch('/personal/{personnel}/reactivate', [PersonnelController::class, 'reactivate'])->name('personnel.reactivate');
+                Route::post('/personal/{personnel}/beneficiarios', [PersonnelController::class, 'storeBeneficiary'])->name('personnel.beneficiaries.store');
+                Route::delete('/personal/{personnel}/beneficiarios/{beneficiary}', [PersonnelController::class, 'destroyBeneficiary'])->name('personnel.beneficiaries.destroy');
             });
             Route::get('/personal/{personnel}/foto', [PersonnelController::class, 'photo'])->name('personnel.photo');
             Route::get('/cardex', [CardexController::class, 'index'])->name('cardex.index');

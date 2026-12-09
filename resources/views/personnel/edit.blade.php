@@ -111,6 +111,7 @@
             <label>Correo</label>
             <input type="email" name="email" value="{{ old('email', $personnel->email) }}">
         </div>
+        @include('personnel.partials.file-fields')
         <div style="grid-column: 1/-1;">
             <label>Domicilio</label>
             <input name="address" value="{{ old('address', $personnel->address) }}">

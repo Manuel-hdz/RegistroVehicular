@@ -47,6 +47,7 @@ return [
                 'ver' => 'Consultar personal, cardex y comedor',
                 'personal' => 'Registrar y editar personal (altas y bajas)',
                 'cardex' => 'Registrar e importar cardex',
+                'sueldos' => 'Ver y editar el sueldo diario',
             ],
         ],
         'conductores' => [
