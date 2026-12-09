@@ -162,6 +162,11 @@ class User extends Authenticatable
             return false;
         }
 
+        if (self::modules()[$module]['confidential'] ?? false) {
+            return $this->role === 'superadmin'
+                || ($this->role === 'admin' && ($this->isHomeModule($module) || $this->hasModulePermission($module)));
+        }
+
         return $this->isSystemsUser()
             || ($this->role === 'admin' && $this->isHomeModule($module))
             // El acceso especial completo es para administradores; a un auxiliar se le dan acciones.
@@ -235,6 +240,7 @@ class User extends Authenticatable
     private function readsAllModules(string $module): bool
     {
         return $module !== 'configuracion'
+            && ! (self::modules()[$module]['confidential'] ?? false)
             && $this->belongsToDepartment(...config('modules.read_all_departments', []));
     }
 

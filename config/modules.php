@@ -10,6 +10,7 @@
  * - Auxiliar ("user"): solo las acciones marcadas en users.module_actions[modulo].
  *   Cualquier acción concedida incluye poder consultar el módulo.
  * - Gerencia: consulta todos los módulos excepto Configuración, sin modificar.
+ * - Módulos "confidential" (Clínica): ni Sistemas ni Gerencia entran por su departamento; SuperAdmin sí.
  *
  * "departments" usa los valores normalizados de users.department.
  */
@@ -78,6 +79,16 @@ return [
                 'ver' => 'Consultar vehículos y documentos',
                 'editar' => 'Registrar, editar e importar vehículos',
                 'salidas' => 'Consultar y exportar reporte de salidas',
+            ],
+        ],
+        'clinica' => [
+            'label' => 'Clínica',
+            'departments' => ['clinica'],
+            // Datos médicos: Sistemas y Gerencia no entran por su departamento; solo SuperAdmin, la clínica o quien reciba el permiso.
+            'confidential' => true,
+            'actions' => [
+                'ver' => 'Consultar expedientes médicos',
+                'capturar' => 'Registrar y editar exámenes médicos',
             ],
         ],
         'configuracion' => [
