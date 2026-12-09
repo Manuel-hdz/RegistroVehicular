@@ -224,6 +224,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
 
         Route::middleware('section:almacen')->group(function () {
             Route::get('/recepciones', [\App\Http\Controllers\PurchaseOrderReceiptController::class, 'index'])->name('warehouse.receipts.index');
+            Route::get('/historial-sisad', [\App\Http\Controllers\LegacyWarehouseHistoryController::class, 'index'])->name('warehouse.legacy-history');
             Route::get('/recepciones/{purchaseOrder}', [\App\Http\Controllers\PurchaseOrderReceiptController::class, 'create'])->middleware('module:almacen,entradas')->name('warehouse.receipts.create');
             Route::post('/recepciones/{purchaseOrder}', [\App\Http\Controllers\PurchaseOrderReceiptController::class, 'store'])->middleware('module:almacen,entradas')->name('warehouse.receipts.store');
         });
