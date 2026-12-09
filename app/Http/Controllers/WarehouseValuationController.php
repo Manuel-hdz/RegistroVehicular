@@ -39,14 +39,14 @@ class WarehouseValuationController extends Controller
                 fwrite($out, "\xEF\xBB\xBF");
                 fputcsv($out, ['Clave', 'Material', 'Unidad', 'Existencia', 'Costo promedio', 'Valor', 'Moneda']);
                 foreach ($rows as $row) {
-                    fputcsv($out, [$row->clave, $row->name, $row->unit, round($row->quantity, 2), round($row->value / max($row->quantity, 0.0001), 4), round($row->value, 2), $row->currency]);
+                    fputcsv($out, [$row->clave, $row->name, $row->unit, round($row->quantity, 2), round($row->total_value / max($row->quantity, 0.0001), 4), round($row->total_value, 2), $row->currency]);
                 }
                 fclose($out);
             }, 'inventario-valorizado-'.$date->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
         }
 
         $totals = DB::query()->fromSub($this->valuationQuery($selectedCostCenter->id, $date->copy()->endOfDay(), $search), 'v')
-            ->groupBy('currency')->selectRaw('currency, SUM(value) AS value, COUNT(*) AS materials')->get();
+            ->groupBy('currency')->selectRaw('currency, SUM(total_value) AS total_value, COUNT(*) AS materials')->get();
 
         return view('warehouse.valuation', [
             'costCenters' => $costCenters,
@@ -75,7 +75,7 @@ class WarehouseValuationController extends Controller
             ->when($group === 'material',
                 fn ($q) => $q->groupBy('p.id', 'p.clave', 'p.name', 'c.currency')->selectRaw('p.name AS grupo, p.clave AS clave'),
                 fn ($q) => $q->groupBy('x.'.$group, 'c.currency')->selectRaw('x.'.$group.' AS grupo, NULL AS clave'))
-            ->selectRaw('c.currency AS currency, SUM(c.quantity * c.unit_cost) AS amount, SUM(c.quantity) AS quantity, COUNT(DISTINCT x.id) AS lines')
+            ->selectRaw('c.currency AS currency, SUM(c.quantity * c.unit_cost) AS amount, SUM(c.quantity) AS quantity, COUNT(DISTINCT x.id) AS line_count')
             ->orderByDesc('amount')
             ->get();
 
@@ -111,7 +111,7 @@ class WarehouseValuationController extends Controller
             ->havingRaw('SUM(m.quantity - COALESCE(u.used, 0)) > 0.004')
             ->selectRaw('m.part_id, p.clave, p.name, p.unit, m.currency AS currency,
                 SUM(m.quantity - COALESCE(u.used, 0)) AS quantity,
-                SUM((m.quantity - COALESCE(u.used, 0)) * COALESCE(m.unit_cost, 0)) AS value')
+                SUM((m.quantity - COALESCE(u.used, 0)) * COALESCE(m.unit_cost, 0)) AS total_value')
             ->orderBy('p.name');
     }
 }

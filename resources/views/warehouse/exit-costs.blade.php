@@ -66,7 +66,7 @@
                 @forelse($rows as $row)
                     <tr>
                         <td>{{ $row->clave ? $row->clave.' · ' : '' }}{{ $row->grupo ?: 'Sin dato' }}</td>
-                        <td style="text-align:right;">{{ number_format($row->lines) }}</td>
+                        <td style="text-align:right;">{{ number_format($row->line_count) }}</td>
                         <td style="text-align:right; font-weight:700;">{{ $money($row->amount) }}</td>
                         <td>{{ $row->currency }}</td>
                     </tr>
