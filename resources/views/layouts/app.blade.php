@@ -826,7 +826,7 @@
 
                         @if($canAccessHumanResources)
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle {{ request()->routeIs('hr.*') || request()->routeIs('personnel.*') || request()->routeIs('cardex.*') || request()->routeIs('drivers.*') || request()->routeIs('comedor.*') || request()->routeIs('attendance.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                <a class="nav-link dropdown-toggle {{ request()->routeIs('hr.*') || request()->routeIs('personnel.*') || request()->routeIs('cardex.*') || request()->routeIs('drivers.*') || request()->routeIs('comedor.*') || request()->routeIs('attendance.*') || request()->routeIs('trainings.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                                     <i class="bi bi-people"></i><span>Recursos Humanos</span>
                                 </a>
                                 <ul class="dropdown-menu">
@@ -838,6 +838,11 @@
                                     <li>
                                         <a class="dropdown-item {{ request()->routeIs('cardex.index') ? 'active' : '' }}" href="{{ route('cardex.index') }}">
                                             <i class="bi bi-calendar3-week"></i><span>Kardex</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('trainings.*') ? 'active' : '' }}" href="{{ route('trainings.index') }}">
+                                            <i class="bi bi-mortarboard"></i><span>Capacitaciones</span>
                                         </a>
                                     </li>
                                     <li>

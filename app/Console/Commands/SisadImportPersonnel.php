@@ -4,7 +4,9 @@ namespace App\Console\Commands;
 
 use App\Models\Personnel;
 use App\Models\PersonnelBeneficiary;
+use App\Models\PersonnelAppointment;
 use App\Models\PersonnelMovement;
+use App\Models\Training;
 use App\Services\SystemAudit;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -13,8 +15,8 @@ use Illuminate\Support\Str;
 
 /**
  * Carga el JSON de sisad:exportar-personal. Busca a cada empleado por número de empleado y luego por RFC;
- * actualiza sus datos con los de SISAD (sin borrar lo que SISAD trae vacío), su estado de alta o baja, beneficiarios
- * e historial. Se puede correr las veces que haga falta hasta el corte. Sin --aplicar solo es una simulación.
+ * actualiza sus datos con los de SISAD (sin borrar lo que SISAD trae vacío), su estado de alta o baja, beneficiarios,
+ * historial, capacitaciones y nombramientos. Se puede correr las veces que haga falta hasta el corte. Sin --aplicar solo es una simulación.
  */
 class SisadImportPersonnel extends Command
 {
@@ -36,13 +38,36 @@ class SisadImportPersonnel extends Command
 
         $apply = (bool) $this->option('aplicar');
         $stats = ['nuevos' => 0, 'actualizados' => 0, 'sin_cambios' => 0, 'altas' => 0, 'bajas' => 0, 'fotos' => 0,
-            'beneficiarios' => 0, 'movimientos' => 0];
+            'beneficiarios' => 0, 'movimientos' => 0, 'capacitaciones' => 0, 'asistencias' => 0, 'nombramientos' => 0];
         $conflicts = [];
         $photos = [];
 
         $run = function () use ($data, &$stats, &$conflicts, &$photos) {
             $beneficiaries = collect($data['beneficiaries'] ?? [])->groupBy(fn ($row) => strtoupper($row['rfc']));
             $movements = collect($data['movements'] ?? [])->groupBy(fn ($row) => strtoupper($row['rfc']));
+            $attendance = collect($data['training_attendees'] ?? [])->groupBy(fn ($row) => strtoupper($row['rfc']));
+            $appointments = collect($data['appointments'] ?? [])->groupBy(fn ($row) => strtoupper($row['rfc']));
+
+            // Catálogo de cursos: se actualiza por su clave de SISAD.
+            $trainingIds = [];
+            foreach ($data['trainings'] ?? [] as $course) {
+                $training = Training::updateOrCreate(['legacy_code' => $course['clave']], [
+                    'name' => Str::limit($course['nombre'], 150, ''),
+                    'standard' => $course['norma'] ? Str::limit($course['norma'], 60, '') : null,
+                    'topic' => $course['tema'] ? Str::limit($course['tema'], 250, '') : null,
+                    'description' => $course['descripcion'] ? Str::limit($course['descripcion'], 500, '') : null,
+                    'hours' => $course['horas'] !== null && $course['horas'] > 0 && $course['horas'] < 10000 ? $course['horas'] : null,
+                    'modality' => array_key_exists((int) $course['modalidad'], Training::MODALITIES) ? $course['modalidad'] : null,
+                    'objective' => array_key_exists((int) $course['objetivo'], Training::OBJECTIVES) ? $course['objetivo'] : null,
+                    'starts_on' => $course['inicio'],
+                    'ends_on' => $course['fin'] ?: $course['inicio'],
+                    'instructor_type' => $course['tipo_instructor'] ? Str::limit(Str::lower($course['tipo_instructor']), 10, '') : null,
+                    'instructor' => $course['instructor'] ? Str::limit($course['instructor'], 160, '') : null,
+                    'instructor_registry' => $course['registro_stps'] ? Str::limit($course['registro_stps'], 30, '') : null,
+                ]);
+                $trainingIds[$course['clave']] = $training->id;
+                $stats['capacitaciones'] += $training->wasRecentlyCreated ? 1 : 0;
+            }
 
             // Números de SISAD: un registro con otro número de SISAD es otra persona (o un reingreso), no se mezcla.
             $numbers = collect($data['employees'])->pluck('numero')->filter()->all();
@@ -142,6 +167,21 @@ class SisadImportPersonnel extends Command
                     }
                 }
 
+                $courses = $attendance->get($rfc, collect())->map(fn ($row) => $trainingIds[$row['clave']] ?? null)->filter()->unique()->values();
+                if ($courses->isNotEmpty()) {
+                    $stats['asistencias'] += count($personnel->trainings()->syncWithoutDetaching($courses->all())['attached']);
+                }
+                foreach ($appointments->get($rfc, collect()) as $appointment) {
+                    $created = PersonnelAppointment::firstOrCreate(['legacy_id' => $appointment['id']], [
+                        'personnel_id' => $personnel->id,
+                        'appointed_on' => $appointment['fecha'],
+                        'area' => $appointment['area'] ? Str::limit($appointment['area'], 120, '') : null,
+                        'position' => Str::limit($appointment['puesto'], 120, ''),
+                        'objective' => $appointment['objetivo'],
+                    ]);
+                    $stats['nombramientos'] += $created->wasRecentlyCreated ? 1 : 0;
+                }
+
                 // Historial: cada alta (ingreso) y cada baja o cambio de puesto que registró SISAD.
                 $history = $personMovements
                     ->flatMap(fn ($movement) => array_filter([
@@ -196,6 +236,9 @@ class SisadImportPersonnel extends Command
             'Fotos nuevas' => $stats['fotos'],
             'Beneficiarios' => $stats['beneficiarios'],
             'Movimientos de historial nuevos' => $stats['movimientos'],
+            'Capacitaciones nuevas' => $stats['capacitaciones'],
+            'Asistencias a capacitación nuevas' => $stats['asistencias'],
+            'Nombramientos nuevos' => $stats['nombramientos'],
         ])->map(fn ($value, $label) => [$label, $value])->values()->all());
 
         foreach (array_slice($conflicts, 0, 30) as $conflict) {

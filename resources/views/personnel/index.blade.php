@@ -275,6 +275,74 @@
         @endif
     </div>
 
+    <div class="pf-grid">
+        <div class="card pf-section" style="margin:0;">
+            <h3><i class="bi bi-mortarboard"></i> Capacitaciones ({{ $p->trainings->count() }})</h3>
+            @if($p->trainings->isEmpty())
+                <p style="margin:0; color:#6b7280;">Sin capacitaciones registradas.</p>
+            @else
+                <div style="max-height:320px; overflow:auto;">
+                    <table class="table table-sm align-middle" style="width:100%; margin:0;">
+                        <thead><tr><th>Fecha</th><th>Curso</th><th style="text-align:right;">Horas</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach($p->trainings as $training)
+                                <tr>
+                                    <td style="white-space:nowrap;">{{ $training->starts_on?->format('d/m/Y') ?? '—' }}</td>
+                                    <td><a href="{{ route('trainings.show', $training) }}">{{ $training->name }}</a></td>
+                                    <td style="text-align:right;">{{ $training->hours !== null ? rtrim(rtrim($training->hours, '0'), '.') : '—' }}</td>
+                                    <td style="text-align:right;"><a href="{{ route('trainings.dc3', [$training, 'personnel_id' => $p->id]) }}" target="_blank" title="Constancia DC-3"><i class="bi bi-printer"></i></a></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+
+        <div class="card pf-section" style="margin:0;">
+            <h3><i class="bi bi-award"></i> Nombramientos</h3>
+            @if($p->appointments->isEmpty())
+                <p style="margin:0; color:#6b7280;">Sin nombramientos registrados.</p>
+            @else
+                <table class="table table-sm align-middle" style="width:100%; margin:0;">
+                    <thead><tr><th>Fecha</th><th>Puesto</th><th>Área</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach($p->appointments as $appointment)
+                            <tr>
+                                <td style="white-space:nowrap;">{{ $appointment->appointed_on->format('d/m/Y') }}</td>
+                                <td>{{ $appointment->position }}</td>
+                                <td>{{ $appointment->area ?: '—' }}</td>
+                                <td style="text-align:right; white-space:nowrap;">
+                                    <a href="{{ route('personnel.appointments.letter', [$p, $appointment]) }}" target="_blank" title="Imprimir carta"><i class="bi bi-printer"></i></a>
+                                    @if($canEditPersonnel)
+                                        <form method="POST" action="{{ route('personnel.appointments.destroy', [$p, $appointment]) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar este nombramiento?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-link text-danger p-0 ms-2" type="submit" title="Eliminar"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+            @if($canEditPersonnel)
+                <details style="margin-top:12px;">
+                    <summary style="cursor:pointer; color:#15803d; font-weight:600;"><i class="bi bi-plus-lg"></i> Nuevo nombramiento</summary>
+                    <form method="POST" action="{{ route('personnel.appointments.store', $p) }}" class="grid grid-2" style="margin-top:10px;">
+                        @csrf
+                        <div><label>Fecha *</label><input type="date" name="appointed_on" value="{{ now()->format('Y-m-d') }}" required></div>
+                        <div><label>Área</label><input name="area" value="{{ $p->department }}" maxlength="120"></div>
+                        <div style="grid-column:1/-1;"><label>Puesto *</label><input name="position" value="{{ $p->position }}" required maxlength="120"></div>
+                        <div style="grid-column:1/-1;"><label>Objetivo del puesto</label><textarea name="objective" rows="3" maxlength="2000"></textarea></div>
+                        <div><button class="btn btn-outline-primary" type="submit">Guardar</button></div>
+                    </form>
+                </details>
+            @endif
+        </div>
+    </div>
+
     @if($canEditPersonnel || auth()->user()?->canDeleteAnyRecord())
         <div class="card pf-danger">
             <details>
