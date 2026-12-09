@@ -2,10 +2,15 @@
 
 @section('content')
 <div class="card">
-    <h2 style="margin-top:0">Nueva Reparación</h2>
-    <form method="POST" action="{{ route('repairs.store') }}" class="grid">
+    <div class="page-head">
+        <div>
+            <h2>Nueva reparación</h2>
+            <p>Registra la unidad, las refacciones usadas y las horas de cada mecánico.</p>
+        </div>
+    </div>
+    <form method="POST" action="{{ route('repairs.store') }}">
         @csrf
-        <div class="grid grid-3">
+        <div class="form-grid">
             <div>
                 <label>Unidad</label>
                 <select name="vehicle_id" required>
@@ -25,19 +30,19 @@
             </div>
         </div>
 
-        <div class="grid grid-3">
+        <div class="form-grid" style="margin-top:16px;">
             <div>
                 <label>Refacciones</label>
                 <div id="partsRepeater">
                     @for($i=0;$i<3;$i++)
-                        <div class="row" style="gap:6px; margin-bottom:6px;">
+                        <div class="repair-line">
                             <select name="parts[{{ $i }}][id]">
                                 <option value="">—</option>
                                 @foreach($parts as $p)
                                     <option value="{{ $p->id }}">{{ $p->name }} (${{ number_format($p->unit_cost,2) }})</option>
                                 @endforeach
                             </select>
-                            <input type="number" name="parts[{{ $i }}][qty]" min="1" value="1" style="width:100px;">
+                            <input type="number" name="parts[{{ $i }}][qty]" min="1" value="1" aria-label="Cantidad">
                         </div>
                     @endfor
                 </div>
@@ -46,14 +51,14 @@
                 <label>Mecánicos</label>
                 <div id="mechsRepeater">
                     @for($i=0;$i<3;$i++)
-                        <div class="row" style="gap:6px; margin-bottom:6px;">
+                        <div class="repair-line">
                             <select name="mechanics[{{ $i }}][id]">
                                 <option value="">—</option>
                                 @foreach($mechanics as $m)
                                     <option value="{{ $m->id }}">{{ $m->name }} (${{ number_format($m->daily_salary,2) }}/día)</option>
                                 @endforeach
                             </select>
-                            <input type="number" step="0.25" name="mechanics[{{ $i }}][hours]" min="0" value="1" style="width:120px;">
+                            <input type="number" step="0.25" name="mechanics[{{ $i }}][hours]" min="0" value="1" aria-label="Horas">
                         </div>
                     @endfor
                 </div>
@@ -64,10 +69,16 @@
             </div>
         </div>
 
-        <div class="row actions-stick">
+        <div class="form-actions actions-stick">
             <a class="btn btn-secondary" href="{{ route('repairs.index') }}">Cancelar</a>
             <button class="btn btn-primary" type="submit">Guardar</button>
         </div>
     </form>
 </div>
 @endsection
+
+@push('head')
+<style>
+    .repair-line { display:grid; grid-template-columns:minmax(0, 1fr) 96px; gap:6px; margin-bottom:6px; }
+</style>
+@endpush

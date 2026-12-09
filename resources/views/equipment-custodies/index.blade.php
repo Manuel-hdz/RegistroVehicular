@@ -61,7 +61,7 @@
     @php($typeRecords = $recordsByType[$type] ?? collect())
     @php($oldTypeSelected = old('equipment_type') === $type)
     <div class="card">
-        <div class="row" style="justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+        <div class="split-head" style="margin-bottom:12px;">
             <div>
                 <h3 style="margin:0;">Listado de {{ $label }}</h3>
                 <small>Total registrados: {{ $typeRecords->count() }}</small>
@@ -131,7 +131,7 @@
                     >
                     <small>Si capturas un correo, el sistema enviara automaticamente el aviso de asignacion.</small>
                 </div>
-                <div style="grid-column: 1/-1;" class="row">
+                <div class="form-actions" style="grid-column:1/-1; margin-top:4px;">
                     <button class="btn btn-primary" type="submit">Registrar resguardo</button>
                 </div>
             </form>

@@ -2,13 +2,13 @@
 
 @section('content')
 <div class="card">
-    <div class="row" style="justify-content: space-between;">
-        <h2 style="margin:0">Mecanicos</h2>
-        <a href="{{ route('mechanics.create') }}" class="btn btn-primary">Nuevo Mecanico</a>
+    <div class="page-head">
+        <div>
+            <h2>Mecánicos</h2>
+            <p>Personal de taller y su salario diario para calcular la mano de obra.</p>
+        </div>
+        <a href="{{ route('mechanics.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nuevo mecánico</a>
     </div>
-</div>
-
-<div class="card">
     <div class="table-responsive">
     <table class="table table-striped align-middle" style="width:100%">
         <thead><tr><th>#</th><th>Nombre</th><th>Numero</th><th>Salario diario</th><th>Activo</th><th></th></tr></thead>
@@ -20,12 +20,12 @@
                     <td>{{ $m->personnel?->employee_number ?? '-' }}</td>
                     <td>${{ number_format($m->daily_salary, 2) }}</td>
                     <td>{{ $m->active ? 'Si' : 'No' }}</td>
-                    <td><a class="btn btn-secondary" href="{{ route('mechanics.edit', $m) }}">Editar</a> @include('partials.delete-record', ['deletableRecord' => $m])</td>
+                    <td><div class="table-actions"><a class="btn btn-secondary" href="{{ route('mechanics.edit', $m) }}">Editar</a> @include('partials.delete-record', ['deletableRecord' => $m])</div></td>
                 </tr>
             @endforeach
         </tbody>
     </table>
     </div>
-    <div style="margin-top:12px;">{{ $mechanics->links() }}</div>
+    <div class="pager">{{ $mechanics->links() }}</div>
 </div>
 @endsection

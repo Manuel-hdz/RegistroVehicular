@@ -40,19 +40,16 @@
 @endpush
 
 <div class="card">
-    <div class="row" style="justify-content: space-between; align-items: end; gap:10px;">
+    <div class="page-head">
         <div>
-            <h2 style="margin:0">Registros de Salidas</h2>
-            <small style="color:#555;">Filtra por fecha, vehículo o conductor</small>
+            <h2>Registros de salidas</h2>
+            <p>Busca por fecha, vehículo o conductor en la tabla.</p>
         </div>
-        <div class="row" style="gap:8px;">
-            <a class="btn btn-secondary btn-sm" href="{{ route('departures.export', request()->query()) }}">Exportar CSV</a>
-            <a class="btn btn-secondary btn-sm" href="{{ route('departures.export.excel', request()->query()) }}">Exportar Excel</a>
+        <div class="page-actions">
+            <a class="btn btn-secondary btn-sm" href="{{ route('departures.export', request()->query()) }}"><i class="bi bi-filetype-csv"></i> Exportar CSV</a>
+            <a class="btn btn-secondary btn-sm" href="{{ route('departures.export.excel', request()->query()) }}"><i class="bi bi-file-earmark-excel"></i> Exportar Excel</a>
         </div>
     </div>
-</div>
-
-<div class="card">
   <div class="table-responsive">
     <table id="departuresTable" class="display" style="width:100%">
         <thead>
@@ -83,13 +80,13 @@
                     <td>
                         @switch($m->status)
                             @case('closed')
-                                <span style="display:inline-block; padding:4px 8px; border-radius:12px; background:#e9fff1; border:1px solid #a7f3d0; color:#065f46;">Completado</span>
+                                <span class="pill pill-ok">Completado</span>
                                 @break
                             @case('cancelled')
-                                <span style="display:inline-block; padding:4px 8px; border-radius:12px; background:#fff7ed; border:1px solid #fed7aa; color:#9a3412;">Cancelado</span>
+                                <span class="pill pill-danger">Cancelado</span>
                                 @break
                             @default
-                                <span style="display:inline-block; padding:4px 8px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8;">Abierto</span>
+                                <span class="pill pill-info">Abierto</span>
                         @endswitch
                     </td>
                     <td>
@@ -99,13 +96,14 @@
                     <td>{{ $m->destination }}</td>
                     @auth
                         @if(auth()->user()->role === 'superadmin')
-                            <td style="display:flex; gap:6px; align-items:center;">
+                            <td>
+                                <div class="table-actions" style="justify-content:flex-start;">
                                 @include('partials.delete-record', ['deletableRecord' => $m])
                                 <a class="btn btn-secondary btn-icon" href="{{ route('movements.edit', $m) }}" title="Editar" aria-label="Editar">
                                     <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                 </a>
                                 @if($m->status === 'open')
-                                    <form action="{{ route('movements.cancel', $m) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas cancelar esta salida?');">
+                                    <form action="{{ route('movements.cancel', $m) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas cancelar esta salida?');">
                                         @csrf
                                         @method('PUT')
                                         <button class="btn btn-secondary btn-icon" type="submit" title="Cancelar" aria-label="Cancelar">
@@ -113,6 +111,7 @@
                                         </button>
                                     </form>
                                 @endif
+                                </div>
                             </td>
                         @endif
                     @endauth

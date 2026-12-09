@@ -2,23 +2,15 @@
 
 @section('content')
 <div class="card">
-    <h2 style="margin-top:0">Nueva refacción</h2>
-    <form method="POST" action="{{ route('parts.store') }}" class="grid grid-3">
+    <div class="page-head">
+        <h2>Nueva refacción</h2>
+    </div>
+    <form method="POST" action="{{ route('parts.store') }}">
         @csrf
-        <div>
-            <label>Nombre</label>
-            <input name="name" value="{{ old('name') }}" required>
-        </div>
-        <div>
-            <label>Costo unitario</label>
-            <input type="number" step="0.01" name="unit_cost" value="{{ old('unit_cost', 0) }}" min="0" required>
-        </div>
-        <div>
-            <label><input type="checkbox" name="active" value="1" checked> Activa</label>
-        </div>
-        <div style="grid-column:1/-1;" class="row">
+        @include('parts.partials.form', ['part' => null])
+        <div class="form-actions">
             <a class="btn btn-secondary" href="{{ route('parts.index') }}">Cancelar</a>
-            <button class="btn btn-primary" type="submit">Guardar</button>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Guardar</button>
         </div>
     </form>
 </div>

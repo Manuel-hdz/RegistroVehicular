@@ -20,7 +20,7 @@
             <label>Notas</label>
             <input name="notes" value="{{ old('notes') }}" placeholder="Ejemplo: aplicar también a los años 6 al 10">
         </div>
-        <div style="grid-column:1/-1;" class="row">
+        <div class="form-actions" style="grid-column:1/-1; margin-top:4px;">
             <a class="btn btn-secondary" href="{{ route('vacation-policies.index') }}">Cancelar</a>
             <button class="btn btn-primary" type="submit">Guardar</button>
         </div>

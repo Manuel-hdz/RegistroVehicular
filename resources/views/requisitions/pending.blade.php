@@ -16,18 +16,18 @@
 
 @section('content')
 <div class="card">
-    <div class="row" style="justify-content: space-between; align-items:center; gap:12px;">
+    <div class="page-head">
         <div>
-            <h2 style="margin:0;">Pendientes</h2>
-            <p style="margin:6px 0 0; color:#6b7280;">Solicitudes registradas desde el formulario publico de requisiciones.</p>
+            <h2>Pendientes</h2>
+            <p>Solicitudes registradas desde el formulario público de requisiciones.</p>
             @if(!$canManageRequisitionItems && !$canManageRequisitionStatus)
-                <p style="margin:6px 0 0; color:#6b7280;">Vista compartida en modo consulta. Solo Compras y Almacén pueden editar.</p>
+                <p>Vista compartida en modo consulta. Solo Compras y Almacén pueden editar.</p>
             @endif
         </div>
-        <div class="row" style="gap:10px;">
-            <a href="{{ route('requisitions.create') }}" class="btn btn-secondary">Abrir formulario</a>
-            <form method="GET" action="{{ route('requisitions.pending') }}">
-                <select name="status" onchange="this.form.submit()" style="min-width:190px;">
+        <div class="page-actions">
+            <a href="{{ route('requisitions.create') }}" class="btn btn-secondary"><i class="bi bi-box-arrow-up-right"></i> Abrir formulario</a>
+            <form method="GET" action="{{ route('requisitions.pending') }}" style="margin:0;">
+                <select name="status" onchange="this.form.submit()" aria-label="Estatus" style="min-width:190px;">
                     <option value="">Todos los estatus</option>
                     @foreach($statuses as $key => $label)
                         <option value="{{ $key }}" @selected($selectedStatus === $key)>{{ $label }}</option>
@@ -40,19 +40,16 @@
 
 @forelse($requisitions as $requisition)
     <div class="card">
-        <div class="row" style="justify-content: space-between; align-items:flex-start; gap:12px; margin-bottom:14px;">
+        <div class="split-head" style="margin-bottom:14px;">
             <div>
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <h3 style="margin:0;">{{ $requisition->folio }}</h3>
-                    @include('partials.delete-record', ['deletableRecord' => $requisition])
-                    <span style="padding:6px 10px; border-radius:999px; font-weight:700; {{ $badgeStyles[$requisition->status] ?? 'background:#e5e7eb; color:#374151;' }}">
-                        {{ $requisition->status_label }}
-                    </span>
+                    <span class="pill" style="{{ $badgeStyles[$requisition->status] ?? '' }}">{{ $requisition->status_label }}</span>
                     @if($requisition->priority === 'urgente')
-                        <span style="padding:6px 10px; border-radius:999px; font-weight:700; background:#fee2e2; color:#b91c1c;">Urgente</span>
+                        <span class="pill pill-danger">Urgente</span>
                     @endif
                     @if($requisition->legacy_source)
-                        <span style="padding:6px 10px; border-radius:999px; font-weight:700; background:#e5e7eb; color:#374151;">SISAD</span>
+                        <span class="pill">SISAD</span>
                     @endif
                 </div>
                 <p style="margin:8px 0 0; color:#4b5563;">
@@ -71,7 +68,7 @@
                     <p style="margin:6px 0 0; color:#166534;">Autorizó: {{ $requisition->authorizedBy->name }}</p>
                 @endif
             </div>
-            <div style="padding:10px 14px; border-radius:12px; background:#f7faf8; border:1px solid #dbe7df; text-align:center; min-width:240px;">
+            <div style="padding:10px 14px; border-radius:12px; background:#f7faf8; border:1px solid #dbe7df; text-align:center; flex:0 1 240px;">
                 <div style="font-size:28px; font-weight:800; color:#0f5132; line-height:1;">{{ $requisition->items->count() }}</div>
                 <div style="color:#6b7280;">materiales solicitados</div>
                 @if($requisition->purchaseOrders->isNotEmpty())
@@ -187,18 +184,17 @@
                     @csrf
                     @method('PATCH')
                     <input type="hidden" name="status_context" value="{{ $selectedStatus }}">
-                    <div class="grid grid-2" style="align-items:end; gap:12px;">
-                        <div>
-                            <label style="margin-bottom:8px;">Estatus general</label>
-                            <select name="status" style="width:100%;">
+                    <div class="filter-bar" style="margin:0;">
+                        <div class="filter-wide">
+                            <label>Estatus general</label>
+                            <select name="status">
                                 @foreach($statuses as $key => $label)
                                     <option value="{{ $key }}" @selected($requisition->status === $key)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <div>
-                            <label style="visibility:hidden; margin-bottom:8px;">Guardar</label>
-                            <button type="submit" class="btn btn-primary" style="width:100%;">Guardar estatus</button>
+                        <div class="filter-actions">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar estatus</button>
                         </div>
                     </div>
                 </form>
@@ -210,11 +206,18 @@
                 </div>
             @endif
         </div>
+
+        @if(auth()->user()?->canDeleteAnyRecord())
+            <details class="danger-zone" style="margin-top:14px;">
+                <summary>Eliminar requisición</summary>
+                <div>@include('partials.delete-record', ['deletableRecord' => $requisition])</div>
+            </details>
+        @endif
     </div>
 @empty
     <div class="card">
         <h3 style="margin-top:0;">Sin registros</h3>
-        <p style="margin-bottom:0; color:#6b7280;">No hay solicitudes para el filtro seleccionado.</p>
+        <p class="text-soft" style="margin-bottom:0;">No hay solicitudes para el filtro seleccionado.</p>
     </div>
 @endforelse
 

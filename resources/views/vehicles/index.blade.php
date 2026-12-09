@@ -231,7 +231,7 @@
             <h2 style="margin:0;">Consulta de unidades</h2>
             <p style="margin:8px 0 0; color:#4b5563;">Revisa la ficha de cada unidad, sus documentos y datos de identificacion.</p>
         </div>
-        <div class="row" style="margin:0;">
+        <div class="page-actions">
             <button class="btn btn-secondary" type="button" onclick="document.getElementById('vehicleCsvImport').toggleAttribute('hidden')"><i class="bi bi-file-earmark-spreadsheet"></i> Carga masiva CSV</button>
             <a class="btn btn-primary" href="{{ route('vehicles.create') }}">Nueva unidad</a>
         </div>
@@ -245,7 +245,7 @@
     </div>
     <form method="POST" action="{{ route('vehicles.import.store') }}" enctype="multipart/form-data" style="margin-top:16px;">
         @csrf
-        <div class="row" style="align-items:flex-end; margin:0;">
+        <div class="filter-bar" style="margin:0;">
             <div style="flex:1; min-width:240px;"><label for="vehicleCsvFile">Archivo CSV (máximo 5 MB)</label><input id="vehicleCsvFile" type="file" name="csv_file" accept=".csv,.txt,text/csv" required></div>
             <button class="btn btn-primary" type="submit"><i class="bi bi-upload"></i> Importar vehículos</button>
         </div>

@@ -1,12 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="card">
-    <div class="row" style="justify-content: space-between;">
-        <h2 style="margin:0">Conductores</h2>
-        <a href="{{ route('drivers.create') }}" class="btn btn-primary">Nuevo Conductor</a>
-    </div>
-</div>
 
 @push('head-pre')
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
@@ -29,6 +23,13 @@
 @endpush
 
 <div class="card">
+    <div class="page-head">
+        <div>
+            <h2>Conductores</h2>
+            <p>Personal autorizado para manejar unidades y vigencia de su licencia.</p>
+        </div>
+        <a href="{{ route('drivers.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nuevo conductor</a>
+    </div>
     <div class="table-responsive">
     <table id="driversTable" class="table table-striped align-middle" style="width:100%">
         <thead>
@@ -52,12 +53,13 @@
                     <td>{{ optional($d->license_expires_at)->format('d/m/Y') ?? '-' }}</td>
                     <td>{{ $d->active ? 'Sí' : 'No' }}</td>
                     <td>
+                        <div class="table-actions">
                         <a class="btn btn-secondary" href="{{ route('drivers.edit', $d) }}" title="Editar" aria-label="Editar">
                             <i class="bi bi-pencil-square" aria-hidden="true"></i>
                         </a>
                         @auth
                             @if(auth()->user()->role === 'superadmin')
-                                <form action="{{ route('drivers.destroy', $d) }}" method="POST" style="display:inline;" onsubmit="return confirm('EEEliminar Conductor?');">
+                                <form action="{{ route('drivers.destroy', $d) }}" method="POST" onsubmit="return confirm('¿Eliminar conductor?');">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-secondary" type="submit" title="Eliminar" aria-label="Eliminar">
@@ -66,6 +68,7 @@
                                 </form>
                             @endif
                         @endauth
+                        </div>
                     </td>
                 </tr>
             @endforeach

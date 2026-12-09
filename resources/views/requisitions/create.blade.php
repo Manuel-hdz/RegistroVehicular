@@ -8,10 +8,10 @@
 
 @section('content')
 <div class="card" style="background:linear-gradient(135deg, #f5fff9, #ffffff 55%, #eefbf4); border-color:#cfe8d8;">
-    <div class="row" style="justify-content: space-between; align-items:flex-start; gap:12px;">
+    <div class="page-head">
         <div>
-            <h2 style="margin:0 0 6px;">Solicitud de materiales y refacciones</h2>
-            <p style="margin:0; color:#4b5563;">
+            <h2>Solicitud de materiales y refacciones</h2>
+            <p>
                 Departamento: <strong>{{ $departmentLabel }}</strong>.
                 @if($needsAuthorization)
                     Tu requisición llegará a Compras cuando la autorice el administrador de tu departamento.
@@ -80,7 +80,7 @@
         <div id="requisitionItems" class="grid" style="gap:16px;">
             @foreach($oldItems as $index => $item)
                 <div class="card requisition-item" data-index="{{ $index }}" style="margin-bottom:0; border-color:#d7e8de; background:#fbfffc;">
-                    <div class="row" style="justify-content: flex-start; align-items:center; margin-bottom:10px;">
+                    <div style="margin-bottom:10px;">
                         <strong>Registro {{ $loop->iteration }}</strong>
                     </div>
                     <div class="grid grid-2">
@@ -116,7 +116,7 @@
                             <textarea name="items[{{ $index }}][justification]" maxlength="255" placeholder="Explica brevemente por que se solicita">{{ $item['justification'] ?? '' }}</textarea>
                         </div>
                     </div>
-                    <div class="row" style="justify-content:flex-end; margin-top:14px;">
+                    <div class="btn-row end" style="margin-top:14px;">
                         <button
                             type="button"
                             class="btn btn-danger btn-remove-item"
@@ -127,7 +127,7 @@
                     </div>
                 </div>
                 @if($loop->first)
-                    <div class="row" id="addItemRow" style="justify-content:flex-start;">
+                    <div class="btn-row" id="addItemRow">
                         <button type="button" class="btn btn-secondary" id="addItemButton">
                             <i class="bi bi-plus-circle me-1"></i>Agregar material
                         </button>
@@ -138,7 +138,7 @@
 
         <template id="requisitionItemTemplate">
             <div class="card requisition-item" data-index="__INDEX__" style="margin-bottom:0; border-color:#d7e8de; background:#fbfffc;">
-                <div class="row" style="justify-content: flex-start; align-items:center; margin-bottom:10px;">
+                <div style="margin-bottom:10px;">
                     <strong>Registro __NUMBER__</strong>
                 </div>
                 <div class="grid grid-2">
@@ -174,7 +174,7 @@
                         <textarea name="items[__INDEX__][justification]" maxlength="255" placeholder="Explica brevemente por que se solicita"></textarea>
                     </div>
                 </div>
-                <div class="row" style="justify-content:flex-end; margin-top:14px;">
+                <div class="btn-row end" style="margin-top:14px;">
                     <button type="button" class="btn btn-danger btn-remove-item" style="width:auto; margin-left:auto; color:#ffffff;">
                         <i class="bi bi-trash"></i>Desechar registro
                     </button>
@@ -184,7 +184,7 @@
     </div>
 
     <div class="card actions-stick">
-        <div class="row" style="justify-content: space-between; align-items:center;">
+        <div class="btn-row" style="justify-content:space-between;">
             <small style="color:#4b5563;">{{ $needsAuthorization ? 'Quedará por autorizar.' : 'Se enviará a Compras.' }}</small>
             <button type="submit" class="btn btn-primary" {{ $costCenters->isEmpty() ? 'disabled' : '' }}>Guardar solicitud</button>
         </div>

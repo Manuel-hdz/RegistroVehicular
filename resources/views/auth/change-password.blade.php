@@ -26,7 +26,7 @@
             <label>Confirmar nueva contrase&ntilde;a</label>
             <input type="password" name="password_confirmation" required autocomplete="new-password">
         </div>
-        <div class="row" style="gap:8px">
+        <div class="btn-row">
             <button class="btn btn-primary" type="submit">Guardar contrase&ntilde;a</button>
         </div>
     </form>

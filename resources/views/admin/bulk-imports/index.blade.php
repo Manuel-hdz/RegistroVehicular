@@ -74,7 +74,7 @@
                         <label>Archivo CSV de {{ strtolower($import['label']) }}</label>
                         <input type="file" name="csv_file" accept=".csv,.txt,text/csv" required>
                     </div>
-                    <div class="row" style="justify-content:flex-end; margin:0;">
+                    <div class="btn-row end">
                         <button class="btn btn-primary" type="submit">
                             <i class="bi bi-file-earmark-arrow-up"></i>Importar {{ $import['label'] }}
                         </button>
@@ -96,7 +96,7 @@
                             <input type="file" name="sisad_file" accept=".xls,application/vnd.ms-excel,text/html" required>
                             <small style="display:block; margin-top:6px; color:#64748b;">Usa directamente el archivo .xls descargado desde SISAD; no es necesario cambiar el orden de sus columnas.</small>
                         </div>
-                        <div class="row" style="justify-content:flex-end; margin:0;">
+                        <div class="btn-row end">
                             <button class="btn btn-secondary" type="submit">
                                 <i class="bi bi-file-earmark-spreadsheet"></i>{{ $import['key'] === 'personnel' ? 'Importar desde formato SISAD' : 'Dar de baja desde formato SISAD' }}
                             </button>

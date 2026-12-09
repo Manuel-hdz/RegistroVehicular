@@ -2,15 +2,15 @@
 
 @section('content')
 <div class="card">
-    <div class="row" style="justify-content: space-between; align-items:end;">
-        <h2 style="margin:0">Reparaciones</h2>
-        <a href="{{ route('repairs.create') }}" class="btn btn-primary">Nueva Reparación</a>
-    </div>
-</div>
-
-<div class="card">
-    <form method="GET" class="row" style="gap:10px; align-items:end;">
+    <div class="page-head">
         <div>
+            <h2>Reparaciones</h2>
+            <p>Refacciones y horas de mecánico por unidad, con su costo total.</p>
+        </div>
+        <a href="{{ route('repairs.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nueva reparación</a>
+    </div>
+    <form method="GET" class="filter-bar">
+        <div style="max-width:320px;">
             <label>Unidad</label>
             <select name="vehicle_id">
                 <option value="">Todas</option>
@@ -19,8 +19,8 @@
                 @endforeach
             </select>
         </div>
-        <div>
-            <button class="btn btn-secondary" type="submit">Filtrar</button>
+        <div class="filter-actions">
+            <button class="btn btn-secondary" type="submit"><i class="bi bi-funnel"></i> Filtrar</button>
             <a class="btn btn-link" href="{{ route('repairs.index') }}">Limpiar</a>
         </div>
     </form>
@@ -55,6 +55,6 @@
         </tbody>
     </table>
     </div>
-    <div style="margin-top:12px;">{{ $repairs->links() }}</div>
+    <div class="pager">{{ $repairs->links() }}</div>
 </div>
 @endsection
