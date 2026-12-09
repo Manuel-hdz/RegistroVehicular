@@ -3,261 +3,92 @@
 @section('content')
 @push('head')
 <style>
-    .personnel-toolbar {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 10px;
-        align-items: end;
+    .pf-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .pf-head h2 { margin:0; }
+    .pf-head p { margin:4px 0 0; color:#6b7280; }
+    .pf-counts { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .pf-count { border:1px solid #e5e7eb; border-radius:999px; padding:4px 12px; font-size:13px; color:#374151; background:#fff; }
+    .pf-count strong { color:#111827; }
+    .pf-toolbar { display:grid; grid-template-columns:180px minmax(0, 1fr); gap:12px; align-items:end; }
+    .pf-toolbar label { margin-bottom:4px; }
+
+    .pf-hero { display:grid; grid-template-columns:132px minmax(0, 1fr) auto; gap:20px; align-items:center; }
+    .pf-photo, .pf-photo-empty { width:132px; height:160px; border-radius:14px; object-fit:cover; border:1px solid #e5e7eb; background:#f8fafc; }
+    .pf-photo-empty { display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:48px; border-style:dashed; }
+    .pf-photo-button { padding:0; border:none; background:none; cursor:zoom-in; display:block; }
+    .pf-name { margin:0; font-size:1.5rem; line-height:1.2; }
+    .pf-role { margin:4px 0 0; color:#4b5563; font-size:15px; }
+    .pf-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .pf-tag { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600; background:#f1f5f9; color:#334155; }
+    .pf-tag.ok { background:#e8f8ef; color:#166534; }
+    .pf-tag.off { background:#feeff0; color:#b91c1c; }
+    .pf-actions { display:flex; flex-direction:column; gap:8px; min-width:170px; }
+    .pf-actions .btn { white-space:nowrap; }
+
+    .pf-stats { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-top:18px; }
+    .pf-stat { border:1px solid #e5e7eb; border-radius:12px; padding:10px 14px; background:#fafafa; }
+    .pf-stat small { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#6b7280; font-weight:700; }
+    .pf-stat strong { display:block; margin-top:2px; font-size:18px; color:#111827; }
+
+    .pf-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+    .pf-section h3 { margin:0 0 12px; font-size:1.05rem; display:flex; align-items:center; gap:8px; }
+    .pf-section h3 i { color:#15803d; }
+    .pf-fields { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px 18px; margin:0; }
+    .pf-fields div { min-width:0; }
+    .pf-fields dt { font-size:12px; color:#6b7280; font-weight:500; }
+    .pf-fields dd { margin:2px 0 0; font-weight:600; color:#111827; overflow-wrap:anywhere; }
+    .pf-fields dd.empty { color:#9ca3af; font-weight:400; }
+    .pf-fields .wide { grid-column:1 / -1; }
+    .pf-missing { margin-top:14px; font-size:13px; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 12px; }
+    .pf-note { margin:10px 0 0; font-size:12px; color:#6b7280; }
+    .pf-danger summary { cursor:pointer; color:#6b7280; font-size:14px; }
+    .pf-danger form { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:12px; }
+    .pf-danger label { margin-bottom:4px; }
+
+    .personnel-image-lightbox { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(15,23,42,.74); backdrop-filter:blur(4px); z-index:2300; }
+    .personnel-image-lightbox[aria-hidden="false"] { display:flex; }
+    .personnel-image-lightbox img { max-width:min(100%, 1000px); max-height:86vh; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.35); background:#fff; }
+    .personnel-image-lightbox button { position:absolute; top:18px; right:18px; border:none; background:rgba(255,255,255,.14); color:#fff; width:44px; height:44px; border-radius:999px; font-size:28px; line-height:1; cursor:pointer; }
+
+    @media (max-width: 992px) {
+        .pf-hero { grid-template-columns:110px minmax(0, 1fr); }
+        .pf-photo, .pf-photo-empty { width:110px; height:134px; }
+        .pf-actions { grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; min-width:0; }
+        .pf-stats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+        .pf-grid { grid-template-columns:1fr; }
     }
-    .personnel-titlebar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-    .personnel-profile {
-        display: grid;
-        grid-template-columns: 280px 1fr;
-        gap: 16px;
-    }
-    .personnel-photo-box {
-        border: 1px solid #d1d5db;
-        border-radius: 12px;
-        background: #f8fafc;
-        padding: 12px;
-    }
-    .personnel-photo {
-        width: 100%;
-        aspect-ratio: 3 / 4;
-        object-fit: cover;
-        border-radius: 10px;
-        border: 1px solid #d1d5db;
-        background: #fff;
-    }
-    .personnel-photo-button {
-        display: block;
-        width: 100%;
-        padding: 0;
-        border: none;
-        background: transparent;
-        cursor: zoom-in;
-    }
-    .personnel-photo-placeholder {
-        width: 100%;
-        aspect-ratio: 3 / 4;
-        border-radius: 10px;
-        border: 1px dashed #9ca3af;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #6b7280;
-        background: #fff;
-        font-size: 44px;
-    }
-    .personnel-status {
-        font-size: 13px;
-        font-weight: 700;
-        border-radius: 999px;
-        display: inline-flex;
-        padding: 4px 10px;
-        border: 1px solid transparent;
-        align-items: center;
-        min-height: 32px;
-    }
-    .personnel-status.active {
-        background: #e8f8ef;
-        color: #166534;
-        border-color: #22c55e;
-    }
-    .personnel-status.inactive {
-        background: #feeff0;
-        color: #b91c1c;
-        border-color: #f87171;
-    }
-    .personnel-status-row {
-        margin-top: 10px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-    .personnel-cardex-link {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 32px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 700;
-        line-height: 1;
-    }
-    .personnel-meta-stack {
-        display: grid;
-        gap: 12px;
-        margin-top: 14px;
-    }
-    .personnel-metric-card {
-        border: 1px solid #d7e5db;
-        border-radius: 14px;
-        background: linear-gradient(180deg, #f7fbf8, #edf7f0);
-        padding: 12px;
-    }
-    .personnel-metric-card small {
-        display: block;
-        margin-bottom: 4px;
-        color: #567164;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: .08em;
-        font-weight: 800;
-    }
-    .personnel-metric-card strong {
-        color: #16362a;
-        font-size: 15px;
-    }
-    .personnel-vacation-badge {
-        width: 88px;
-        height: 88px;
-        aspect-ratio: 1;
-        margin: 0 auto;
-        border-radius: 999px;
-        background: radial-gradient(circle at top, #56d66f, #149647 68%, #0d6b34);
-        color: #fff;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 8px;
-        box-shadow: 0 16px 28px rgba(20, 150, 71, .22);
-    }
-    .personnel-vacation-badge strong {
-        font-size: 30px;
-        line-height: 1;
-        color: #fff;
-    }
-    .personnel-vacation-caption {
-        margin-top: 8px;
-        text-align: center;
-        font-size: 11px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .06em;
-        color: #486556;
-    }
-    .personnel-details {
-        border: 1px solid #d1d5db;
-        border-radius: 12px;
-        padding: 12px;
-        background: #fff;
-    }
-    .personnel-fields {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px 14px;
-    }
-    .personnel-field {
-        border-bottom: 1px solid #eef2f7;
-        padding-bottom: 6px;
-    }
-    .personnel-field small {
-        color: #6b7280;
-        display: block;
-        font-size: 12px;
-        margin-bottom: 2px;
-    }
-    .empty-fields-box {
-        border: 1px dashed #f59e0b;
-        background: #fffbeb;
-        border-radius: 12px;
-        padding: 10px 12px;
-        margin-top: 12px;
-    }
-    .empty-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 8px;
-    }
-    .empty-pill {
-        display: inline-flex;
-        border-radius: 999px;
-        padding: 3px 10px;
-        background: #fff;
-        border: 1px solid #f59e0b;
-        font-size: 12px;
-        font-weight: 700;
-        color: #92400e;
-    }
-    .discreet-action {
-        margin-top: 10px;
-        display: flex;
-        justify-content: flex-end;
-    }
-    .personnel-image-lightbox {
-        position: fixed;
-        inset: 0;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 18px;
-        background: rgba(15, 23, 42, .74);
-        backdrop-filter: blur(4px);
-        z-index: 2300;
-    }
-    .personnel-image-lightbox[aria-hidden="false"] {
-        display: flex;
-    }
-    .personnel-image-lightbox img {
-        max-width: min(100%, 1000px);
-        max-height: 86vh;
-        border-radius: 16px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
-        background: #fff;
-    }
-    .personnel-image-lightbox button {
-        position: absolute;
-        top: 18px;
-        right: 18px;
-        border: none;
-        background: rgba(255,255,255,.14);
-        color: #fff;
-        width: 44px;
-        height: 44px;
-        border-radius: 999px;
-        font-size: 28px;
-        line-height: 1;
-        cursor: pointer;
-    }
-    @media (max-width: 992px){
-        .personnel-toolbar {
-            grid-template-columns: 1fr;
-        }
-        .personnel-profile {
-            grid-template-columns: 1fr;
-        }
-        .personnel-fields {
-            grid-template-columns: 1fr;
-        }
+    @media (max-width: 576px) {
+        .pf-toolbar { grid-template-columns:1fr; }
+        .pf-hero { grid-template-columns:1fr; justify-items:start; }
+        .pf-fields { grid-template-columns:1fr; }
     }
 </style>
 @endpush
 
-<div class="card">
-    <div class="personnel-titlebar">
-        <div>
-            <h2 style="margin:0;">Perfiles de personal</h2>
-            <p style="margin:8px 0 0; color:#4b5563;">Consulta por perfil y administra altas, bajas y reactivaciones.</p>
-        </div>
-        <a class="btn btn-primary" href="{{ route('personnel.create') }}">Nuevo Colaborador</a>
-    </div>
-</div>
+@php
+    $p = $selectedPersonnel;
+    $date = fn ($value) => $value ? $value->format('d/m/Y') : null;
+    $field = function (string $label, $value, bool $wide = false) {
+        $html = '<div'.($wide ? ' class="wide"' : '').'><dt>'.e($label).'</dt>';
+        $html .= filled($value) ? '<dd>'.e($value).'</dd>' : '<dd class="empty">Sin capturar</dd>';
+
+        return $html.'</div>';
+    };
+@endphp
 
 <div class="card">
-    <form method="GET" action="{{ route('personnel.index') }}" class="personnel-toolbar">
-        <div style="max-width:170px;">
+    <div class="pf-head">
+        <div>
+            <h2>Personal</h2>
+            <p>Expediente de cada colaborador: datos, beneficiarios e historial de altas, bajas y puestos.</p>
+        </div>
+        @if($canEditPersonnel)
+            <a class="btn btn-primary" href="{{ route('personnel.create') }}"><i class="bi bi-person-plus"></i> Nuevo colaborador</a>
+        @endif
+    </div>
+
+    <form method="GET" action="{{ route('personnel.index') }}" class="pf-toolbar" style="margin-top:16px;">
+        <div>
             <label>Mostrar</label>
             <select name="estado" onchange="this.form.personnel_id.value=''; this.form.submit()">
                 <option value="activos" @selected($status === 'activos')>Activos</option>
@@ -266,223 +97,221 @@
             </select>
         </div>
         <div>
-            <label>Seleccionar personal</label>
-            <select id="personnelSelect" class="searchable-select" name="personnel_id" data-placeholder="Buscar por nombre, empleado, puesto, departamento, CURP o RFC..." onchange="this.form.submit()">
+            <label>Buscar colaborador</label>
+            <select id="personnelSelect" class="searchable-select" name="personnel_id" data-placeholder="Nombre, número, puesto, departamento, CURP o RFC…" onchange="this.form.submit()">
                 @foreach($personnelList as $person)
-                    <option value="{{ $person->id }}" data-search="{{ implode(' ', array_filter([$person->employee_number, $person->full_name, $person->position, $person->department, $person->curp, $person->rfc, $person->nss, $person->phone, $person->email])) }}" {{ (int) $selectedPersonnelId === (int) $person->id ? 'selected' : '' }}>
+                    <option value="{{ $person->id }}" data-search="{{ implode(' ', array_filter([$person->employee_number, $person->full_name, $person->position, $person->department, $person->curp, $person->rfc, $person->nss])) }}" @selected((int) $selectedPersonnelId === (int) $person->id)>
                         {{ $person->employee_number }} - {{ $person->full_name }}
                     </option>
                 @endforeach
             </select>
         </div>
-        @if($selectedPersonnel)
-            <a class="btn btn-secondary" href="{{ route('personnel.edit', $selectedPersonnel) }}">Editar</a>
-        @else
-            <button type="button" class="btn btn-secondary" disabled>Editar</button>
-        @endif
     </form>
-    @if($selectedPersonnel && auth()->user()?->canDeleteAnyRecord())
-        <form method="POST" action="{{ route('personnel.destroy', $selectedPersonnel) }}" style="margin-top:12px;" onsubmit="return confirm('¿Eliminar permanentemente este registro de personal y sus relaciones en cascada?');">
-            @csrf
-            @method('DELETE')
-            <button class="btn btn-danger btn-sm" type="submit">Eliminar personal</button>
-        </form>
-    @endif
+    <div class="pf-counts">
+        <span class="pf-count">Mostrando <strong>{{ number_format($personnelList->count()) }}</strong> {{ $status === 'bajas' ? 'bajas' : ($status === 'todos' ? 'registros' : 'activos') }}</span>
+    </div>
 </div>
 
-@if(!$selectedPersonnel)
-    <div class="error">No hay personal registrado para mostrar el perfil.</div>
+@if(! $p)
+    <div class="card"><p style="margin:0; color:#6b7280;">No hay personal para mostrar con este filtro.</p></div>
 @else
     <div class="card">
-        <div class="personnel-profile">
-            <div class="personnel-photo-box">
-                @if($selectedPersonnel->photo_url)
-                    <button class="personnel-photo-button" type="button" data-personnel-lightbox-open="{{ $selectedPersonnel->photo_url }}">
-                        <img class="personnel-photo" src="{{ $selectedPersonnel->photo_url }}" alt="Foto de {{ $selectedPersonnel->full_name }}">
-                    </button>
-                @else
-                    <div class="personnel-photo-placeholder">
-                        <i class="bi bi-person-badge"></i>
-                    </div>
-                @endif
+        <div class="pf-hero">
+            @if($p->photo_url)
+                <button class="pf-photo-button" type="button" data-personnel-lightbox-open="{{ $p->photo_url }}" title="Ver foto">
+                    <img class="pf-photo" src="{{ $p->photo_url }}" alt="Foto de {{ $p->full_name }}">
+                </button>
+            @else
+                <div class="pf-photo-empty"><i class="bi bi-person"></i></div>
+            @endif
 
-                <div class="personnel-status-row">
-                    <div class="personnel-status {{ $selectedPersonnel->active ? 'active' : 'inactive' }}">
-                        {{ $selectedPersonnel->active ? 'Activo' : 'Baja' }}
-                    </div>
-                    <a class="btn btn-outline-primary btn-sm personnel-cardex-link" href="{{ route('cardex.index', ['personnel_id' => $selectedPersonnel->id, 'quick_code' => 'A']) }}">
-                        Consultar Kardex
-                    </a>
-                </div>
-
-                @if($selectedPersonnel->terminated_at)
-                    <div style="margin-top:6px; font-size:13px; color:#9a3412;">
-                        Fecha de baja: <strong>{{ $selectedPersonnel->terminated_at->format('d/m/Y') }}</strong>
-                    </div>
-                @endif
-
-                <div class="personnel-meta-stack">
-                    <div class="personnel-metric-card">
-                        <small>Antiguedad</small>
-                        <strong>{{ $selectedPersonnel->seniority_label }}</strong>
-                    </div>
-                    <div class="personnel-vacation-badge">
-                        <strong>{{ (int) ($selectedPersonnel->pending_vacation_days ?? 0) }}</strong>
-                    </div>
-                    <div class="personnel-vacation-caption">Dias de vacaciones pendientes</div>
+            <div style="min-width:0;">
+                <h2 class="pf-name">{{ $p->full_name }}</h2>
+                <p class="pf-role">{{ collect([$p->position, $p->department])->filter()->implode(' · ') ?: 'Sin puesto asignado' }}</p>
+                <div class="pf-tags">
+                    <span class="pf-tag {{ $p->active ? 'ok' : 'off' }}"><i class="bi {{ $p->active ? 'bi-check-circle' : 'bi-x-circle' }}"></i> {{ $p->active ? 'Activo' : 'Baja' }}{{ ! $p->active && $p->terminated_at ? ' desde '.$p->terminated_at->format('d/m/Y') : '' }}</span>
+                    <span class="pf-tag"><i class="bi bi-hash"></i> Empleado {{ $p->employee_number }}</span>
+                    @if($p->cost_control_name)<span class="pf-tag"><i class="bi bi-diagram-3"></i> {{ $p->cost_control_name }}</span>@endif
+                    @if($p->food_allowance)<span class="pf-tag"><i class="bi bi-cup-hot"></i> Derecho a alimentos</span>@endif
                 </div>
             </div>
 
-            <div class="personnel-details">
-                <h3 style="margin-top:0;">{{ $selectedPersonnel->full_name }}</h3>
-                <div class="personnel-fields">
-                    <div class="personnel-field"><small>No. empleado</small><strong>{{ $selectedPersonnel->employee_number }}</strong></div>
-                    <div class="personnel-field"><small>Puesto</small><strong>{{ $selectedPersonnel->position ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Departamento</small><strong>{{ $selectedPersonnel->department ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Fecha de ingreso</small><strong>{{ $selectedPersonnel->hire_date ? $selectedPersonnel->hire_date->format('d/m/Y') : '-' }}</strong></div>
-                    <div class="personnel-field"><small>Estado civil</small><strong>{{ $selectedPersonnel->marital_status ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Sexo</small><strong>{{ $selectedPersonnel->sex ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Fecha de nacimiento</small><strong>{{ $selectedPersonnel->birth_date ? $selectedPersonnel->birth_date->format('d/m/Y') : '-' }}</strong></div>
-                    <div class="personnel-field"><small>CURP</small><strong>{{ $selectedPersonnel->curp ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>RFC</small><strong>{{ $selectedPersonnel->rfc ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>NSS</small><strong>{{ $selectedPersonnel->nss ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Numero de cuenta</small><strong>{{ $selectedPersonnel->account_number ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Tipo de cuenta</small><strong>{{ $selectedPersonnel->account_type ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Telefono</small><strong>{{ $selectedPersonnel->phone ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Correo</small><strong>{{ $selectedPersonnel->email ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Domicilio</small><strong>{{ $selectedPersonnel->address ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Contacto emergencia</small><strong>{{ $selectedPersonnel->emergency_contact_name ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Telefono emergencia</small><strong>{{ $selectedPersonnel->emergency_contact_phone ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Centro de costos</small><strong>{{ $selectedPersonnel->cost_control_name ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Jornada</small><strong>{{ $selectedPersonnel->workday_hours ? $selectedPersonnel->workday_hours.' horas' : '-' }}</strong></div>
-                    @if($canSeeSalary)
-                        <div class="personnel-field"><small>Sueldo diario</small><strong>{{ $selectedPersonnel->daily_salary !== null ? '$'.number_format((float) $selectedPersonnel->daily_salary, 2) : '-' }}</strong></div>
-                    @endif
-                    <div class="personnel-field"><small>Tipo de sangre</small><strong>{{ $selectedPersonnel->blood_type ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Escolaridad</small><strong>{{ collect([$selectedPersonnel->education_level, $selectedPersonnel->career, $selectedPersonnel->education_document])->filter()->implode(' · ') ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Lugar de nacimiento</small><strong>{{ collect([$selectedPersonnel->birthplace, $selectedPersonnel->nationality])->filter()->implode(' · ') ?: '-' }}</strong></div>
-                    <div class="personnel-field"><small>Dependientes económicos</small><strong>{{ $selectedPersonnel->dependents ?? '-' }}</strong></div>
-                    <div class="personnel-field"><small>Discapacidad</small><strong>{{ $selectedPersonnel->disability ?: 'Ninguna' }}</strong></div>
-                    <div class="personnel-field"><small>Derecho a alimentos</small><strong>{{ $selectedPersonnel->food_allowance ? 'Sí' : 'No' }}</strong></div>
-                    @if($selectedPersonnel->notes)
-                        <div class="personnel-field" style="grid-column:1/-1;"><small>Observaciones</small><strong style="font-weight:500;">{{ $selectedPersonnel->notes }}</strong></div>
-                    @endif
-                </div>
-                @if($selectedPersonnel->sisad_synced_at)
-                    <p class="text-muted" style="margin:8px 0 0; font-size:.85rem;">Datos traídos de SISAD el {{ $selectedPersonnel->sisad_synced_at->format('d/m/Y H:i') }}.</p>
+            <div class="pf-actions">
+                @if($canEditPersonnel)
+                    <a class="btn btn-primary btn-sm" href="{{ route('personnel.edit', $p) }}"><i class="bi bi-pencil"></i> Editar</a>
                 @endif
-
-                <div class="empty-fields-box">
-                    <strong>Campos vacios detectados</strong>
-                    @if(count($emptyFields) > 0)
-                        <div class="empty-list">
-                            @foreach($emptyFields as $fieldLabel)
-                                <span class="empty-pill">{{ $fieldLabel }}</span>
-                            @endforeach
-                        </div>
-                    @else
-                        <p style="margin:8px 0 0; color:#166534;">Este perfil no tiene campos vacios relevantes.</p>
-                    @endif
-                </div>
-
-                <div class="discreet-action">
-                    @if($selectedPersonnel->active)
-                        <form method="POST" action="{{ route('personnel.deactivate', $selectedPersonnel) }}" onsubmit="return confirm('Dar de baja a este personal?');" style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;">
-                            @csrf
-                            @method('PATCH')
-                            <div>
-                                <label style="margin-bottom:4px;">Fecha de baja</label>
-                                <input type="date" name="terminated_at" value="{{ now()->format('Y-m-d') }}" style="min-width:170px;">
-                            </div>
-                            <div>
-                                <label style="margin-bottom:4px;">Motivo</label>
-                                <input name="reason" maxlength="500" placeholder="Renuncia, término de contrato…" style="min-width:220px;">
-                            </div>
-                            <button class="btn btn-link text-danger btn-sm" type="submit">Dar de baja</button>
-                        </form>
-                    @else
-                        <form method="POST" action="{{ route('personnel.reactivate', $selectedPersonnel) }}" onsubmit="return confirm('Reactivar a este personal con la fecha de reingreso indicada?');" style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;">
-                            @csrf
-                            @method('PATCH')
-                            <div>
-                                <label style="margin-bottom:4px;">Fecha de reingreso</label>
-                                <input type="date" name="rehire_date" value="{{ old('rehire_date', now()->format('Y-m-d')) }}" required style="min-width:170px;">
-                            </div>
-                            <button class="btn btn-link text-success btn-sm" type="submit">Reactivar</button>
-                        </form>
-                    @endif
-                </div>
+                <a class="btn btn-outline-secondary btn-sm" href="{{ route('cardex.index', ['personnel_id' => $p->id, 'quick_code' => 'A']) }}"><i class="bi bi-calendar-check"></i> Cardex</a>
             </div>
         </div>
-    </div>
 
-    <div class="card">
-        <h3 style="margin-top:0;">Beneficiarios</h3>
-        <div class="table-responsive">
-            <table class="table align-middle" style="width:100%;">
-                <thead><tr><th>Nombre</th><th>Parentesco</th><th style="text-align:right;">Edad</th><th style="text-align:right;">Porcentaje</th>@if($canEditPersonnel)<th></th>@endif</tr></thead>
-                <tbody>
-                    @forelse($selectedPersonnel->beneficiaries as $beneficiary)
-                        <tr>
-                            <td>{{ $beneficiary->name }}</td>
-                            <td>{{ $beneficiary->relationship ?: '-' }}</td>
-                            <td style="text-align:right;">{{ $beneficiary->age ?? '-' }}</td>
-                            <td style="text-align:right;">{{ $beneficiary->percentage !== null ? rtrim(rtrim(number_format((float) $beneficiary->percentage, 2), '0'), '.').'%' : '-' }}</td>
-                            @if($canEditPersonnel)
-                                <td>
-                                    <form method="POST" action="{{ route('personnel.beneficiaries.destroy', [$selectedPersonnel, $beneficiary]) }}" onsubmit="return confirm('¿Eliminar a este beneficiario?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Eliminar"><i class="bi bi-trash"></i></button>
-                                    </form>
-                                </td>
-                            @endif
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="text-muted">Sin beneficiarios registrados.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+        <div class="pf-stats">
+            <div class="pf-stat"><small>Ingreso</small><strong>{{ $date($p->hire_date) ?? '—' }}</strong></div>
+            <div class="pf-stat"><small>Antigüedad</small><strong>{{ $p->seniority_label }}</strong></div>
+            <div class="pf-stat"><small>Vacaciones pendientes</small><strong>{{ (int) ($p->pending_vacation_days ?? 0) }} días</strong></div>
+            <div class="pf-stat"><small>Jornada</small><strong>{{ $p->workday_hours ? $p->workday_hours.' horas' : '—' }}</strong></div>
         </div>
-        @if($canEditPersonnel)
-            <form method="POST" action="{{ route('personnel.beneficiaries.store', $selectedPersonnel) }}" class="grid grid-3" style="margin-top:8px;">
-                @csrf
-                <div><label>Nombre *</label><input name="name" required maxlength="150"></div>
-                <div><label>Parentesco</label><input name="relationship" maxlength="60"></div>
-                <div><label>Edad</label><input type="number" name="age" min="0" max="120"></div>
-                <div><label>Porcentaje</label><input type="number" name="percentage" min="0" max="100" step="0.01"></div>
-                <div style="display:flex; align-items:flex-end;"><button class="btn btn-outline-primary" type="submit"><i class="bi bi-plus-lg"></i> Agregar beneficiario</button></div>
-            </form>
+
+        @if(count($emptyFields) > 0)
+            <div class="pf-missing"><i class="bi bi-exclamation-circle"></i> Falta capturar: {{ implode(', ', $emptyFields) }}.</div>
         @endif
     </div>
 
-    <div class="card">
-        <h3 style="margin-top:0;">Historial de altas, bajas y puestos</h3>
-        <div class="table-responsive">
-            <table class="table table-striped align-middle" style="width:100%;">
-                <thead><tr><th>Fecha</th><th>Movimiento</th><th>Departamento</th><th>Puesto</th><th>Observaciones</th><th>Registró</th></tr></thead>
-                <tbody>
-                    @forelse($selectedPersonnel->movements as $movement)
-                        <tr>
-                            <td>{{ $movement->moved_on->format('d/m/Y') }}</td>
-                            <td><span class="badge {{ match ($movement->type) { 'baja' => 'text-bg-danger', 'cambio_puesto' => 'text-bg-info', default => 'text-bg-success' } }}">{{ $movement->type_label }}</span></td>
-                            <td>{{ $movement->department ?: '-' }}</td>
-                            <td>{{ $movement->position ?: '-' }}</td>
-                            <td>{{ $movement->notes }}</td>
-                            <td>{{ $movement->source === 'sisad' ? 'SISAD' : ($movement->user?->name ?? 'Sistema') }}</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="text-muted">Sin movimientos registrados.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+    <div class="pf-grid">
+        <div class="card pf-section" style="margin:0;">
+            <h3><i class="bi bi-briefcase"></i> Datos laborales</h3>
+            <dl class="pf-fields">
+                {!! $field('Puesto', $p->position) !!}
+                {!! $field('Departamento', $p->department) !!}
+                {!! $field('Centro de costos', $p->cost_control_name) !!}
+                {!! $field('Fecha de ingreso', $date($p->hire_date)) !!}
+                @if($canSeeSalary)
+                    {!! $field('Sueldo diario', $p->daily_salary !== null ? '$'.number_format((float) $p->daily_salary, 2) : null) !!}
+                @endif
+                {!! $field('NSS', $p->nss) !!}
+                {!! $field('Número de cuenta', $p->account_number) !!}
+                {!! $field('Tipo de cuenta', $p->account_type) !!}
+            </dl>
+        </div>
+
+        <div class="card pf-section" style="margin:0;">
+            <h3><i class="bi bi-person-vcard"></i> Datos personales</h3>
+            <dl class="pf-fields">
+                {!! $field('CURP', $p->curp) !!}
+                {!! $field('RFC', $p->rfc) !!}
+                {!! $field('Fecha de nacimiento', $date($p->birth_date)) !!}
+                {!! $field('Sexo', $p->sex) !!}
+                {!! $field('Estado civil', $p->marital_status) !!}
+                {!! $field('Tipo de sangre', $p->blood_type) !!}
+                {!! $field('Lugar de nacimiento', collect([$p->birthplace, $p->nationality])->filter()->implode(' · ')) !!}
+                {!! $field('Dependientes económicos', $p->dependents) !!}
+                {!! $field('Escolaridad', collect([$p->education_level, $p->career, $p->education_document])->filter()->implode(' · ')) !!}
+                {!! $field('Discapacidad', $p->disability ?: 'Ninguna') !!}
+            </dl>
+        </div>
+
+        <div class="card pf-section" style="margin:0;">
+            <h3><i class="bi bi-telephone"></i> Contacto</h3>
+            <dl class="pf-fields">
+                {!! $field('Teléfono', $p->phone) !!}
+                {!! $field('Correo', $p->email) !!}
+                {!! $field('Domicilio', $p->address, true) !!}
+                {!! $field('Contacto de emergencia', $p->emergency_contact_name) !!}
+                {!! $field('Teléfono de emergencia', $p->emergency_contact_phone) !!}
+            </dl>
+            @if($p->notes)
+                <dl class="pf-fields" style="margin-top:12px;">{!! $field('Observaciones', $p->notes, true) !!}</dl>
+            @endif
+        </div>
+
+        <div class="card pf-section" style="margin:0;">
+            <h3><i class="bi bi-people"></i> Beneficiarios</h3>
+            @if($p->beneficiaries->isEmpty())
+                <p style="margin:0; color:#6b7280;">Sin beneficiarios registrados.</p>
+            @else
+                <table class="table table-sm align-middle" style="width:100%; margin:0;">
+                    <thead><tr><th>Nombre</th><th>Parentesco</th><th style="text-align:right;">Edad</th><th style="text-align:right;">%</th>@if($canEditPersonnel)<th></th>@endif</tr></thead>
+                    <tbody>
+                        @foreach($p->beneficiaries as $beneficiary)
+                            <tr>
+                                <td>{{ $beneficiary->name }}</td>
+                                <td>{{ $beneficiary->relationship ?: '—' }}</td>
+                                <td style="text-align:right;">{{ $beneficiary->age ?? '—' }}</td>
+                                <td style="text-align:right;">{{ $beneficiary->percentage !== null ? rtrim(rtrim(number_format((float) $beneficiary->percentage, 2), '0'), '.') : '—' }}</td>
+                                @if($canEditPersonnel)
+                                    <td style="text-align:right;">
+                                        <form method="POST" action="{{ route('personnel.beneficiaries.destroy', [$p, $beneficiary]) }}" onsubmit="return confirm('¿Eliminar a este beneficiario?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-link text-danger p-0" type="submit" title="Eliminar"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+            @if($canEditPersonnel)
+                <details style="margin-top:12px;">
+                    <summary style="cursor:pointer; color:#15803d; font-weight:600;"><i class="bi bi-plus-lg"></i> Agregar beneficiario</summary>
+                    <form method="POST" action="{{ route('personnel.beneficiaries.store', $p) }}" class="grid grid-2" style="margin-top:10px;">
+                        @csrf
+                        <div style="grid-column:1/-1;"><label>Nombre *</label><input name="name" required maxlength="150"></div>
+                        <div><label>Parentesco</label><input name="relationship" maxlength="60"></div>
+                        <div><label>Edad</label><input type="number" name="age" min="0" max="120"></div>
+                        <div><label>Porcentaje</label><input type="number" name="percentage" min="0" max="100" step="0.01"></div>
+                        <div style="display:flex; align-items:flex-end;"><button class="btn btn-outline-primary" type="submit">Guardar</button></div>
+                    </form>
+                </details>
+            @endif
         </div>
     </div>
+
+    <div class="card pf-section">
+        <h3><i class="bi bi-clock-history"></i> Historial de altas, bajas y puestos</h3>
+        @if($p->movements->isEmpty())
+            <p style="margin:0; color:#6b7280;">Sin movimientos registrados.</p>
+        @else
+            <div class="table-responsive">
+                <table class="table table-sm align-middle" style="width:100%; margin:0;">
+                    <thead><tr><th>Fecha</th><th>Movimiento</th><th>Departamento</th><th>Puesto</th><th>Observaciones</th><th>Registró</th></tr></thead>
+                    <tbody>
+                        @foreach($p->movements as $movement)
+                            <tr>
+                                <td style="white-space:nowrap;">{{ $movement->moved_on->format('d/m/Y') }}</td>
+                                <td><span class="badge {{ match ($movement->type) { 'baja' => 'text-bg-danger', 'cambio_puesto' => 'text-bg-info', default => 'text-bg-success' } }}">{{ $movement->type_label }}</span></td>
+                                <td>{{ $movement->department ?: '—' }}</td>
+                                <td>{{ $movement->position ?: '—' }}</td>
+                                <td>{{ $movement->notes }}</td>
+                                <td>{{ $movement->source === 'sisad' ? 'SISAD' : ($movement->user?->name ?? 'Sistema') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+        @if($p->sisad_synced_at)
+            <p class="pf-note">Datos actualizados desde SISAD el {{ $p->sisad_synced_at->format('d/m/Y H:i') }}.</p>
+        @endif
+    </div>
+
+    @if($canEditPersonnel || auth()->user()?->canDeleteAnyRecord())
+        <div class="card pf-danger">
+            <details>
+                <summary><i class="bi bi-gear"></i> {{ $p->active ? 'Dar de baja' : 'Reactivar' }}{{ auth()->user()?->canDeleteAnyRecord() ? ' o eliminar' : '' }}</summary>
+                @if($canEditPersonnel)
+                    @if($p->active)
+                        <form method="POST" action="{{ route('personnel.deactivate', $p) }}" onsubmit="return confirm('¿Dar de baja a {{ $p->full_name }}?');">
+                            @csrf
+                            @method('PATCH')
+                            <div><label>Fecha de baja</label><input type="date" name="terminated_at" value="{{ now()->format('Y-m-d') }}" required></div>
+                            <div style="flex:1; min-width:220px;"><label>Motivo</label><input name="reason" maxlength="500" placeholder="Renuncia, término de contrato…"></div>
+                            <button class="btn btn-outline-danger" type="submit">Dar de baja</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('personnel.reactivate', $p) }}" onsubmit="return confirm('¿Reactivar a {{ $p->full_name }}?');">
+                            @csrf
+                            @method('PATCH')
+                            <div><label>Fecha de reingreso</label><input type="date" name="rehire_date" value="{{ old('rehire_date', now()->format('Y-m-d')) }}" required></div>
+                            <button class="btn btn-outline-success" type="submit">Reactivar</button>
+                        </form>
+                    @endif
+                @endif
+                @if(auth()->user()?->canDeleteAnyRecord())
+                    <form method="POST" action="{{ route('personnel.destroy', $p) }}" onsubmit="return confirm('¿Eliminar permanentemente este registro de personal y todo lo relacionado? No se puede deshacer.');">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-link text-danger" type="submit" style="padding-left:0;">Eliminar el registro permanentemente</button>
+                    </form>
+                @endif
+            </details>
+        </div>
+    @endif
 @endif
 
 <div class="personnel-image-lightbox" aria-hidden="true" id="personnelImageLightbox">
     <button type="button" aria-label="Cerrar" id="personnelImageLightboxClose">&times;</button>
-    <img src="" alt="Fotografia ampliada del personal" id="personnelImageLightboxImage">
+    <img src="" alt="Fotografía ampliada" id="personnelImageLightboxImage">
 </div>
 @endsection
 
@@ -524,7 +353,7 @@
             function applyOption(opt) {
                 if (!opt) return;
                 select.value = opt.value;
-                input.value = opt.textContent;
+                input.value = opt.textContent.trim();
                 list.hidden = true;
                 select.dispatchEvent(new Event('change', { bubbles: true }));
             }
@@ -606,7 +435,7 @@
 
             const selectedOpt = select.selectedOptions[0];
             if (selectedOpt) {
-                input.value = selectedOpt.textContent;
+                input.value = selectedOpt.textContent.trim();
             }
         }
 
