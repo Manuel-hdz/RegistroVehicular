@@ -219,6 +219,7 @@ class WarehouseMovementController extends Controller
             'materials.*.warehouse_location_id' => ['required', 'integer', 'exists:warehouse_locations,id'],
             'materials.*.name' => ['required', 'string', 'max:150'],
             'materials.*.quantity' => ['required', 'numeric', 'min:0.01'],
+            'materials.*.unit_cost' => ['nullable', 'numeric', 'min:0'],
             'materials.*.characteristics' => ['nullable', 'string', 'max:1000'],
             'materials.*.duplicate_authorized_by' => ['nullable', 'string', 'max:180'],
         ]);
@@ -269,12 +270,20 @@ class WarehouseMovementController extends Controller
                     'warehouse_location_id' => $locationId,
                     'quantity' => 0,
                     'duplicate_authorized_by' => $materialData['duplicate_authorized_by'],
+                    'unit_cost' => null,
                 ];
                 $groupedMaterials[$groupKey]['quantity'] += (float) $materialData['quantity'];
+                if (($materialData['unit_cost'] ?? null) !== null && $materialData['unit_cost'] !== '') {
+                    $groupedMaterials[$groupKey]['unit_cost'] ??= round((float) $materialData['unit_cost'], 4);
+                }
             }
 
             foreach ($groupedMaterials as $groupedMaterial) {
                 $entry->materials()->create($groupedMaterial);
+                if ($groupedMaterial['unit_cost'] !== null) {
+                    // El último costo capturado queda como costo de referencia del material.
+                    Part::whereKey($groupedMaterial['part_id'])->update(['unit_cost' => round($groupedMaterial['unit_cost'], 2)]);
+                }
             }
 
             return $entry;

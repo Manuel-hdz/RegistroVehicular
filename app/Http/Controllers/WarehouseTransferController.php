@@ -196,6 +196,14 @@ class WarehouseTransferController extends Controller
             ]);
             $entry->update(['entry_key' => 'ENT-'.$entry->entry_date->format('Ymd').'-'.str_pad((string) $entry->id, 5, '0', STR_PAD_LEFT)]);
 
+            // El material llega con el costo que tenía en el almacén de origen (promedio de lo que consumió su salida).
+            $originCosts = \App\Models\WarehouseExitCost::query()
+                ->join('warehouse_material_exits', 'warehouse_material_exits.id', '=', 'warehouse_exit_costs.warehouse_material_exit_id')
+                ->where('warehouse_material_exits.warehouse_transfer_id', $transfer->id)
+                ->groupBy('warehouse_material_exits.part_id', 'warehouse_exit_costs.currency')
+                ->selectRaw('warehouse_material_exits.part_id AS part_id, warehouse_exit_costs.currency AS currency, SUM(warehouse_exit_costs.quantity * warehouse_exit_costs.unit_cost) AS amount, SUM(warehouse_exit_costs.quantity) AS qty')
+                ->get()->groupBy('part_id');
+
             $difference = false;
             foreach ($transfer->items as $item) {
                 $line = $data['items'][$item->id];
@@ -203,10 +211,13 @@ class WarehouseTransferController extends Controller
                 $difference = $difference || $received < (float) $item->quantity_sent;
                 $item->update(['quantity_received' => $received, 'warehouse_location_id' => $line['warehouse_location_id'] ?? null]);
                 if ($received > 0) {
+                    $cost = $originCosts->get($item->part_id)?->sortByDesc('qty')->first();
                     $entry->materials()->create([
                         'part_id' => $item->part_id,
                         'quantity' => $received,
                         'warehouse_location_id' => $line['warehouse_location_id'] ?? null,
+                        'unit_cost' => $cost && (float) $cost->qty > 0 ? round((float) $cost->amount / (float) $cost->qty, 4) : null,
+                        'currency' => $cost?->currency,
                     ]);
                 }
             }
@@ -239,7 +250,7 @@ class WarehouseTransferController extends Controller
                 throw ValidationException::withMessages(['transfer' => 'Solo se puede cancelar un traspaso en tránsito.']);
             }
             // El material regresa al almacén de origen.
-            $transfer->exits()->delete();
+            $transfer->exits()->get()->each->delete();
             $transfer->update([
                 'status' => WarehouseTransfer::STATUS_CANCELLED,
                 'cancelled_by_user_id' => $request->user()->id,

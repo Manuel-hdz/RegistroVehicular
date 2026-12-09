@@ -36,13 +36,27 @@ class WarehouseMaterialExit extends Model
         'warehouse_transfer_id',
     ];
 
+    protected static function booted(): void
+    {
+        // Costeo PEPS automático: al crear la salida consume capas; al borrarla las regresa.
+        static::created(fn (WarehouseMaterialExit $exit) => \App\Services\WarehouseCosting::consume($exit));
+        static::deleting(fn (WarehouseMaterialExit $exit) => \App\Services\WarehouseCosting::release($exit));
+    }
+
     public const SHIFTS = ['Primera', 'Segunda', 'Tercera'];
 
     protected $casts = [
         'quantity' => 'decimal:2',
         'exit_date' => 'datetime',
         'delivered_at' => 'datetime',
+        'unit_cost' => 'decimal:4',
+        'total_cost' => 'decimal:2',
     ];
+
+    public function costs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(WarehouseExitCost::class);
+    }
 
     public function part(): BelongsTo
     {
