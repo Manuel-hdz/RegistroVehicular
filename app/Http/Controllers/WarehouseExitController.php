@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Concerns\ManagesWarehouseEntries;
+use App\Models\CostCenter;
+use App\Models\Vehicle;
+use App\Models\WarehouseMaterialExit;
+use App\Services\SystemAudit;
+use App\Services\WarehouseStock;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+/** Vale de salida con varios materiales (como en SISAD), con captura por clave o código de barras. */
+class WarehouseExitController extends Controller
+{
+    use ManagesWarehouseEntries;
+
+    public function create(Request $request): View
+    {
+        [$costCenters, $selectedCostCenter] = $this->warehouseContext($request);
+        $previous = fn (string $column) => WarehouseMaterialExit::query()
+            ->where('cost_center_id', $selectedCostCenter->id)->whereNotNull($column)->where($column, '!=', '')
+            ->distinct()->orderBy($column)->limit(300)->pluck($column);
+
+        return view('warehouse.exits.create', [
+            'costCenters' => $costCenters,
+            'selectedCostCenter' => $selectedCostCenter,
+            'materials' => WarehouseStock::availableMaterials($selectedCostCenter->id),
+            'destinations' => CostCenter::where('active', true)->orderBy('name')->pluck('name')->merge($previous('destination'))->unique()->values(),
+            'departments' => $previous('department'),
+            'accounts' => $previous('account'),
+            'subaccounts' => $previous('subaccount'),
+            'equipment' => Vehicle::query()->orderBy('identifier')->get(['identifier', 'plate', 'unit_name'])
+                ->map(fn ($vehicle) => trim(($vehicle->identifier ?: $vehicle->plate).' '.($vehicle->unit_name ? '· '.$vehicle->unit_name : '')))
+                ->filter()->values(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'cost_center_id' => ['required', 'integer'],
+            'exit_date' => ['required', 'date'],
+            'responsible' => ['required', 'string', 'max:180'],
+            'department' => ['nullable', 'string', 'max:60'],
+            'destination' => ['required', 'string', 'max:180'],
+            'shift' => ['nullable', Rule::in(WarehouseMaterialExit::SHIFTS)],
+            'account' => ['nullable', 'string', 'max:80'],
+            'subaccount' => ['nullable', 'string', 'max:80'],
+            'equipment' => ['nullable', 'string', 'max:60'],
+            'carried_by' => ['nullable', 'string', 'max:180'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'materials' => ['required', 'array', 'min:1'],
+            'materials.*.part_id' => ['required', 'integer', 'exists:parts,id'],
+            'materials.*.quantity' => ['required', 'numeric', 'min:0.01'],
+        ], [
+            'materials.required' => 'Agrega al menos un material al vale.',
+            'responsible.required' => 'Indica quién solicita el material.',
+            'destination.required' => 'Indica el destino del material.',
+        ]);
+        $costCenter = $this->authorizedCostCenter($request, (int) $data['cost_center_id']);
+
+        $quantities = [];
+        foreach ($data['materials'] as $line) {
+            $quantities[(int) $line['part_id']] = ($quantities[(int) $line['part_id']] ?? 0) + round((float) $line['quantity'], 2);
+        }
+
+        $folio = DB::transaction(function () use ($request, $data, $costCenter, $quantities) {
+            $shortages = WarehouseStock::shortages($costCenter->id, $quantities);
+            if ($shortages) {
+                $names = \App\Models\Part::whereIn('id', array_keys($shortages))->pluck('name', 'id');
+                throw ValidationException::withMessages(['materials' => collect($shortages)
+                    ->map(fn ($message, $partId) => ($names[$partId] ?? 'Material').': '.$message)->values()->all()]);
+            }
+
+            $folio = WarehouseMaterialExit::nextFolio();
+            $line = 0;
+            foreach ($quantities as $partId => $quantity) {
+                $line++;
+                WarehouseMaterialExit::create([
+                    'cost_center_id' => $costCenter->id,
+                    'registered_by_user_id' => $request->user()->id,
+                    'registered_by_username' => $request->user()->username,
+                    'part_id' => $partId,
+                    'quantity' => $quantity,
+                    'exit_date' => $data['exit_date'],
+                    'source' => $request->user()->name,
+                    'dispatched_by' => $request->user()->name,
+                    'carried_by' => $data['carried_by'] ?? $data['responsible'],
+                    'destination' => $data['destination'],
+                    'responsible' => $data['responsible'],
+                    'department' => $data['department'] ?? null,
+                    'shift' => $data['shift'] ?? null,
+                    'account' => $data['account'] ?? null,
+                    'subaccount' => $data['subaccount'] ?? null,
+                    'equipment' => $data['equipment'] ?? null,
+                    'notes' => $data['notes'] ?? null,
+                    'status' => 'en_curso',
+                    'exit_folio' => $folio,
+                    'voucher_number' => $folio.'-'.$line,
+                ]);
+            }
+
+            return $folio;
+        });
+
+        app(SystemAudit::class)->record('created', 'Vale de salida '.$folio.' en '.$costCenter->name.' ('.count($quantities).' materiales).', [
+            'subject_type' => 'warehouse_material_exits',
+        ]);
+
+        return redirect()->route('warehouse.exits.voucher', $folio)->with('status', 'Salida registrada. Vale '.$folio.' generado.');
+    }
+
+    public function voucher(Request $request, string $folio): View
+    {
+        $lines = WarehouseMaterialExit::with(['part', 'costCenter', 'registeredBy'])->where('exit_folio', $folio)->orderBy('id')->get();
+        abort_if($lines->isEmpty(), 404);
+        $this->authorizedCostCenter($request, (int) $lines->first()->cost_center_id);
+
+        return view('warehouse.exits.voucher', ['lines' => $lines, 'exit' => $lines->first(), 'folio' => $folio]);
+    }
+
+    public function delivered(Request $request, string $folio): RedirectResponse
+    {
+        $lines = WarehouseMaterialExit::where('exit_folio', $folio)->get();
+        abort_if($lines->isEmpty(), 404);
+        $this->authorizedCostCenter($request, (int) $lines->first()->cost_center_id);
+
+        WarehouseMaterialExit::where('exit_folio', $folio)->where('status', 'en_curso')->update(['status' => 'entregado', 'delivered_at' => now()]);
+
+        return redirect()->route('warehouse.exits.voucher', $folio)->with('status', 'Vale '.$folio.' marcado como entregado.');
+    }
+}

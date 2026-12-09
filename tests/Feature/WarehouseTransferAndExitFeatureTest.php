@@ -1,0 +1,181 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CostCenter;
+use App\Models\Part;
+use App\Models\User;
+use App\Models\WarehouseEntry;
+use App\Models\WarehouseMaterialExit;
+use App\Models\WarehouseTransfer;
+use App\Services\WarehouseStock;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class WarehouseTransferAndExitFeatureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private CostCenter $matriz;
+
+    private CostCenter $charcas;
+
+    private Part $dado;
+
+    private Part $guante;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->matriz = CostCenter::firstOrCreate(['code' => 'INDIRECTOS-MATRIZ'], ['name' => 'Indirectos Matriz', 'active' => true]);
+        $this->charcas = CostCenter::firstOrCreate(['code' => 'ZARPEO-CHARCAS'], ['name' => 'Zarpeo Charcas', 'active' => true]);
+        $this->dado = Part::create(['name' => 'Dado 9/16', 'clave' => 'DADO916', 'barcode' => '7501234567890', 'unit_cost' => 40, 'active' => true]);
+        $this->guante = Part::create(['name' => 'Guante de carnaza', 'clave' => 'GUANTE', 'unit_cost' => 55, 'active' => true]);
+
+        $entry = WarehouseEntry::create(['cost_center_id' => $this->matriz->id, 'entry_type' => 'Compra', 'entry_date' => now()->subDay()]);
+        $entry->materials()->create(['part_id' => $this->dado->id, 'quantity' => 10]);
+        $entry->materials()->create(['part_id' => $this->guante->id, 'quantity' => 20]);
+    }
+
+    private function user(string $username, array $centers, array $actions = ['ver', 'entradas', 'salidas']): User
+    {
+        $user = User::create([
+            'name' => ucfirst($username), 'username' => $username, 'password' => 'secret', 'role' => 'user',
+            'department' => 'almacen', 'active' => true, 'module_actions' => ['almacen' => $actions],
+        ]);
+        $user->costCenters()->sync(collect($centers)->pluck('id')->all());
+
+        return $user;
+    }
+
+    private function stock(CostCenter $center, Part $part): float
+    {
+        return (float) (WarehouseStock::forCostCenter($center->id)[$part->id] ?? 0);
+    }
+
+    public function test_exit_voucher_with_several_materials(): void
+    {
+        $user = $this->user('almacenista', [$this->matriz]);
+
+        $this->actingAs($user)->get(route('warehouse.exits.create', ['cost_center_id' => $this->matriz->id]))
+            ->assertOk()->assertSee('DADO916')->assertSee('7501234567890');
+
+        $response = $this->actingAs($user)->post(route('warehouse.exits.store'), [
+            'cost_center_id' => $this->matriz->id, 'exit_date' => '2026-12-10 08:00', 'responsible' => 'Joaquín',
+            'department' => 'Mantenimiento', 'destination' => 'CONT008', 'shift' => 'Primera', 'account' => 'Mantenimiento',
+            'subaccount' => 'Refacciones', 'equipment' => 'JUMBO-3',
+            'materials' => [
+                ['part_id' => $this->dado->id, 'quantity' => 2],
+                ['part_id' => $this->guante->id, 'quantity' => 5],
+                ['part_id' => $this->dado->id, 'quantity' => 1],
+            ],
+        ]);
+        $folio = 'SAL-'.now()->format('my').'-0001';
+        $response->assertRedirect(route('warehouse.exits.voucher', $folio));
+
+        $this->assertSame(2, WarehouseMaterialExit::where('exit_folio', $folio)->count());
+        $this->assertSame(7.0, $this->stock($this->matriz, $this->dado));
+        $this->assertSame(15.0, $this->stock($this->matriz, $this->guante));
+        $this->assertSame('JUMBO-3', WarehouseMaterialExit::where('exit_folio', $folio)->value('equipment'));
+
+        $this->actingAs($user)->get(route('warehouse.exits.voucher', $folio))
+            ->assertOk()->assertSee('Dado 9/16')->assertSee('Guante de carnaza')->assertSee('JUMBO-3');
+        $this->actingAs($user)->patch(route('warehouse.exits.delivered', $folio))->assertRedirect();
+        $this->assertSame(0, WarehouseMaterialExit::where('exit_folio', $folio)->where('status', 'en_curso')->count());
+
+        // No deja sacar más de la existencia; no se guarda nada del vale.
+        $this->actingAs($user)->post(route('warehouse.exits.store'), [
+            'cost_center_id' => $this->matriz->id, 'exit_date' => '2026-12-10 09:00', 'responsible' => 'Ana', 'destination' => 'CONT004',
+            'materials' => [['part_id' => $this->guante->id, 'quantity' => 1], ['part_id' => $this->dado->id, 'quantity' => 8]],
+        ])->assertSessionHasErrors('materials');
+        $this->assertSame(15.0, $this->stock($this->matriz, $this->guante));
+
+        // Sin permiso de salidas no se puede.
+        $viewer = $this->user('consulta', [$this->matriz], ['ver']);
+        $this->actingAs($viewer)->post(route('warehouse.exits.store'), [])->assertForbidden();
+    }
+
+    public function test_transfer_is_received_with_difference(): void
+    {
+        $sender = $this->user('matriz', [$this->matriz]);
+        $receiver = $this->user('charcas', [$this->charcas]);
+
+        $this->actingAs($sender)->post(route('warehouse.transfers.store'), [
+            'cost_center_id' => $this->matriz->id, 'destination_cost_center_id' => $this->charcas->id,
+            'sent_at' => '2026-12-10 08:00', 'carried_by' => 'Chofer',
+            'materials' => [['part_id' => $this->dado->id, 'quantity' => 4], ['part_id' => $this->guante->id, 'quantity' => 10]],
+        ])->assertRedirect();
+        $transfer = WarehouseTransfer::firstOrFail();
+        $this->assertSame('TRA-'.now()->format('my').'-0001', $transfer->folio);
+        $this->assertTrue($transfer->isInTransit());
+
+        // Sale del origen y aún no entra al destino.
+        $this->assertSame(6.0, $this->stock($this->matriz, $this->dado));
+        $this->assertSame(0.0, $this->stock($this->charcas, $this->dado));
+
+        // El que envía no puede recibir; el destino sí ve el traspaso.
+        $this->actingAs($sender)->patch(route('warehouse.transfers.receive', $transfer), [])->assertForbidden();
+        $this->actingAs($receiver)->get(route('warehouse.transfers.index', ['cost_center_id' => $this->charcas->id]))->assertOk()->assertSee($transfer->folio);
+        $this->actingAs($receiver)->get(route('warehouse.transfers.show', $transfer))->assertOk()->assertSee('Recibir traspaso');
+
+        $items = $transfer->items()->orderBy('id')->get();
+        $location = $this->charcas->warehouseLocations()->first();
+        $this->actingAs($receiver)->patch(route('warehouse.transfers.receive', $transfer), [
+            'received_at' => '2026-12-10 12:00',
+            'items' => [$items[0]->id => ['quantity_received' => 5], $items[1]->id => ['quantity_received' => 10]],
+        ])->assertSessionHasErrors("items.{$items[0]->id}.quantity_received");
+
+        $this->actingAs($receiver)->patch(route('warehouse.transfers.receive', $transfer), [
+            'received_at' => '2026-12-10 12:00', 'receipt_notes' => 'Faltó un dado',
+            'items' => [
+                $items[0]->id => ['quantity_received' => 3, 'warehouse_location_id' => $location?->id],
+                $items[1]->id => ['quantity_received' => 10],
+            ],
+        ])->assertRedirect();
+
+        $transfer->refresh();
+        $this->assertSame(WarehouseTransfer::STATUS_RECEIVED_WITH_DIFFERENCE, $transfer->status);
+        $this->assertSame(3.0, $this->stock($this->charcas, $this->dado));
+        $this->assertSame(10.0, $this->stock($this->charcas, $this->guante));
+        $this->assertSame('Traspaso', $transfer->entry->entry_type);
+        $this->assertSame(1.0, $transfer->items()->orderBy('id')->first()->difference);
+
+        // Ya recibido no se puede recibir ni cancelar otra vez.
+        $this->actingAs($receiver)->patch(route('warehouse.transfers.receive', $transfer), [
+            'received_at' => '2026-12-10 12:00', 'items' => [$items[0]->id => ['quantity_received' => 1]],
+        ])->assertSessionHasErrors('transfer');
+        $this->actingAs($sender)->patch(route('warehouse.transfers.cancel', $transfer), ['cancellation_reason' => 'x'])->assertSessionHasErrors('transfer');
+        $this->assertSame(3.0, $this->stock($this->charcas, $this->dado));
+    }
+
+    public function test_cancel_transfer_returns_material_and_checks_stock(): void
+    {
+        $sender = $this->user('matriz', [$this->matriz]);
+
+        $this->actingAs($sender)->post(route('warehouse.transfers.store'), [
+            'cost_center_id' => $this->matriz->id, 'destination_cost_center_id' => $this->charcas->id, 'sent_at' => '2026-12-10 08:00',
+            'materials' => [['part_id' => $this->dado->id, 'quantity' => 11]],
+        ])->assertSessionHasErrors('materials');
+        $this->actingAs($sender)->post(route('warehouse.transfers.store'), [
+            'cost_center_id' => $this->matriz->id, 'destination_cost_center_id' => $this->matriz->id, 'sent_at' => '2026-12-10 08:00',
+            'materials' => [['part_id' => $this->dado->id, 'quantity' => 1]],
+        ])->assertSessionHasErrors('destination_cost_center_id');
+        $this->assertSame(0, WarehouseTransfer::count());
+
+        $this->actingAs($sender)->post(route('warehouse.transfers.store'), [
+            'cost_center_id' => $this->matriz->id, 'destination_cost_center_id' => $this->charcas->id, 'sent_at' => '2026-12-10 08:00',
+            'materials' => [['part_id' => $this->dado->id, 'quantity' => 10]],
+        ])->assertRedirect();
+        $transfer = WarehouseTransfer::firstOrFail();
+        $this->assertSame(0.0, $this->stock($this->matriz, $this->dado));
+
+        // Un usuario de otro almacén no ve el traspaso.
+        $other = $this->user('otro', [CostCenter::firstOrCreate(['code' => 'ZARPEO-ASIENTOS'], ['name' => 'Zarpeo Asientos', 'active' => true])]);
+        $this->actingAs($other)->get(route('warehouse.transfers.show', $transfer))->assertForbidden();
+
+        $this->actingAs($sender)->patch(route('warehouse.transfers.cancel', $transfer), ['cancellation_reason' => 'Se envió por error'])->assertRedirect();
+        $this->assertSame(WarehouseTransfer::STATUS_CANCELLED, $transfer->fresh()->status);
+        $this->assertSame(10.0, $this->stock($this->matriz, $this->dado));
+    }
+}
