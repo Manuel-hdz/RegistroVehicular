@@ -107,6 +107,19 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::post('/vista-usuario', [UserController::class, 'startPreview'])->name('impersonation.start');
     Route::delete('/vista-usuario', [UserController::class, 'stopPreview'])->name('impersonation.stop');
 
+    Route::prefix('clinica')->middleware('section:clinica')->group(function () {
+        Route::middleware('module:clinica,capturar')->group(function () {
+            Route::get('/historiales/nuevo', [\App\Http\Controllers\MedicalExamController::class, 'create'])->name('clinic.create');
+            Route::post('/historiales', [\App\Http\Controllers\MedicalExamController::class, 'store'])->name('clinic.store');
+            Route::get('/historiales/{exam}/editar', [\App\Http\Controllers\MedicalExamController::class, 'edit'])->name('clinic.edit');
+            Route::put('/historiales/{exam}', [\App\Http\Controllers\MedicalExamController::class, 'update'])->name('clinic.update');
+            Route::delete('/historiales/{exam}', [\App\Http\Controllers\MedicalExamController::class, 'destroy'])->name('clinic.destroy');
+        });
+        Route::get('/', [\App\Http\Controllers\MedicalExamController::class, 'index'])->name('clinic.index');
+        Route::get('/historiales/{exam}', [\App\Http\Controllers\MedicalExamController::class, 'show'])->name('clinic.show');
+        Route::get('/historiales/{exam}/imprimir', [\App\Http\Controllers\MedicalExamController::class, 'print'])->name('clinic.print');
+    });
+
     Route::prefix('mantenimiento')->middleware('section:mantenimiento')->group(function () {
         Route::get('/', [\App\Http\Controllers\MaintenanceController::class, 'index'])->name('maintenance.index');
         Route::get('/backlog', [\App\Http\Controllers\MaintenanceBacklogController::class, 'index'])->name('maintenance.backlog.index');

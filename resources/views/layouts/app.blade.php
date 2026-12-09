@@ -819,6 +819,14 @@
                             </li>
                         @endif
 
+                        @if($currentUser?->canAccessSection('clinica'))
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('clinic.*') ? 'active' : '' }}" href="{{ route('clinic.index') }}">
+                                    <i class="bi bi-heart-pulse"></i><span>Cl&iacute;nica</span>
+                                </a>
+                            </li>
+                        @endif
+
                         @if($canAccessAdministration)
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle {{ request()->routeIs('vehicles.*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
