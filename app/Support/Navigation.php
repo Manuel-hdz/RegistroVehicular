@@ -60,6 +60,9 @@ class Navigation
                 $item('safety.inspections.index', 'Recorridos', 'bi-signpost-2', ['safety.inspections.*']),
                 $item('safety.incidents.index', 'Accidentes e incidentes', 'bi-exclamation-octagon', ['safety.incidents.*']),
             ]] : null,
+            $user->canAccessSection('laboratorio') ? ['key' => 'laboratorio', 'label' => 'Laboratorio', 'icon' => 'bi-eyedropper', 'items' => [
+                $item('lab.index', 'Pruebas de resistencia', 'bi-bar-chart-steps', ['lab.*']),
+            ]] : null,
             $user->canAccessSection('clinica') ? ['key' => 'clinica', 'label' => 'Clínica', 'icon' => 'bi-heart-pulse', 'items' => [
                 $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.*']),
             ]] : null,

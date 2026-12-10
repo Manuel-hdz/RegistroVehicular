@@ -129,6 +129,19 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/accidentes/{incident}', [\App\Http\Controllers\SafetyIncidentController::class, 'show'])->name('safety.incidents.show');
     });
 
+    Route::prefix('laboratorio')->middleware('section:laboratorio')->group(function () {
+        Route::middleware('module:laboratorio,capturar')->group(function () {
+            Route::get('/muestras/nueva', [\App\Http\Controllers\LabSampleController::class, 'create'])->name('lab.create');
+            Route::post('/muestras', [\App\Http\Controllers\LabSampleController::class, 'store'])->name('lab.store');
+            Route::get('/muestras/{sample}/editar', [\App\Http\Controllers\LabSampleController::class, 'edit'])->name('lab.edit');
+            Route::put('/muestras/{sample}', [\App\Http\Controllers\LabSampleController::class, 'update'])->name('lab.update');
+            Route::post('/muestras/{sample}/rupturas', [\App\Http\Controllers\LabSampleController::class, 'storeBreak'])->name('lab.breaks.store');
+            Route::delete('/rupturas/{break}', [\App\Http\Controllers\LabSampleController::class, 'destroyBreak'])->name('lab.breaks.destroy');
+        });
+        Route::get('/', [\App\Http\Controllers\LabSampleController::class, 'index'])->name('lab.index');
+        Route::get('/muestras/{sample}', [\App\Http\Controllers\LabSampleController::class, 'show'])->name('lab.show');
+    });
+
     Route::prefix('clinica')->middleware('section:clinica')->group(function () {
         Route::middleware('module:clinica,capturar')->group(function () {
             Route::get('/historiales/nuevo', [\App\Http\Controllers\MedicalExamController::class, 'create'])->name('clinic.create');

@@ -101,6 +101,14 @@ return [
                 'accidentes' => 'Registrar accidentes e incidentes y sus acciones',
             ],
         ],
+        'laboratorio' => [
+            'label' => 'Laboratorio',
+            'departments' => ['laboratorio'],
+            'actions' => [
+                'ver' => 'Consultar muestras y pruebas de resistencia',
+                'capturar' => 'Registrar muestras y rupturas',
+            ],
+        ],
         'configuracion' => [
             'label' => 'Configuración',
             'departments' => ['sistemas'],
