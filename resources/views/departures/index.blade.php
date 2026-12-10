@@ -70,7 +70,7 @@
             </tr>
         </thead>
         <tbody>
-            @forelse($departures as $m)
+            @foreach($departures as $m)
                 <tr>
                     <td>{{ $m->id }}</td>
                     <td>{{ $m->departed_at?->format('Y-m-d H:i') }}</td>
@@ -116,9 +116,7 @@
                         @endif
                     @endauth
                 </tr>
-            @empty
-                <tr><td colspan="{{ auth()->check() && auth()->user()->role === 'superadmin' ? 9 : 8 }}">Sin registros de salidas</td></tr>
-            @endforelse
+            @endforeach
         </tbody>
     </table>
   </div>
