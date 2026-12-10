@@ -15,6 +15,13 @@ return [
     */
 
     // Directorio desde Microsoft 365 (app registrada en Entra con permiso de aplicación User.Read.All).
+    // Cliente OAuth de Tailscale con alcance de solo lectura de equipos (Devices: Core, Read).
+    'tailscale' => [
+        'client_id' => env('TAILSCALE_OAUTH_CLIENT_ID'),
+        'client_secret' => env('TAILSCALE_OAUTH_CLIENT_SECRET'),
+        'tailnet' => env('TAILSCALE_TAILNET', '-'),
+    ],
+
     'microsoft_graph' => [
         'tenant_id' => env('MS_GRAPH_TENANT_ID'),
         'client_id' => env('MS_GRAPH_CLIENT_ID'),

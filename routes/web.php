@@ -285,6 +285,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::post('/cargas-masivas/personal/sisad', [BulkImportController::class, 'storeSisad'])->name('bulk-imports.sisad.store');
         Route::post('/cargas-masivas/{type}', [BulkImportController::class, 'store'])->name('bulk-imports.store');
         Route::middleware(\App\Http\Middleware\SystemsOnly::class)->group(function () {
+            Route::get('/tailscale', [\App\Http\Controllers\TailscaleController::class, 'index'])->name('tailscale.index');
             Route::get('/starlink', [\App\Http\Controllers\StarlinkMonitorController::class, 'index'])->name('starlink.index');
             Route::post('/starlink', [\App\Http\Controllers\StarlinkMonitorController::class, 'store'])->name('starlink.store');
             Route::post('/starlink/{terminal}/clave', [\App\Http\Controllers\StarlinkMonitorController::class, 'regenerate'])->name('starlink.regenerate');
