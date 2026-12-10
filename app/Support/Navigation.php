@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+
+/**
+ * Menú lateral del sistema: grupos por módulo con sus opciones, ya filtrados por los permisos del usuario.
+ * Una opción: [ruta, etiqueta, icono, rutas que la marcan activa]. El layout pinta el menú, el buscador
+ * y la ruta de ubicación ("Mantenimiento › Preventivo") desde aquí.
+ */
+class Navigation
+{
+    /** @return array<int, array{key: string, label: string, icon: string, items: array<int, array{route: string, label: string, icon: string, active: array}>}> */
+    public static function for(?User $user): array
+    {
+        if (! $user) {
+            return [];
+        }
+        $item = fn (string $route, string $label, string $icon, array $active = []) => ['route' => $route, 'label' => $label, 'icon' => $icon,
+            'active' => $active ?: [$route]];
+        $warehouse = $user->canAccessSection('almacen');
+        $purchases = $user->canAccessModule('compras');
+
+        $groups = [
+            ['key' => 'inicio', 'label' => 'Inicio', 'icon' => 'bi-house-door', 'items' => [
+                $item('public.dashboard', 'Panel principal', 'bi-speedometer2'),
+                $item('requisitions.index', 'Requisiciones', 'bi-clipboard-check', ['requisitions.index', 'requisitions.create', 'requisitions.show', 'requisitions.edit']),
+                $user->managedTeamModules() ? $item('team.index', 'Mi equipo', 'bi-people', ['team.*']) : null,
+            ]],
+            ['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => [
+                $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.*']),
+                $user->canPerform('administracion', 'salidas') ? $item('departures.index', 'Salidas', 'bi-box-arrow-up-right', ['departures.*']) : null,
+                $user->canAccessSection('conductores') ? $item('drivers.index', 'Conductores', 'bi-person-vcard', ['drivers.*']) : null,
+                $user->canAccessSection('administracion') ? $item('vehicles.index', 'Vehículos', 'bi-truck', ['vehicles.*']) : null,
+            ]],
+            $user->canAccessSection('mantenimiento') ? ['key' => 'mantenimiento', 'label' => 'Mantenimiento', 'icon' => 'bi-tools', 'items' => [
+                $item('maintenance.index', 'Tablero de unidades', 'bi-grid-3x3-gap', ['maintenance.index', 'maintenance.update']),
+                $item('preventive.index', 'Preventivo', 'bi-speedometer', ['preventive.*', 'maintenance-plans.*']),
+                $item('service-orders.index', 'Servicios externos', 'bi-building-gear', ['service-orders.*']),
+                $item('repairs.index', 'Reparaciones', 'bi-shield-check', ['repairs.*']),
+                $item('maintenance.backlog.index', 'Backlog', 'bi-list-check', ['maintenance.backlog.*']),
+                $item('mechanics.index', 'Mecánicos', 'bi-wrench-adjustable-circle', ['mechanics.*']),
+                $item('parts.index', 'Refacciones', 'bi-gear-wide-connected', ['parts.*']),
+                $item('vehicles.index', 'Consulta de unidades', 'bi-truck', ['vehicles.*']),
+                $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split'),
+            ]] : null,
+            $user->canAccessSection('rrhh') ? ['key' => 'rrhh', 'label' => 'Recursos Humanos', 'icon' => 'bi-people', 'items' => [
+                $item('personnel.index', 'Personal', 'bi-person-lines-fill', ['personnel.*', 'hr.*']),
+                $item('attendance.daily', 'Asistencia', 'bi-fingerprint', ['attendance.daily', 'attendance.period']),
+                $item('attendance.shifts', 'Turnos', 'bi-clock', ['attendance.shifts']),
+                $item('cardex.index', 'Kardex', 'bi-calendar3-week', ['cardex.index']),
+                $item('trainings.index', 'Capacitaciones', 'bi-mortarboard', ['trainings.*']),
+                $item('comedor.records', 'Comedor', 'bi-cup-hot', ['comedor.*']),
+                $item('cardex.import.index', 'Cargar documentos', 'bi-file-earmark-arrow-up', ['cardex.import.*']),
+            ]] : null,
+            $user->canAccessSection('clinica') ? ['key' => 'clinica', 'label' => 'Clínica', 'icon' => 'bi-heart-pulse', 'items' => [
+                $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.*']),
+            ]] : null,
+            $warehouse ? ['key' => 'almacen', 'label' => 'Almacén', 'icon' => 'bi-box-seam', 'items' => [
+                $item('warehouse.movements', 'Entradas y salidas', 'bi-arrow-left-right'),
+                $item('warehouse.receipts.index', 'Recepción de pedidos', 'bi-box-arrow-in-down', ['warehouse.receipts.*']),
+                $item('warehouse.transfers.index', 'Traspasos', 'bi-truck', ['warehouse.transfers.*']),
+                $item('warehouse.inventory', 'Inventario', 'bi-boxes'),
+                $item('warehouse.counts.index', 'Inventario físico', 'bi-clipboard-check', ['warehouse.counts.*']),
+                $item('warehouse.stock-alerts', 'Mínimos y máximos', 'bi-exclamation-triangle'),
+                $item('warehouse.valuation', 'Inventario valorizado', 'bi-cash-stack'),
+                $item('warehouse.kardex', 'Kárdex', 'bi-journal-text'),
+                $item('warehouse.entry-report', 'Entradas por periodo', 'bi-calendar-range'),
+                $item('warehouse.exit-costs', 'Costo de salidas', 'bi-receipt-cutoff'),
+                $item('warehouse.reports.index', 'Reportes', 'bi-clipboard-data', ['warehouse.reports.*']),
+                $item('warehouse.labels', 'Etiquetas', 'bi-upc-scan'),
+                $item('warehouse.legacy-history', 'Historial de SISAD', 'bi-clock-history'),
+                $user->canAccessSection('refacciones') ? $item('parts.index', 'Refacciones', 'bi-gear-wide-connected', ['parts.*']) : null,
+                $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split'),
+            ]] : null,
+            $user->canAccessSection('compras') ? ['key' => 'compras', 'label' => 'Compras', 'icon' => 'bi-bag-check', 'items' => [
+                $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split'),
+                $purchases ? $item('purchase-orders.index', 'Pedidos', 'bi-receipt', ['purchase-orders.*']) : null,
+                $purchases ? $item('suppliers.index', 'Proveedores', 'bi-shop', ['suppliers.*']) : null,
+                $purchases ? $item('supplier-payments.payables', 'Pagos', 'bi-cash-stack', ['supplier-payments.*']) : null,
+                $purchases ? $item('petty-cash.index', 'Caja chica', 'bi-wallet2', ['petty-cash.*']) : null,
+            ]] : null,
+            $user->canAccessSection('configuracion') ? ['key' => 'configuracion', 'label' => 'Configuración', 'icon' => 'bi-gear', 'items' => [
+                $user->role === 'superadmin' ? $item('users.index', 'Usuarios', 'bi-person-gear', ['users.*']) : null,
+                $item('cost-centers.index', 'Centros de costos', 'bi-diagram-3', ['cost-centers.*']),
+                $item('vacation-policies.index', 'Tabla de vacaciones', 'bi-calendar-heart', ['vacation-policies.*']),
+                $item('bulk-imports.index', 'Cargas masivas', 'bi-file-earmark-spreadsheet', ['bulk-imports.*']),
+                $user->isSystemsUser() ? $item('equipment-custodies.index', 'Resguardo de equipos', 'bi-laptop', ['equipment-custodies.*']) : null,
+                $user->role === 'superadmin' ? $item('audit-logs.index', 'Bitácora del sistema', 'bi-journal-text', ['audit-logs.*']) : null,
+                $user->role === 'superadmin' ? $item('records.index', 'Eliminar registros', 'bi-trash', ['records.*']) : null,
+            ]] : null,
+        ];
+
+        $groups = array_map(fn (array $group) => ['items' => array_values(array_filter($group['items']))] + $group, array_filter($groups));
+
+        return array_values(array_filter($groups, fn (array $group) => $group['items'] !== []));
+    }
+
+    /** El grupo y la opción de la página actual, para abrir su grupo en el menú y mostrar la ubicación. */
+    public static function current(array $groups): array
+    {
+        foreach ($groups as $group) {
+            foreach ($group['items'] as $item) {
+                if (request()->routeIs(...$item['active'])) {
+                    return ['group' => $group, 'item' => $item];
+                }
+            }
+        }
+
+        return ['group' => null, 'item' => null];
+    }
+}

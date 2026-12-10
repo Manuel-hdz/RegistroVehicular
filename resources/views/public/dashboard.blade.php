@@ -9,14 +9,19 @@
     flex-wrap:wrap;
     padding:10px;
     margin-bottom:12px;
-    border:1px solid rgba(16,52,37,.08);
-    border-radius:22px;
-    background:rgba(255,255,255,.78);
-    box-shadow:0 10px 26px rgba(16,52,37,.06);
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:#fff;
   }
   .filters-top .filter-item { display:flex; flex-direction:column; gap:6px; flex:1 1 180px; min-width: 180px; }
-  .filters-top .form-label { margin:0; font-size:11px; color:#6b7280; letter-spacing:.08em; text-transform:uppercase; font-weight:800; }
-  .filters-top .form-select, .filters-top .form-control { min-width: 180px; border-radius:14px; }
+  .filters-top .form-label { margin:0; font-size:.76rem; color:var(--grey-700); font-weight:700; }
+  .filters-top .form-select, .filters-top .form-control { min-width: 180px; border-radius:8px; }
+  .module-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:12px; margin-bottom:8px; }
+  .module-tile { display:flex; align-items:center; gap:12px; padding:14px 16px; background:#fff; border:1px solid var(--line); border-radius:12px; color:var(--grey-900); transition:border-color .15s ease, box-shadow .15s ease; }
+  .module-tile:hover { border-color:var(--green); box-shadow:0 4px 14px rgba(0,104,71,.10); color:var(--grey-900); }
+  .module-tile .icon { width:40px; height:40px; flex:0 0 40px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#e8f4ee; color:var(--green); font-size:1.2rem; }
+  .module-tile strong { display:block; font-size:.95rem; }
+  .module-tile small { display:block; font-size:.78rem; }
   .equal-card { height:100%; display:flex; flex-direction:column; }
   .equal-card canvas { max-width:100%; height:240px; }
   .section-title {
@@ -31,13 +36,26 @@
 @endpush
 
 @section('content')
-<div class="card" style="margin-bottom:12px; background:linear-gradient(135deg, #f8fcf9, #ffffff 52%, #eef7f2);">
+@php($homeName = trim(auth()->user()->name ?? '') !== '' ? \Illuminate\Support\Str::before(trim(auth()->user()->name), ' ') : auth()->user()->username)
+@php($hour = (int) now()->format('G'))
+<div class="page-head" style="margin-bottom:16px;">
   <div>
-    <h2 style="margin:0">Panel principal</h2>
-    <p style="margin:6px 0 0 0; color:#555;">Resumen visual del uso de equipos y conductores con filtros compactos y lectura mas clara.</p>
+    <h2>{{ $hour < 12 ? 'Buenos días' : ($hour < 19 ? 'Buenas tardes' : 'Buenas noches') }}, {{ $homeName }}</h2>
+    <p>Elige un módulo o presiona <kbd>Ctrl K</kbd> para buscar cualquier opción del menú.</p>
   </div>
 </div>
 
+<div class="module-grid">
+  @foreach(\App\Support\Navigation::for(auth()->user()) as $group)
+    @continue($group['key'] === 'inicio')
+    <a class="module-tile" href="{{ route($group['items'][0]['route']) }}">
+      <span class="icon"><i class="bi {{ $group['icon'] }}"></i></span>
+      <span><strong>{{ $group['label'] }}</strong><small>{{ $group['items'][0]['label'] }}{{ count($group['items']) > 1 ? ' y '.(count($group['items']) - 1).' más' : '' }}</small></span>
+    </a>
+  @endforeach
+</div>
+
+<div class="section-title"><h4 style="margin:0">Registro vehicular · últimos 7 días</h4></div>
 <div class="filters-top">
   <form method="GET" class="d-flex flex-wrap gap-2 align-items-end w-100">
     <div class="filter-item">
@@ -65,7 +83,6 @@
   </form>
 </div>
 
-<div class="section-title"><h4 style="margin:0">Ultimos 7 dias</h4></div>
 <div class="row g-2" style="margin-bottom:12px;">
   <div class="col-12 col-lg-6">
     <div class="card equal-card">
