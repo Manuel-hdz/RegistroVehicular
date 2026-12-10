@@ -11,7 +11,7 @@
     </div>
 
     @if(! $configured)
-        <div class="alert alert-info">Falta conectar Tailscale: crea un cliente OAuth de solo lectura en la consola de Tailscale y pon <code>TAILSCALE_OAUTH_CLIENT_ID</code> y <code>TAILSCALE_OAUTH_CLIENT_SECRET</code> en el <code>.env</code> del servidor.</div>
+        <div class="alert alert-info">Falta conectar Tailscale: pon en el <code>.env</code> del servidor un cliente OAuth de solo lectura (<code>TAILSCALE_OAUTH_CLIENT_ID</code> y <code>TAILSCALE_OAUTH_CLIENT_SECRET</code>) o una clave de API (<code>TAILSCALE_API_KEY</code>).</div>
     @elseif($error)
         <div class="alert alert-danger">{{ $error }}</div>
     @else
