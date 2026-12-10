@@ -162,11 +162,15 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
         Route::get('/equipos/{vehicle}/historial', [\App\Http\Controllers\ServiceOrderController::class, 'equipment'])->name('service-orders.equipment');
         Route::get('/reparaciones', [\App\Http\Controllers\RepairController::class, 'index'])->name('repairs.index');
-        Route::resource('reparaciones', \App\Http\Controllers\RepairController::class)
-            ->parameters(['reparaciones' => 'repair'])
-            ->names('repairs')
-            ->only(['create', 'store'])
-            ->middleware('module:mantenimiento,reparaciones');
+        Route::middleware('module:mantenimiento,reparaciones')->group(function () {
+            Route::get('/reparaciones/nueva', [\App\Http\Controllers\RepairController::class, 'create'])->name('repairs.create');
+            Route::post('/reparaciones', [\App\Http\Controllers\RepairController::class, 'store'])->name('repairs.store');
+            Route::get('/reparaciones/{repair}/editar', [\App\Http\Controllers\RepairController::class, 'edit'])->name('repairs.edit');
+            Route::put('/reparaciones/{repair}', [\App\Http\Controllers\RepairController::class, 'update'])->name('repairs.update');
+            Route::patch('/reparaciones/{repair}/cerrar', [\App\Http\Controllers\RepairController::class, 'close'])->name('repairs.close');
+        });
+        Route::get('/reparaciones/{repair}', [\App\Http\Controllers\RepairController::class, 'show'])->name('repairs.show');
+        Route::get('/reparaciones/{repair}/imprimir', [\App\Http\Controllers\RepairController::class, 'print'])->name('repairs.print');
     });
 
     Route::prefix('administracion')->group(function () {

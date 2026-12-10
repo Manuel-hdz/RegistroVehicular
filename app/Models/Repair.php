@@ -6,21 +6,40 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** Orden de trabajo interna de mantenimiento (antes "reparación"): actividades, refacciones y horas de mecánico. */
 class Repair extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['vehicle_id','started_at','duration_hours','notes'];
+    public const TYPES = ['correctivo' => 'Correctivo', 'preventivo' => 'Preventivo'];
+
+    public const STATUSES = ['abierta' => 'Abierta', 'cerrada' => 'Cerrada'];
+
+    public const SHIFTS = ['TURNO DE PRIMERA' => 'Primera', 'TURNO DE SEGUNDA' => 'Segunda', 'TURNO DE TERCERA' => 'Tercera'];
+
+    protected $fillable = ['folio', 'vehicle_id', 'type', 'status', 'maintenance_plan_id', 'started_at', 'shift', 'meter_reading', 'reported_by',
+        'reported_issue', 'duration_hours', 'finished_at', 'notes', 'user_id'];
 
     protected $casts = [
         'started_at' => 'datetime',
+        'finished_at' => 'datetime',
         'duration_hours' => 'decimal:2',
+        'meter_reading' => 'float',
     ];
 
     public function vehicle(): BelongsTo { return $this->belongsTo(Vehicle::class); }
+    public function plan(): BelongsTo { return $this->belongsTo(MaintenancePlan::class, 'maintenance_plan_id'); }
+    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function activities(): HasMany { return $this->hasMany(RepairActivity::class)->orderBy('id'); }
     public function parts(): BelongsToMany { return $this->belongsToMany(Part::class, 'repair_part')->withPivot('quantity')->withTimestamps(); }
     public function mechanics(): BelongsToMany { return $this->belongsToMany(Mechanic::class, 'repair_mechanic')->withPivot('hours', 'hourly_cost')->withTimestamps(); }
+
+    public function isOpen(): bool
+    {
+        return $this->status === 'abierta';
+    }
 
     public function partsCost(): float
     {
@@ -36,5 +55,14 @@ class Repair extends Model
     public function totalCost(): float
     {
         return $this->partsCost() + $this->laborCost();
+    }
+
+    /** Siguiente folio del mes con el formato de SISAD, p. ej. ORT1226001. */
+    public static function nextFolio(\DateTimeInterface $date): string
+    {
+        $prefix = 'ORT'.$date->format('my');
+        $last = static::where('folio', 'like', $prefix.'%')->orderByDesc('folio')->value('folio');
+
+        return $prefix.str_pad((string) ((int) substr((string) $last, strlen($prefix)) + 1), 3, '0', STR_PAD_LEFT);
     }
 }

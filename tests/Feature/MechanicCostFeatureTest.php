@@ -49,7 +49,7 @@ class MechanicCostFeatureTest extends TestCase
 
         // La reparación guarda el costo por hora del día: un aumento después no la cambia.
         $vehicle = Vehicle::create(['identifier' => 'CLF1', 'availability' => 'available', 'active' => true]);
-        $this->actingAs($chief)->post(route('repairs.store'), ['vehicle_id' => $vehicle->id, 'duration_hours' => 3,
+        $this->actingAs($chief)->post(route('repairs.store'), ['vehicle_id' => $vehicle->id, 'type' => 'correctivo', 'started_at' => now()->format('Y-m-d H:i'),
             'mechanics' => [['id' => $anaMechanic->id, 'hours' => 3]]])->assertRedirect();
         $ana->update(['daily_salary' => 1200]);
         $this->assertSame(100.0, $anaMechanic->refresh()->hourlyCost());
