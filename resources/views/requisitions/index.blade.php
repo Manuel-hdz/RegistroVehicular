@@ -6,7 +6,7 @@
         <div>
             <h2 style="margin:0 0 6px;">Requisiciones</h2>
             <p style="margin:0; color:#6b7280;">
-                {{ auth()->user()->isSystemsUser() ? 'Todas las requisiciones.' : 'Requisiciones de tu departamento.' }}
+                Tus requisiciones y las que esperan tu autorización.
                 @if($awaitingCount > 0)
                     <strong style="color:#b45309;">{{ $awaitingCount }} por autorizar.</strong>
                 @endif

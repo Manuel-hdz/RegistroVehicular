@@ -155,9 +155,11 @@ class RequisitionAuthorizationFeatureTest extends TestCase
         $this->assertSame('cancelled', $items['Cancelada']->status);
     }
 
-    public function test_index_only_shows_own_department_except_sistemas(): void
+    public function test_index_only_shows_own_requisitions_and_those_awaiting_my_authorization(): void
     {
         $mttoAux = $this->user('aux-mtto', 'user', 'mantenimiento');
+        $coworker = $this->user('aux-mtto2', 'user', 'mantenimiento');
+        $mttoAdmin = $this->user('admin-mtto', 'admin', 'mantenimiento');
         $almacenAux = $this->user('aux-alm', 'user', 'almacen');
         $sistemas = $this->user('sis', 'superadmin', 'sistemas');
         $this->submit($mttoAux, 'Pieza de mantenimiento');
@@ -165,8 +167,15 @@ class RequisitionAuthorizationFeatureTest extends TestCase
 
         $this->actingAs($mttoAux)->get(route('requisitions.index'))
             ->assertOk()->assertSee('Pieza de mantenimiento')->assertDontSee('Pieza de almacen');
+        $this->actingAs($coworker)->get(route('requisitions.index'))
+            ->assertOk()->assertDontSee('Pieza de mantenimiento');
+        $this->actingAs($mttoAdmin)->get(route('requisitions.index'))
+            ->assertOk()->assertSee('Pieza de mantenimiento')->assertDontSee('Pieza de almacen');
 
+        // Ya autorizada deja de aparecerle a quien no la hizo, aunque sea Sistemas.
+        Requisition::query()->update(['status' => Requisition::STATUS_PENDING]);
+        $this->actingAs($mttoAdmin)->get(route('requisitions.index'))->assertOk()->assertDontSee('Pieza de mantenimiento');
         $this->actingAs($sistemas)->get(route('requisitions.index'))
-            ->assertOk()->assertSee('Pieza de mantenimiento')->assertSee('Pieza de almacen');
+            ->assertOk()->assertDontSee('Pieza de mantenimiento')->assertDontSee('Pieza de almacen');
     }
 }
