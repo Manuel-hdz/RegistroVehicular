@@ -99,6 +99,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::get('/requisitar', [RequisitionController::class, 'create'])->name('requisitions.create');
     Route::post('/requisitar', [RequisitionController::class, 'store'])->name('requisitions.store');
     Route::get('/requisiciones', [RequisitionController::class, 'index'])->name('requisitions.index');
+    Route::get('/directorio', [\App\Http\Controllers\DirectoryController::class, 'index'])->name('directory.index');
     Route::patch('/requisiciones/{requisition}/autorizar', [RequisitionController::class, 'authorizeRequisition'])->name('requisitions.authorize');
     Route::patch('/requisiciones/{requisition}/no-autorizar', [RequisitionController::class, 'reject'])->name('requisitions.reject');
 

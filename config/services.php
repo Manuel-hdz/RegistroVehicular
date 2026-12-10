@@ -14,6 +14,13 @@ return [
     |
     */
 
+    // Directorio desde Microsoft 365 (app registrada en Entra con permiso de aplicación User.Read.All).
+    'microsoft_graph' => [
+        'tenant_id' => env('MS_GRAPH_TENANT_ID'),
+        'client_id' => env('MS_GRAPH_CLIENT_ID'),
+        'client_secret' => env('MS_GRAPH_CLIENT_SECRET'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
