@@ -133,28 +133,11 @@
 @endsection
 
 @include('partials.searchable-select-scripts')
+@include('partials.row-repeater-script')
 
 @push('scripts')
 <script>
     (function () {
-        // Agrega una fila copiando la última y renumerando el índice de los nombres.
-        document.querySelectorAll('[data-add-row]').forEach(button => button.addEventListener('click', () => {
-            const body = document.querySelector('#' + button.dataset.addRow + ' tbody');
-            const row = body.lastElementChild.cloneNode(true);
-            const index = body.children.length;
-            row.querySelectorAll('[name]').forEach(field => {
-                field.name = field.name.replace(/\[\d+\]/, '[' + index + ']');
-                field.value = field.type === 'number' ? 1 : '';
-            });
-            body.appendChild(row);
-        }));
-        document.addEventListener('click', event => {
-            const button = event.target.closest('[data-remove-row]');
-            if (! button) return;
-            const body = button.closest('tbody');
-            if (body.children.length > 1) button.closest('tr').remove();
-            else button.closest('tr').querySelectorAll('input, textarea, select').forEach(field => { field.value = field.type === 'number' ? 1 : ''; });
-        });
         const type = document.getElementById('type');
         const planField = document.getElementById('planField');
         const toggle = () => { planField.hidden = type.value !== 'preventivo'; };

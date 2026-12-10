@@ -92,6 +92,40 @@ return [
                 'capturar' => 'Registrar y editar exámenes médicos',
             ],
         ],
+        'seguridad' => [
+            'label' => 'Seguridad industrial',
+            'departments' => ['seguridad industrial', 'seguridad'],
+            'actions' => [
+                'ver' => 'Consultar recorridos, accidentes e incidentes',
+                'recorridos' => 'Registrar recorridos y cerrar anomalías',
+                'accidentes' => 'Registrar accidentes e incidentes y sus acciones',
+            ],
+        ],
+        'laboratorio' => [
+            'label' => 'Laboratorio',
+            'departments' => ['laboratorio'],
+            'actions' => [
+                'ver' => 'Consultar muestras y pruebas de resistencia',
+                'capturar' => 'Registrar muestras y rupturas',
+            ],
+        ],
+        'produccion' => [
+            'label' => 'Producción',
+            'departments' => ['produccion'],
+            'actions' => [
+                'ver' => 'Consultar producción, presupuesto y colados',
+                'bitacora' => 'Capturar producción diaria y presupuesto',
+                'colados' => 'Registrar colados y su cobranza',
+            ],
+        ],
+        'desarrollo' => [
+            'label' => 'Desarrollo',
+            'departments' => ['desarrollo'],
+            'actions' => [
+                'ver' => 'Consultar el avance de obra',
+                'capturar' => 'Registrar avance, voladura y explosivos',
+            ],
+        ],
         'configuracion' => [
             'label' => 'Configuración',
             'departments' => ['sistemas'],

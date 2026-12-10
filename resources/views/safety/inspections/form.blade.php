@@ -1,0 +1,57 @@
+@extends('layouts.app')
+
+@php($findings = old('findings', $inspection->findings->map(fn ($f) => $f->only(['id', 'area', 'place', 'finding', 'correction']))->all() ?: [['finding' => '']]))
+
+@section('content')
+<div class="card">
+    <div class="page-head">
+        <div>
+            <h2>{{ $inspection->exists ? 'Editar recorrido '.$inspection->folio : 'Nuevo recorrido de seguridad' }}</h2>
+            <p>Anota cada anomalía encontrada; quedan abiertas hasta que se registra su corrección.</p>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ $inspection->exists ? route('safety.inspections.update', $inspection) : route('safety.inspections.store') }}">
+        @csrf
+        @if($inspection->exists) @method('PUT') @endif
+
+        <section class="form-section">
+            <h3><i class="bi bi-signpost-2"></i> Recorrido</h3>
+            <div class="form-grid">
+                <div><label for="inspected_on">Fecha *</label><input type="date" id="inspected_on" name="inspected_on" value="{{ old('inspected_on', $inspection->inspected_on?->toDateString()) }}" max="{{ now()->toDateString() }}" required></div>
+                <div><label for="responsible">Responsable *</label><input id="responsible" name="responsible" value="{{ old('responsible', $inspection->responsible ?? auth()->user()->name) }}" maxlength="120" required></div>
+                <div style="grid-column:1 / -1;"><label for="notes">Observaciones</label><input id="notes" name="notes" value="{{ old('notes', $inspection->notes) }}" maxlength="500"></div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <h3><i class="bi bi-exclamation-triangle"></i> Anomalías</h3>
+            @error('findings')<div class="text-danger" style="margin-bottom:8px;">Agrega al menos una anomalía.</div>@enderror
+            <div class="table-responsive">
+                <table class="table table-sm align-middle" style="width:100%;" id="findingsTable">
+                    <thead><tr><th style="width:16%;">Área</th><th style="width:16%;">Lugar</th><th>Anomalía</th><th>Corrección (si ya se hizo)</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach($findings as $i => $f)
+                            <tr>
+                                <td><input type="hidden" name="findings[{{ $i }}][id]" value="{{ $f['id'] ?? '' }}"><input name="findings[{{ $i }}][area]" value="{{ $f['area'] ?? '' }}" maxlength="80" aria-label="Área" placeholder="Planta, nivel 610…"></td>
+                                <td><input name="findings[{{ $i }}][place]" value="{{ $f['place'] ?? '' }}" maxlength="80" aria-label="Lugar"></td>
+                                <td><textarea name="findings[{{ $i }}][finding]" rows="2" maxlength="2000" aria-label="Anomalía">{{ $f['finding'] ?? '' }}</textarea></td>
+                                <td><textarea name="findings[{{ $i }}][correction]" rows="2" maxlength="2000" aria-label="Corrección">{{ $f['correction'] ?? '' }}</textarea></td>
+                                <td><button type="button" class="btn btn-sm btn-link text-danger p-0" data-remove-row title="Quitar" aria-label="Quitar"><i class="bi bi-x-lg"></i></button></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-add-row="findingsTable"><i class="bi bi-plus-lg"></i> Agregar anomalía</button>
+        </section>
+
+        <div class="form-actions">
+            <a class="btn btn-secondary" href="{{ $inspection->exists ? route('safety.inspections.show', $inspection) : route('safety.inspections.index') }}">Cancelar</a>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Guardar</button>
+        </div>
+    </form>
+</div>
+@endsection
+
+@include('partials.row-repeater-script')

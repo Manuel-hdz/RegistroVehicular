@@ -20,9 +20,8 @@
         table { width: 100%; border-collapse: collapse; }
         th, td { border: 1px solid #999; padding: 1mm 2mm; text-align: left; }
         .conf { text-align: center; font-size: 7.5pt; color: #555; margin-top: 3mm; }
-        .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 20mm; margin-top: 16mm; text-align: center; }
-        .signs div { border-top: 1px solid #111; padding-top: 1mm; }
-        @media print { .toolbar { display: none; } .sheet { margin: 0 auto; } h2 { break-after: avoid; } }
+        .signs { width: 80mm; margin: 16mm auto 0; text-align: center; border-top: 1px solid #111; padding-top: 1mm; }
+        @media print { .toolbar { display: none; } .sheet { margin: 0 auto 14mm; } h2 { break-after: avoid; } .conf { position: fixed; bottom: 0; left: 0; right: 0; } }
     </style>
 </head>
 <body>
@@ -63,10 +62,10 @@
             @endif
         @endforeach
         <div class="signs">
-            <div>{{ $exam->doctor }}<br>Médico</div>
-            <div>{{ $exam->full_name }}<br>Trabajador / candidato</div>
+            {{ $exam->doctor }}<br>{{ $doctor?->designated ? 'Médico ocupacional designado' : 'Médico' }}@if($doctor?->license)<br>Céd. Prof. {{ $doctor->license }}@endif
         </div>
-        <p class="conf">Documento confidencial. Contiene datos personales sensibles protegidos por la ley.</p>
+        <p class="conf">Documento confidencial. Expediente clínico conforme a la NOM-004-SSA3-2012, Del expediente clínico. Contiene datos personales sensibles protegidos
+            por la Ley Federal de Protección de Datos Personales en Posesión de los Particulares: prohibida su divulgación sin consentimiento del titular.</p>
     </div>
 </body>
 </html>

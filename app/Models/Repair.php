@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\HasMonthlyFolio;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -11,6 +12,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Orden de trabajo interna de mantenimiento (antes "reparación"): actividades, refacciones y horas de mecánico. */
 class Repair extends Model
 {
+    use HasMonthlyFolio;
+
+    public const FOLIO_CODE = 'ORT';
+
     use HasFactory;
 
     public const TYPES = ['correctivo' => 'Correctivo', 'preventivo' => 'Preventivo'];
@@ -55,14 +60,5 @@ class Repair extends Model
     public function totalCost(): float
     {
         return $this->partsCost() + $this->laborCost();
-    }
-
-    /** Siguiente folio del mes con el formato de SISAD, p. ej. ORT1226001. */
-    public static function nextFolio(\DateTimeInterface $date): string
-    {
-        $prefix = 'ORT'.$date->format('my');
-        $last = static::where('folio', 'like', $prefix.'%')->orderByDesc('folio')->value('folio');
-
-        return $prefix.str_pad((string) ((int) substr((string) $last, strlen($prefix)) + 1), 3, '0', STR_PAD_LEFT);
     }
 }

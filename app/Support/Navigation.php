@@ -56,8 +56,26 @@ class Navigation
                 $item('comedor.records', 'Comedor', 'bi-cup-hot', ['comedor.*']),
                 $item('cardex.import.index', 'Cargar documentos', 'bi-file-earmark-arrow-up', ['cardex.import.*']),
             ]] : null,
+            $user->canAccessSection('seguridad') ? ['key' => 'seguridad', 'label' => 'Seguridad', 'icon' => 'bi-cone-striped', 'items' => [
+                $item('safety.inspections.index', 'Recorridos', 'bi-signpost-2', ['safety.inspections.*']),
+                $item('safety.incidents.index', 'Accidentes e incidentes', 'bi-exclamation-octagon', ['safety.incidents.*']),
+            ]] : null,
+            $user->canAccessSection('laboratorio') ? ['key' => 'laboratorio', 'label' => 'Laboratorio', 'icon' => 'bi-eyedropper', 'items' => [
+                $item('lab.index', 'Pruebas de resistencia', 'bi-bar-chart-steps', ['lab.*']),
+            ]] : null,
+            $user->canAccessSection('produccion') ? ['key' => 'produccion', 'label' => 'Producción', 'icon' => 'bi-bricks', 'items' => [
+                $item('production.index', 'Producción diaria', 'bi-graph-up', ['production.*']),
+                $item('pours.index', 'Colados', 'bi-truck', ['pours.*']),
+            ]] : null,
+            $user->canAccessSection('desarrollo') ? ['key' => 'desarrollo', 'label' => 'Desarrollo', 'icon' => 'bi-minecart-loaded', 'items' => [
+                $item('mine.index', 'Avance de obra', 'bi-signpost-split', ['mine.*']),
+            ]] : null,
             $user->canAccessSection('clinica') ? ['key' => 'clinica', 'label' => 'Clínica', 'icon' => 'bi-heart-pulse', 'items' => [
-                $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.*']),
+                $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.index', 'clinic.create', 'clinic.show', 'clinic.edit']),
+                $item('clinic.periodic', 'Periódicos', 'bi-calendar-check', ['clinic.periodic']),
+                $item('clinic.companies.index', 'Empresas externas', 'bi-building', ['clinic.companies.*']),
+                $item('clinic.doctors.index', 'Médico designado', 'bi-person-badge', ['clinic.doctors.*']),
+                $item('clinic.reports', 'Reportes', 'bi-bar-chart', ['clinic.reports']),
             ]] : null,
             $warehouse ? ['key' => 'almacen', 'label' => 'Almacén', 'icon' => 'bi-box-seam', 'items' => [
                 $item('warehouse.movements', 'Entradas y salidas', 'bi-arrow-left-right'),

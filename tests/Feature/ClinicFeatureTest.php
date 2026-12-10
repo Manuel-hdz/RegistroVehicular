@@ -61,7 +61,10 @@ class ClinicFeatureTest extends TestCase
         $gone = Personnel::create(['employee_number' => '121', 'first_name' => 'Baja', 'last_name' => 'Dada', 'active' => false]);
         MedicalExam::create(['folio' => 'HIS1225002', 'exam_type' => 'ingreso', 'personnel_id' => $gone->id, 'full_name' => 'Baja Dada',
             'examined_on' => '2025-12-01', 'next_exam_on' => '2026-12-01']);
-        $this->actingAs($doctor)->get(route('clinic.index'))->assertOk()->assertSee('Exámenes periódicos vencidos')->assertSee('Registrar periódico')
+        $person->update(['department' => 'CHARCAS']);
+        $this->actingAs($doctor)->get(route('clinic.index'))->assertOk()->assertSee('<strong>1</strong> pendiente', false)->assertSee('HIS1225001')->assertDontSee('HIS1225002');
+        $this->actingAs($doctor)->get(route('clinic.index', ['estado' => 'inactivos']))->assertOk()->assertSee('HIS1225002')->assertDontSee('HIS1225001');
+        $this->actingAs($doctor)->get(route('clinic.periodic'))->assertOk()->assertSee('CHARCAS')->assertSee('Registrar periódico')->assertSee('Pendiente')
             ->assertDontSee(route('clinic.create', ['personnel_id' => $gone->id]), false);
         $this->actingAs($doctor)->get(route('clinic.create', ['personnel_id' => $person->id]))->assertOk()->assertSee('Ana Lopez');
 
@@ -97,7 +100,10 @@ class ClinicFeatureTest extends TestCase
             'nombre' => 'ANA LOPEZ', 'numero' => '120', 'empresa' => 'CLF MARCA', 'medico' => 'DR X', 'proximo' => '2027-01-10',
             'data' => ['laboratorio' => ['glicemia' => '90'], 'trabajo' => [['lugar' => 'MINA']]]], $overrides);
         $path = tempnam(sys_get_temp_dir(), 'clin').'.json';
-        file_put_contents($path, json_encode(['type' => 'clinica', 'exams' => [
+        file_put_contents($path, json_encode(['type' => 'clinica', 'companies' => [
+            ['id_empresa' => 47, 'nom_empresa' => ' Construcciones  Fresnillo ', 'razon_social' => 'CF SA', 'tipo_empresa' => 'CONSTRUCCION', 'calle' => 'MERCURIO',
+                'numero_ext' => '', 'numero_int' => '101', 'colonia' => 'FORTUNA', 'ciudad' => 'FRESNILLO', 'estado' => 'ZACATECAS', 'telefono' => '4931171846'],
+        ], 'exams' => [
             $row([]),
             $row(['folio' => 'HIS0101002', 'clasificacion' => 'EMPRESA EXTERNA', 'nombre' => 'luis  ruiz', 'numero' => null, 'proximo' => null]),
             $row(['folio' => 'HIS0101003', 'nombre' => 'NO TOCAR']),
@@ -112,11 +118,55 @@ class ClinicFeatureTest extends TestCase
                 ['Sin fecha o sin nombre (no se importan)', 1], ['Ligados a un empleado', 2]])->assertSuccessful();
         unlink($path);
 
+        $company = \App\Models\ClinicCompany::sole();
+        $this->assertSame(['CONSTRUCCIONES FRESNILLO', 'MERCURIO 101, FORTUNA, FRESNILLO, ZACATECAS'], [$company->name, $company->address]);
         $ana = MedicalExam::where('folio', 'HIS0101001')->firstOrFail();
         $this->assertSame([$person->id, 'periodico', '2027-01-10', '90'], [$ana->personnel_id, $ana->exam_type, $ana->next_exam_on->toDateString(), $ana->value('laboratorio', 'glicemia')]);
         $luis = MedicalExam::where('folio', 'HIS0101002')->firstOrFail();
         $this->assertSame(['externo', 'Luis'], [$luis->exam_type, $luis->personnel->first_name]);
         $this->assertSame('Editado', MedicalExam::where('folio', 'HIS0101003')->value('full_name'));
         $this->assertSame(3, MedicalExam::count());
+    }
+
+    public function test_companies_and_reports(): void
+    {
+        $doctor = $this->user('medico', 'user', 'clinica', ['clinica' => ['ver', 'capturar']]);
+        $reader = $this->user('paramedico', 'user', 'clinica', ['clinica' => ['ver']]);
+        $this->actingAs($doctor)->post(route('clinic.companies.store'), ['name' => 'grupo creo', 'phone' => '449', 'active' => '1'])->assertRedirect();
+        $this->actingAs($doctor)->post(route('clinic.companies.store'), ['name' => 'GRUPO CREO'])->assertSessionHasErrors('name');
+        $this->actingAs($reader)->post(route('clinic.companies.store'), ['name' => 'OTRA'])->assertForbidden();
+        $company = \App\Models\ClinicCompany::sole();
+        $this->actingAs($doctor)->put(route('clinic.companies.update', $company), ['name' => 'Grupo Creo', 'active' => '0'])->assertRedirect();
+        $this->assertFalse($company->fresh()->active);
+        $this->actingAs($reader)->get(route('clinic.companies.index'))->assertOk()->assertSee('GRUPO CREO')->assertSee('Inactiva');
+
+        MedicalExam::create(['folio' => 'HIS1226001', 'exam_type' => 'externo', 'full_name' => 'Ext Uno', 'company' => 'GRUPO CREO', 'examined_on' => '2026-12-02']);
+        MedicalExam::create(['folio' => 'HIS1226002', 'exam_type' => 'periodico', 'full_name' => 'Per Uno', 'examined_on' => '2026-12-02',
+            'data' => ['resultado' => ['resultado' => 'APTO-SECRETO', 'imss' => 'NO']]]);
+        $range = ['desde' => '2026-12-01', 'hasta' => '2026-12-31'];
+        $this->actingAs($reader)->get(route('clinic.reports', $range))->assertOk()->assertSee('GRUPO CREO')->assertSee('HIS1226002');
+        $this->actingAs($reader)->get(route('clinic.reports', ['reporte' => 'semanal'] + $range))->assertOk()->assertSee('02/12/2026');
+        $this->actingAs($reader)->get(route('clinic.reports', ['reporte' => 'resultados'] + $range))->assertOk()->assertSee('APTO-SECRETO')->assertDontSee('Ext Uno');
+        $this->actingAs($this->user('gerente', 'admin', 'gerencia'))->get(route('clinic.reports'))->assertForbidden();
+    }
+
+    public function test_designated_doctor_signs_current_year_exams(): void
+    {
+        $doctor = $this->user('medico', 'user', 'clinica', ['clinica' => ['ver', 'capturar']]);
+        $old = MedicalExam::create(['folio' => 'HIS0125001', 'exam_type' => 'ingreso', 'full_name' => 'Viejo', 'doctor' => 'DR ANTERIOR', 'examined_on' => now()->subYear()->toDateString()]);
+        $current = MedicalExam::create(['folio' => 'HIS0126001', 'exam_type' => 'ingreso', 'full_name' => 'Nuevo', 'doctor' => 'DR ANTERIOR', 'examined_on' => now()->startOfYear()->toDateString()]);
+
+        $this->actingAs($doctor)->post(route('clinic.doctors.store'), ['name' => 'dra. laura ruiz'])->assertRedirect();
+        $this->actingAs($doctor)->post(route('clinic.doctors.store'), ['name' => 'dra. laura ruiz', 'license' => '1234567'])->assertRedirect();
+        $designated = \App\Models\ClinicDoctor::sole();
+        $this->actingAs($doctor)->post(route('clinic.doctors.designate', $designated))->assertRedirect();
+        $this->assertSame(['DR ANTERIOR', 'DRA. LAURA RUIZ'], [$old->fresh()->doctor, $current->fresh()->doctor]);
+        $this->actingAs($doctor)->get(route('clinic.create'))->assertSee('value="DRA. LAURA RUIZ"', false);
+
+        $this->actingAs($doctor)->put(route('clinic.update', $current), ['exam_type' => 'ingreso', 'examined_on' => $current->examined_on->toDateString(),
+            'full_name' => 'Nuevo', 'doctor' => 'OTRO'])->assertRedirect();
+        $this->assertSame('DRA. LAURA RUIZ', $current->fresh()->doctor);
+        $this->actingAs($doctor)->get(route('clinic.print', $current))->assertOk()->assertSee('Médico ocupacional designado')->assertSee('Céd. Prof. 1234567')
+            ->assertSee('NOM-004-SSA3-2012')->assertDontSee('Trabajador / candidato');
     }
 }

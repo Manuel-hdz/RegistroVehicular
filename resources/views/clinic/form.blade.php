@@ -29,9 +29,10 @@
                 <div class="span-2"><label>Nombre completo *</label><input id="fullName" name="full_name" value="{{ old('full_name', $exam->full_name) }}" maxlength="120" required></div>
                 <div><label>Número de empleado</label><input id="employeeNumber" name="employee_number" value="{{ old('employee_number', $exam->employee_number) }}" maxlength="20"></div>
                 <div><label>Fecha *</label><input type="date" name="examined_on" value="{{ old('examined_on', $exam->examined_on?->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" required></div>
-                <div><label>Empresa</label><input name="company" value="{{ old('company', $exam->company) }}" maxlength="120"></div>
+                <div><label>Empresa</label><input name="company" value="{{ old('company', $exam->company) }}" maxlength="120" list="clinic-companies">
+                    <datalist id="clinic-companies">@foreach($companies as $name)<option value="{{ $name }}">@endforeach</datalist></div>
                 <div><label>Puesto a realizar</label><input name="position" value="{{ old('position', $exam->position) }}" maxlength="120"></div>
-                <div><label>Médico</label><input name="doctor" value="{{ old('doctor', $exam->doctor) }}" maxlength="120"></div>
+                <div><label>Médico</label><input name="doctor" value="{{ old('doctor', $exam->doctor) }}" maxlength="120" title="Los exámenes del año en curso llevan al médico ocupacional designado"></div>
                 <div><label>Próximo examen periódico</label><input type="date" name="next_exam_on" value="{{ old('next_exam_on', $exam->next_exam_on?->format('Y-m-d')) }}"></div>
             </div>
         </section>

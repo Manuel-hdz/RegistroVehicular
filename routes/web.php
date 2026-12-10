@@ -108,6 +108,65 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::post('/vista-usuario', [UserController::class, 'startPreview'])->name('impersonation.start');
     Route::delete('/vista-usuario', [UserController::class, 'stopPreview'])->name('impersonation.stop');
 
+    Route::prefix('seguridad')->middleware('section:seguridad')->group(function () {
+        Route::middleware('module:seguridad,recorridos')->group(function () {
+            Route::get('/recorridos/nuevo', [\App\Http\Controllers\SafetyInspectionController::class, 'create'])->name('safety.inspections.create');
+            Route::post('/recorridos', [\App\Http\Controllers\SafetyInspectionController::class, 'store'])->name('safety.inspections.store');
+            Route::get('/recorridos/{inspection}/editar', [\App\Http\Controllers\SafetyInspectionController::class, 'edit'])->name('safety.inspections.edit');
+            Route::put('/recorridos/{inspection}', [\App\Http\Controllers\SafetyInspectionController::class, 'update'])->name('safety.inspections.update');
+            Route::patch('/anomalias/{finding}/cerrar', [\App\Http\Controllers\SafetyInspectionController::class, 'closeFinding'])->name('safety.findings.close');
+        });
+        Route::middleware('module:seguridad,accidentes')->group(function () {
+            Route::get('/accidentes/nuevo', [\App\Http\Controllers\SafetyIncidentController::class, 'create'])->name('safety.incidents.create');
+            Route::post('/accidentes', [\App\Http\Controllers\SafetyIncidentController::class, 'store'])->name('safety.incidents.store');
+            Route::get('/accidentes/{incident}/editar', [\App\Http\Controllers\SafetyIncidentController::class, 'edit'])->name('safety.incidents.edit');
+            Route::put('/accidentes/{incident}', [\App\Http\Controllers\SafetyIncidentController::class, 'update'])->name('safety.incidents.update');
+            Route::patch('/acciones/{action}/cumplida', [\App\Http\Controllers\SafetyIncidentController::class, 'completeAction'])->name('safety.actions.complete');
+        });
+        Route::get('/recorridos', [\App\Http\Controllers\SafetyInspectionController::class, 'index'])->name('safety.inspections.index');
+        Route::get('/recorridos/{inspection}', [\App\Http\Controllers\SafetyInspectionController::class, 'show'])->name('safety.inspections.show');
+        Route::get('/accidentes', [\App\Http\Controllers\SafetyIncidentController::class, 'index'])->name('safety.incidents.index');
+        Route::get('/accidentes/{incident}', [\App\Http\Controllers\SafetyIncidentController::class, 'show'])->name('safety.incidents.show');
+    });
+
+    Route::prefix('laboratorio')->middleware('section:laboratorio')->group(function () {
+        Route::middleware('module:laboratorio,capturar')->group(function () {
+            Route::get('/muestras/nueva', [\App\Http\Controllers\LabSampleController::class, 'create'])->name('lab.create');
+            Route::post('/muestras', [\App\Http\Controllers\LabSampleController::class, 'store'])->name('lab.store');
+            Route::get('/muestras/{sample}/editar', [\App\Http\Controllers\LabSampleController::class, 'edit'])->name('lab.edit');
+            Route::put('/muestras/{sample}', [\App\Http\Controllers\LabSampleController::class, 'update'])->name('lab.update');
+            Route::post('/muestras/{sample}/rupturas', [\App\Http\Controllers\LabSampleController::class, 'storeBreak'])->name('lab.breaks.store');
+            Route::delete('/rupturas/{break}', [\App\Http\Controllers\LabSampleController::class, 'destroyBreak'])->name('lab.breaks.destroy');
+        });
+        Route::get('/', [\App\Http\Controllers\LabSampleController::class, 'index'])->name('lab.index');
+        Route::get('/muestras/{sample}', [\App\Http\Controllers\LabSampleController::class, 'show'])->name('lab.show');
+    });
+
+    Route::prefix('produccion')->middleware('section:produccion')->group(function () {
+        Route::middleware('module:produccion,bitacora')->group(function () {
+            Route::post('/', [\App\Http\Controllers\ProductionController::class, 'store'])->name('production.store');
+            Route::delete('/registros/{log}', [\App\Http\Controllers\ProductionController::class, 'destroy'])->name('production.destroy');
+            Route::post('/presupuestos', [\App\Http\Controllers\ProductionController::class, 'storeBudget'])->name('production.budgets.store');
+        });
+        Route::middleware('module:produccion,colados')->group(function () {
+            Route::post('/colados', [\App\Http\Controllers\ConcretePourController::class, 'store'])->name('pours.store');
+            Route::patch('/colados/{pour}/pago', [\App\Http\Controllers\ConcretePourController::class, 'togglePaid'])->name('pours.paid');
+            Route::delete('/colados/{pour}', [\App\Http\Controllers\ConcretePourController::class, 'destroy'])->name('pours.destroy');
+        });
+        Route::get('/', [\App\Http\Controllers\ProductionController::class, 'index'])->name('production.index');
+        Route::get('/colados', [\App\Http\Controllers\ConcretePourController::class, 'index'])->name('pours.index');
+    });
+
+    Route::prefix('desarrollo')->middleware('section:desarrollo')->group(function () {
+        Route::middleware('module:desarrollo,capturar')->group(function () {
+            Route::get('/avance/nuevo', [\App\Http\Controllers\MineAdvanceController::class, 'create'])->name('mine.create');
+            Route::post('/avance', [\App\Http\Controllers\MineAdvanceController::class, 'store'])->name('mine.store');
+            Route::get('/avance/{advance}/editar', [\App\Http\Controllers\MineAdvanceController::class, 'edit'])->name('mine.edit');
+            Route::put('/avance/{advance}', [\App\Http\Controllers\MineAdvanceController::class, 'update'])->name('mine.update');
+        });
+        Route::get('/', [\App\Http\Controllers\MineAdvanceController::class, 'index'])->name('mine.index');
+    });
+
     Route::prefix('clinica')->middleware('section:clinica')->group(function () {
         Route::middleware('module:clinica,capturar')->group(function () {
             Route::get('/historiales/nuevo', [\App\Http\Controllers\MedicalExamController::class, 'create'])->name('clinic.create');
@@ -115,8 +174,16 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/historiales/{exam}/editar', [\App\Http\Controllers\MedicalExamController::class, 'edit'])->name('clinic.edit');
             Route::put('/historiales/{exam}', [\App\Http\Controllers\MedicalExamController::class, 'update'])->name('clinic.update');
             Route::delete('/historiales/{exam}', [\App\Http\Controllers\MedicalExamController::class, 'destroy'])->name('clinic.destroy');
+            Route::post('/medicos', [\App\Http\Controllers\ClinicDoctorController::class, 'store'])->name('clinic.doctors.store');
+            Route::post('/medicos/{doctor}/designar', [\App\Http\Controllers\ClinicDoctorController::class, 'designate'])->name('clinic.doctors.designate');
+            Route::post('/empresas', [\App\Http\Controllers\ClinicCompanyController::class, 'store'])->name('clinic.companies.store');
+            Route::put('/empresas/{company}', [\App\Http\Controllers\ClinicCompanyController::class, 'update'])->name('clinic.companies.update');
         });
         Route::get('/', [\App\Http\Controllers\MedicalExamController::class, 'index'])->name('clinic.index');
+        Route::get('/periodicos', [\App\Http\Controllers\MedicalExamController::class, 'periodic'])->name('clinic.periodic');
+        Route::get('/reportes', [\App\Http\Controllers\MedicalExamController::class, 'reports'])->name('clinic.reports');
+        Route::get('/medicos', [\App\Http\Controllers\ClinicDoctorController::class, 'index'])->name('clinic.doctors.index');
+        Route::get('/empresas', [\App\Http\Controllers\ClinicCompanyController::class, 'index'])->name('clinic.companies.index');
         Route::get('/historiales/{exam}', [\App\Http\Controllers\MedicalExamController::class, 'show'])->name('clinic.show');
         Route::get('/historiales/{exam}/imprimir', [\App\Http\Controllers\MedicalExamController::class, 'print'])->name('clinic.print');
     });
