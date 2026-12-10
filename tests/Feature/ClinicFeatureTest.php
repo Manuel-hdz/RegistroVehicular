@@ -149,4 +149,24 @@ class ClinicFeatureTest extends TestCase
         $this->actingAs($reader)->get(route('clinic.reports', ['reporte' => 'resultados'] + $range))->assertOk()->assertSee('APTO-SECRETO')->assertDontSee('Ext Uno');
         $this->actingAs($this->user('gerente', 'admin', 'gerencia'))->get(route('clinic.reports'))->assertForbidden();
     }
+
+    public function test_designated_doctor_signs_current_year_exams(): void
+    {
+        $doctor = $this->user('medico', 'user', 'clinica', ['clinica' => ['ver', 'capturar']]);
+        $old = MedicalExam::create(['folio' => 'HIS0125001', 'exam_type' => 'ingreso', 'full_name' => 'Viejo', 'doctor' => 'DR ANTERIOR', 'examined_on' => now()->subYear()->toDateString()]);
+        $current = MedicalExam::create(['folio' => 'HIS0126001', 'exam_type' => 'ingreso', 'full_name' => 'Nuevo', 'doctor' => 'DR ANTERIOR', 'examined_on' => now()->startOfYear()->toDateString()]);
+
+        $this->actingAs($doctor)->post(route('clinic.doctors.store'), ['name' => 'dra. laura ruiz'])->assertRedirect();
+        $this->actingAs($doctor)->post(route('clinic.doctors.store'), ['name' => 'dra. laura ruiz', 'license' => '1234567'])->assertRedirect();
+        $designated = \App\Models\ClinicDoctor::sole();
+        $this->actingAs($doctor)->post(route('clinic.doctors.designate', $designated))->assertRedirect();
+        $this->assertSame(['DR ANTERIOR', 'DRA. LAURA RUIZ'], [$old->fresh()->doctor, $current->fresh()->doctor]);
+        $this->actingAs($doctor)->get(route('clinic.create'))->assertSee('value="DRA. LAURA RUIZ"', false);
+
+        $this->actingAs($doctor)->put(route('clinic.update', $current), ['exam_type' => 'ingreso', 'examined_on' => $current->examined_on->toDateString(),
+            'full_name' => 'Nuevo', 'doctor' => 'OTRO'])->assertRedirect();
+        $this->assertSame('DRA. LAURA RUIZ', $current->fresh()->doctor);
+        $this->actingAs($doctor)->get(route('clinic.print', $current))->assertOk()->assertSee('Médico ocupacional designado')->assertSee('Céd. Prof. 1234567')
+            ->assertSee('NOM-004-SSA3-2012')->assertDontSee('Trabajador / candidato');
+    }
 }

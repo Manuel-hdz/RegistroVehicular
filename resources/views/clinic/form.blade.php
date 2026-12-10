@@ -32,7 +32,7 @@
                 <div><label>Empresa</label><input name="company" value="{{ old('company', $exam->company) }}" maxlength="120" list="clinic-companies">
                     <datalist id="clinic-companies">@foreach($companies as $name)<option value="{{ $name }}">@endforeach</datalist></div>
                 <div><label>Puesto a realizar</label><input name="position" value="{{ old('position', $exam->position) }}" maxlength="120"></div>
-                <div><label>Médico</label><input name="doctor" value="{{ old('doctor', $exam->doctor) }}" maxlength="120"></div>
+                <div><label>Médico</label><input name="doctor" value="{{ old('doctor', $exam->doctor) }}" maxlength="120" title="Los exámenes del año en curso llevan al médico ocupacional designado"></div>
                 <div><label>Próximo examen periódico</label><input type="date" name="next_exam_on" value="{{ old('next_exam_on', $exam->next_exam_on?->format('Y-m-d')) }}"></div>
             </div>
         </section>

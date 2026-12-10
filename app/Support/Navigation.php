@@ -74,6 +74,7 @@ class Navigation
                 $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.index', 'clinic.create', 'clinic.show', 'clinic.edit']),
                 $item('clinic.periodic', 'Periódicos', 'bi-calendar-check', ['clinic.periodic']),
                 $item('clinic.companies.index', 'Empresas externas', 'bi-building', ['clinic.companies.*']),
+                $item('clinic.doctors.index', 'Médico designado', 'bi-person-badge', ['clinic.doctors.*']),
                 $item('clinic.reports', 'Reportes', 'bi-bar-chart', ['clinic.reports']),
             ]] : null,
             $warehouse ? ['key' => 'almacen', 'label' => 'Almacén', 'icon' => 'bi-box-seam', 'items' => [

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\ClinicCompany;
+use App\Models\ClinicDoctor;
 use App\Models\MedicalExam;
 use App\Models\Personnel;
 use App\Services\SystemAudit;
@@ -67,7 +68,7 @@ class SisadImportClinic extends Command
                     'company' => $row['empresa'] ? Str::limit($row['empresa'], 120, '') : null,
                     'position' => $row['puesto'] ? Str::limit($row['puesto'], 120, '') : null,
                     'examined_on' => $row['fecha'],
-                    'doctor' => $row['medico'] ? Str::limit($row['medico'], 120, '') : null,
+                    'doctor' => ClinicDoctor::forExam($row['fecha'], $row['medico'] ? Str::limit($row['medico'], 120, '') : null),
                     'next_exam_on' => $row['proximo'],
                     'legacy_source' => 'sisad',
                 ]);

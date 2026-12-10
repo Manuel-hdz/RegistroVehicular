@@ -76,7 +76,7 @@ class MedicalExamController extends Controller
     public function create(Request $request): View
     {
         $exam = new MedicalExam(['examined_on' => now(), 'exam_type' => 'ingreso', 'company' => config('compras.company.name'),
-            'doctor' => $request->user()->name]);
+            'doctor' => \App\Models\ClinicDoctor::designated()?->name ?? $request->user()->name]);
         if ($person = Personnel::find($request->integer('personnel_id'))) {
             $exam->fill(['personnel_id' => $person->id, 'employee_number' => $person->employee_number, 'full_name' => $person->full_name,
                 'position' => $person->position, 'exam_type' => 'periodico']);
@@ -132,7 +132,8 @@ class MedicalExamController extends Controller
 
     public function print(MedicalExam $exam): View
     {
-        return view('clinic.print', ['exam' => $exam, 'company' => config('compras.company')]);
+        return view('clinic.print', ['exam' => $exam, 'company' => config('compras.company'),
+            'doctor' => \App\Models\ClinicDoctor::where('name', $exam->doctor)->first()]);
     }
 
     private function pendingPeriodics()
@@ -172,7 +173,7 @@ class MedicalExamController extends Controller
         return [
             'exam_type' => $data['exam_type'], 'examined_on' => $data['examined_on'], 'personnel_id' => $data['personnel_id'] ?? null,
             'employee_number' => $data['employee_number'] ?? null, 'full_name' => trim($data['full_name']), 'company' => $data['company'] ?? null,
-            'position' => $data['position'] ?? null, 'doctor' => $data['doctor'] ?? null, 'next_exam_on' => $data['next_exam_on'] ?? null,
+            'position' => $data['position'] ?? null, 'doctor' => \App\Models\ClinicDoctor::forExam($data['examined_on'], $data['doctor'] ?? null), 'next_exam_on' => $data['next_exam_on'] ?? null,
             'data' => MedicalExamForm::clean($data['data'] ?? [], $data['work_history'] ?? []),
         ];
     }
