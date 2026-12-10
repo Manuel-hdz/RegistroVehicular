@@ -71,7 +71,10 @@ class Navigation
                 $item('mine.index', 'Avance de obra', 'bi-signpost-split', ['mine.*']),
             ]] : null,
             $user->canAccessSection('clinica') ? ['key' => 'clinica', 'label' => 'Clínica', 'icon' => 'bi-heart-pulse', 'items' => [
-                $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.*']),
+                $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.index', 'clinic.create', 'clinic.show', 'clinic.edit']),
+                $item('clinic.periodic', 'Periódicos', 'bi-calendar-check', ['clinic.periodic']),
+                $item('clinic.companies.index', 'Empresas externas', 'bi-building', ['clinic.companies.*']),
+                $item('clinic.reports', 'Reportes', 'bi-bar-chart', ['clinic.reports']),
             ]] : null,
             $warehouse ? ['key' => 'almacen', 'label' => 'Almacén', 'icon' => 'bi-box-seam', 'items' => [
                 $item('warehouse.movements', 'Entradas y salidas', 'bi-arrow-left-right'),

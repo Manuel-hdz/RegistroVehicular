@@ -54,7 +54,8 @@ class SisadExportClinic extends Command
         if (! is_dir(dirname($path))) {
             mkdir(dirname($path), 0775, true);
         }
-        file_put_contents($path, json_encode(['source' => 'sisad', 'type' => 'clinica', 'generated_at' => now()->toIso8601String(), 'exams' => $exams],
+        file_put_contents($path, json_encode(['source' => 'sisad', 'type' => 'clinica', 'generated_at' => now()->toIso8601String(), 'exams' => $exams,
+            'companies' => array_map(fn ($r) => (array) $r, $db->select('SELECT id_empresa, nom_empresa, razon_social, tipo_empresa, calle, numero_ext, numero_int, colonia, ciudad, estado, telefono FROM bd_clinica.catalogo_empresas'))],
             JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR));
 
         $this->info(count($exams).' historiales clínicos exportados a: '.$path);

@@ -174,8 +174,13 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/historiales/{exam}/editar', [\App\Http\Controllers\MedicalExamController::class, 'edit'])->name('clinic.edit');
             Route::put('/historiales/{exam}', [\App\Http\Controllers\MedicalExamController::class, 'update'])->name('clinic.update');
             Route::delete('/historiales/{exam}', [\App\Http\Controllers\MedicalExamController::class, 'destroy'])->name('clinic.destroy');
+            Route::post('/empresas', [\App\Http\Controllers\ClinicCompanyController::class, 'store'])->name('clinic.companies.store');
+            Route::put('/empresas/{company}', [\App\Http\Controllers\ClinicCompanyController::class, 'update'])->name('clinic.companies.update');
         });
         Route::get('/', [\App\Http\Controllers\MedicalExamController::class, 'index'])->name('clinic.index');
+        Route::get('/periodicos', [\App\Http\Controllers\MedicalExamController::class, 'periodic'])->name('clinic.periodic');
+        Route::get('/reportes', [\App\Http\Controllers\MedicalExamController::class, 'reports'])->name('clinic.reports');
+        Route::get('/empresas', [\App\Http\Controllers\ClinicCompanyController::class, 'index'])->name('clinic.companies.index');
         Route::get('/historiales/{exam}', [\App\Http\Controllers\MedicalExamController::class, 'show'])->name('clinic.show');
         Route::get('/historiales/{exam}/imprimir', [\App\Http\Controllers\MedicalExamController::class, 'print'])->name('clinic.print');
     });

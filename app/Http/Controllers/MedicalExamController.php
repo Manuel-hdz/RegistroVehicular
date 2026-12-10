@@ -19,6 +19,7 @@ class MedicalExamController extends Controller
         $search = trim((string) $request->query('buscar', ''));
         $type = (string) $request->query('tipo', '');
         $year = $request->integer('anio') ?: null;
+        $status = (string) $request->query('estado', 'activos');
 
         $exams = MedicalExam::query()
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('folio', 'like', "%{$search}%")->orWhere('company', 'like', "%{$search}%")
@@ -30,18 +31,46 @@ class MedicalExamController extends Controller
                 })))
             ->when($type !== '', fn ($q) => $q->where('exam_type', $type))
             ->when($year, fn ($q) => $q->where('examined_on', '>=', "$year-01-01")->where('examined_on', '<', ($year + 1).'-01-01'))
+            // Inactivo = ligado a un empleado dado de baja; los externos y los no ligados cuentan como activos.
+            ->when($status === 'activos', fn ($q) => $q->where(fn ($w) => $w->whereNull('personnel_id')->orWhereHas('personnel', fn ($p) => $p->where('active', true))))
+            ->when($status === 'inactivos', fn ($q) => $q->whereHas('personnel', fn ($p) => $p->where('active', false)))
             ->orderByDesc('examined_on')->orderByDesc('folio')
             ->paginate(25, ['id', 'folio', 'exam_type', 'full_name', 'employee_number', 'company', 'position', 'examined_on', 'doctor', 'next_exam_on'])
             ->withQueryString();
 
+        $today = now()->toDateString();
+
         return view('clinic.index', [
-            'exams' => $exams, 'search' => $search, 'type' => $type, 'year' => $year,
-            'upcoming' => MedicalExam::whereNotNull('next_exam_on')->where('next_exam_on', '<=', now()->addDays(30)->toDateString())
-                // Los dados de baja ya no necesitan su periódico.
-                ->where(fn ($q) => $q->whereNull('personnel_id')->orWhereHas('personnel', fn ($p) => $p->where('active', true)))
-                ->orderBy('next_exam_on')->get(['id', 'folio', 'full_name', 'position', 'next_exam_on', 'personnel_id']),
+            'exams' => $exams, 'search' => $search, 'type' => $type, 'year' => $year, 'status' => $status,
+            'overdue' => $this->pendingPeriodics()->where('next_exam_on', '<', $today)->count(),
+            'upcoming' => $this->pendingPeriodics()->where('next_exam_on', '>=', $today)->where('next_exam_on', '<=', now()->addDays(30)->toDateString())->count(),
             'canEdit' => $request->user()->canPerform('clinica', 'capturar'),
         ]);
+    }
+
+    /** Pestaña Periódicos: todos los periódicos programados de personal activo, agrupados por unidad. */
+    public function periodic(Request $request): View
+    {
+        return view('clinic.periodic', [
+            'groups' => $this->pendingPeriodics()->with('personnel:id,department')->orderBy('next_exam_on')
+                ->get(['id', 'folio', 'full_name', 'employee_number', 'position', 'examined_on', 'next_exam_on', 'personnel_id'])
+                ->groupBy(fn ($exam) => $exam->personnel?->department ?: 'SIN UNIDAD')->sortKeys(),
+            'canEdit' => $request->user()->canPerform('clinica', 'capturar'),
+        ]);
+    }
+
+    /** Reportes de SISAD: exámenes por empresa, actividad diaria y resultados de periódicos. */
+    public function reports(Request $request): View
+    {
+        $report = in_array($request->query('reporte'), ['examenes', 'semanal', 'resultados'], true) ? $request->query('reporte') : 'examenes';
+        $from = $request->date('desde') ?? now()->startOfMonth();
+        $to = $request->date('hasta') ?? now();
+        $exams = MedicalExam::where('examined_on', '>=', $from->toDateString())->where('examined_on', '<=', $to->toDateString())
+            ->when($report === 'resultados', fn ($q) => $q->where('exam_type', 'periodico'))
+            ->orderBy('examined_on')->orderBy('folio')
+            ->get($report === 'resultados' ? ['*'] : ['id', 'folio', 'exam_type', 'full_name', 'company', 'position', 'examined_on']);
+
+        return view('clinic.reports', ['report' => $report, 'from' => $from, 'to' => $to, 'exams' => $exams]);
     }
 
     public function create(Request $request): View
@@ -106,6 +135,13 @@ class MedicalExamController extends Controller
         return view('clinic.print', ['exam' => $exam, 'company' => config('compras.company')]);
     }
 
+    private function pendingPeriodics()
+    {
+        // Los dados de baja ya no necesitan su periódico.
+        return MedicalExam::whereNotNull('next_exam_on')
+            ->where(fn ($q) => $q->whereNull('personnel_id')->orWhereHas('personnel', fn ($p) => $p->where('active', true)));
+    }
+
     private function samePerson(MedicalExam $exam)
     {
         return MedicalExam::whereKeyNot($exam->id)->where(fn ($q) => $exam->personnel_id
@@ -115,7 +151,7 @@ class MedicalExamController extends Controller
 
     private function formData(MedicalExam $exam): array
     {
-        return ['exam' => $exam, 'people' => Personnel::orderBy('first_name')->orderBy('last_name')
+        return ['exam' => $exam, 'companies' => \App\Models\ClinicCompany::where('active', true)->orderBy('name')->pluck('name'), 'people' => Personnel::orderBy('first_name')->orderBy('last_name')
             ->get(['id', 'employee_number', 'first_name', 'last_name', 'middle_name', 'position'])];
     }
 

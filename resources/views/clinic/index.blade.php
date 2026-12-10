@@ -13,28 +13,14 @@
         @endif
     </div>
 
-    @if($upcoming->isNotEmpty())
-        <section class="panel-soft" style="margin-bottom:14px;">
-            <strong><i class="bi bi-calendar-check"></i> Exámenes periódicos vencidos o en los próximos 30 días</strong>
-            <div class="table-responsive" style="margin-top:8px;">
-                <table class="table table-sm align-middle" style="width:100%; margin:0;">
-                    <tbody>
-                        @foreach($upcoming as $item)
-                            <tr>
-                                <td><a href="{{ route('clinic.show', $item) }}">{{ $item->full_name }}</a></td>
-                                <td>{{ $item->position }}</td>
-                                <td style="white-space:nowrap;"><span class="pill {{ $item->next_exam_on->isPast() ? 'pill-danger' : 'pill-warn' }}">{{ $item->next_exam_on->format('d/m/Y') }}</span></td>
-                                @if($canEdit)
-                                    <td class="table-actions">
-                                        @if($item->personnel_id)<a class="btn btn-sm btn-outline-primary" href="{{ route('clinic.create', ['personnel_id' => $item->personnel_id]) }}">Registrar periódico</a>@endif
-                                    </td>
-                                @endif
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </section>
+    @include('clinic.partials.tabs')
+
+    @if($overdue || $upcoming)
+        <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-calendar-check"></i>
+            <span>Hay <strong>{{ $upcoming }}</strong> {{ $upcoming === 1 ? 'examen periódico próximo' : 'exámenes periódicos próximos' }} (30 días) y <strong>{{ $overdue }}</strong> {{ $overdue === 1 ? 'pendiente' : 'pendientes' }} (vencidos).</span>
+            <a class="ms-auto" href="{{ route('clinic.periodic') }}">Ver periódicos</a>
+        </div>
     @endif
 
     <form method="GET" action="{{ route('clinic.index') }}" class="filter-bar">
@@ -44,6 +30,14 @@
             <select name="tipo">
                 <option value="">Todos</option>
                 @foreach($types as $key => $label)<option value="{{ $key }}" @selected($type === $key)>{{ $label }}</option>@endforeach
+            </select>
+        </div>
+        <div>
+            <label>Empleados</label>
+            <select name="estado">
+                <option value="activos" @selected($status === 'activos')>Activos</option>
+                <option value="inactivos" @selected($status === 'inactivos')>Inactivos</option>
+                <option value="todos" @selected($status === 'todos')>Todos</option>
             </select>
         </div>
         <div><label>Año</label><input type="number" name="anio" value="{{ $year }}" min="1990" max="{{ now()->year }}" placeholder="Todos"></div>

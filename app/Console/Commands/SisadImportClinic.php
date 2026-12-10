@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\ClinicCompany;
 use App\Models\MedicalExam;
 use App\Models\Personnel;
 use App\Services\SystemAudit;
@@ -33,7 +34,7 @@ class SisadImportClinic extends Command
             return self::FAILURE;
         }
 
-        $stats = ['nuevos' => 0, 'actualizados' => 0, 'editados_aqui' => 0, 'sin_fecha' => 0, 'ligados' => 0];
+        $stats = ['nuevos' => 0, 'actualizados' => 0, 'editados_aqui' => 0, 'sin_fecha' => 0, 'ligados' => 0, 'empresas' => 0];
 
         $run = function () use ($data, &$stats) {
             $people = Personnel::get(['id', 'employee_number', 'first_name', 'last_name', 'middle_name']);
@@ -78,6 +79,20 @@ class SisadImportClinic extends Command
                     $stats[$isNew ? 'nuevos' : 'actualizados']++;
                 }
             }
+
+            foreach ($data['companies'] ?? [] as $row) {
+                $clean = fn ($v) => preg_match('/^[\s.,\-]*$/', (string) $v) ? null : trim(preg_replace('/\s+/', ' ', (string) $v));
+                $name = Str::limit(Str::upper((string) $clean($row['nom_empresa'])), 120, '');
+                // Un nombre repetido o ya registrado aquí con otra empresa se omite: el nombre es único.
+                if ($name === '' || ClinicCompany::where('name', $name)->where(fn ($q) => $q->whereNull('legacy_id')->orWhere('legacy_id', '!=', $row['id_empresa']))->exists()) {
+                    continue;
+                }
+                $address = implode(', ', array_filter([implode(' ', array_filter([$clean($row['calle']), $clean($row['numero_ext']), $clean($row['numero_int'])])), $clean($row['colonia']), $clean($row['ciudad']), $clean($row['estado'])]));
+                ClinicCompany::updateOrCreate(['legacy_id' => (int) $row['id_empresa']], ['name' => $name, 'legal_name' => Str::limit((string) $clean($row['razon_social']), 160, '') ?: null,
+                    'business_type' => Str::limit((string) $clean($row['tipo_empresa']), 60, '') ?: null, 'address' => Str::limit($address, 255, '') ?: null,
+                    'phone' => Str::limit((string) $clean($row['telefono']), 40, '') ?: null]);
+                $stats['empresas']++;
+            }
         };
 
         DB::beginTransaction();
@@ -101,6 +116,7 @@ class SisadImportClinic extends Command
             ['Sin fecha o sin nombre (no se importan)', $stats['sin_fecha']],
             ['Ligados a un empleado', $stats['ligados']],
         ]);
+        $this->info('Empresas externas: '.$stats['empresas'].'.');
         $this->comment($this->option('aplicar') ? 'Listo. Borra el archivo JSON: trae datos médicos.' : 'Simulación: no se guardó nada. Repite con --aplicar para cargar.');
 
         return self::SUCCESS;
