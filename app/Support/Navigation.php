@@ -109,6 +109,7 @@ class Navigation
                 $item('vacation-policies.index', 'Tabla de vacaciones', 'bi-calendar-heart', ['vacation-policies.*']),
                 $item('bulk-imports.index', 'Cargas masivas', 'bi-file-earmark-spreadsheet', ['bulk-imports.*']),
                 $user->isSystemsUser() ? $item('equipment-custodies.index', 'Resguardo de equipos', 'bi-laptop', ['equipment-custodies.*']) : null,
+                $user->isSystemsUser() ? $item('starlink.index', 'Starlink', 'bi-broadcast-pin', ['starlink.*']) : null,
                 $user->isSystemsUser() ? $item('it-consumables.index', 'Consumibles', 'bi-printer', ['it-consumables.*']) : null,
                 $user->role === 'superadmin' ? $item('audit-logs.index', 'Bitácora del sistema', 'bi-journal-text', ['audit-logs.*']) : null,
                 $user->role === 'superadmin' ? $item('records.index', 'Eliminar registros', 'bi-trash', ['records.*']) : null,
