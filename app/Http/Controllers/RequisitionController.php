@@ -112,14 +112,9 @@ class RequisitionController extends Controller
         $search = trim($request->string('search')->toString());
 
         $requisitions = Requisition::with(['costCenter', 'items.equipmentVehicle', 'authorizedBy'])
-            ->when(! $user->isSystemsUser(), function ($query) use ($user) {
-                $query->where(function ($query) use ($user) {
-                    $query->where('requested_by_user_id', $user->id);
-                    if ($user->normalizedDepartment() !== '') {
-                        $query->orWhereRaw('LOWER(department) = ?', [$user->normalizedDepartment()]);
-                    }
-                });
-            })
+            // Solo las propias, más las que esperan la autorización de este usuario (jefes de área).
+            ->where(fn ($query) => $query->where('requested_by_user_id', $user->id)
+                ->orWhereIn('id', $this->awaitingFor($user)->select('id')))
             ->when($selectedStatus !== '' && array_key_exists($selectedStatus, $statuses), fn ($query) => $query->where('status', $selectedStatus))
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->where('folio', 'like', '%'.$search.'%')
