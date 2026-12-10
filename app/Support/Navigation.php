@@ -63,6 +63,10 @@ class Navigation
             $user->canAccessSection('laboratorio') ? ['key' => 'laboratorio', 'label' => 'Laboratorio', 'icon' => 'bi-eyedropper', 'items' => [
                 $item('lab.index', 'Pruebas de resistencia', 'bi-bar-chart-steps', ['lab.*']),
             ]] : null,
+            $user->canAccessSection('produccion') ? ['key' => 'produccion', 'label' => 'Producción', 'icon' => 'bi-bricks', 'items' => [
+                $item('production.index', 'Producción diaria', 'bi-graph-up', ['production.*']),
+                $item('pours.index', 'Colados', 'bi-truck', ['pours.*']),
+            ]] : null,
             $user->canAccessSection('clinica') ? ['key' => 'clinica', 'label' => 'Clínica', 'icon' => 'bi-heart-pulse', 'items' => [
                 $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.*']),
             ]] : null,

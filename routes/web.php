@@ -142,6 +142,21 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/muestras/{sample}', [\App\Http\Controllers\LabSampleController::class, 'show'])->name('lab.show');
     });
 
+    Route::prefix('produccion')->middleware('section:produccion')->group(function () {
+        Route::middleware('module:produccion,bitacora')->group(function () {
+            Route::post('/', [\App\Http\Controllers\ProductionController::class, 'store'])->name('production.store');
+            Route::delete('/registros/{log}', [\App\Http\Controllers\ProductionController::class, 'destroy'])->name('production.destroy');
+            Route::post('/presupuestos', [\App\Http\Controllers\ProductionController::class, 'storeBudget'])->name('production.budgets.store');
+        });
+        Route::middleware('module:produccion,colados')->group(function () {
+            Route::post('/colados', [\App\Http\Controllers\ConcretePourController::class, 'store'])->name('pours.store');
+            Route::patch('/colados/{pour}/pago', [\App\Http\Controllers\ConcretePourController::class, 'togglePaid'])->name('pours.paid');
+            Route::delete('/colados/{pour}', [\App\Http\Controllers\ConcretePourController::class, 'destroy'])->name('pours.destroy');
+        });
+        Route::get('/', [\App\Http\Controllers\ProductionController::class, 'index'])->name('production.index');
+        Route::get('/colados', [\App\Http\Controllers\ConcretePourController::class, 'index'])->name('pours.index');
+    });
+
     Route::prefix('clinica')->middleware('section:clinica')->group(function () {
         Route::middleware('module:clinica,capturar')->group(function () {
             Route::get('/historiales/nuevo', [\App\Http\Controllers\MedicalExamController::class, 'create'])->name('clinic.create');

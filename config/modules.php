@@ -109,6 +109,15 @@ return [
                 'capturar' => 'Registrar muestras y rupturas',
             ],
         ],
+        'produccion' => [
+            'label' => 'Producción',
+            'departments' => ['produccion'],
+            'actions' => [
+                'ver' => 'Consultar producción, presupuesto y colados',
+                'bitacora' => 'Capturar producción diaria y presupuesto',
+                'colados' => 'Registrar colados y su cobranza',
+            ],
+        ],
         'configuracion' => [
             'label' => 'Configuración',
             'departments' => ['sistemas'],
