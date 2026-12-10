@@ -29,7 +29,7 @@ class ComedorController extends Controller
 
         $record = ComedorRecord::create([
             'name' => trim($data['name']),
-            'recorded_at' => now($this->timezone())->utc(),
+            'recorded_at' => now($this->timezone()),
         ]);
 
         return redirect()
@@ -39,8 +39,8 @@ class ComedorController extends Controller
 
     public function records(): View
     {
-        $todayStart = now($this->timezone())->startOfDay()->utc();
-        $todayEnd = now($this->timezone())->endOfDay()->utc();
+        $todayStart = now($this->timezone())->startOfDay();
+        $todayEnd = now($this->timezone())->endOfDay();
         $records = ComedorRecord::query()
             ->latest('recorded_at')
             ->simplePaginate(20)
