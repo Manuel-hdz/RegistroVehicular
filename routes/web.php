@@ -212,6 +212,9 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::post('/cargas-masivas/personal/sisad', [BulkImportController::class, 'storeSisad'])->name('bulk-imports.sisad.store');
         Route::post('/cargas-masivas/{type}', [BulkImportController::class, 'store'])->name('bulk-imports.store');
         Route::middleware(\App\Http\Middleware\SystemsOnly::class)->group(function () {
+            Route::get('/consumibles', [\App\Http\Controllers\ItConsumableController::class, 'index'])->name('it-consumables.index');
+            Route::post('/consumibles', [\App\Http\Controllers\ItConsumableController::class, 'store'])->name('it-consumables.store');
+            Route::post('/consumibles/movimientos', [\App\Http\Controllers\ItConsumableController::class, 'move'])->name('it-consumables.move');
             Route::get('/equipos', [EquipmentCustodyController::class, 'index'])->name('equipment-custodies.index');
             Route::post('/equipos', [EquipmentCustodyController::class, 'store'])->name('equipment-custodies.store');
             Route::patch('/equipos/{equipmentCustody}/cancelar', [EquipmentCustodyController::class, 'cancel'])->name('equipment-custodies.cancel');
