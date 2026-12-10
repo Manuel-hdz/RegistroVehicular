@@ -161,6 +161,11 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'show'])->name('service-orders.show');
         Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
         Route::get('/equipos/{vehicle}/historial', [\App\Http\Controllers\ServiceOrderController::class, 'equipment'])->name('service-orders.equipment');
+        Route::get('/combustible', [\App\Http\Controllers\FluidDispenseController::class, 'index'])->name('fluids.index');
+        Route::middleware('module:mantenimiento,combustible')->group(function () {
+            Route::post('/combustible', [\App\Http\Controllers\FluidDispenseController::class, 'store'])->name('fluids.store');
+            Route::delete('/combustible/{dispense}', [\App\Http\Controllers\FluidDispenseController::class, 'destroy'])->name('fluids.destroy');
+        });
         Route::get('/reparaciones', [\App\Http\Controllers\RepairController::class, 'index'])->name('repairs.index');
         Route::middleware('module:mantenimiento,reparaciones')->group(function () {
             Route::get('/reparaciones/nueva', [\App\Http\Controllers\RepairController::class, 'create'])->name('repairs.create');

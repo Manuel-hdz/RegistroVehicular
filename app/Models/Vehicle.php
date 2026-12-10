@@ -69,6 +69,11 @@ class Vehicle extends Model
         return $this->hasMany(Repair::class);
     }
 
+    public function fluidDispenses(): HasMany
+    {
+        return $this->hasMany(FluidDispense::class);
+    }
+
     public function legacyMaintenanceLogs(): HasMany
     {
         return $this->hasMany(LegacyMaintenanceLog::class);

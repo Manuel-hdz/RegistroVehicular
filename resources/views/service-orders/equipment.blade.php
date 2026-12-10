@@ -142,6 +142,29 @@
     </div>
 </div>
 
+@if($fluidTotals->isNotEmpty())
+<div class="card">
+    <div class="split-head">
+        <h3 class="section-title"><i class="bi bi-fuel-pump"></i> Combustible y lubricantes</h3>
+        <a href="{{ route('fluids.index', ['vehicle_id' => $vehicle->id, 'desde' => '2000-01-01']) }}">Ver todos los despachos</a>
+    </div>
+    <div class="stat-grid" style="margin-bottom:12px;">
+        @foreach($fluidTotals as $t)<div class="stat-tile"><small>{{ $t->product }} (total)</small><strong>{{ number_format((float) $t->liters, 1) }} L</strong></div>@endforeach
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle" style="width:100%;">
+            <thead><tr><th>Fecha</th><th>Producto</th><th style="text-align:right;">Litros</th><th style="text-align:right;">Lectura</th><th>Despachó</th></tr></thead>
+            <tbody>
+                @foreach($fluids as $d)
+                    <tr><td>{{ $d->dispensed_on->format('d/m/Y') }}</td><td>{{ $d->product }}</td><td style="text-align:right;">{{ number_format($d->quantity, 2) }}</td>
+                        <td style="text-align:right;">{{ $d->meter_reading !== null ? number_format($d->meter_reading, 1) : '—' }}</td><td>{{ $d->responsible ?? '—' }}</td></tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+@endif
+
 <div class="card">
     <h3 class="section-title"><i class="bi bi-clock-history"></i> Historial de servicios externos</h3>
     <div class="table-responsive">
