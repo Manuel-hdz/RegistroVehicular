@@ -25,6 +25,7 @@ class Navigation
         $groups = [
             ['key' => 'inicio', 'label' => 'Inicio', 'icon' => 'bi-house-door', 'items' => [
                 $item('public.dashboard', 'Panel principal', 'bi-speedometer2'),
+                $user->canAccessSection('gerencia') ? $item('management.index', 'Panel de Gerencia', 'bi-bar-chart-line') : null,
                 $item('requisitions.index', 'Requisiciones', 'bi-clipboard-check', ['requisitions.index', 'requisitions.create', 'requisitions.show', 'requisitions.edit']),
                 $item('directory.index', 'Directorio', 'bi-person-rolodex'),
                 $user->managedTeamModules() ? $item('team.index', 'Mi equipo', 'bi-people', ['team.*']) : null,
