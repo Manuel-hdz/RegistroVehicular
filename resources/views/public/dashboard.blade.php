@@ -37,7 +37,7 @@
 
 @section('content')
 @php($homeName = trim(auth()->user()->name ?? '') !== '' ? \Illuminate\Support\Str::before(trim(auth()->user()->name), ' ') : auth()->user()->username)
-@php($hour = (int) now()->format('G'))
+@php($hour = (int) now(config('audit.timezone'))->format('G'))
 <div class="page-head" style="margin-bottom:16px;">
   <div>
     <h2>{{ $hour < 12 ? 'Buenos días' : ($hour < 19 ? 'Buenas tardes' : 'Buenas noches') }}, {{ $homeName }}</h2>
