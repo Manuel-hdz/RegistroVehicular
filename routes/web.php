@@ -35,6 +35,9 @@ Route::prefix('checador')->middleware('throttle:60,1')->withoutMiddleware([\Illu
     Route::get('/ultima', [\App\Http\Controllers\AttendanceSyncController::class, 'last'])->name('attendance.sync.last');
     Route::post('/checadas', [\App\Http\Controllers\AttendanceSyncController::class, 'store'])->name('attendance.sync.store');
 });
+// Estado de cada antena Starlink que manda el agente de su sitio. Cada antena se autentica con su propia clave.
+Route::post('/starlink/reporte', [\App\Http\Controllers\StarlinkReportController::class, 'store'])->middleware('throttle:120,1')
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->name('starlink.report');
 Route::get('/comedor', [ComedorController::class, 'index'])->name('comedor.index');
 Route::post('/comedor', [ComedorController::class, 'store'])->name('comedor.store');
 
@@ -282,6 +285,9 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::post('/cargas-masivas/personal/sisad', [BulkImportController::class, 'storeSisad'])->name('bulk-imports.sisad.store');
         Route::post('/cargas-masivas/{type}', [BulkImportController::class, 'store'])->name('bulk-imports.store');
         Route::middleware(\App\Http\Middleware\SystemsOnly::class)->group(function () {
+            Route::get('/starlink', [\App\Http\Controllers\StarlinkMonitorController::class, 'index'])->name('starlink.index');
+            Route::post('/starlink', [\App\Http\Controllers\StarlinkMonitorController::class, 'store'])->name('starlink.store');
+            Route::post('/starlink/{terminal}/clave', [\App\Http\Controllers\StarlinkMonitorController::class, 'regenerate'])->name('starlink.regenerate');
             Route::get('/consumibles', [\App\Http\Controllers\ItConsumableController::class, 'index'])->name('it-consumables.index');
             Route::post('/consumibles', [\App\Http\Controllers\ItConsumableController::class, 'store'])->name('it-consumables.store');
             Route::post('/consumibles/movimientos', [\App\Http\Controllers\ItConsumableController::class, 'move'])->name('it-consumables.move');
