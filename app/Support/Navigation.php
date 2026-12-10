@@ -36,10 +36,10 @@ class Navigation
                 $user->canAccessSection('administracion') ? $item('vehicles.index', 'Vehículos', 'bi-truck', ['vehicles.*']) : null,
             ]],
             $user->canAccessSection('mantenimiento') ? ['key' => 'mantenimiento', 'label' => 'Mantenimiento', 'icon' => 'bi-tools', 'items' => [
-                $item('maintenance.index', 'Tablero de unidades', 'bi-grid-3x3-gap', ['maintenance.index', 'maintenance.update']),
+                $item('maintenance.index', 'Tablero de unidades', 'bi-grid-3x3-gap', ['maintenance.index', 'maintenance.update', 'service-orders.equipment']),
                 $item('preventive.index', 'Preventivo', 'bi-speedometer', ['preventive.*', 'maintenance-plans.*']),
                 $item('service-orders.index', 'Servicios externos', 'bi-building-gear', ['service-orders.*']),
-                $item('repairs.index', 'Reparaciones', 'bi-shield-check', ['repairs.*']),
+                $item('repairs.index', 'Órdenes de trabajo', 'bi-clipboard2-pulse', ['repairs.*']),
                 $item('maintenance.backlog.index', 'Backlog', 'bi-list-check', ['maintenance.backlog.*']),
                 $item('mechanics.index', 'Mecánicos', 'bi-wrench-adjustable-circle', ['mechanics.*']),
                 $item('parts.index', 'Refacciones', 'bi-gear-wide-connected', ['parts.*']),

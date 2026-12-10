@@ -63,10 +63,10 @@ return [
             'label' => 'Mantenimiento',
             'departments' => ['mantenimiento'],
             'actions' => [
-                'ver' => 'Consultar mantenimiento, backlog, mecánicos y reparaciones',
+                'ver' => 'Consultar mantenimiento, backlog, mecánicos y órdenes de trabajo',
                 'unidades' => 'Actualizar estado de mantenimiento de unidades',
                 'backlog' => 'Registrar y actualizar backlog',
-                'reparaciones' => 'Registrar reparaciones',
+                'reparaciones' => 'Registrar y cerrar órdenes de trabajo',
                 'mecanicos' => 'Registrar y editar mecánicos',
                 'servicios' => 'Registrar y complementar órdenes de servicio externo',
                 'preventivo' => 'Capturar lecturas, servicios preventivos y gamas',

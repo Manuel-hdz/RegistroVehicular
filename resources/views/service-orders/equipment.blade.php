@@ -9,9 +9,11 @@
         </div>
         <div class="page-actions">
             <a class="btn btn-secondary" href="{{ route('maintenance.index') }}"><i class="bi bi-arrow-left"></i> Mantenimiento</a>
-            <a class="btn btn-secondary" href="{{ route('repairs.index', ['vehicle_id' => $vehicle->id]) }}"><i class="bi bi-shield-check"></i> Reparaciones internas</a>
+            @if($canWorkOrders)
+                <a class="btn btn-secondary" href="{{ route('repairs.create', ['vehicle_id' => $vehicle->id]) }}"><i class="bi bi-clipboard2-pulse"></i> Nueva orden de trabajo</a>
+            @endif
             @if($canEdit)
-                <a class="btn btn-primary" href="{{ route('service-orders.create', ['vehicle_id' => $vehicle->id]) }}"><i class="bi bi-plus-lg"></i> Nueva orden para este equipo</a>
+                <a class="btn btn-primary" href="{{ route('service-orders.create', ['vehicle_id' => $vehicle->id]) }}"><i class="bi bi-plus-lg"></i> Nuevo servicio externo</a>
             @endif
         </div>
     </div>
@@ -115,6 +117,32 @@
 </div>
 
 <div class="card">
+    <div class="split-head">
+        <h3 class="section-title"><i class="bi bi-clipboard2-pulse"></i> Órdenes de trabajo internas</h3>
+        @if($workOrderCount > $workOrders->count())<a href="{{ route('repairs.index', ['vehicle_id' => $vehicle->id]) }}">Ver las {{ $workOrderCount }}</a>@endif
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle" style="width:100%;">
+            <thead><tr><th>Folio</th><th>Inicio</th><th>Tipo</th><th>Trabajo</th><th>Estado</th><th style="text-align:right;">Costo</th></tr></thead>
+            <tbody>
+                @forelse($workOrders as $wo)
+                    <tr>
+                        <td><a href="{{ route('repairs.show', $wo) }}">{{ $wo->folio ?? '#'.$wo->id }}</a></td>
+                        <td style="white-space:nowrap;">{{ $wo->started_at?->format('d/m/Y') }}</td>
+                        <td>{{ \App\Models\Repair::TYPES[$wo->type] ?? $wo->type }}</td>
+                        <td>{{ \Illuminate\Support\Str::limit($wo->reported_issue ?: $wo->activities->pluck('description')->implode('; ') ?: $wo->notes, 120) ?: '—' }}</td>
+                        <td><span class="pill {{ $wo->isOpen() ? 'pill-warn' : 'pill-ok' }}">{{ \App\Models\Repair::STATUSES[$wo->status] ?? $wo->status }}</span></td>
+                        <td style="text-align:right; white-space:nowrap;">${{ number_format($wo->totalCost(), 2) }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="empty-row">Sin órdenes de trabajo en el sistema nuevo.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
     <h3 class="section-title"><i class="bi bi-clock-history"></i> Historial de servicios externos</h3>
     <div class="table-responsive">
         <table class="table table-sm table-striped align-middle" style="width:100%;">
@@ -137,4 +165,34 @@
     </div>
     <div class="pager">{{ $activities->links() }}</div>
 </div>
+
+@if($legacyLogs->total())
+<div class="card" id="sisad">
+    <h3 class="section-title"><i class="bi bi-archive"></i> Historial de mantenimiento en SISAD <span class="text-soft" style="font-weight:400; font-size:.88rem;">({{ number_format($legacyLogs->total()) }} registros, solo consulta)</span></h3>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle" style="width:100%;">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Lectura</th><th>Actividades</th><th>Mecánicos</th><th style="text-align:right;">Costo</th></tr></thead>
+            <tbody>
+                @foreach($legacyLogs as $log)
+                    <tr>
+                        <td style="white-space:nowrap;">{{ $log->done_on?->format('d/m/Y') ?? '—' }}</td>
+                        <td>{{ ucfirst((string) $log->type) ?: '—' }}{{ $log->work_order ? ' · '.$log->work_order : '' }}</td>
+                        <td>{{ $log->meter_reading ? number_format($log->meter_reading, 1) : '—' }}</td>
+                        <td>
+                            @forelse($log->activities ?? [] as $a)
+                                <div>{{ $a['sistema'] ? $a['sistema'].': ' : '' }}{{ $a['descripcion'] }}</div>
+                            @empty
+                                <span class="text-soft">{{ $log->notes ?: '—' }}</span>
+                            @endforelse
+                        </td>
+                        <td>{{ $log->mechanics ?: '—' }}</td>
+                        <td style="text-align:right; white-space:nowrap;">{{ $log->cost ? '$'.number_format((float) $log->cost, 2) : '—' }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <div class="pager">{{ $legacyLogs->fragment('sisad')->links() }}</div>
+</div>
+@endif
 @endsection
