@@ -40,6 +40,7 @@ class Navigation
                 $item('preventive.index', 'Preventivo', 'bi-speedometer', ['preventive.*', 'maintenance-plans.*']),
                 $item('service-orders.index', 'Servicios externos', 'bi-building-gear', ['service-orders.*']),
                 $item('repairs.index', 'Órdenes de trabajo', 'bi-clipboard2-pulse', ['repairs.*']),
+                $item('fluids.index', 'Combustible', 'bi-fuel-pump', ['fluids.*']),
                 $item('maintenance.backlog.index', 'Backlog', 'bi-list-check', ['maintenance.backlog.*']),
                 $item('mechanics.index', 'Mecánicos', 'bi-wrench-adjustable-circle', ['mechanics.*']),
                 $item('parts.index', 'Refacciones', 'bi-gear-wide-connected', ['parts.*']),
