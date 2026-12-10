@@ -92,6 +92,15 @@ return [
                 'capturar' => 'Registrar y editar exámenes médicos',
             ],
         ],
+        'seguridad' => [
+            'label' => 'Seguridad industrial',
+            'departments' => ['seguridad industrial', 'seguridad'],
+            'actions' => [
+                'ver' => 'Consultar recorridos, accidentes e incidentes',
+                'recorridos' => 'Registrar recorridos y cerrar anomalías',
+                'accidentes' => 'Registrar accidentes e incidentes y sus acciones',
+            ],
+        ],
         'configuracion' => [
             'label' => 'Configuración',
             'departments' => ['sistemas'],

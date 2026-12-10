@@ -56,6 +56,10 @@ class Navigation
                 $item('comedor.records', 'Comedor', 'bi-cup-hot', ['comedor.*']),
                 $item('cardex.import.index', 'Cargar documentos', 'bi-file-earmark-arrow-up', ['cardex.import.*']),
             ]] : null,
+            $user->canAccessSection('seguridad') ? ['key' => 'seguridad', 'label' => 'Seguridad', 'icon' => 'bi-cone-striped', 'items' => [
+                $item('safety.inspections.index', 'Recorridos', 'bi-signpost-2', ['safety.inspections.*']),
+                $item('safety.incidents.index', 'Accidentes e incidentes', 'bi-exclamation-octagon', ['safety.incidents.*']),
+            ]] : null,
             $user->canAccessSection('clinica') ? ['key' => 'clinica', 'label' => 'Clínica', 'icon' => 'bi-heart-pulse', 'items' => [
                 $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.*']),
             ]] : null,

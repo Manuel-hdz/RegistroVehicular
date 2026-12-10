@@ -108,6 +108,27 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::post('/vista-usuario', [UserController::class, 'startPreview'])->name('impersonation.start');
     Route::delete('/vista-usuario', [UserController::class, 'stopPreview'])->name('impersonation.stop');
 
+    Route::prefix('seguridad')->middleware('section:seguridad')->group(function () {
+        Route::middleware('module:seguridad,recorridos')->group(function () {
+            Route::get('/recorridos/nuevo', [\App\Http\Controllers\SafetyInspectionController::class, 'create'])->name('safety.inspections.create');
+            Route::post('/recorridos', [\App\Http\Controllers\SafetyInspectionController::class, 'store'])->name('safety.inspections.store');
+            Route::get('/recorridos/{inspection}/editar', [\App\Http\Controllers\SafetyInspectionController::class, 'edit'])->name('safety.inspections.edit');
+            Route::put('/recorridos/{inspection}', [\App\Http\Controllers\SafetyInspectionController::class, 'update'])->name('safety.inspections.update');
+            Route::patch('/anomalias/{finding}/cerrar', [\App\Http\Controllers\SafetyInspectionController::class, 'closeFinding'])->name('safety.findings.close');
+        });
+        Route::middleware('module:seguridad,accidentes')->group(function () {
+            Route::get('/accidentes/nuevo', [\App\Http\Controllers\SafetyIncidentController::class, 'create'])->name('safety.incidents.create');
+            Route::post('/accidentes', [\App\Http\Controllers\SafetyIncidentController::class, 'store'])->name('safety.incidents.store');
+            Route::get('/accidentes/{incident}/editar', [\App\Http\Controllers\SafetyIncidentController::class, 'edit'])->name('safety.incidents.edit');
+            Route::put('/accidentes/{incident}', [\App\Http\Controllers\SafetyIncidentController::class, 'update'])->name('safety.incidents.update');
+            Route::patch('/acciones/{action}/cumplida', [\App\Http\Controllers\SafetyIncidentController::class, 'completeAction'])->name('safety.actions.complete');
+        });
+        Route::get('/recorridos', [\App\Http\Controllers\SafetyInspectionController::class, 'index'])->name('safety.inspections.index');
+        Route::get('/recorridos/{inspection}', [\App\Http\Controllers\SafetyInspectionController::class, 'show'])->name('safety.inspections.show');
+        Route::get('/accidentes', [\App\Http\Controllers\SafetyIncidentController::class, 'index'])->name('safety.incidents.index');
+        Route::get('/accidentes/{incident}', [\App\Http\Controllers\SafetyIncidentController::class, 'show'])->name('safety.incidents.show');
+    });
+
     Route::prefix('clinica')->middleware('section:clinica')->group(function () {
         Route::middleware('module:clinica,capturar')->group(function () {
             Route::get('/historiales/nuevo', [\App\Http\Controllers\MedicalExamController::class, 'create'])->name('clinic.create');

@@ -1,0 +1,98 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\SafetyFinding;
+use App\Models\SafetyIncident;
+use App\Models\SafetyInspection;
+use App\Models\User;
+use App\Models\Vehicle;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SafetyFeatureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function user(string $username, string $department, array $actions = []): User
+    {
+        return User::create(['name' => ucfirst($username), 'username' => $username, 'password' => 'secret', 'role' => 'user',
+            'department' => $department, 'active' => true, 'module_actions' => $actions ? ['seguridad' => $actions] : null]);
+    }
+
+    public function test_inspection_findings_open_close_and_edit(): void
+    {
+        $safety = $this->user('seguridad1', 'seguridad industrial', ['ver', 'recorridos']);
+        $viewer = $this->user('consulta', 'gerencia');
+        $this->actingAs($this->user('compras1', 'compras'))->get(route('safety.inspections.index'))->assertForbidden();
+        $this->actingAs($viewer)->get(route('safety.inspections.create'))->assertForbidden();
+
+        $this->actingAs($safety)->post(route('safety.inspections.store'), ['inspected_on' => now()->toDateString(), 'responsible' => 'Eliseo', 'findings' => [
+            ['area' => 'PLANTA', 'finding' => 'Extintor vencido'],
+            ['area' => 'NIVEL 610', 'finding' => 'Temperatura alta', 'correction' => 'Manga de ventilación'],
+            ['finding' => ''],
+        ]])->assertRedirect();
+        $inspection = SafetyInspection::firstOrFail();
+        $this->assertSame('REC'.now()->format('my').'001', $inspection->folio);
+        $this->assertSame(2, $inspection->findings()->count());
+        $this->assertSame(1, $inspection->findings()->whereNull('closed_on')->count());
+
+        $open = $inspection->findings()->whereNull('closed_on')->first();
+        $this->actingAs($safety)->patch(route('safety.findings.close', $open), ['correction' => ''])->assertSessionHasErrors('correction');
+        $this->actingAs($safety)->patch(route('safety.findings.close', $open), ['correction' => 'Se recargó'])->assertRedirect();
+        $this->assertSame(0, SafetyFinding::whereNull('closed_on')->count());
+
+        // Editar: conserva una, quita la otra y agrega una nueva abierta.
+        $this->actingAs($safety)->put(route('safety.inspections.update', $inspection), ['inspected_on' => now()->toDateString(), 'responsible' => 'Eliseo', 'findings' => [
+            ['id' => $open->id, 'area' => 'PLANTA', 'finding' => 'Extintor vencido', 'correction' => 'Se recargó'],
+            ['finding' => 'Falta señalización'],
+        ]])->assertRedirect();
+        $this->assertSame(['Extintor vencido', 'Falta señalización'], $inspection->findings()->orderBy('id')->pluck('finding')->all());
+        $this->assertEquals($open->fresh()->closed_on, now()->startOfDay());
+        $this->actingAs($viewer)->get(route('safety.inspections.index', ['abiertas' => 1]))->assertOk()->assertSee($inspection->folio)->assertSee('1 abiertas');
+    }
+
+    public function test_incident_with_actions(): void
+    {
+        $safety = $this->user('seguridad1', 'seguridad industrial', ['ver', 'accidentes']);
+        $vehicle = Vehicle::create(['identifier' => 'MIX003', 'active' => true]);
+        $this->actingAs($safety)->post(route('safety.incidents.store'), ['type' => 'accidente', 'occurred_at' => now()->subHour()->format('Y-m-d H:i'),
+            'vehicle_id' => $vehicle->id, 'description' => 'Golpe al descargar', 'injured_name' => 'Ignacio', 'actions' => [
+                ['action' => 'Plática de EPP', 'responsible' => 'Jefe de seguridad', 'due_on' => now()->addWeek()->toDateString()],
+            ]])->assertRedirect();
+        $incident = SafetyIncident::firstOrFail();
+        $this->assertSame('INF'.now()->format('my').'001', $incident->folio);
+
+        $this->actingAs($safety)->patch(route('safety.actions.complete', $incident->actions()->first()))->assertRedirect();
+        $this->assertNotNull($incident->actions()->first()->done_on);
+        $this->actingAs($safety)->get(route('safety.incidents.show', $incident))->assertOk()->assertSee('MIX003')->assertSee('Cumplida');
+    }
+
+    public function test_sisad_import_is_repeatable(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'sg');
+        file_put_contents($path, json_encode(['type' => 'seguridad',
+            'inspections' => [['id' => 'REC1014002', 'fecha' => '2014-10-30', 'responsable' => 'ELISEO ROSALES ', 'observaciones' => 'REPORTE']],
+            'findings' => [['id' => 1005, 'recorrido' => 'REC1014002', 'area' => 'NIVEL 610', 'lugar' => '610', 'anomalia' => 'TEMPERATURAS ALTAS', 'correccion' => 'MANGA', 'fecha' => '2014-10-30']],
+            'incidents' => [['id' => 'INF0912001', 'tipo' => 'ACCIDENTE', 'fecha' => '2012-08-31', 'hora' => '04:10:00', 'turno' => 'TERCERA', 'area' => 'SAN ALBERTO',
+                'lugar' => 'RPA 8.2', 'nivel' => '460', 'equipo' => 'MIX003', 'nombre' => 'IGNACIO', 'puesto' => 'OPERADOR', 'actividad' => 'TRANSPORTE', 'descripcion' => 'EN TRANSITO',
+                'lesion' => 'EDEMA', 'porque_paso' => 'PRISA', 'actos_inseguros' => '', 'cond_inseguras' => 'N/A', 'observaciones' => '', 'informo' => 'IGNACIO ALVARADO']],
+            'actions' => [['informe' => 'INF0912001', 'accion' => 'PLATICA EPP', 'fecha' => '2012-09-25', 'responsable' => 'ELISEO']],
+        ]));
+
+        $this->artisan('sisad:importar-seguridad', ['archivo' => $path])->assertSuccessful();
+        $this->assertSame(0, SafetyInspection::count());
+        $this->artisan('sisad:importar-seguridad', ['archivo' => $path, '--aplicar' => true])->assertSuccessful();
+        $this->artisan('sisad:importar-seguridad', ['archivo' => $path, '--aplicar' => true])->assertSuccessful();
+        unlink($path);
+
+        $this->assertSame(1, SafetyFinding::count());
+        $this->assertNotNull(SafetyFinding::first()->closed_on);
+        $incident = SafetyIncident::with('actions')->firstOrFail();
+        $this->assertSame(1, $incident->actions->count());
+        $this->assertSame('TURNO DE TERCERA', $incident->shift);
+        $this->assertSame('RPA 8.2 NIVEL 460', $incident->place);
+        $this->assertSame('Por qué pasó: PRISA', $incident->causes);
+        $this->assertSame('2012-08-31 04:10', $incident->occurred_at->format('Y-m-d H:i'));
+    }
+}
