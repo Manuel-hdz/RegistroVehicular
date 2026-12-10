@@ -25,6 +25,7 @@ class Navigation
         $groups = [
             ['key' => 'inicio', 'label' => 'Inicio', 'icon' => 'bi-house-door', 'items' => [
                 $item('public.dashboard', 'Panel principal', 'bi-speedometer2'),
+                $user->canAccessSection('gerencia') ? $item('management.index', 'Panel de Gerencia', 'bi-bar-chart-line') : null,
                 $item('requisitions.index', 'Requisiciones', 'bi-clipboard-check', ['requisitions.index', 'requisitions.create', 'requisitions.show', 'requisitions.edit']),
                 $item('directory.index', 'Directorio', 'bi-person-rolodex'),
                 $user->managedTeamModules() ? $item('team.index', 'Mi equipo', 'bi-people', ['team.*']) : null,
@@ -68,7 +69,8 @@ class Navigation
                 $item('pours.index', 'Colados', 'bi-truck', ['pours.*']),
             ]] : null,
             $user->canAccessSection('desarrollo') ? ['key' => 'desarrollo', 'label' => 'Desarrollo', 'icon' => 'bi-minecart-loaded', 'items' => [
-                $item('mine.index', 'Avance de obra', 'bi-signpost-split', ['mine.*']),
+                $item('mine.index', 'Avance de obra', 'bi-signpost-split', ['mine.index', 'mine.create', 'mine.edit']),
+                $item('mine.estimates', 'Estimaciones topografía', 'bi-rulers', ['mine.estimates']),
             ]] : null,
             $user->canAccessSection('clinica') ? ['key' => 'clinica', 'label' => 'Clínica', 'icon' => 'bi-heart-pulse', 'items' => [
                 $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.index', 'clinic.create', 'clinic.show', 'clinic.edit']),

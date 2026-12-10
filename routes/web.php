@@ -157,6 +157,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/colados', [\App\Http\Controllers\ConcretePourController::class, 'index'])->name('pours.index');
     });
 
+    Route::get('/gerencia', [\App\Http\Controllers\ManagementDashboardController::class, 'index'])->middleware('section:gerencia')->name('management.index');
+
     Route::prefix('desarrollo')->middleware('section:desarrollo')->group(function () {
         Route::middleware('module:desarrollo,capturar')->group(function () {
             Route::get('/avance/nuevo', [\App\Http\Controllers\MineAdvanceController::class, 'create'])->name('mine.create');
@@ -165,6 +167,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::put('/avance/{advance}', [\App\Http\Controllers\MineAdvanceController::class, 'update'])->name('mine.update');
         });
         Route::get('/', [\App\Http\Controllers\MineAdvanceController::class, 'index'])->name('mine.index');
+        Route::get('/estimaciones-topografia', [\App\Http\Controllers\TopographyEstimateController::class, 'index'])->name('mine.estimates');
     });
 
     Route::prefix('clinica')->middleware('section:clinica')->group(function () {

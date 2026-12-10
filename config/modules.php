@@ -126,6 +126,13 @@ return [
                 'capturar' => 'Registrar avance, voladura y explosivos',
             ],
         ],
+        'gerencia' => [
+            'label' => 'Panel de Gerencia',
+            'departments' => ['gerencia'],
+            'actions' => [
+                'ver' => 'Consultar los indicadores de todas las áreas',
+            ],
+        ],
         'configuracion' => [
             'label' => 'Configuración',
             'departments' => ['sistemas'],
