@@ -118,6 +118,14 @@ return [
                 'colados' => 'Registrar colados y su cobranza',
             ],
         ],
+        'desarrollo' => [
+            'label' => 'Desarrollo',
+            'departments' => ['desarrollo'],
+            'actions' => [
+                'ver' => 'Consultar el avance de obra',
+                'capturar' => 'Registrar avance, voladura y explosivos',
+            ],
+        ],
         'configuracion' => [
             'label' => 'Configuración',
             'departments' => ['sistemas'],

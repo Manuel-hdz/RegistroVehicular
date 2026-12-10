@@ -157,6 +157,16 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/colados', [\App\Http\Controllers\ConcretePourController::class, 'index'])->name('pours.index');
     });
 
+    Route::prefix('desarrollo')->middleware('section:desarrollo')->group(function () {
+        Route::middleware('module:desarrollo,capturar')->group(function () {
+            Route::get('/avance/nuevo', [\App\Http\Controllers\MineAdvanceController::class, 'create'])->name('mine.create');
+            Route::post('/avance', [\App\Http\Controllers\MineAdvanceController::class, 'store'])->name('mine.store');
+            Route::get('/avance/{advance}/editar', [\App\Http\Controllers\MineAdvanceController::class, 'edit'])->name('mine.edit');
+            Route::put('/avance/{advance}', [\App\Http\Controllers\MineAdvanceController::class, 'update'])->name('mine.update');
+        });
+        Route::get('/', [\App\Http\Controllers\MineAdvanceController::class, 'index'])->name('mine.index');
+    });
+
     Route::prefix('clinica')->middleware('section:clinica')->group(function () {
         Route::middleware('module:clinica,capturar')->group(function () {
             Route::get('/historiales/nuevo', [\App\Http\Controllers\MedicalExamController::class, 'create'])->name('clinic.create');
