@@ -88,7 +88,7 @@
                             </div>
                         </div>
                         <div class="dir-lines">
-                            <a href="mailto:{{ $u['email'] }}"><i class="bi bi-envelope"></i>{{ $u['email'] }}</a>
+                            <a href="https://outlook.office.com/mail/deeplink/compose?to={{ urlencode($u['email']) }}" target="_blank" rel="noopener" title="Escribir en Outlook"><i class="bi bi-envelope"></i>{{ $u['email'] }}</a>
                             @foreach($u['phones'] as $p)
                                 <a href="tel:{{ preg_replace('/[^\d+]/', '', $p) }}"><i class="bi bi-telephone"></i>{{ $p }}</a>
                             @endforeach
@@ -100,7 +100,7 @@
                             @endif
                         </div>
                         <div class="dir-actions">
-                            <a class="btn btn-secondary btn-sm" href="mailto:{{ $u['email'] }}" title="Escribir correo"><i class="bi bi-envelope"></i> Correo</a>
+                            <a class="btn btn-secondary btn-sm" href="https://outlook.office.com/mail/deeplink/compose?to={{ urlencode($u['email']) }}" target="_blank" rel="noopener" title="Escribir en Outlook"><i class="bi bi-envelope"></i> Correo</a>
                             <a class="btn btn-secondary btn-sm" href="https://teams.microsoft.com/l/chat/0/0?users={{ urlencode($u['email']) }}" target="_blank" rel="noopener" title="Chat en Teams"><i class="bi bi-microsoft-teams"></i> Chat</a>
                             <a class="btn btn-secondary btn-sm" href="https://teams.microsoft.com/l/call/0/0?users={{ urlencode($u['email']) }}" target="_blank" rel="noopener" title="Llamar por Teams"><i class="bi bi-camera-video"></i> Llamar</a>
                         </div>
