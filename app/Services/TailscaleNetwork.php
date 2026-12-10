@@ -9,7 +9,7 @@ use RuntimeException;
 
 /**
  * Equipos de la red de Tailscale leídos de su API oficial con un cliente OAuth de solo lectura (Devices: Core, Read).
- * El cliente OAuth no vence, a diferencia de las claves de API (máximo 90 días). Se guarda en caché un minuto.
+ * El cliente OAuth no vence; como alternativa acepta una clave de API (TAILSCALE_API_KEY), que vence en máximo 90 días. Se guarda en caché un minuto.
  */
 class TailscaleNetwork
 {
@@ -22,7 +22,8 @@ class TailscaleNetwork
 
     public function configured(): bool
     {
-        return filled(config('services.tailscale.client_id')) && filled(config('services.tailscale.client_secret'));
+        return filled(config('services.tailscale.api_key'))
+            || (filled(config('services.tailscale.client_id')) && filled(config('services.tailscale.client_secret')));
     }
 
     /** @return array{devices: array<int, array>, fetched_at: string} */
@@ -71,6 +72,11 @@ class TailscaleNetwork
 
     private function token(): string
     {
+        // shortcut: la clave de API vence (máximo 90 días); cuando la cuenta tenga clientes OAuth, usar esos.
+        if (filled($key = config('services.tailscale.api_key'))) {
+            return $key;
+        }
+
         return Cache::remember('tailscale.token', now()->addMinutes(50), function () {
             $response = Http::asForm()->timeout(20)->post(self::API.'/oauth/token', [
                 'client_id' => config('services.tailscale.client_id'),

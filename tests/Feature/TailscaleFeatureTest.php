@@ -35,6 +35,10 @@ class TailscaleFeatureTest extends TestCase
         $this->actingAs($it)->get(route('tailscale.index', ['buscar' => '10.20.14']))->assertSee('unidad-14')->assertDontSee('oficina-pc');
         Http::assertSent(fn ($r) => str_contains($r->url(), 'devices') && $r->hasHeader('Authorization', 'Bearer tok'));
 
+        config(['services.tailscale.api_key' => 'tskey-api-x']);
+        $this->actingAs($it)->get(route('tailscale.index', ['actualizar' => 1]))->assertOk()->assertSee('unidad-14');
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'devices') && $r->hasHeader('Authorization', 'Bearer tskey-api-x'));
+
         $compras = User::create(['name' => 'C', 'username' => 'c1', 'password' => 'secret', 'role' => 'admin', 'department' => 'compras', 'active' => true]);
         $this->actingAs($compras)->get(route('tailscale.index'))->assertForbidden();
     }
