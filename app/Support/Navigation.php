@@ -68,7 +68,8 @@ class Navigation
                 $item('pours.index', 'Colados', 'bi-truck', ['pours.*']),
             ]] : null,
             $user->canAccessSection('desarrollo') ? ['key' => 'desarrollo', 'label' => 'Desarrollo', 'icon' => 'bi-minecart-loaded', 'items' => [
-                $item('mine.index', 'Avance de obra', 'bi-signpost-split', ['mine.*']),
+                $item('mine.index', 'Avance de obra', 'bi-signpost-split', ['mine.index', 'mine.create', 'mine.edit']),
+                $item('mine.estimates', 'Estimaciones topografía', 'bi-rulers', ['mine.estimates']),
             ]] : null,
             $user->canAccessSection('clinica') ? ['key' => 'clinica', 'label' => 'Clínica', 'icon' => 'bi-heart-pulse', 'items' => [
                 $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.index', 'clinic.create', 'clinic.show', 'clinic.edit']),
