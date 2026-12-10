@@ -47,6 +47,7 @@ class DirectoryFeatureTest extends TestCase
         $this->actingAs($user)->get(route('directory.index'))->assertOk()
             ->assertSee('luis.perez@clfmarca.com')->assertSee('tel:4931234567', false)
             ->assertSee('tel:+524937654321', false)->assertSee('teams.microsoft.com/l/chat/0/0?users=marta%40clfmarca.com', false)
+            ->assertSee('outlook.office.com/mail/deeplink/compose?to=marta%40clfmarca.com', false)
             ->assertDontSee('Invitado Externo')->assertDontSee('Sala de juntas')->assertSee('2 de 2 contactos');
 
         $this->actingAs($user)->get(route('directory.index', ['q' => 'gomez']))->assertOk()
