@@ -41,6 +41,7 @@ class Navigation
                 $item('equipment-qr.scan', 'Escanear QR', 'bi-qr-code-scan', ['equipment-qr.scan']),
                 $item('checklists.index', 'Checklist diario', 'bi-clipboard2-check', ['checklists.*']),
                 $item('components.index', 'Componentes mayores', 'bi-gear-wide-connected', ['components.*']),
+                $item('tires.index', 'Llantas', 'bi-circle', ['tires.*']),
                 $item('equipment-qr.labels', 'Etiquetas QR', 'bi-qr-code', ['equipment-qr.labels']),
                 $item('preventive.index', 'Preventivo', 'bi-speedometer', ['preventive.*', 'maintenance-plans.*']),
                 $item('service-orders.index', 'Servicios externos', 'bi-building-gear', ['service-orders.*']),

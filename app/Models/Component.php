@@ -12,19 +12,34 @@ class Component extends Model
     public const KINDS = [
         'motor' => 'Motor', 'transmision' => 'Transmisión', 'convertidor' => 'Convertidor de par',
         'diferencial_delantero' => 'Diferencial delantero', 'diferencial_trasero' => 'Diferencial trasero',
-        'bomba_hidraulica' => 'Bomba hidráulica', 'mando_final' => 'Mando final', 'otro' => 'Otro',
+        'bomba_hidraulica' => 'Bomba hidráulica', 'mando_final' => 'Mando final', 'llanta' => 'Llanta', 'otro' => 'Otro',
+    ];
+
+    public const TIRE = 'llanta';
+
+    /** Posiciones de llanta; una sola llanta montada por posición en cada equipo. */
+    public const TIRE_POSITIONS = [
+        'DI' => 'Delantera izquierda', 'DD' => 'Delantera derecha', 'TI' => 'Trasera izquierda', 'TD' => 'Trasera derecha',
+        'TIE' => 'Trasera izq. exterior', 'TII' => 'Trasera izq. interior', 'TDI' => 'Trasera der. interior', 'TDE' => 'Trasera der. exterior',
+        'REF' => 'Refacción',
     ];
 
     public const STATUSES = ['montado' => 'Montado', 'almacen' => 'En almacén', 'reparacion' => 'En reparación', 'baja' => 'Baja'];
 
-    public const REMOVE_REASONS = ['falla' => 'Falla', 'reparacion_mayor' => 'Reparación mayor programada', 'reemplazo' => 'Reemplazo / intercambio', 'baja_equipo' => 'Baja del equipo', 'otro' => 'Otro'];
+    public const REMOVE_REASONS = ['falla' => 'Falla', 'reparacion_mayor' => 'Reparación mayor programada', 'reemplazo' => 'Reemplazo / intercambio',
+        'desgaste' => 'Desgaste (llanta)', 'ponchadura' => 'Ponchadura / corte (llanta)', 'rotacion' => 'Rotación (llanta)', 'baja_equipo' => 'Baja del equipo', 'otro' => 'Otro'];
 
     /** Avisa cuando lleva este porcentaje de su vida útil. */
     public const WARN_SHARE = 0.9;
 
-    protected $fillable = ['kind', 'serial_number', 'make_model', 'initial_hours', 'expected_life_hours', 'vehicle_id', 'status', 'notes'];
+    protected $fillable = ['kind', 'serial_number', 'make_model', 'initial_hours', 'expected_life_hours', 'cost', 'vehicle_id', 'status', 'notes'];
 
-    protected $casts = ['initial_hours' => 'float', 'expected_life_hours' => 'float'];
+    protected $casts = ['initial_hours' => 'float', 'expected_life_hours' => 'float', 'cost' => 'float'];
+
+    public function isTire(): bool
+    {
+        return $this->kind === self::TIRE;
+    }
 
     public function vehicle(): BelongsTo { return $this->belongsTo(Vehicle::class); }
 
@@ -66,6 +81,8 @@ class Component extends Model
 
     public function label(): string
     {
-        return (self::KINDS[$this->kind] ?? $this->kind).' '.$this->serial_number;
+        $position = $this->isTire() ? $this->currentInstall()?->position : null;
+
+        return (self::KINDS[$this->kind] ?? $this->kind).' '.$this->serial_number.($position ? ' ('.$position.')' : '');
     }
 }

@@ -29,7 +29,7 @@
 @php($unit = $vehicle->meter_type === 'km' ? 'km' : 'h')
 @if($components->isNotEmpty())
 <div class="card">
-    <h3 class="section-title"><i class="bi bi-gear-wide-connected"></i> Componentes mayores montados</h3>
+    <h3 class="section-title"><i class="bi bi-gear-wide-connected"></i> Componentes mayores y llantas montados</h3>
     <table class="table table-sm" style="width:100%;">
         <thead><tr><th>Componente</th><th>Marca / modelo</th><th style="text-align:right;">Horas</th><th style="text-align:right;">Vida útil</th></tr></thead>
         <tbody>
