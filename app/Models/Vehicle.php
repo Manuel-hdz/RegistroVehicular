@@ -147,6 +147,11 @@ class Vehicle extends Model
         return route('vehicles.document', ['vehicle' => $this, 'document' => 'insurance-policy']);
     }
 
+    public function components(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Component::class)->orderBy('kind');
+    }
+
     public function getPhotoUrlAttribute(): ?string
     {
         if (!$this->photo_path) {

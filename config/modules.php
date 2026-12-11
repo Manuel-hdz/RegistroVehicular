@@ -72,6 +72,7 @@ return [
                 'preventivo' => 'Capturar lecturas, servicios preventivos y gamas',
                 'combustible' => 'Registrar despachos de combustible y lubricantes',
                 'checklist' => 'Capturar el checklist diario del operador',
+                'componentes' => 'Registrar componentes mayores y sus montajes',
             ],
         ],
         'administracion' => [

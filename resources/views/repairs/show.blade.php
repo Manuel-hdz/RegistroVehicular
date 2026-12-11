@@ -30,6 +30,21 @@
         @if($repair->type === 'correctivo')
             <div class="wide"><dt>Clasificación de la falla</dt><dd>@if($repair->problem){{ $repair->problem->name }} · causa: {{ $repair->cause?->name ?? '—' }} · solución: {{ $repair->remedy?->name ?? '—' }}@else<span class="pill pill-warn">Sin clasificar</span>@endif</dd></div>
         @endif
+        @if($repair->component || ($canEdit && $vehicleComponents->isNotEmpty()))
+            <div class="wide"><dt>Componente mayor</dt><dd>
+                @if($canEdit && $vehicleComponents->isNotEmpty())
+                    <form method="POST" action="{{ route('repairs.component', $repair) }}" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        @csrf @method('PATCH')
+                        <select name="component_id" style="max-width:320px;"><option value="">Ninguno (todo el equipo)</option>
+                            @foreach($vehicleComponents->push($repair->component)->filter()->unique('id') as $comp)<option value="{{ $comp->id }}" @selected($repair->component_id === $comp->id)>{{ $comp->label() }}</option>@endforeach</select>
+                        <button class="btn btn-secondary btn-sm" type="submit">Guardar</button>
+                        @if($repair->component)<a href="{{ route('components.show', $repair->component) }}">Ver componente</a>@endif
+                    </form>
+                @else
+                    <a href="{{ route('components.show', $repair->component) }}">{{ $repair->component->label() }}</a>
+                @endif
+            </dd></div>
+        @endif
         @if($repair->notes)<div class="wide"><dt>Observaciones</dt><dd>{{ $repair->notes }}</dd></div>@endif
         <div><dt>Registró</dt><dd>{{ $repair->user?->name ?? '—' }}</dd></div>
     </dl>
