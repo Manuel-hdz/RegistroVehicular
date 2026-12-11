@@ -234,6 +234,14 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/servicios-externos', [\App\Http\Controllers\ServiceOrderController::class, 'index'])->name('service-orders.index');
         Route::get('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'show'])->name('service-orders.show');
         Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
+        Route::get('/checklist', [\App\Http\Controllers\EquipmentChecklistController::class, 'index'])->name('checklists.index');
+        Route::get('/checklist/puntos', [\App\Http\Controllers\EquipmentChecklistController::class, 'items'])->name('checklists.items');
+        Route::post('/checklist/puntos', [\App\Http\Controllers\EquipmentChecklistController::class, 'storeItem'])->middleware('module:mantenimiento,preventivo')->name('checklists.items.store');
+        Route::patch('/checklist/puntos/{item}', [\App\Http\Controllers\EquipmentChecklistController::class, 'toggleItem'])->middleware('module:mantenimiento,preventivo')->name('checklists.items.toggle');
+        Route::get('/checklist/{checklist}', [\App\Http\Controllers\EquipmentChecklistController::class, 'show'])->whereNumber('checklist')->name('checklists.show');
+        Route::post('/checklist/{checklist}/orden', [\App\Http\Controllers\EquipmentChecklistController::class, 'workOrder'])->whereNumber('checklist')->middleware('module:mantenimiento,reparaciones')->name('checklists.work-order');
+        Route::get('/equipo/{identifier}/checklist', [\App\Http\Controllers\EquipmentChecklistController::class, 'create'])->middleware('module:mantenimiento,checklist')->name('checklists.create');
+        Route::post('/equipos/{vehicle}/checklist', [\App\Http\Controllers\EquipmentChecklistController::class, 'store'])->middleware('module:mantenimiento,checklist')->name('checklists.store');
         Route::get('/escanear', [\App\Http\Controllers\EquipmentQrController::class, 'scan'])->name('equipment-qr.scan');
         Route::get('/equipo/{identifier}', [\App\Http\Controllers\EquipmentQrController::class, 'show'])->name('equipment-qr.show');
         Route::get('/etiquetas-qr', [\App\Http\Controllers\EquipmentQrController::class, 'labels'])->name('equipment-qr.labels');

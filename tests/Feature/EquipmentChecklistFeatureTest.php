@@ -1,0 +1,77 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ChecklistItem;
+use App\Models\EquipmentChecklist;
+use App\Models\MeterReading;
+use App\Models\User;
+use App\Models\Vehicle;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class EquipmentChecklistFeatureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function user(string $username, array $actions): User
+    {
+        return User::create(['name' => ucfirst($username), 'username' => $username, 'password' => 'secret', 'role' => 'user',
+            'department' => 'mantenimiento', 'active' => true, 'module_actions' => ['mantenimiento' => $actions]]);
+    }
+
+    public function test_operator_checklist_from_the_qr_page(): void
+    {
+        $viewer = $this->user('consulta', ['ver']);
+        $operator = $this->user('operador', ['ver', 'checklist']);
+        $chief = $this->user('jefe', ['ver', 'reparaciones', 'preventivo']);
+        $scoop = Vehicle::create(['identifier' => 'SC-03', 'family' => 'SCOOP', 'meter_type' => 'horas', 'availability' => 'available', 'active' => true]);
+        $truck = Vehicle::create(['identifier' => 'CF-01', 'family' => 'CAMION', 'meter_type' => 'km', 'active' => true]);
+        MeterReading::create(['vehicle_id' => $scoop->id, 'read_on' => '2026-12-01', 'reading' => 1200]);
+        // El catálogo inicial viene de la migración; un punto solo para camiones no se le pide al scoop.
+        ChecklistItem::create(['name' => 'Caja de volteo', 'family' => 'CAMION', 'position' => 99]);
+        $items = ChecklistItem::forVehicle($scoop);
+        $this->assertSame(14, $items->count());
+        $brakes = $items->firstWhere('name', 'Frenos de servicio y estacionamiento');
+        $lights = $items->firstWhere('name', 'Luces y torreta');
+
+        $this->actingAs($viewer)->get(route('equipment-qr.show', 'SC-03'))->assertOk()->assertSee('Todavía no se hace el checklist de hoy')->assertDontSee('Hacer checklist');
+        $this->actingAs($viewer)->get(route('checklists.create', 'SC-03'))->assertForbidden();
+        $this->actingAs($operator)->get(route('checklists.create', 'sc-03'))->assertOk()->assertSee('Frenos de servicio')->assertDontSee('Caja de volteo');
+
+        $all = $items->mapWithKeys(fn ($i) => [$i->id => 'ok'])->all();
+        // Falta un punto, falla sin comentario y lectura menor: no se guarda nada.
+        $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => array_slice($all, 1, null, true)])->assertSessionHasErrors('answers');
+        $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => [$lights->id => 'falla'] + $all])->assertSessionHasErrors('comments');
+        $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => $all, 'meter_reading' => 1100])->assertSessionHasErrors('meter_reading');
+        $this->assertSame(0, EquipmentChecklist::count());
+
+        // Todo bien con lectura: alimenta el preventivo.
+        $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => $all, 'meter_reading' => 1210])->assertRedirect();
+        $this->assertSame(1210.0, (float) $scoop->meterReadings()->max('reading'));
+        $this->assertSame('available', $scoop->refresh()->availability);
+
+        // Falla crítica: el equipo queda no disponible y el jefe abre la orden con las fallas.
+        $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => [$brakes->id => 'falla', $lights->id => 'falla'] + $all,
+            'comments' => [$brakes->id => 'No detiene en pendiente', $lights->id => 'Torreta fundida']])->assertRedirect();
+        $bad = EquipmentChecklist::latest('id')->first();
+        $this->assertSame([2, true], [$bad->failures, $bad->critical_failure]);
+        $this->assertSame('unavailable', $scoop->refresh()->availability);
+        $this->assertStringContainsString('Frenos de servicio', $scoop->maintenance_note);
+
+        $this->actingAs($viewer)->get(route('checklists.index'))->assertOk()->assertSee('Falla crítica')->assertSee('CF-01');
+        $this->actingAs($operator)->post(route('checklists.work-order', $bad))->assertForbidden();
+        $this->actingAs($chief)->post(route('checklists.work-order', $bad))->assertRedirect();
+        $repair = \App\Models\Repair::sole();
+        $this->assertStringContainsString('No detiene en pendiente', $repair->reported_issue);
+        $this->assertSame(2, $repair->activities()->count());
+        $this->actingAs($chief)->post(route('checklists.work-order', $bad))->assertRedirect(route('repairs.show', $repair));
+        $this->assertSame(1, \App\Models\Repair::count());
+        $this->actingAs($chief)->get(route('checklists.show', $bad))->assertOk()->assertSee($repair->folio);
+
+        // Catálogo: solo quien tiene preventivo agrega o desactiva puntos.
+        $this->actingAs($operator)->post(route('checklists.items.store'), ['name' => 'Bocina'])->assertForbidden();
+        $this->actingAs($chief)->patch(route('checklists.items.toggle', $lights))->assertRedirect();
+        $this->assertSame(13, ChecklistItem::forVehicle($scoop)->count());
+    }
+}
