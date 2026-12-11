@@ -99,4 +99,30 @@ class PreventiveFeatureTest extends TestCase
         $this->assertSame('Ajustada aquí', MaintenancePlan::where('code', 'ALP250')->value('name'));
         $this->assertSame(4, MaintenancePlan::count());
     }
+
+    public function test_due_equipment_gets_its_preventive_work_order_with_the_plan_tasks(): void
+    {
+        $chief = $this->user('jefe', ['ver', 'preventivo', 'reparaciones']);
+        $viewer = $this->user('consulta', ['ver']);
+        $plan = MaintenancePlan::create(['code' => 'TRP250', 'name' => 'Trompo 250', 'family' => 'TROMPO', 'step' => 250, 'active' => true]);
+        $plan->tasks()->createMany([['line' => 1, 'system' => 'MOTOR', 'description' => 'Cambiar aceite'], ['line' => 2, 'system' => 'MOTOR', 'description' => 'Cambiar filtros']]);
+        $due = Vehicle::create(['identifier' => 'TRP001', 'family' => 'TROMPO', 'meter_type' => 'horas', 'active' => true]);
+        $fine = Vehicle::create(['identifier' => 'TRP002', 'family' => 'TROMPO', 'meter_type' => 'horas', 'active' => true]);
+        MeterReading::create(['vehicle_id' => $due->id, 'read_on' => '2026-12-01', 'reading' => 245]);  // toca a las 250: próximo
+        MeterReading::create(['vehicle_id' => $fine->id, 'read_on' => '2026-12-01', 'reading' => 100]); // al día
+
+        $this->actingAs($viewer)->get(route('preventive.index'))->assertOk()->assertDontSee('Generar orden');
+        $this->actingAs($viewer)->post(route('preventive.work-orders.store'), ['vehicle_ids' => [$due->id]])->assertForbidden();
+        $this->actingAs($chief)->get(route('preventive.index'))->assertOk()->assertSee('Generar órdenes de vencidos y próximos (1)');
+
+        $this->actingAs($chief)->post(route('preventive.work-orders.store'), ['vehicle_ids' => [$due->id, $fine->id]])->assertRedirect();
+        $order = \App\Models\Repair::sole();
+        $this->assertSame([$due->id, 'preventivo', 'abierta', $plan->id, 245.0], [$order->vehicle_id, $order->type, $order->status, $order->maintenance_plan_id, $order->meter_reading]);
+        $this->assertSame(['Cambiar aceite', 'Cambiar filtros'], $order->activities->pluck('description')->all());
+
+        // Con la orden abierta, el tablero la muestra y no se duplica.
+        $this->actingAs($chief)->get(route('preventive.index'))->assertOk()->assertSee($order->folio)->assertDontSee('Generar órdenes de vencidos');
+        $this->actingAs($chief)->post(route('preventive.work-orders.store'), ['vehicle_ids' => [$due->id]])->assertSessionHasErrors('work_orders');
+        $this->assertSame(1, \App\Models\Repair::count());
+    }
 }

@@ -251,6 +251,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::put('/reparaciones/{repair}', [\App\Http\Controllers\RepairController::class, 'update'])->name('repairs.update');
             Route::patch('/reparaciones/{repair}/cerrar', [\App\Http\Controllers\RepairController::class, 'close'])->name('repairs.close');
             Route::patch('/reparaciones/{repair}/falla', [\App\Http\Controllers\RepairController::class, 'classify'])->name('repairs.classify');
+            Route::post('/preventivo/ordenes', [\App\Http\Controllers\PreventiveController::class, 'storeWorkOrders'])->name('preventive.work-orders.store');
             Route::post('/codigos-falla', [\App\Http\Controllers\FailureCodeController::class, 'store'])->name('failure-codes.store');
             Route::patch('/codigos-falla/{failureCode}', [\App\Http\Controllers\FailureCodeController::class, 'toggle'])->name('failure-codes.toggle');
         });
