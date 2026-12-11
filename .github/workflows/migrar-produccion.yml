@@ -39,7 +39,16 @@ jobs:
         run: |
           # Un secreto pegado con salto de línea al final rompe la ruta; se limpia aquí.
           APP_PATH=$(printf '%s' "$APP_PATH" | tr -d '\r\n')
-          ssh -i ~/.ssh/hostinger -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$USER@$HOST" \
+          # Hostinger a veces no contesta al primer intento: se prueba la conexión hasta 3 veces antes de trabajar.
+          # Solo se reintenta esta prueba vacía, nunca la migración.
+          SSH_OPTS="-i $HOME/.ssh/hostinger -p $PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30"
+          for intento in 1 2 3; do
+            ssh $SSH_OPTS "$USER@$HOST" true && break
+            [ "$intento" = 3 ] && { echo "Hostinger no respondió por SSH en 3 intentos; no se migra."; exit 1; }
+            echo "Sin respuesta de Hostinger (intento $intento); reintento en 30 s."
+            sleep 30
+          done
+          ssh $SSH_OPTS "$USER@$HOST" \
             "APP_PATH='$APP_PATH' SHA='$SHA' bash -s" <<'REMOTO'
           set -euo pipefail
           cd "$APP_PATH"
