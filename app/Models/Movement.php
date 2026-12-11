@@ -14,6 +14,16 @@ class Movement extends Model
     /** Horas fuera a partir de las cuales una salida abierta se marca como fuera de tiempo. */
     public const OVERDUE_HOURS = 12;
 
+    /** Horario normal de salidas [desde, hasta); fuera de él hay que anotar quién autorizó. */
+    public const WORK_HOURS = [6, 19];
+
+    public static function isOffHours(\DateTimeInterface $at): bool
+    {
+        $hour = (int) $at->format('G');
+
+        return $hour < self::WORK_HOURS[0] || $hour >= self::WORK_HOURS[1];
+    }
+
     /** Revisión rápida al salir y al regresar: se guarda solo lo que se marcó como mal. */
     public const INSPECTION_ITEMS = [
         'golpe' => 'Golpe o rayón', 'llantas' => 'Llanta dañada o baja', 'luces' => 'Luces o direccionales fallando',
@@ -41,6 +51,8 @@ class Movement extends Model
         'fuel_out',
         'departed_at',
         'destination',
+        'purpose',
+        'authorized_by',
         'notes_out',
         'odometer_in',
         'fuel_in',

@@ -62,6 +62,7 @@
                 <th>Estatus</th>
                 <th>Km recorridos</th>
                 <th>Destino</th>
+                <th>Motivo / autorizó</th>
                 @auth
                     @if(auth()->user()->role === 'superadmin')
                         <th>Acciones</th>
@@ -94,6 +95,7 @@
                         {{ ($km !== null && $km >= 0) ? $km . ' km' : '—' }}
                     </td>
                     <td>{{ $m->destination }}</td>
+                    <td>{{ $m->purpose }}@if($m->authorized_by)<br><small class="form-hint">Autorizó: {{ $m->authorized_by }}</small>@endif</td>
                     @auth
                         @if(auth()->user()->role === 'superadmin')
                             <td>

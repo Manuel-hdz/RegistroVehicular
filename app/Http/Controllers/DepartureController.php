@@ -85,7 +85,7 @@ class DepartureController extends Controller
 
         $callback = function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['#','Fecha/Hora Salida','Vehículo','Conductor','Registró','Estatus','Destino','Odómetro','Km recorridos','Combustible%']);
+            fputcsv($out, ['#','Fecha/Hora Salida','Vehículo','Conductor','Registró','Estatus','Destino','Motivo','Autorizó','Odómetro','Km recorridos','Combustible%']);
             foreach ($rows as $m) {
                 $status = match ($m->status) {
                     'closed' => 'Completado',
@@ -101,6 +101,8 @@ class DepartureController extends Controller
                     optional($m->guardOut)->name,
                     $status,
                     $m->destination,
+                    $m->purpose,
+                    $m->authorized_by,
                     $m->odometer_out,
                     $km,
                     $m->fuel_out,
@@ -150,7 +152,7 @@ class DepartureController extends Controller
             // HTML básico que Excel interpreta como hoja
             fwrite($out, "<html><head><meta charset=\"UTF-8\"></head><body>");
             fwrite($out, "<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">\n");
-            fwrite($out, "<tr><th># Operación</th><th>Fecha/Hora Salida</th><th>Vehículo</th><th>Conductor</th><th>Registró</th><th>Estatus</th><th>Destino</th><th>Odómetro</th><th>Km recorridos</th><th>Combustible%</th></tr>\n");
+            fwrite($out, "<tr><th># Operación</th><th>Fecha/Hora Salida</th><th>Vehículo</th><th>Conductor</th><th>Registró</th><th>Estatus</th><th>Destino</th><th>Motivo</th><th>Autorizó</th><th>Odómetro</th><th>Km recorridos</th><th>Combustible%</th></tr>\n");
             foreach ($rows as $m) {
                 $status = match ($m->status) {
                     'closed' => 'Completado',
@@ -166,6 +168,8 @@ class DepartureController extends Controller
                     e(optional($m->guardOut)->name),
                     e($status),
                     e($m->destination),
+                    e($m->purpose),
+                    e($m->authorized_by),
                     e((string)$m->odometer_out),
                     e($km !== null ? (string)$km : ''),
                     e((string)$m->fuel_out),

@@ -51,7 +51,7 @@ class DriverLicenseFeatureTest extends TestCase
         $user = User::create(['name' => 'Caseta', 'username' => 'caseta', 'password' => 'secret', 'role' => 'admin', 'department' => 'almacen', 'active' => true]);
         $vehicle = \App\Models\Vehicle::create(['plate' => 'LIC-1', 'identifier' => 'Unidad L1', 'active' => true]);
         $expired = Driver::create(['name' => 'LICENCIA VENCIDA', 'license' => 'C', 'license_expires_at' => today()->subDay(), 'active' => true]);
-        $payload = ['vehicle_id' => $vehicle->id, 'odometer_out' => 1000, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->format('Y-m-d H:i:s')];
+        $payload = ['vehicle_id' => $vehicle->id, 'odometer_out' => 1000, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => now()->format('Y-m-d H:i:s')];
 
         $this->actingAs($user)->get(route('movements.create'))->assertOk()->assertSee('LICENCIA VENCIDA (licencia vencida)');
         $this->actingAs($user)->post(route('movements.store'), $payload + ['driver_id' => $expired->id])->assertSessionHasErrors('driver_id');

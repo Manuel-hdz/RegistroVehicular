@@ -86,7 +86,7 @@ class MovementFeatureTest extends TestCase
             'odometer_out' => 1000,
             'fuel_out_base' => '1/2',
             'fuel_out_dir' => 'exact',
-            'departed_at' => now()->format('Y-m-d H:i:s'),
+            'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => now()->format('Y-m-d H:i:s'),
             'destination' => 'Patio principal',
             'notes_out' => 'Salida normal',
         ]);
@@ -126,7 +126,7 @@ class MovementFeatureTest extends TestCase
             'odometer_out' => 2000,
             'fuel_out_base' => '3/4',
             'fuel_out_dir' => 'exact',
-            'departed_at' => now()->format('Y-m-d H:i:s'),
+            'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => now()->format('Y-m-d H:i:s'),
             'destination' => 'Planta',
             'notes_out' => 'Salida admin',
         ]);
@@ -149,7 +149,7 @@ class MovementFeatureTest extends TestCase
         $vehicle = Vehicle::create(['plate' => 'VIG-1', 'identifier' => 'Unidad V1', 'active' => true]);
         $driver = Driver::create(['name' => 'Conductor Dos', 'active' => true]);
         $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 500,
-            'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->format('Y-m-d H:i:s'), 'destination' => 'Mina'])
+            'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => now()->format('Y-m-d H:i:s'), 'destination' => 'Mina'])
             ->assertRedirect(route('movements.index'));
         $this->assertSame($guard->id, Movement::firstOrFail()->guard_out_id);
     }
@@ -163,7 +163,7 @@ class MovementFeatureTest extends TestCase
         $d1 = Driver::create(['name' => 'Conductor A', 'active' => true]);
         $d2 = Driver::create(['name' => 'Conductor B', 'active' => true]);
         $out = fn (Vehicle $v, Driver $d, int $km) => $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $v->id, 'driver_id' => $d->id,
-            'odometer_out' => $km, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->format('Y-m-d H:i:s')]);
+            'odometer_out' => $km, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => now()->format('Y-m-d H:i:s')]);
 
         $out($v1, $d1, 1000)->assertRedirect(route('movements.index'));
         $out($v1, $d2, 1000)->assertSessionHasErrors(['vehicle_id' => 'Unidad A ya está fuera; registra primero su entrada.']);
@@ -215,7 +215,7 @@ class MovementFeatureTest extends TestCase
         Vehicle::create(['plate' => 'DOC-3', 'identifier' => 'Pickup Al Dia', 'active' => true, 'insurance_expires_at' => today()->addYear()]);
         $driver = Driver::create(['name' => 'Conductor Docs', 'active' => true]);
         $out = fn (Vehicle $v) => $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $v->id, 'driver_id' => $driver->id,
-            'odometer_out' => 100, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->format('Y-m-d H:i:s')]);
+            'odometer_out' => 100, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => now()->format('Y-m-d H:i:s')]);
 
         $out($expired)->assertSessionHasErrors(['vehicle_id' => 'La póliza de seguro de Pickup Vencida venció el '.today()->subDay()->format('d/m/Y').'. Actualízala en Vehículos.']);
         $out($soon)->assertRedirect(route('movements.index'));
@@ -234,7 +234,7 @@ class MovementFeatureTest extends TestCase
         $driver = Driver::create(['name' => 'Conductor Revisión', 'active' => true]);
 
         $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 100,
-            'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->format('Y-m-d H:i:s'), 'issues_out' => ['limpieza'],
+            'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => now()->format('Y-m-d H:i:s'), 'issues_out' => ['limpieza'],
             'photo_out' => \Illuminate\Http\UploadedFile::fake()->image('salida.jpg')])->assertRedirect(route('movements.index'));
         $movement = Movement::firstOrFail();
         $this->assertSame(['limpieza'], $movement->issues_out);
@@ -249,7 +249,25 @@ class MovementFeatureTest extends TestCase
         $this->actingAs($guard)->get(route('movements.index'))->assertOk()->assertSee('pill-danger">Golpe o rayón', false);
         $this->actingAs($guard)->get(route('movements.photo', [$movement, 'entrada']))->assertOk();
         $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 150,
-            'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->addHours(2)->format('Y-m-d H:i:s'), 'issues_out' => ['inventado']])
+            'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => now()->addHours(2)->format('Y-m-d H:i:s'), 'issues_out' => ['inventado']])
             ->assertSessionHasErrors('issues_out.0');
+    }
+
+    public function test_departure_requires_purpose_and_off_hours_requires_who_authorized(): void
+    {
+        $guard = User::create(['name' => 'Vigilante Seis', 'username' => 'vigilante6', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $vehicle = Vehicle::create(['plate' => 'AUT-1', 'identifier' => 'Pickup Autorizada', 'active' => true]);
+        $driver = Driver::create(['name' => 'Conductor Autorizado', 'active' => true]);
+        $base = ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 100, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact'];
+        $night = today()->subDay()->setTime(22, 30)->format('Y-m-d H:i:s');
+
+        $this->actingAs($guard)->post(route('movements.store'), $base + ['departed_at' => today()->setTime(10, 0)->format('Y-m-d H:i:s')])
+            ->assertSessionHasErrors(['purpose' => 'Anota el motivo del viaje.']);
+        $this->actingAs($guard)->post(route('movements.store'), $base + ['departed_at' => $night, 'purpose' => 'Traslado de personal'])
+            ->assertSessionHasErrors('authorized_by');
+        $this->actingAs($guard)->post(route('movements.store'), $base + ['departed_at' => $night, 'purpose' => 'Traslado de personal', 'authorized_by' => 'Ing. Pérez'])
+            ->assertRedirect(route('movements.index'));
+        $this->assertSame(['Traslado de personal', 'Ing. Pérez'], [Movement::first()->purpose, Movement::first()->authorized_by]);
+        $this->actingAs($guard)->get(route('movements.index'))->assertSee('Traslado de personal · Autorizó: Ing. Pérez');
     }
 }
