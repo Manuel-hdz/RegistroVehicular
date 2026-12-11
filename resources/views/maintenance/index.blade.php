@@ -45,7 +45,7 @@
                     data-availability="{{ $v->availability }}"
                     data-note="{{ $v->maintenance_note }}"
                     data-title="{{ $title }}">
-                    @include('vehicles.partials.vtype-icon', ['type' => $v->vtype, 'size' => 64])
+                    @include('vehicles.partials.vtype-icon', ['type' => $v->iconType(), 'size' => 64])
                 </button>
                 <div>
                     <strong>{{ $title }}</strong>

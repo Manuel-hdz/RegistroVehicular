@@ -172,6 +172,7 @@ class VehicleController extends Controller
             'area' => ['nullable', 'string', 'max:120'],
             'family' => ['nullable', 'string', 'max:120'],
             'meter_type' => ['nullable', 'in:horas,km'],
+            'vtype' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Vehicle::ICON_TYPES))],
             'manufacture_date' => ['nullable', 'date'],
             'assigned_personnel' => ['nullable', 'string', 'max:150'],
             'equipment_status' => ['nullable', 'string', 'max:100'],

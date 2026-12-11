@@ -10,6 +10,37 @@ class Vehicle extends Model
 {
     use HasFactory;
 
+    /** Íconos disponibles: clave => [etiqueta, archivo en public/vendor/hugeicons/icons]. */
+    public const ICON_TYPES = [
+        'auto' => ['Auto', 'car-03'], 'pickup' => ['Camioneta', 'pickup-01'], 'furgoneta' => ['Furgoneta', 'van'],
+        'transporte_personal' => ['Transporte de personal', 'bus-03'], 'camion' => ['Camión', 'truck'], 'volteo' => ['Camión de volteo', 'truck'],
+        'trompo' => ['Trompo u olla', 'tanker-truck'], 'grua' => ['Camión grúa', 'tow-truck'], 'barredora' => ['Barredora', 'garbage-truck'],
+        'remolcable' => ['Remolque', 'caravan'], 'equipo_pesado' => ['Retro o tractor', 'tractor'], 'cargador' => ['Cargador', 'lift-truck'],
+        'scoop' => ['Scoop', 'mining-01'], 'perforacion' => ['Perforación (jumbo, barrenación)', 'mining-02'], 'robot' => ['Robot lanzador', 'crane'],
+        'compresor' => ['Compresor', 'engine'], 'generador' => ['Generador', 'electric-plugs'], 'planta' => ['Planta', 'factory'],
+        'bomba' => ['Bomba', 'water-pump'], 'otro' => ['Otro', 'wrench-01'],
+    ];
+
+    /** Ícono por familia (como vienen de SISAD); el tipo capturado en vtype, si lo hay, manda. */
+    public const FAMILY_ICONS = [
+        'CLF' => 'pickup', 'CAMIONETAS' => 'pickup', 'TROMPO' => 'trompo', 'MIXER' => 'trompo', 'CVT' => 'volteo', 'HIAB' => 'grua',
+        'RETROS' => 'equipo_pesado', 'RETRO' => 'equipo_pesado', 'TRACTORES' => 'equipo_pesado', 'MINICARGADOR' => 'cargador',
+        'CARGADOR FRONTAL' => 'cargador', 'SCOOP' => 'scoop', 'JUMBOS' => 'perforacion', 'MBP' => 'perforacion', 'ANFO' => 'perforacion',
+        'ALPHA' => 'robot', 'LANZADORA DE ROBINS' => 'robot', 'ALIVA' => 'robot', 'COMPRESOR' => 'compresor', 'GENERADORES' => 'generador',
+        'PLANTA' => 'planta', 'PLANTA DOSIFICADORA' => 'planta', 'BOMBA CONCRETO' => 'bomba', 'BOMBA DE CONCRETO' => 'bomba', 'BOMBA DIESEL' => 'bomba',
+        'REMOLQUES' => 'remolcable', 'BARREDORA' => 'barredora',
+    ];
+
+    public function iconType(): string
+    {
+        if ($this->vtype) {
+            return $this->vtype;
+        }
+        $family = mb_strtoupper(trim((string) $this->family));
+
+        return self::FAMILY_ICONS[$family] ?? ($family === '' ? 'auto' : 'otro');
+    }
+
     protected $fillable = [
         'plate',
         'identifier',
