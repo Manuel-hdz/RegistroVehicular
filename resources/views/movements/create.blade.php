@@ -26,7 +26,8 @@
             <select id="driver_id" class="searchable-select" name="driver_id" required>
                 <option value=""></option>
                 @foreach($drivers as $d)
-                    <option value="{{ $d->id }}" @selected(old('driver_id')==$d->id)>{{ $d->name }}</option>
+                    @php($expired = $d->licenseStatus() === 'vencida')
+                    <option value="{{ $d->id }}" @selected(! $expired && old('driver_id')==$d->id) @disabled($expired)>{{ $d->name }}{{ $expired ? ' (licencia vencida)' : '' }}</option>
                 @endforeach
             </select>
         </div>
