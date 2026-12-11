@@ -158,4 +158,14 @@ class UserModulePermissionFeatureTest extends TestCase
             $user->costCenters()->pluck('cost_centers.id')->all()
         );
     }
+
+    public function test_users_list_can_be_searched_by_name_or_username(): void
+    {
+        $admin = User::create(['name' => 'Admin Sistemas', 'username' => 'admin-buscar', 'password' => 'secret', 'role' => 'superadmin', 'department' => 'sistemas', 'active' => true]);
+        User::create(['name' => 'Juan Vigilante', 'username' => 'jvig', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        User::create(['name' => 'Pedro Almacén', 'username' => 'palm', 'password' => 'secret', 'role' => 'user', 'department' => 'almacen', 'active' => true]);
+
+        $this->actingAs($admin)->get(route('users.index', ['buscar' => 'vigil']))->assertOk()->assertSee('<td>Juan Vigilante</td>', false)->assertDontSee('<td>Pedro Almacén</td>', false);
+        $this->actingAs($admin)->get(route('users.index', ['buscar' => 'palm']))->assertOk()->assertSee('<td>Pedro Almacén</td>', false)->assertDontSee('<td>Juan Vigilante</td>', false);
+    }
 }

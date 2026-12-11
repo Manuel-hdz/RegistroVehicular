@@ -20,6 +20,9 @@ class UserController extends Controller
         if ($request->filled('department')) {
             $query->where('department', $request->string('department'));
         }
+        if ($search = trim((string) $request->input('buscar'))) {
+            $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('username', 'like', "%{$search}%"));
+        }
 
         $users = $query->paginate(20)->appends($request->query());
         $selectedUser = null;

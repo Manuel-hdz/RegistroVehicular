@@ -19,6 +19,11 @@
                 @endforeach
             </select>
         </div>
+        <div style="max-width:320px;">
+            <label for="buscar">Buscar</label>
+            <input id="buscar" name="buscar" type="search" value="{{ request('buscar') }}" placeholder="Nombre o usuario">
+        </div>
+        <div><button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Buscar</button></div>
     </form>
 
     <div class="table-responsive">
