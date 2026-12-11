@@ -32,5 +32,8 @@
         </tbody>
     </table>
     @if($checklist->notes)<p><strong>Observaciones:</strong> {{ $checklist->notes }}</p>@endif
+    @if($checklist->photo_path)
+        <a href="{{ route('checklists.photo', $checklist) }}" target="_blank"><img src="{{ route('checklists.photo', $checklist) }}" alt="Foto del checklist" style="max-width:100%; max-height:360px; border-radius:10px; margin-top:8px;"></a>
+    @endif
 </div>
 @endsection

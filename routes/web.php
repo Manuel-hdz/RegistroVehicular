@@ -249,6 +249,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::post('/checklist/puntos', [\App\Http\Controllers\EquipmentChecklistController::class, 'storeItem'])->middleware('module:mantenimiento,preventivo')->name('checklists.items.store');
         Route::patch('/checklist/puntos/{item}', [\App\Http\Controllers\EquipmentChecklistController::class, 'toggleItem'])->middleware('module:mantenimiento,preventivo')->name('checklists.items.toggle');
         Route::get('/checklist/{checklist}', [\App\Http\Controllers\EquipmentChecklistController::class, 'show'])->whereNumber('checklist')->name('checklists.show');
+        Route::get('/checklist/{checklist}/foto', [\App\Http\Controllers\EquipmentChecklistController::class, 'photo'])->whereNumber('checklist')->name('checklists.photo');
         Route::post('/checklist/{checklist}/orden', [\App\Http\Controllers\EquipmentChecklistController::class, 'workOrder'])->whereNumber('checklist')->middleware('module:mantenimiento,reparaciones')->name('checklists.work-order');
         Route::get('/equipo/{identifier}/checklist', [\App\Http\Controllers\EquipmentChecklistController::class, 'create'])->middleware('module:mantenimiento,checklist')->name('checklists.create');
         Route::post('/equipos/{vehicle}/checklist', [\App\Http\Controllers\EquipmentChecklistController::class, 'store'])->middleware('module:mantenimiento,checklist')->name('checklists.store');
