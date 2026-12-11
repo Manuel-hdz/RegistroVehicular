@@ -23,7 +23,7 @@ class MovementController extends Controller
             ->orderByDesc('departed_at')
             ->get();
 
-        $recentClosed = Movement::with(['vehicle', 'driver'])
+        $recentClosed = Movement::with(['vehicle', 'driver', 'repair:id,folio'])
             ->where('status', 'closed')
             ->orderByDesc('arrived_at')
             ->limit(50)
@@ -156,12 +156,23 @@ class MovementController extends Controller
                 MeterReading::create(['vehicle_id' => $movement->vehicle_id, 'read_on' => $movement->arrived_at->toDateString(),
                     'reading' => $movement->odometer_in, 'notes' => 'Entrada de vehículo (vigilancia)', 'user_id' => Auth::id()]);
             }
+            // Daño nuevo: se avisa a Mantenimiento con una orden de trabajo correctiva.
+            if ($new = $movement->newIssues()) {
+                $labels = array_map(fn ($k) => Movement::INSPECTION_ITEMS[$k], $new);
+                $repair = \App\Models\Repair::create(['folio' => \App\Models\Repair::nextFolio(now()), 'vehicle_id' => $movement->vehicle_id, 'type' => 'correctivo',
+                    'status' => 'abierta', 'started_at' => now(), 'meter_reading' => $movement->odometer_in, 'reported_by' => 'Vigilancia — conductor '.$movement->driver?->name,
+                    'reported_issue' => 'Regresó del viaje del '.$movement->departed_at->format('d/m/Y H:i').' con: '.implode(', ', $labels).($movement->notes_in ? '. Notas: '.$movement->notes_in : ''),
+                    'user_id' => Auth::id()]);
+                foreach ($labels as $label) {
+                    $repair->activities()->create(['description' => 'Revisar: '.$label]);
+                }
+                $movement->update(['repair_id' => $repair->id]);
+            }
         });
 
-        $new = $movement->newIssues();
-
-        return redirect()->route('movements.index')->with('status', 'Entrada registrada.'.($new
-            ? ' Regresó con anomalías que no tenía al salir: '.implode(', ', array_map(fn ($k) => Movement::INSPECTION_ITEMS[$k], $new)).'.' : ''));
+        return redirect()->route('movements.index')->with('status', 'Entrada registrada.'.($movement->repair
+            ? ' Regresó con anomalías que no tenía al salir: '.implode(', ', array_map(fn ($k) => Movement::INSPECTION_ITEMS[$k], $movement->newIssues()))
+                .'. Se avisó a Mantenimiento con la orden '.$movement->repair->folio.'.' : ''));
     }
 
     public function photo(Movement $movement, string $side)

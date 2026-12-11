@@ -243,9 +243,14 @@ class MovementFeatureTest extends TestCase
         $this->actingAs($guard)->put(route('movements.checkin', $movement), ['odometer_in' => 150, 'fuel_in_base' => '1/4', 'fuel_in_dir' => 'exact',
             'arrived_at' => now()->addHour()->format('Y-m-d H:i:s'), 'issues_in' => ['limpieza', 'golpe'],
             'photo_in' => \Illuminate\Http\UploadedFile::fake()->image('entrada.jpg')])
-            ->assertSessionHas('status', 'Entrada registrada. Regresó con anomalías que no tenía al salir: Golpe o rayón.');
+            ->assertSessionHas('status', 'Entrada registrada. Regresó con anomalías que no tenía al salir: Golpe o rayón. Se avisó a Mantenimiento con la orden '.\App\Models\Repair::first()->folio.'.');
 
         $this->assertSame(['golpe'], $movement->refresh()->newIssues());
+        // Daño nuevo → orden de trabajo correctiva para Mantenimiento, con una actividad por anomalía.
+        $repair = $movement->repair;
+        $this->assertSame([$vehicle->id, 'correctivo', 'abierta'], [$repair->vehicle_id, $repair->type, $repair->status]);
+        $this->assertStringContainsString('con: Golpe o rayón', $repair->reported_issue);
+        $this->assertSame(['Revisar: Golpe o rayón'], $repair->activities()->pluck('description')->all());
         $this->actingAs($guard)->get(route('movements.index'))->assertOk()->assertSee('pill-danger">Golpe o rayón', false);
         $this->actingAs($guard)->get(route('movements.photo', [$movement, 'entrada']))->assertOk();
         $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 150,

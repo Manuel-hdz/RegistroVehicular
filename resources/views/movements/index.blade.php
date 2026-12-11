@@ -131,6 +131,7 @@
                     <td>{{ ($m->odometer_in ?? 0) - ($m->odometer_out ?? 0) }}</td>
                     <td>
                         @foreach($m->newIssues() as $issue)<span class="pill-danger">{{ \App\Models\Movement::INSPECTION_ITEMS[$issue] ?? $issue }}</span> @endforeach
+                        @if($m->repair)<small>{{ $m->repair->folio }}</small>@endif
                         @if($m->photo_out_path)<a href="{{ route('movements.photo', [$m, 'salida']) }}" target="_blank" rel="noopener" title="Foto de salida"><i class="bi bi-camera"></i> S</a>@endif
                         @if($m->photo_in_path)<a href="{{ route('movements.photo', [$m, 'entrada']) }}" target="_blank" rel="noopener" title="Foto de entrada"><i class="bi bi-camera"></i> E</a>@endif
                     </td>
