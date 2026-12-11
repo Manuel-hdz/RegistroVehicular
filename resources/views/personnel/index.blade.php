@@ -87,6 +87,14 @@
         @endif
     </div>
 
+    @if($licenseAlerts['overdue'] || $licenseAlerts['upcoming'])
+        <div class="alert alert-warning d-flex align-items-center gap-2" role="alert" style="margin-top:16px;">
+            <i class="bi bi-person-vcard"></i>
+            <span>Hay <strong>{{ $licenseAlerts['upcoming'] }}</strong> {{ $licenseAlerts['upcoming'] === 1 ? 'licencia de conducir próxima a vencer' : 'licencias de conducir próximas a vencer' }} (30 días) y <strong>{{ $licenseAlerts['overdue'] }}</strong> {{ $licenseAlerts['overdue'] === 1 ? 'vencida' : 'vencidas' }}.</span>
+            @if(auth()->user()->canAccessSection('conductores'))<a class="ms-auto" href="{{ route('drivers.index', ['licencia' => 'alerta']) }}">Ver conductores</a>@endif
+        </div>
+    @endif
+
     <form method="GET" action="{{ route('personnel.index') }}" class="pf-toolbar" style="margin-top:16px;">
         <div>
             <label>Mostrar</label>
@@ -197,6 +205,11 @@
                 {!! $field('Domicilio', $p->address, true) !!}
                 {!! $field('Contacto de emergencia', $p->emergency_contact_name) !!}
                 {!! $field('Teléfono de emergencia', $p->emergency_contact_phone) !!}
+                @php($driver = $p->drivers->firstWhere('active', true))
+                @if($driver)
+                    <div><dt>Licencia de conducir</dt><dd>Tipo {{ $driver->license }} · vence {{ $driver->license_expires_at?->format('d/m/Y') ?? 'sin fecha' }}
+                        @if(in_array($driver->licenseStatus(), ['vencida', 'proxima'], true))<span class="pill {{ $driver->licenseStatus() === 'vencida' ? 'pill-danger' : 'pill-warn' }}">{{ $driver->licenseStatus() === 'vencida' ? 'Vencida' : 'Por vencer' }}</span>@endif</dd></div>
+                @endif
             </dl>
             @if($p->notes)
                 <dl class="pf-fields" style="margin-top:12px;">{!! $field('Observaciones', $p->notes, true) !!}</dl>

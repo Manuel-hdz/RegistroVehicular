@@ -13,6 +13,9 @@ class Driver extends Model
 
     public const LICENSE_TYPES = ['A', 'B', 'C', 'F'];
 
+    /** Días antes del vencimiento en que la licencia se marca como próxima a vencer. */
+    public const WARN_DAYS = 30;
+
     protected $fillable = [
         'personnel_id',
         'name',
@@ -35,5 +38,28 @@ class Driver extends Model
     public function personnel(): BelongsTo
     {
         return $this->belongsTo(Personnel::class);
+    }
+
+    /** vencida, proxima, vigente o sin_fecha. */
+    public function licenseStatus(): string
+    {
+        return match (true) {
+            $this->license_expires_at === null => 'sin_fecha',
+            $this->license_expires_at->lt(today()) => 'vencida',
+            $this->license_expires_at->lte(today()->addDays(self::WARN_DAYS)) => 'proxima',
+            default => 'vigente',
+        };
+    }
+
+    /** Conductores activos con licencia vencida o por vencer en los próximos 30 días. */
+    public static function licenseAlerts(): array
+    {
+        $active = self::where('active', true)->whereNotNull('license_expires_at');
+
+        return [
+            'overdue' => (clone $active)->whereDate('license_expires_at', '<', today())->count(),
+            'upcoming' => (clone $active)->whereDate('license_expires_at', '>=', today())
+                ->whereDate('license_expires_at', '<=', today()->addDays(self::WARN_DAYS))->count(),
+        ];
     }
 }

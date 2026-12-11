@@ -142,6 +142,25 @@
     </div>
 </section>
 
+@php($driver = $person?->drivers()->first())
+<section class="pf-form-section">
+    <h3><i class="bi bi-person-vcard"></i> Licencia de conducir</h3>
+    <div class="pf-form-grid">
+        <div>
+            <label for="driver_license">Tipo de licencia</label>
+            <select id="driver_license" name="driver_license">
+                <option value="">No maneja unidades</option>
+                @foreach(\App\Models\Driver::LICENSE_TYPES as $type)
+                    <option value="{{ $type }}" @selected(old('driver_license', $driver?->active ? $driver->license : null) === $type)>Tipo {{ $type }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div><label for="driver_license_expires_at">Vencimiento</label>
+            <input type="date" id="driver_license_expires_at" name="driver_license_expires_at" value="{{ old('driver_license_expires_at', $driver?->active ? $driver->license_expires_at?->format('Y-m-d') : null) }}"></div>
+        <div class="form-hint" style="align-self:end;">Con licencia, el colaborador aparece en Conductores; sin tipo, deja de estar activo como conductor.</div>
+    </div>
+</section>
+
 <section class="pf-form-section">
     <h3><i class="bi bi-camera"></i> Fotografía</h3>
     <div style="max-width:520px;">

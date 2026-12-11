@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Driver;
 use App\Models\Personnel;
 use App\Services\VacationAccrualService;
 use Illuminate\Http\RedirectResponse;
@@ -9,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -64,7 +66,7 @@ class PersonnelController extends Controller
             }
         }
 
-        $selectedPersonnel?->load(['beneficiaries', 'movements.user', 'trainings', 'appointments']);
+        $selectedPersonnel?->load(['drivers', 'beneficiaries', 'movements.user', 'trainings', 'appointments']);
         $canSeeSalary = (bool) $request->user()?->canPerform('rrhh', 'sueldos');
         $canEditPersonnel = (bool) $request->user()?->canPerform('rrhh', 'personal');
 
@@ -76,7 +78,7 @@ class PersonnelController extends Controller
             'selectedPersonnelId',
             'selectedPersonnel',
             'emptyFields'
-        ));
+        ) + ['licenseAlerts' => Driver::licenseAlerts()]);
     }
 
     public function storeBeneficiary(Request $request, Personnel $personnel): RedirectResponse
@@ -140,11 +142,15 @@ class PersonnelController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validatePayload($request);
+        $license = $this->validateLicense($request);
         $data['active'] = $request->has('active');
         $data['photo_path'] = $this->storePhoto($request);
         $data['terminated_at'] = $data['active'] ? null : now()->toDateString();
 
         $personnel = Personnel::create($data);
+        if ($license) {
+            $personnel->syncDriverLicense($license['driver_license'], $license['driver_license_expires_at']);
+        }
         $this->recordMovement($personnel, $personnel->active ? 'alta' : 'baja', $personnel->active ? ($personnel->hire_date ?? now()) : now());
 
         return redirect()->route('personnel.index', ['personnel_id' => $personnel->id])
@@ -159,6 +165,7 @@ class PersonnelController extends Controller
     public function update(Request $request, Personnel $personnel): RedirectResponse
     {
         $data = $this->validatePayload($request, $personnel->id);
+        $license = $this->validateLicense($request);
         $data['active'] = $request->has('active');
         $newPhotoPath = $this->storePhoto($request);
         if ($newPhotoPath) {
@@ -176,6 +183,9 @@ class PersonnelController extends Controller
         $personnel->fill($data);
         $positionChanged = $personnel->isDirty('position') || $personnel->isDirty('department');
         $personnel->save();
+        if ($license) {
+            $personnel->syncDriverLicense($license['driver_license'], $license['driver_license_expires_at']);
+        }
         if ($wasActive !== (bool) $personnel->active) {
             $this->recordMovement($personnel, $personnel->active ? 'reingreso' : 'baja', $personnel->active ? ($personnel->hire_date ?? now()) : $personnel->terminated_at);
         } elseif ($positionChanged) {
@@ -266,6 +276,19 @@ class PersonnelController extends Controller
             'source' => 'sistema',
             'user_id' => auth()->id(),
         ]);
+    }
+
+    /** Licencia de conducir: opcional, pero con tipo lleva vencimiento. Null si el formulario no la trae (no toca al conductor). */
+    private function validateLicense(Request $request): ?array
+    {
+        if (! $request->exists('driver_license')) {
+            return null;
+        }
+
+        return $request->validate([
+            'driver_license' => ['nullable', Rule::in(Driver::LICENSE_TYPES)],
+            'driver_license_expires_at' => ['nullable', 'required_with:driver_license', 'date'],
+        ]) + ['driver_license' => null, 'driver_license_expires_at' => null];
     }
 
     private function validatePayload(Request $request, ?int $personnelId = null): array

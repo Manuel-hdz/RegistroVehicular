@@ -78,6 +78,31 @@ class Personnel extends Model
         return $this->hasMany(Driver::class);
     }
 
+    protected static function booted(): void
+    {
+        // El conductor sigue al colaborador: nombre, número y baja o reingreso.
+        static::saved(function (Personnel $personnel) {
+            if ($personnel->wasChanged(['first_name', 'last_name', 'middle_name', 'employee_number', 'active'])) {
+                $personnel->drivers()->update(['name' => $personnel->full_name, 'employee_number' => $personnel->employee_number,
+                    'active' => $personnel->active]);
+            }
+        });
+    }
+
+    /** Captura la licencia desde el expediente: crea o actualiza su registro de conductor; sin tipo, deja de ser conductor. */
+    public function syncDriverLicense(?string $license, ?string $expiresAt): void
+    {
+        $driver = $this->drivers()->first();
+        if ($license === null) {
+            $driver?->update(['active' => false]);
+
+            return;
+        }
+        $data = ['name' => $this->full_name, 'employee_number' => $this->employee_number, 'license' => $license,
+            'license_expires_at' => $expiresAt, 'active' => $this->active];
+        $driver ? $driver->update($data) : $this->drivers()->create($data);
+    }
+
     public function mechanics(): HasMany
     {
         return $this->hasMany(Mechanic::class);
