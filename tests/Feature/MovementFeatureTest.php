@@ -225,4 +225,31 @@ class MovementFeatureTest extends TestCase
             ->assertSee('Pickup Pronto — Verificación vence el '.today()->addDays(10)->format('d/m/Y'))
             ->assertDontSee('Pickup Al Dia —');
     }
+
+    public function test_inspection_at_departure_and_return_flags_new_damage_and_keeps_photos(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $guard = User::create(['name' => 'Vigilante Cinco', 'username' => 'vigilante5', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $vehicle = Vehicle::create(['plate' => 'REV-1', 'identifier' => 'Pickup Revisión', 'active' => true]);
+        $driver = Driver::create(['name' => 'Conductor Revisión', 'active' => true]);
+
+        $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 100,
+            'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->format('Y-m-d H:i:s'), 'issues_out' => ['limpieza'],
+            'photo_out' => \Illuminate\Http\UploadedFile::fake()->image('salida.jpg')])->assertRedirect(route('movements.index'));
+        $movement = Movement::firstOrFail();
+        $this->assertSame(['limpieza'], $movement->issues_out);
+        $this->actingAs($guard)->get(route('movements.checkin.form', $movement))->assertOk()->assertSee('Así salió:')->assertSee('Unidad sucia');
+
+        $this->actingAs($guard)->put(route('movements.checkin', $movement), ['odometer_in' => 150, 'fuel_in_base' => '1/4', 'fuel_in_dir' => 'exact',
+            'arrived_at' => now()->addHour()->format('Y-m-d H:i:s'), 'issues_in' => ['limpieza', 'golpe'],
+            'photo_in' => \Illuminate\Http\UploadedFile::fake()->image('entrada.jpg')])
+            ->assertSessionHas('status', 'Entrada registrada. Regresó con anomalías que no tenía al salir: Golpe o rayón.');
+
+        $this->assertSame(['golpe'], $movement->refresh()->newIssues());
+        $this->actingAs($guard)->get(route('movements.index'))->assertOk()->assertSee('pill-danger">Golpe o rayón', false);
+        $this->actingAs($guard)->get(route('movements.photo', [$movement, 'entrada']))->assertOk();
+        $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 150,
+            'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->addHours(2)->format('Y-m-d H:i:s'), 'issues_out' => ['inventado']])
+            ->assertSessionHasErrors('issues_out.0');
+    }
 }

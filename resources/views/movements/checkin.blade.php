@@ -14,7 +14,13 @@
         <div class="stat-tile"><small>Combustible salida</small><strong>{{ $movement->fuel_out }}%</strong></div>
         <div class="stat-tile"><small>Destino</small><strong>{{ $movement->destination ?: '—' }}</strong></div>
     </div>
-    <form method="POST" action="{{ route('movements.checkin', $movement) }}" class="grid grid-3">
+    @if($movement->issues_out || $movement->photo_out_path)
+        <div class="alert alert-warning">
+            <strong>Así salió:</strong> {{ $movement->issues_out ? implode(', ', array_map(fn ($k) => \App\Models\Movement::INSPECTION_ITEMS[$k] ?? $k, $movement->issues_out)) : 'sin anomalías marcadas' }}.
+            @if($movement->photo_out_path)<a href="{{ route('movements.photo', [$movement, 'salida']) }}" target="_blank" rel="noopener">Ver foto de salida</a>@endif
+        </div>
+    @endif
+    <form method="POST" action="{{ route('movements.checkin', $movement) }}" enctype="multipart/form-data" class="grid grid-3">
         @csrf
         @method('PUT')
         <div>
@@ -47,6 +53,7 @@
             <label>Notas</label>
             <textarea name="notes_in">{{ old('notes_in') }}</textarea>
         </div>
+        @include('movements.partials.inspection', ['side' => 'in'])
         <div class="form-actions actions-stick" style="grid-column:1/-1; margin-top:4px;">
             <a class="btn btn-secondary" href="{{ route('movements.index') }}">Cancelar</a>
             <button class="btn btn-warning" type="submit"><i class="bi bi-check-lg"></i> Guardar entrada</button>
