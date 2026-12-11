@@ -48,8 +48,15 @@ class EquipmentChecklistFeatureTest extends TestCase
         $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => $all, 'meter_reading' => 1100])->assertSessionHasErrors('meter_reading');
         $this->assertSame(0, EquipmentChecklist::count());
 
-        // Todo bien con lectura: alimenta el preventivo.
-        $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => $all, 'meter_reading' => 1210])->assertRedirect();
+        // Todo bien con lectura y foto: alimenta el preventivo.
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => $all, 'photo' => \Illuminate\Http\UploadedFile::fake()->create('nota.pdf', 10, 'application/pdf')])->assertSessionHasErrors('photo');
+        $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => $all, 'meter_reading' => 1210,
+            'photo' => \Illuminate\Http\UploadedFile::fake()->image('equipo.jpg', 800, 600)])->assertRedirect();
+        $first = EquipmentChecklist::sole();
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($first->photo_path);
+        $this->actingAs($viewer)->get(route('checklists.photo', $first))->assertOk();
+        $this->actingAs($viewer)->get(route('checklists.show', $first))->assertSee(route('checklists.photo', $first));
         $this->assertSame(1210.0, (float) $scoop->meterReadings()->max('reading'));
         $this->assertSame('available', $scoop->refresh()->availability);
         $this->actingAs($operator)->get(route('equipment-qr.show', 'SC-03'))->assertOk()->assertDontSee('Checklist diario pendiente');

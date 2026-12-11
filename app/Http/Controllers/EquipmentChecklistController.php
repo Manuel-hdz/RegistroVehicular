@@ -50,7 +50,8 @@ class EquipmentChecklistController extends Controller
             'comments.*' => ['nullable', 'string', 'max:300'],
             'meter_reading' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+            'photo' => ['nullable', 'image', 'max:8192'],
+        ], ['photo.max' => 'La foto pesa más de 8 MB.', 'photo.image' => 'El archivo de la foto no es una imagen.']);
         $missing = $items->reject(fn ($item) => isset($data['answers'][$item->id]));
         if ($missing->isNotEmpty()) {
             throw ValidationException::withMessages(['answers' => 'Falta revisar: '.$missing->pluck('name')->implode(', ').'.']);
@@ -66,11 +67,12 @@ class EquipmentChecklistController extends Controller
             throw ValidationException::withMessages(['meter_reading' => 'La lectura es menor que la última ('.number_format((float) $last, 1).').']);
         }
 
-        $checklist = DB::transaction(function () use ($request, $vehicle, $items, $failed, $data, $reading) {
+        $photo = $request->file('photo')?->store('checklists/photos', 'local');
+        $checklist = DB::transaction(function () use ($request, $vehicle, $items, $failed, $data, $reading, $photo) {
             $checklist = EquipmentChecklist::create([
                 'vehicle_id' => $vehicle->id, 'user_id' => $request->user()->id, 'operator_name' => $request->user()->name,
                 'checked_at' => now(), 'meter_reading' => $reading, 'failures' => $failed->count(),
-                'critical_failure' => $failed->contains('critical', true), 'notes' => $data['notes'] ?? null,
+                'critical_failure' => $failed->contains('critical', true), 'notes' => $data['notes'] ?? null, 'photo_path' => $photo,
             ]);
             $items->each(fn ($item) => $checklist->answers()->create([
                 'checklist_item_id' => $item->id, 'item_name' => $item->name, 'critical' => $item->critical,
@@ -100,6 +102,13 @@ class EquipmentChecklistController extends Controller
             'checklist' => $checklist->load('vehicle', 'answers', 'repair:id,folio,status', 'user:id,name'),
             'canWorkOrders' => $request->user()->canPerform('mantenimiento', 'reparaciones'),
         ]);
+    }
+
+    public function photo(EquipmentChecklist $checklist): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        abort_unless($checklist->photo_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($checklist->photo_path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($checklist->photo_path);
     }
 
     /** Abre la orden correctiva con las fallas del checklist (una sola por checklist). */

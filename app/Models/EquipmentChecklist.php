@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Checklist diario que hizo el operador a un equipo. */
 class EquipmentChecklist extends Model
 {
-    protected $fillable = ['vehicle_id', 'user_id', 'operator_name', 'checked_at', 'meter_reading', 'failures', 'critical_failure', 'notes', 'repair_id'];
+    protected $fillable = ['vehicle_id', 'user_id', 'operator_name', 'checked_at', 'meter_reading', 'failures', 'critical_failure', 'notes', 'photo_path', 'repair_id'];
 
     protected $casts = ['checked_at' => 'datetime', 'meter_reading' => 'decimal:1', 'critical_failure' => 'boolean'];
 

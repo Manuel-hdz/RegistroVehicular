@@ -26,7 +26,7 @@
         <tbody>
             @forelse($checklists as $c)
                 <tr>
-                    <td><a href="{{ route('checklists.show', $c) }}">{{ $c->checked_at->format('H:i') }}</a></td>
+                    <td><a href="{{ route('checklists.show', $c) }}">{{ $c->checked_at->format('H:i') }}</a>@if($c->photo_path) <i class="bi bi-camera" title="Con foto"></i>@endif</td>
                     <td>{{ $c->vehicle->identifier }}{{ $c->vehicle->unit_name ? ' · '.$c->vehicle->unit_name : '' }}</td>
                     <td>{{ $c->operator_name }}</td>
                     <td>{{ $c->meter_reading !== null ? number_format((float) $c->meter_reading, 1) : '—' }}</td>
