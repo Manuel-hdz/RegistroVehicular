@@ -37,6 +37,8 @@ jobs:
           APP_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
           SHA: ${{ github.sha }}
         run: |
+          # Un secreto pegado con salto de línea al final rompe la ruta; se limpia aquí.
+          APP_PATH=$(printf '%s' "$APP_PATH" | tr -d '\r\n')
           ssh -i ~/.ssh/hostinger -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$USER@$HOST" \
             "APP_PATH='$APP_PATH' SHA='$SHA' bash -s" <<'REMOTO'
           set -euo pipefail
