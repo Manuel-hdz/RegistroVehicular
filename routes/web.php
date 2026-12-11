@@ -242,6 +242,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/reparaciones', [\App\Http\Controllers\RepairController::class, 'index'])->name('repairs.index');
         Route::get('/codigos-falla', [\App\Http\Controllers\FailureCodeController::class, 'index'])->name('failure-codes.index');
         Route::get('/indicadores', [\App\Http\Controllers\MaintenanceKpiController::class, 'index'])->name('maintenance.kpis');
+        Route::get('/costos', [\App\Http\Controllers\MaintenanceCostController::class, 'index'])->name('maintenance.costs');
         Route::middleware('module:mantenimiento,reparaciones')->group(function () {
             Route::get('/reparaciones/nueva', [\App\Http\Controllers\RepairController::class, 'create'])->name('repairs.create');
             Route::post('/reparaciones', [\App\Http\Controllers\RepairController::class, 'store'])->name('repairs.store');

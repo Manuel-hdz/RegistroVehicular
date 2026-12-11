@@ -35,9 +35,8 @@ class WarehouseExitController extends Controller
             'departments' => $previous('department'),
             'accounts' => $previous('account'),
             'subaccounts' => $previous('subaccount'),
-            'equipment' => Vehicle::query()->orderBy('identifier')->get(['identifier', 'plate', 'unit_name'])
-                ->map(fn ($vehicle) => trim(($vehicle->identifier ?: $vehicle->plate).' '.($vehicle->unit_name ? '· '.$vehicle->unit_name : '')))
-                ->filter()->values(),
+            'vehicles' => Vehicle::where('active', true)->orderBy('identifier')->get(['id', 'identifier', 'plate', 'unit_name']),
+            'workOrders' => \App\Models\Repair::with('vehicle:id,identifier,plate')->where('status', 'abierta')->orderByDesc('started_at')->get(),
         ]);
     }
 
@@ -52,7 +51,8 @@ class WarehouseExitController extends Controller
             'shift' => ['nullable', Rule::in(WarehouseMaterialExit::SHIFTS)],
             'account' => ['nullable', 'string', 'max:80'],
             'subaccount' => ['nullable', 'string', 'max:80'],
-            'equipment' => ['nullable', 'string', 'max:60'],
+            'vehicle_id' => ['nullable', 'integer', 'exists:vehicles,id'],
+            'repair_id' => ['nullable', 'integer', Rule::exists('repairs', 'id')->where('status', 'abierta')],
             'carried_by' => ['nullable', 'string', 'max:180'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'materials' => ['required', 'array', 'min:1'],
@@ -64,13 +64,18 @@ class WarehouseExitController extends Controller
             'destination.required' => 'Indica el destino del material.',
         ]);
         $costCenter = $this->authorizedCostCenter($request, (int) $data['cost_center_id']);
+        // La orden de trabajo manda el equipo; el texto se conserva para reportes y vales anteriores.
+        $repair = isset($data['repair_id']) ? \App\Models\Repair::find($data['repair_id']) : null;
+        $vehicle = Vehicle::find($repair?->vehicle_id ?? ($data['vehicle_id'] ?? null));
+        $data['vehicle_id'] = $vehicle?->id;
+        $data['equipment'] = $vehicle ? \Illuminate\Support\Str::limit(trim(($vehicle->identifier ?: $vehicle->plate).($vehicle->unit_name ? ' · '.$vehicle->unit_name : '')), 60, '') : null;
 
         $quantities = [];
         foreach ($data['materials'] as $line) {
             $quantities[(int) $line['part_id']] = ($quantities[(int) $line['part_id']] ?? 0) + round((float) $line['quantity'], 2);
         }
 
-        $folio = DB::transaction(function () use ($request, $data, $costCenter, $quantities) {
+        $folio = DB::transaction(function () use ($request, $data, $costCenter, $quantities, $repair) {
             $shortages = WarehouseStock::shortages($costCenter->id, $quantities);
             if ($shortages) {
                 $names = \App\Models\Part::whereIn('id', array_keys($shortages))->pluck('name', 'id');
@@ -98,7 +103,9 @@ class WarehouseExitController extends Controller
                     'shift' => $data['shift'] ?? null,
                     'account' => $data['account'] ?? null,
                     'subaccount' => $data['subaccount'] ?? null,
-                    'equipment' => $data['equipment'] ?? null,
+                    'equipment' => $data['equipment'],
+                    'vehicle_id' => $data['vehicle_id'],
+                    'repair_id' => $repair?->id,
                     'notes' => $data['notes'] ?? null,
                     'status' => 'en_curso',
                     'exit_folio' => $folio,

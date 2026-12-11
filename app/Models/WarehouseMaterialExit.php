@@ -32,6 +32,8 @@ class WarehouseMaterialExit extends Model
         'account',
         'subaccount',
         'equipment',
+        'vehicle_id',
+        'repair_id',
         'notes',
         'warehouse_transfer_id',
         'inventory_count_id',
@@ -53,6 +55,16 @@ class WarehouseMaterialExit extends Model
         'unit_cost' => 'decimal:4',
         'total_cost' => 'decimal:2',
     ];
+
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicle::class);
+    }
+
+    public function repair(): BelongsTo
+    {
+        return $this->belongsTo(Repair::class);
+    }
 
     public function costs(): \Illuminate\Database\Eloquent\Relations\HasMany
     {

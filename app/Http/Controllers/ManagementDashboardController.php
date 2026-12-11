@@ -53,6 +53,7 @@ class ManagementDashboardController extends Controller
                 + PurchaseOrder::where('status', PurchaseOrder::STATUS_AWAITING_AUTHORIZATION)->count(),
             'openRepairs' => Repair::where('status', 'abierta')->count(),
             'monthRepairs' => $in(Repair::query(), 'started_at', $from, $to)->count(),
+            'maintenanceCost' => app(\App\Services\MaintenanceCost::class)->byVehicle(\App\Models\Vehicle::pluck('id'), $from, $to)['rows']->sum('total'),
             'openFindings' => SafetyFinding::whereNull('closed_on')->count(),
             'monthIncidents' => $in(SafetyIncident::query(), 'occurred_at', $from, $to)->count(),
             'yearIncidents' => $in(SafetyIncident::query(), 'occurred_at', $month->copy()->startOfYear(), $to)->count(),

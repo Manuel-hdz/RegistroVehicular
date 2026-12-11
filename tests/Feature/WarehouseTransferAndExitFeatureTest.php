@@ -57,6 +57,8 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
     public function test_exit_voucher_with_several_materials(): void
     {
         $user = $this->user('almacenista', [$this->matriz]);
+        $jumbo = \App\Models\Vehicle::create(['identifier' => 'JUMBO-3', 'active' => true]);
+        $order = \App\Models\Repair::create(['vehicle_id' => $jumbo->id, 'type' => 'correctivo', 'status' => 'abierta', 'started_at' => '2026-12-09 08:00']);
 
         $this->actingAs($user)->get(route('warehouse.exits.create', ['cost_center_id' => $this->matriz->id]))
             ->assertOk()->assertSee('DADO916')->assertSee('7501234567890');
@@ -64,7 +66,7 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
         $response = $this->actingAs($user)->post(route('warehouse.exits.store'), [
             'cost_center_id' => $this->matriz->id, 'exit_date' => '2026-12-10 08:00', 'responsible' => 'Joaquín',
             'department' => 'Mantenimiento', 'destination' => 'CONT008', 'shift' => 'Primera', 'account' => 'Mantenimiento',
-            'subaccount' => 'Refacciones', 'equipment' => 'JUMBO-3',
+            'subaccount' => 'Refacciones', 'repair_id' => $order->id,
             'materials' => [
                 ['part_id' => $this->dado->id, 'quantity' => 2],
                 ['part_id' => $this->guante->id, 'quantity' => 5],
@@ -78,6 +80,8 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
         $this->assertSame(7.0, $this->stock($this->matriz, $this->dado));
         $this->assertSame(15.0, $this->stock($this->matriz, $this->guante));
         $this->assertSame('JUMBO-3', WarehouseMaterialExit::where('exit_folio', $folio)->value('equipment'));
+        // Con la orden de trabajo, el equipo sale de la orden y las refacciones quedan cargadas a ella.
+        $this->assertSame(2, WarehouseMaterialExit::where('exit_folio', $folio)->where('vehicle_id', $jumbo->id)->where('repair_id', $order->id)->count());
 
         $this->actingAs($user)->get(route('warehouse.exits.voucher', $folio))
             ->assertOk()->assertSee('Dado 9/16')->assertSee('Guante de carnaza')->assertSee('JUMBO-3');

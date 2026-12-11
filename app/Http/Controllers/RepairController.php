@@ -20,7 +20,7 @@ class RepairController extends Controller
     public function index(Request $request): View
     {
         $search = trim($request->string('q')->toString());
-        $repairs = Repair::with(['vehicle', 'parts', 'mechanics.personnel', 'activities'])
+        $repairs = Repair::with(['vehicle', 'parts', 'exits', 'mechanics.personnel', 'activities'])
             ->when($request->filled('vehicle_id'), fn ($q) => $q->where('vehicle_id', $request->integer('vehicle_id')))
             ->when(array_key_exists($request->string('status')->toString(), Repair::STATUSES), fn ($q) => $q->where('status', $request->string('status')->toString()))
             ->when(array_key_exists($request->string('type')->toString(), Repair::TYPES), fn ($q) => $q->where('type', $request->string('type')->toString()))
@@ -65,7 +65,7 @@ class RepairController extends Controller
     public function show(Repair $repair): View
     {
         return view('repairs.show', [
-            'repair' => $repair->load(['vehicle', 'plan', 'user', 'activities', 'parts', 'mechanics.personnel', 'problem', 'cause', 'remedy']),
+            'repair' => $repair->load(['vehicle', 'plan', 'user', 'activities', 'parts', 'exits.part:id,name,unit', 'mechanics.personnel', 'problem', 'cause', 'remedy']),
             'canEdit' => request()->user()->canPerform('mantenimiento', 'reparaciones'),
             'failureCodes' => \App\Models\FailureCode::where('active', true)->orderBy('name')->get()->groupBy('kind'),
         ]);
