@@ -88,4 +88,20 @@
     @endforelse
     <a class="btn btn-secondary" href="{{ route('service-orders.equipment', $vehicle) }}" style="margin-top:10px;"><i class="bi bi-clock-history"></i> Historial completo</a>
 </div>
+{{-- Al escanear: si el equipo no tiene checklist hoy, se le pide al operador (no después de guardar algo en esta página). --}}
+@if($canChecklist && ! $todayChecklist && ! session('status'))
+    <dialog id="checklistPrompt" style="border:0; border-radius:16px; padding:22px; max-width:340px; width:90vw; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.3);">
+        <i class="bi bi-clipboard2-check" style="font-size:44px; color:#0f6b4a;"></i>
+        <h3 style="margin:8px 0 6px;">Checklist diario pendiente</h3>
+        <p style="margin:0 0 16px;">{{ $vehicle->identifier }} todavía no tiene el checklist de hoy. Hazlo antes de operar el equipo.</p>
+        <a class="btn btn-primary" href="{{ route('checklists.create', $vehicle->identifier) }}" style="display:block; padding:12px; margin-bottom:8px;"><i class="bi bi-clipboard2-check"></i> Hacer checklist ahora</a>
+        <button class="btn btn-secondary" type="button" style="width:100%;" onclick="this.closest('dialog').close()">Ahora no</button>
+    </dialog>
+    <script>
+        (function () {
+            var d = document.getElementById('checklistPrompt');
+            if (d && typeof d.showModal === 'function') { d.showModal(); }
+        })();
+    </script>
+@endif
 @endsection

@@ -37,6 +37,8 @@ class EquipmentChecklistFeatureTest extends TestCase
 
         $this->actingAs($viewer)->get(route('equipment-qr.show', 'SC-03'))->assertOk()->assertSee('Todavía no se hace el checklist de hoy')->assertDontSee('Hacer checklist');
         $this->actingAs($viewer)->get(route('checklists.create', 'SC-03'))->assertForbidden();
+        $this->actingAs($operator)->get(route('equipment-qr.show', 'SC-03'))->assertOk()->assertSee('Checklist diario pendiente');
+        $this->actingAs($viewer)->get(route('equipment-qr.show', 'SC-03'))->assertDontSee('Checklist diario pendiente');
         $this->actingAs($operator)->get(route('checklists.create', 'sc-03'))->assertOk()->assertSee('Frenos de servicio')->assertDontSee('Caja de volteo');
 
         $all = $items->mapWithKeys(fn ($i) => [$i->id => 'ok'])->all();
@@ -50,6 +52,7 @@ class EquipmentChecklistFeatureTest extends TestCase
         $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => $all, 'meter_reading' => 1210])->assertRedirect();
         $this->assertSame(1210.0, (float) $scoop->meterReadings()->max('reading'));
         $this->assertSame('available', $scoop->refresh()->availability);
+        $this->actingAs($operator)->get(route('equipment-qr.show', 'SC-03'))->assertOk()->assertDontSee('Checklist diario pendiente');
 
         // Falla crítica: el equipo queda no disponible y el jefe abre la orden con las fallas.
         $this->actingAs($operator)->post(route('checklists.store', $scoop), ['answers' => [$brakes->id => 'falla', $lights->id => 'falla'] + $all,
