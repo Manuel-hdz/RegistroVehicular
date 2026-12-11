@@ -65,8 +65,9 @@ class RepairController extends Controller
     public function show(Repair $repair): View
     {
         return view('repairs.show', [
-            'repair' => $repair->load(['vehicle', 'plan', 'user', 'activities', 'parts', 'mechanics.personnel']),
+            'repair' => $repair->load(['vehicle', 'plan', 'user', 'activities', 'parts', 'mechanics.personnel', 'problem', 'cause', 'remedy']),
             'canEdit' => request()->user()->canPerform('mantenimiento', 'reparaciones'),
+            'failureCodes' => \App\Models\FailureCode::where('active', true)->orderBy('name')->get()->groupBy('kind'),
         ]);
     }
 
@@ -93,13 +94,14 @@ class RepairController extends Controller
         $data = $request->validate([
             'finished_at' => ['required', 'date', 'before_or_equal:now'],
             'duration_hours' => ['required', 'numeric', 'min:0', 'max:9999'],
-        ]);
+        ] + $this->failureRules($repair));
         if ($repair->activities()->doesntExist()) {
             return back()->withErrors(['activities' => 'Registra al menos una actividad realizada antes de cerrar la orden.']);
         }
 
         DB::transaction(function () use ($repair, $data, $request) {
-            $repair->update(['status' => 'cerrada', 'finished_at' => $data['finished_at'], 'duration_hours' => $data['duration_hours']]);
+            $repair->update(['status' => 'cerrada', 'finished_at' => $data['finished_at'], 'duration_hours' => $data['duration_hours']]
+                + \Illuminate\Support\Arr::only($data, \App\Models\FailureCode::FIELDS));
             if ($repair->type === 'preventivo' && $repair->maintenance_plan_id && $repair->meter_reading !== null) {
                 $vehicle = $repair->vehicle;
                 $doneOn = Carbon::parse($data['finished_at'])->toDateString();
@@ -113,6 +115,26 @@ class RepairController extends Controller
         });
 
         return back()->with('status', 'Orden de trabajo '.$repair->folio.' cerrada.');
+    }
+
+    /** Clasificar o corregir la falla de una orden correctiva ya cerrada (también para las anteriores al catálogo). */
+    public function classify(Request $request, Repair $repair): RedirectResponse
+    {
+        abort_unless($repair->type === 'correctivo', 422, 'Solo las órdenes correctivas llevan código de falla.');
+        $repair->update($request->validate($this->failureRules($repair)));
+
+        return redirect()->route('repairs.show', $repair)->with('status', 'Falla clasificada.');
+    }
+
+    /** Una correctiva se cierra con problema, causa y solución del catálogo activo. */
+    private function failureRules(Repair $repair): array
+    {
+        if ($repair->type !== 'correctivo') {
+            return [];
+        }
+
+        return collect(\App\Models\FailureCode::FIELDS)->mapWithKeys(fn ($field, $kind) => [$field => ['required',
+            \Illuminate\Validation\Rule::exists('failure_codes', 'id')->where('kind', $kind)->where('active', true)]])->all();
     }
 
     public function print(Repair $repair): View

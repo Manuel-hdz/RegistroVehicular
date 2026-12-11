@@ -25,7 +25,7 @@ class Repair extends Model
     public const SHIFTS = ['TURNO DE PRIMERA' => 'Primera', 'TURNO DE SEGUNDA' => 'Segunda', 'TURNO DE TERCERA' => 'Tercera'];
 
     protected $fillable = ['folio', 'vehicle_id', 'type', 'status', 'maintenance_plan_id', 'started_at', 'shift', 'meter_reading', 'reported_by',
-        'reported_issue', 'duration_hours', 'finished_at', 'notes', 'user_id'];
+        'reported_issue', 'duration_hours', 'finished_at', 'notes', 'user_id', 'failure_problem_id', 'failure_cause_id', 'failure_remedy_id'];
 
     protected $casts = [
         'started_at' => 'datetime',
@@ -37,6 +37,9 @@ class Repair extends Model
     public function vehicle(): BelongsTo { return $this->belongsTo(Vehicle::class); }
     public function plan(): BelongsTo { return $this->belongsTo(MaintenancePlan::class, 'maintenance_plan_id'); }
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function problem(): BelongsTo { return $this->belongsTo(FailureCode::class, 'failure_problem_id'); }
+    public function cause(): BelongsTo { return $this->belongsTo(FailureCode::class, 'failure_cause_id'); }
+    public function remedy(): BelongsTo { return $this->belongsTo(FailureCode::class, 'failure_remedy_id'); }
     public function activities(): HasMany { return $this->hasMany(RepairActivity::class)->orderBy('id'); }
     public function parts(): BelongsToMany { return $this->belongsToMany(Part::class, 'repair_part')->withPivot('quantity')->withTimestamps(); }
     public function mechanics(): BelongsToMany { return $this->belongsToMany(Mechanic::class, 'repair_mechanic')->withPivot('hours', 'hourly_cost')->withTimestamps(); }

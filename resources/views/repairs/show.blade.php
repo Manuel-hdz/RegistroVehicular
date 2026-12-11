@@ -27,6 +27,9 @@
         <div><dt>Cierre</dt><dd class="{{ $repair->finished_at ? '' : 'empty' }}">{{ $repair->finished_at?->format('d/m/Y H:i') ?? 'Pendiente' }}</dd></div>
         <div><dt>Duración</dt><dd>{{ (float) $repair->duration_hours }} h</dd></div>
         @if($repair->reported_issue)<div class="wide"><dt>Falla reportada</dt><dd>{{ $repair->reported_issue }}</dd></div>@endif
+        @if($repair->type === 'correctivo')
+            <div class="wide"><dt>Clasificación de la falla</dt><dd>@if($repair->problem){{ $repair->problem->name }} · causa: {{ $repair->cause?->name ?? '—' }} · solución: {{ $repair->remedy?->name ?? '—' }}@else<span class="pill pill-warn">Sin clasificar</span>@endif</dd></div>
+        @endif
         @if($repair->notes)<div class="wide"><dt>Observaciones</dt><dd>{{ $repair->notes }}</dd></div>@endif
         <div><dt>Registró</dt><dd>{{ $repair->user?->name ?? '—' }}</dd></div>
     </dl>
@@ -93,6 +96,7 @@
             <div><label for="duration_hours">Tiempo del equipo parado (horas)</label>
                 <input type="number" step="0.25" min="0" id="duration_hours" name="duration_hours" required
                        value="{{ $repair->started_at ? round(max(0, $repair->started_at->diffInMinutes(now())) / 60 * 4) / 4 : 0 }}"></div>
+            @if($repair->type === 'correctivo')@include('repairs.partials.failure-fields')@endif
             <div class="filter-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Cerrar orden</button></div>
         </form>
         @if($repair->type === 'preventivo' && $repair->plan)
@@ -100,6 +104,17 @@
                 {{ $repair->meter_reading !== null ? 'Se registrará el servicio '.$repair->plan->name.' en el tablero de preventivo con la lectura '.number_format($repair->meter_reading, 1).'.' : 'Captura la lectura de horómetro u odómetro (Editar) para que el servicio cuente en el tablero de preventivo.' }}
             </p>
         @endif
+    </div>
+@endif
+
+@if($canEdit && ! $repair->isOpen() && $repair->type === 'correctivo')
+    <div class="card">
+        <h3 class="section-title"><i class="bi bi-tags"></i> {{ $repair->problem ? 'Corregir clasificación de la falla' : 'Clasificar la falla' }}</h3>
+        <form method="POST" action="{{ route('repairs.classify', $repair) }}" class="filter-bar" style="margin:0;">
+            @csrf @method('PATCH')
+            @include('repairs.partials.failure-fields')
+            <div class="filter-actions"><button class="btn btn-secondary" type="submit"><i class="bi bi-check-lg"></i> Guardar</button></div>
+        </form>
     </div>
 @endif
 @endsection

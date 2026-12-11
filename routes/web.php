@@ -240,12 +240,17 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::delete('/combustible/{dispense}', [\App\Http\Controllers\FluidDispenseController::class, 'destroy'])->name('fluids.destroy');
         });
         Route::get('/reparaciones', [\App\Http\Controllers\RepairController::class, 'index'])->name('repairs.index');
+        Route::get('/codigos-falla', [\App\Http\Controllers\FailureCodeController::class, 'index'])->name('failure-codes.index');
+        Route::get('/indicadores', [\App\Http\Controllers\MaintenanceKpiController::class, 'index'])->name('maintenance.kpis');
         Route::middleware('module:mantenimiento,reparaciones')->group(function () {
             Route::get('/reparaciones/nueva', [\App\Http\Controllers\RepairController::class, 'create'])->name('repairs.create');
             Route::post('/reparaciones', [\App\Http\Controllers\RepairController::class, 'store'])->name('repairs.store');
             Route::get('/reparaciones/{repair}/editar', [\App\Http\Controllers\RepairController::class, 'edit'])->name('repairs.edit');
             Route::put('/reparaciones/{repair}', [\App\Http\Controllers\RepairController::class, 'update'])->name('repairs.update');
             Route::patch('/reparaciones/{repair}/cerrar', [\App\Http\Controllers\RepairController::class, 'close'])->name('repairs.close');
+            Route::patch('/reparaciones/{repair}/falla', [\App\Http\Controllers\RepairController::class, 'classify'])->name('repairs.classify');
+            Route::post('/codigos-falla', [\App\Http\Controllers\FailureCodeController::class, 'store'])->name('failure-codes.store');
+            Route::patch('/codigos-falla/{failureCode}', [\App\Http\Controllers\FailureCodeController::class, 'toggle'])->name('failure-codes.toggle');
         });
         Route::get('/reparaciones/{repair}', [\App\Http\Controllers\RepairController::class, 'show'])->name('repairs.show');
         Route::get('/reparaciones/{repair}/imprimir', [\App\Http\Controllers\RepairController::class, 'print'])->name('repairs.print');
