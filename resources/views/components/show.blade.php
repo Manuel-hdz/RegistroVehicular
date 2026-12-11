@@ -9,7 +9,7 @@
             <p>{{ collect([$component->make_model, $component->vehicle ? 'montado en '.$component->vehicle->identifier : null])->filter()->implode(' · ') }}</p>
         </div>
         <div class="page-actions">
-            <a class="btn btn-secondary" href="{{ route('components.index') }}"><i class="bi bi-arrow-left"></i> Componentes</a>
+            <a class="btn btn-secondary" href="{{ route($component->isTire() ? 'tires.index' : 'components.index') }}"><i class="bi bi-arrow-left"></i> {{ $component->isTire() ? 'Llantas' : 'Componentes' }}</a>
             @if($canEdit)<a class="btn btn-primary" href="{{ route('components.edit', $component) }}"><i class="bi bi-pencil-square"></i> Editar</a>@endif
         </div>
     </div>
@@ -24,6 +24,10 @@
                 <strong>—</strong><small>Sin capturar</small>
             @endif
         </div>
+        @if($component->cost)
+            <div class="stat-tile"><small>Costo de compra</small><strong>${{ number_format($component->cost, 2) }}</strong>
+                <small>{{ $hours > 0 ? '$'.number_format($component->cost / $hours, 2).' por hora (o km)' : 'Sin horas todavía' }}</small></div>
+        @endif
         <div class="stat-tile"><small>Órdenes de trabajo</small><strong>{{ $component->repairs->count() }}</strong><small>${{ number_format($component->repairs->sum(fn ($r) => $r->totalCost()), 2) }} en refacciones y mano de obra</small></div>
     </div>
     @if($component->notes)<p style="margin-top:10px;">{{ $component->notes }}</p>@endif
@@ -46,6 +50,9 @@
             <h3 class="section-title"><i class="bi bi-box-arrow-in-down"></i> Montar en un equipo</h3>
             <form method="POST" action="{{ route('components.install', $component) }}" class="filter-bar">
                 @csrf
+                @if($component->isTire())
+                    <div><label for="position">Posición *</label><select id="position" name="position" required><option value="">Elige…</option>@foreach($C::TIRE_POSITIONS as $key => $label)<option value="{{ $key }}" @selected(old('position') === $key)>{{ $label }}</option>@endforeach</select></div>
+                @endif
                 <div class="filter-wide"><label for="vehicle_id">Equipo *</label><select id="vehicle_id" name="vehicle_id" required><option value="">Elige…</option>@foreach($vehicles as $v)<option value="{{ $v->id }}" @selected((int) old('vehicle_id') === $v->id)>{{ $v->identifier }}{{ $v->unit_name ? ' · '.$v->unit_name : '' }}</option>@endforeach</select></div>
                 <div><label for="installed_on">Fecha *</label><input id="installed_on" type="date" name="installed_on" required value="{{ old('installed_on', today()->toDateString()) }}"></div>
                 <div><label for="install_reading">Horómetro del equipo</label><input id="install_reading" name="install_reading" type="number" step="0.1" min="0" value="{{ old('install_reading') }}"></div>
@@ -60,12 +67,13 @@
 <div class="card">
     <h3 class="section-title"><i class="bi bi-clock-history"></i> Historial de montajes</h3>
     <table class="table table-sm" style="width:100%;">
-        <thead><tr><th>Equipo</th><th>Montado</th><th>Desmontado</th><th>Motivo</th><th style="text-align:right;">Horas</th><th>Notas</th></tr></thead>
+        <thead><tr><th>Equipo</th>@if($component->isTire())<th>Posición</th>@endif<th>Montado</th><th>Desmontado</th><th>Motivo</th><th style="text-align:right;">Horas</th><th>Notas</th></tr></thead>
         <tbody>
             @forelse($component->installs as $i)
                 @php($end = $i->removed_on ? $i->remove_reading : ($readings[$i->vehicle_id] ?? null))
                 <tr>
                     <td><a href="{{ route('service-orders.equipment', $i->vehicle) }}">{{ $i->vehicle->identifier }}</a></td>
+                    @if($component->isTire())<td>{{ $C::TIRE_POSITIONS[$i->position] ?? '—' }}</td>@endif
                     <td>{{ $i->installed_on->format('d/m/Y') }}{{ $i->install_reading !== null ? ' · '.number_format($i->install_reading, 1) : '' }}</td>
                     <td>{{ $i->removed_on ? $i->removed_on->format('d/m/Y').($i->remove_reading !== null ? ' · '.number_format($i->remove_reading, 1) : '') : 'Montado' }}</td>
                     <td>{{ $C::REMOVE_REASONS[$i->remove_reason] ?? '—' }}</td>
@@ -73,7 +81,7 @@
                     <td>{{ $i->notes ?: '—' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="empty-row">Todavía no se ha montado en ningún equipo.</td></tr>
+                <tr><td colspan="7" class="empty-row">Todavía no se ha montado en ningún equipo.</td></tr>
             @endforelse
         </tbody>
     </table>

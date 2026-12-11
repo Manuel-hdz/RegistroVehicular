@@ -20,8 +20,10 @@ class ComponentController extends Controller
         $kind = $request->string('tipo')->toString();
         $status = $request->string('estado')->toString();
         $search = trim($request->string('buscar')->toString());
+        $tires = $request->routeIs('tires.*');
         $components = Component::with(['installs', 'vehicle:id,identifier,unit_name,meter_type'])
-            ->when(array_key_exists($kind, Component::KINDS), fn ($q) => $q->where('kind', $kind))
+            ->when($tires, fn ($q) => $q->where('kind', Component::TIRE), fn ($q) => $q->where('kind', '!=', Component::TIRE))
+            ->when(! $tires && array_key_exists($kind, Component::KINDS), fn ($q) => $q->where('kind', $kind))
             ->when(array_key_exists($status, Component::STATUSES), fn ($q) => $q->where('status', $status))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('serial_number', 'like', "%{$search}%")->orWhere('make_model', 'like', "%{$search}%")
                 ->orWhereHas('vehicle', fn ($v) => $v->where('identifier', 'like', "%{$search}%"))))
@@ -33,22 +35,27 @@ class ComponentController extends Controller
         });
 
         return view('components.index', [
-            'components' => $components, 'kind' => $kind, 'status' => $status, 'search' => $search,
+            'components' => $components, 'kind' => $kind, 'status' => $status, 'search' => $search, 'tires' => $tires,
+            // Costo por hora de las llantas que ya terminaron su vida (dadas de baja), por marca/modelo.
+            'brands' => $tires ? $components->where('status', 'baja')->groupBy(fn ($c) => $c->make_model ?: 'Sin marca')->map(fn ($group) => [
+                'count' => $group->count(), 'hours' => $group->avg('hours'),
+                'costPerHour' => $group->whereNotNull('cost')->sum('hours') > 0 ? $group->whereNotNull('cost')->sum('cost') / $group->whereNotNull('cost')->sum('hours') : null,
+            ])->sortBy(fn ($b) => $b['costPerHour'] ?? PHP_FLOAT_MAX) : collect(),
             'alerts' => $components->whereIn('life', ['vida_cumplida', 'proxima'])->where('status', '!=', 'baja')->sortByDesc(fn ($c) => $c->hours / $c->expected_life_hours),
             'canEdit' => $request->user()->canPerform('mantenimiento', 'componentes'),
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('components.form', ['component' => new Component(['kind' => 'motor'])]);
+        return view('components.form', ['component' => new Component(['kind' => $request->query('tipo') === Component::TIRE ? Component::TIRE : 'motor'])]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $component = Component::create($this->validated($request) + ['status' => 'almacen']);
 
-        return redirect()->route('components.show', $component)->with('status', 'Componente registrado. Ya puedes montarlo en un equipo.');
+        return redirect()->route('components.show', $component)->with('status', ($component->isTire() ? 'Llanta registrada' : 'Componente registrado').'. Ya puedes montarlo en un equipo.');
     }
 
     public function show(Request $request, Component $component): View
@@ -82,10 +89,16 @@ class ComponentController extends Controller
         abort_if($component->vehicle_id || $component->status === 'baja', 422, 'El componente ya está montado o dado de baja.');
         $data = $request->validate([
             'vehicle_id' => ['required', Rule::exists('vehicles', 'id')->where('active', true)],
+            'position' => [Rule::requiredIf($component->isTire()), 'nullable', Rule::in(array_keys(Component::TIRE_POSITIONS))],
             'installed_on' => ['required', 'date', 'before_or_equal:today'],
             'install_reading' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
+        if (! $component->isTire()) {
+            $data['position'] = null;
+        } elseif (\App\Models\ComponentInstall::where('vehicle_id', $data['vehicle_id'])->where('position', $data['position'])->whereNull('removed_on')->exists()) {
+            throw ValidationException::withMessages(['position' => 'Ese equipo ya tiene una llanta montada en '.Component::TIRE_POSITIONS[$data['position']].'.']);
+        }
         DB::transaction(function () use ($component, $data, $request) {
             $component->installs()->create($data + ['user_id' => $request->user()->id]);
             $component->update(['vehicle_id' => $data['vehicle_id'], 'status' => 'montado']);
@@ -132,6 +145,7 @@ class ComponentController extends Controller
             'make_model' => ['nullable', 'string', 'max:150'],
             'initial_hours' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'expected_life_hours' => ['nullable', 'numeric', 'min:1', 'max:9999999'],
+            'cost' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
     }

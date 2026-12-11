@@ -235,6 +235,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'show'])->name('service-orders.show');
         Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
         Route::get('/componentes', [\App\Http\Controllers\ComponentController::class, 'index'])->name('components.index');
+        Route::get('/llantas', [\App\Http\Controllers\ComponentController::class, 'index'])->name('tires.index');
         Route::middleware('module:mantenimiento,componentes')->group(function () {
             Route::get('/componentes/nuevo', [\App\Http\Controllers\ComponentController::class, 'create'])->name('components.create');
             Route::post('/componentes', [\App\Http\Controllers\ComponentController::class, 'store'])->name('components.store');
