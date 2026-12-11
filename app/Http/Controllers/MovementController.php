@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Driver;
+use App\Models\MeterReading;
 use App\Models\Movement;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -10,6 +11,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class MovementController extends Controller
@@ -34,16 +36,7 @@ class MovementController extends Controller
     {
         $vehicles = Vehicle::where('active', true)->orderBy('identifier')->orderBy('plate')->get();
         $drivers = Driver::where('active', true)->orderBy('name')->get();
-        $lastOdometers = Movement::orderByDesc('departed_at')
-            ->orderByDesc('id')
-            ->get()
-            ->unique('vehicle_id')
-            ->mapWithKeys(function ($m) {
-                // prioriza lectura más reciente, usa odómetro de salida si no hay entrada
-                $reading = $m->odometer_in ?? $m->odometer_out;
-                return [$m->vehicle_id => $reading];
-            })
-            ->toArray();
+        $lastOdometers = $this->lastOdometers($vehicles->pluck('id')->all());
 
         return view('movements.create', compact('vehicles', 'drivers', 'lastOdometers'));
     }
@@ -79,8 +72,7 @@ class MovementController extends Controller
         if ($trip = Movement::with('vehicle:id,identifier')->where('driver_id', $driver->id)->where('status', 'open')->first()) {
             return back()->withInput()->withErrors(['driver_id' => $driver->name.' ya va en '.$trip->vehicle?->identifier.'; registra primero esa entrada.']);
         }
-        $last = Movement::where('vehicle_id', $vehicle->id)->orderByDesc('departed_at')->orderByDesc('id')->first();
-        $lastReading = $last ? ($last->odometer_in ?? $last->odometer_out) : null;
+        $lastReading = $this->lastOdometers([$vehicle->id])[$vehicle->id] ?? null;
         if ($lastReading !== null && $data['odometer_out'] < $lastReading) {
             return back()->withInput()->withErrors(['odometer_out' => 'El odómetro no puede ser menor a la última lectura de '.$vehicle->identifier.': '.number_format($lastReading).' km.']);
         }
@@ -138,7 +130,14 @@ class MovementController extends Controller
         $data['guard_in_id'] = $this->resolveGuardUserId();
         $data['status'] = 'closed';
 
-        $movement->update($data);
+        DB::transaction(function () use ($movement, $data) {
+            $movement->update($data);
+            // El odómetro de la entrada es la lectura de la unidad para el preventivo por km.
+            if ($movement->vehicle?->meter_type !== 'horas') {
+                MeterReading::create(['vehicle_id' => $movement->vehicle_id, 'read_on' => $movement->arrived_at->toDateString(),
+                    'reading' => $movement->odometer_in, 'notes' => 'Entrada de vehículo (vigilancia)', 'user_id' => Auth::id()]);
+            }
+        });
 
         return redirect()->route('movements.index')->with('status', 'Entrada registrada.');
     }
@@ -234,6 +233,25 @@ class MovementController extends Controller
             }
         }
         return (int) $pct;
+    }
+
+    /** Último kilometraje por unidad: el mayor entre sus movimientos y sus lecturas del preventivo (solo unidades por km). */
+    private function lastOdometers(array $vehicleIds): array
+    {
+        $fromMovements = Movement::whereIn('vehicle_id', $vehicleIds)->groupBy('vehicle_id')
+            ->selectRaw('vehicle_id, MAX(COALESCE(odometer_in, odometer_out)) AS reading')->pluck('reading', 'vehicle_id');
+        $fromReadings = MeterReading::whereIn('meter_readings.vehicle_id', $vehicleIds)
+            ->join('vehicles', 'vehicles.id', '=', 'meter_readings.vehicle_id')
+            ->where(fn ($q) => $q->whereNull('vehicles.meter_type')->orWhere('vehicles.meter_type', '!=', 'horas'))
+            ->groupBy('meter_readings.vehicle_id')->selectRaw('meter_readings.vehicle_id, MAX(meter_readings.reading) AS reading')
+            ->pluck('reading', 'vehicle_id');
+
+        $last = [];
+        foreach ($fromMovements->union($fromReadings)->keys() as $id) {
+            $last[$id] = (int) max($fromMovements[$id] ?? 0, $fromReadings[$id] ?? 0);
+        }
+
+        return $last;
     }
 
     private function resolveGuardUserId(): ?int

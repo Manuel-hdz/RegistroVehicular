@@ -172,8 +172,20 @@ class MovementFeatureTest extends TestCase
 
         $this->actingAs($guard)->put(route('movements.checkin', Movement::firstOrFail()), ['odometer_in' => 1200, 'fuel_in_base' => '1/4', 'fuel_in_dir' => 'exact',
             'arrived_at' => now()->addHour()->format('Y-m-d H:i:s')])->assertRedirect();
+        $this->assertSame(1200.0, \App\Models\MeterReading::where('vehicle_id', $v1->id)->value('reading'));
         $out($v1, $d2, 1100)->assertSessionHasErrors('odometer_out');
         $out($v1, $d2, 1200)->assertRedirect(route('movements.index'));
         $this->assertSame(2, Movement::count());
+
+        // Una lectura capturada en el preventivo también cuenta como último kilometraje.
+        \App\Models\MeterReading::create(['vehicle_id' => $v2->id, 'read_on' => now()->toDateString(), 'reading' => 5000]);
+        $out($v2, $d1, 4000)->assertSessionHasErrors('odometer_out');
+        $this->actingAs($guard)->get(route('movements.create'))->assertOk()->assertSee('data-odometer="5000"', false);
+        // Las unidades por horas no reciben lectura del odómetro.
+        $hours = Vehicle::create(['plate' => 'VAL-H', 'identifier' => 'Scoop H', 'active' => true, 'meter_type' => 'horas']);
+        $out($hours, $d1, 10)->assertRedirect(route('movements.index'));
+        $this->actingAs($guard)->put(route('movements.checkin', Movement::where('vehicle_id', $hours->id)->firstOrFail()), ['odometer_in' => 20, 'fuel_in_base' => '1/4',
+            'fuel_in_dir' => 'exact', 'arrived_at' => now()->addHour()->format('Y-m-d H:i:s')])->assertRedirect();
+        $this->assertFalse(\App\Models\MeterReading::where('vehicle_id', $hours->id)->exists());
     }
 }
