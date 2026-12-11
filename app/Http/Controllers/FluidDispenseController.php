@@ -51,6 +51,11 @@ class FluidDispenseController extends Controller
         ]);
         $data['product'] = mb_strtoupper(trim($data['product']));
         $vehicle = Vehicle::findOrFail($data['vehicle_id']);
+        // Sin lectura en cada carga no se puede medir el rendimiento de combustible.
+        if (in_array($data['product'], FuelEfficiencyController::FUELS, true) && $vehicle->meter_type && ($data['meter_reading'] ?? null) === null) {
+            return back()->withInput()->withErrors(['meter_reading' => 'Captura el '.($vehicle->meter_type === 'km' ? 'odómetro' : 'horómetro').' de '.$vehicle->identifier
+                .': es obligatorio al cargar '.mb_strtolower($data['product']).'.']);
+        }
         FluidDispense::create($data + ['equipment_code' => $vehicle->identifier, 'user_id' => $request->user()->id]);
 
         return back()->withInput($request->only('dispensed_on', 'shift', 'product', 'responsible', 'unit_cost'))
