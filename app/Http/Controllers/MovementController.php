@@ -52,11 +52,15 @@ class MovementController extends Controller
             'fuel_out_dir' => ['required_unless:fuel_out_base,reserve', 'in:below,exact,above', 'nullable'],
             'departed_at' => ['required', 'date'],
             'destination' => ['nullable', 'string', 'max:255'],
+            'purpose' => ['required', 'string', 'max:255'],
+            'authorized_by' => [\Illuminate\Validation\Rule::requiredIf(fn () => $request->filled('departed_at') && strtotime($request->input('departed_at'))
+                && Movement::isOffHours(\Illuminate\Support\Carbon::parse($request->input('departed_at')))), 'nullable', 'string', 'max:150'],
             'notes_out' => ['nullable', 'string'],
             'issues_out' => ['nullable', 'array'],
             'issues_out.*' => [\Illuminate\Validation\Rule::in(array_keys(Movement::INSPECTION_ITEMS))],
             'photo_out' => ['nullable', 'image', 'max:8192'],
-        ], ['photo_out.max' => 'La foto pesa más de 8 MB.']);
+        ], ['photo_out.max' => 'La foto pesa más de 8 MB.', 'purpose.required' => 'Anota el motivo del viaje.',
+            'authorized_by.required' => 'Fuera del horario ('.Movement::WORK_HOURS[0].':00 a '.Movement::WORK_HOURS[1].':00) anota quién autorizó la salida.']);
         // Solo salidas nuevas: corregir un movimiento viejo (edit) no se bloquea si la licencia venció después.
         $driver = Driver::find($data['driver_id']);
         if (! $driver->active) {

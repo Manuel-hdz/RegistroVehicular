@@ -61,6 +61,15 @@
             <label for="destination">Destino</label>
             <input id="destination" type="text" name="destination" value="{{ old('destination') }}">
         </div>
+        <div>
+            <label for="purpose">Motivo del viaje *</label>
+            <input id="purpose" type="text" name="purpose" value="{{ old('purpose') }}" maxlength="255" required placeholder="Ej. compra de refacciones, traslado de personal">
+        </div>
+        <div>
+            <label for="authorized_by">Autorizó</label>
+            <input id="authorized_by" type="text" name="authorized_by" value="{{ old('authorized_by') }}" maxlength="150" placeholder="Nombre de quien autoriza">
+            <small class="form-hint">Obligatorio fuera del horario de {{ \App\Models\Movement::WORK_HOURS[0] }}:00 a {{ \App\Models\Movement::WORK_HOURS[1] }}:00.</small>
+        </div>
         <div style="grid-column: 1/-1;">
             <label for="notes_out">Notas</label>
             <textarea id="notes_out" name="notes_out">{{ old('notes_out') }}</textarea>

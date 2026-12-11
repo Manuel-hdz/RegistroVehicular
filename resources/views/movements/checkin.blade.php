@@ -13,6 +13,7 @@
         <div class="stat-tile"><small>Odómetro salida</small><strong>{{ number_format($movement->odometer_out) }} km</strong></div>
         <div class="stat-tile"><small>Combustible salida</small><strong>{{ $movement->fuel_out }}%</strong></div>
         <div class="stat-tile"><small>Destino</small><strong>{{ $movement->destination ?: '—' }}</strong></div>
+        <div class="stat-tile"><small>Motivo</small><strong>{{ $movement->purpose ?: '—' }}</strong>@if($movement->authorized_by)<small>Autorizó: {{ $movement->authorized_by }}</small>@endif</div>
     </div>
     @if($movement->issues_out || $movement->photo_out_path)
         <div class="alert alert-warning">

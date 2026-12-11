@@ -72,7 +72,7 @@
                     <td>{{ $m->fuel_out }}%</td>
                     <td>{{ $m->departed_at->format('Y-m-d H:i') }}
                         @if($m->isOverdue())<span class="pill-danger">{{ (int) $m->departed_at->diffInHours(now()) }} h fuera</span>@endif</td>
-                    <td>{{ $m->destination }}</td>
+                    <td>{{ $m->destination }}@if($m->purpose)<br><small class="form-hint">{{ $m->purpose }}{{ $m->authorized_by ? ' · Autorizó: '.$m->authorized_by : '' }}</small>@endif</td>
                     <td>
                         <div class="table-actions" style="justify-content:flex-start;">
                         <a class="btn btn-warning" href="{{ route('movements.checkin.form', $m) }}">Registrar entrada</a>
