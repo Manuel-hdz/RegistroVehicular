@@ -116,6 +116,7 @@
                 <th>Salida</th>
                 <th>Entrada</th>
                 <th>Km Recorridos</th>
+                <th>Revisión</th>
                 @if(auth()->user()?->canDeleteAnyRecord())<th>Acciones</th>@endif
             </tr>
         </thead>
@@ -128,10 +129,15 @@
                     <td>{{ $m->departed_at?->format('Y-m-d H:i') }}</td>
                     <td>{{ $m->arrived_at?->format('Y-m-d H:i') }}</td>
                     <td>{{ ($m->odometer_in ?? 0) - ($m->odometer_out ?? 0) }}</td>
+                    <td>
+                        @foreach($m->newIssues() as $issue)<span class="pill-danger">{{ \App\Models\Movement::INSPECTION_ITEMS[$issue] ?? $issue }}</span> @endforeach
+                        @if($m->photo_out_path)<a href="{{ route('movements.photo', [$m, 'salida']) }}" target="_blank" rel="noopener" title="Foto de salida"><i class="bi bi-camera"></i> S</a>@endif
+                        @if($m->photo_in_path)<a href="{{ route('movements.photo', [$m, 'entrada']) }}" target="_blank" rel="noopener" title="Foto de entrada"><i class="bi bi-camera"></i> E</a>@endif
+                    </td>
                     @if(auth()->user()?->canDeleteAnyRecord())<td>@include('partials.delete-record', ['deletableRecord' => $m])</td>@endif
                 </tr>
             @empty
-                <tr><td colspan="{{ auth()->user()?->canDeleteAnyRecord() ? 7 : 6 }}">Sin historial</td></tr>
+                <tr><td colspan="{{ auth()->user()?->canDeleteAnyRecord() ? 8 : 7 }}">Sin historial</td></tr>
             @endforelse
         </tbody>
     </table>

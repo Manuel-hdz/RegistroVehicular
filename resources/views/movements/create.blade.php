@@ -8,7 +8,7 @@
             <p>Unidad, conductor, odómetro y combustible al salir.</p>
         </div>
     </div>
-    <form method="POST" action="{{ route('movements.store') }}" class="grid grid-3" onsubmit="return confirm('Antes de guardar, por favor revisa que los datos sean correctos (vehículo, conductor, odómetro, combustible y fecha/hora). ¿Deseas continuar?')">
+    <form method="POST" action="{{ route('movements.store') }}" enctype="multipart/form-data" class="grid grid-3" onsubmit="return confirm('Antes de guardar, por favor revisa que los datos sean correctos (vehículo, conductor, odómetro, combustible y fecha/hora). ¿Deseas continuar?')">
         @csrf
         <div>
             <label for="vehicle_id">Vehículo</label>
@@ -65,6 +65,7 @@
             <label for="notes_out">Notas</label>
             <textarea id="notes_out" name="notes_out">{{ old('notes_out') }}</textarea>
         </div>
+        @include('movements.partials.inspection', ['side' => 'out'])
         <div class="form-actions actions-stick" style="grid-column:1/-1; margin-top:4px;">
             <a class="btn btn-secondary" href="{{ route('movements.index') }}">Cancelar</a>
             <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Guardar salida</button>

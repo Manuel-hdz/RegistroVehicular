@@ -14,6 +14,19 @@ class Movement extends Model
     /** Horas fuera a partir de las cuales una salida abierta se marca como fuera de tiempo. */
     public const OVERDUE_HOURS = 12;
 
+    /** Revisión rápida al salir y al regresar: se guarda solo lo que se marcó como mal. */
+    public const INSPECTION_ITEMS = [
+        'golpe' => 'Golpe o rayón', 'llantas' => 'Llanta dañada o baja', 'luces' => 'Luces o direccionales fallando',
+        'cristales' => 'Cristal o espejo roto', 'testigos' => 'Testigo encendido en el tablero', 'herramienta' => 'Falta gato, llave o refacción',
+        'limpieza' => 'Unidad sucia',
+    ];
+
+    /** Lo que regresó mal y no estaba marcado al salir: daño o faltante durante el viaje. */
+    public function newIssues(): array
+    {
+        return array_values(array_diff($this->issues_in ?? [], $this->issues_out ?? []));
+    }
+
     public function isOverdue(): bool
     {
         return $this->status === 'open' && $this->departed_at?->lte(now()->subHours(self::OVERDUE_HOURS));
@@ -34,10 +47,16 @@ class Movement extends Model
         'arrived_at',
         'notes_in',
         'status',
+        'issues_out',
+        'photo_out_path',
+        'issues_in',
+        'photo_in_path',
     ];
 
     protected $casts = [
         'departed_at' => 'datetime',
+        'issues_out' => 'array',
+        'issues_in' => 'array',
         'arrived_at' => 'datetime',
         'odometer_out' => 'integer',
         'odometer_in' => 'integer',

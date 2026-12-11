@@ -55,6 +55,7 @@ Route::prefix('registroVehicular')->group(function () {
         Route::post('/movements', [MovementController::class, 'store'])->name('movements.store');
         Route::get('/movements/{movement}/checkin', [MovementController::class, 'checkinForm'])->name('movements.checkin.form');
         Route::put('/movements/{movement}/checkin', [MovementController::class, 'checkin'])->name('movements.checkin');
+        Route::get('/movements/{movement}/foto/{side}', [MovementController::class, 'photo'])->whereIn('side', ['salida', 'entrada'])->name('movements.photo');
 
         Route::middleware('section:conductores')->group(function () {
             Route::get('/conductores', [DriverController::class, 'index'])->name('drivers.index');

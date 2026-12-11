@@ -53,7 +53,10 @@ class MovementController extends Controller
             'departed_at' => ['required', 'date'],
             'destination' => ['nullable', 'string', 'max:255'],
             'notes_out' => ['nullable', 'string'],
-        ]);
+            'issues_out' => ['nullable', 'array'],
+            'issues_out.*' => [\Illuminate\Validation\Rule::in(array_keys(Movement::INSPECTION_ITEMS))],
+            'photo_out' => ['nullable', 'image', 'max:8192'],
+        ], ['photo_out.max' => 'La foto pesa más de 8 MB.']);
         // Solo salidas nuevas: corregir un movimiento viejo (edit) no se bloquea si la licencia venció después.
         $driver = Driver::find($data['driver_id']);
         if (! $driver->active) {
@@ -86,6 +89,9 @@ class MovementController extends Controller
         $data['fuel_out'] = $this->fuelToPercent($data['fuel_out_base'], $data['fuel_out_dir']);
         unset($data['fuel_out_base'], $data['fuel_out_dir']);
 
+        $data['issues_out'] = array_values($data['issues_out'] ?? []);
+        $data['photo_out_path'] = $request->file('photo_out')?->store('movements/photos', 'local');
+        unset($data['photo_out']);
         $data['guard_out_id'] = $this->resolveGuardUserId();
         $data['status'] = 'open';
 
@@ -122,7 +128,10 @@ class MovementController extends Controller
             'fuel_in_dir' => ['required_unless:fuel_in_base,reserve', 'in:below,exact,above', 'nullable'],
             'arrived_at' => ['required', 'date', 'after_or_equal:' . $movement->departed_at],
             'notes_in' => ['nullable', 'string'],
-        ]);
+            'issues_in' => ['nullable', 'array'],
+            'issues_in.*' => [\Illuminate\Validation\Rule::in(array_keys(Movement::INSPECTION_ITEMS))],
+            'photo_in' => ['nullable', 'image', 'max:8192'],
+        ], ['photo_in.max' => 'La foto pesa más de 8 MB.']);
 
         if ($data['fuel_in_base'] === 'reserve' && empty($data['fuel_in_dir'])) {
             $data['fuel_in_dir'] = 'exact';
@@ -130,6 +139,9 @@ class MovementController extends Controller
         $data['fuel_in'] = $this->fuelToPercent($data['fuel_in_base'], $data['fuel_in_dir']);
         unset($data['fuel_in_base'], $data['fuel_in_dir']);
 
+        $data['issues_in'] = array_values($data['issues_in'] ?? []);
+        $data['photo_in_path'] = $request->file('photo_in')?->store('movements/photos', 'local');
+        unset($data['photo_in']);
         $data['guard_in_id'] = $this->resolveGuardUserId();
         $data['status'] = 'closed';
 
@@ -142,7 +154,18 @@ class MovementController extends Controller
             }
         });
 
-        return redirect()->route('movements.index')->with('status', 'Entrada registrada.');
+        $new = $movement->newIssues();
+
+        return redirect()->route('movements.index')->with('status', 'Entrada registrada.'.($new
+            ? ' Regresó con anomalías que no tenía al salir: '.implode(', ', array_map(fn ($k) => Movement::INSPECTION_ITEMS[$k], $new)).'.' : ''));
+    }
+
+    public function photo(Movement $movement, string $side)
+    {
+        $path = $side === 'salida' ? $movement->photo_out_path : ($side === 'entrada' ? $movement->photo_in_path : null);
+        abort_unless($path && \Illuminate\Support\Facades\Storage::disk('local')->exists($path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($path);
     }
 
     // Solo SuperAdmin
