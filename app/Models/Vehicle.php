@@ -10,6 +10,17 @@ class Vehicle extends Model
 {
     use HasFactory;
 
+    /** Íconos disponibles: clave => [etiqueta, archivo en public/vendor/hugeicons/icons]. */
+    public const ICON_TYPES = [
+        'auto' => ['Auto', 'car-03'], 'pickup' => ['Camioneta', 'pickup-01'], 'furgoneta' => ['Furgoneta', 'van'],
+        'transporte_personal' => ['Transporte de personal', 'bus-03'], 'camion' => ['Camión', 'truck'], 'volteo' => ['Camión de volteo', 'truck'],
+        'trompo' => ['Trompo u olla', 'tanker-truck'], 'grua' => ['Camión grúa', 'tow-truck'], 'barredora' => ['Barredora', 'garbage-truck'],
+        'remolcable' => ['Remolque', 'caravan'], 'equipo_pesado' => ['Retro o tractor', 'tractor'], 'cargador' => ['Cargador', 'lift-truck'],
+        'scoop' => ['Scoop', 'mining-01'], 'perforacion' => ['Perforación (jumbo, barrenación)', 'mining-02'], 'robot' => ['Robot lanzador', 'crane'],
+        'compresor' => ['Compresor', 'engine'], 'generador' => ['Generador', 'electric-plugs'], 'planta' => ['Planta', 'factory'],
+        'bomba' => ['Bomba', 'water-pump'], 'otro' => ['Otro', 'wrench-01'],
+    ];
+
     /** Ícono por familia (como vienen de SISAD); el tipo capturado en vtype, si lo hay, manda. */
     public const FAMILY_ICONS = [
         'CLF' => 'pickup', 'CAMIONETAS' => 'pickup', 'TROMPO' => 'trompo', 'MIXER' => 'trompo', 'CVT' => 'volteo', 'HIAB' => 'grua',

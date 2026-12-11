@@ -53,6 +53,37 @@
 </section>
 
 <section class="form-section">
+    <h3><i class="bi bi-image"></i> Ícono en el tablero</h3>
+    @php($currentIcon = (string) old('vtype', $vehicle->vtype ?? ''))
+    <div class="icon-picker" role="radiogroup" aria-label="Ícono en el tablero">
+        <label class="icon-choice">
+            <input type="radio" name="vtype" value="" @checked($currentIcon === '')>
+            <span>@include('vehicles.partials.vtype-icon', ['type' => (new \App\Models\Vehicle(['family' => old('family', $vehicle->family ?? null)]))->iconType(), 'size' => 34])<small>Según la familia</small></span>
+        </label>
+        @foreach(\App\Models\Vehicle::ICON_TYPES as $key => [$label])
+            <label class="icon-choice">
+                <input type="radio" name="vtype" value="{{ $key }}" @checked($currentIcon === $key)>
+                <span>@include('vehicles.partials.vtype-icon', ['type' => $key, 'size' => 34])<small>{{ $label }}</small></span>
+            </label>
+        @endforeach
+    </div>
+    @once
+        @push('head')
+            <style>
+                .icon-picker { display:grid; grid-template-columns:repeat(auto-fill, minmax(108px, 1fr)); gap:8px; }
+                .icon-choice { margin:0; cursor:pointer; text-transform:none; letter-spacing:0; font-weight:500; position:relative; }
+                .icon-choice input { position:absolute; opacity:0; }
+                .icon-choice > span { display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 6px; border:1px solid #e5e7eb; border-radius:10px; color:#475569; text-align:center; height:100%; }
+                .icon-choice small { font-size:.75rem; line-height:1.2; }
+                .icon-choice input:checked + span { border-color:#15803d; background:#f0fdf4; color:#15803d; box-shadow:0 0 0 2px rgba(21,128,61,.15); }
+                .icon-choice input:focus-visible + span { outline:2px solid #15803d; outline-offset:2px; }
+            </style>
+        @endpush
+    @endonce
+    <p class="form-hint">"Según la familia" elige el ícono automáticamente con la familia del equipo.</p>
+</section>
+
+<section class="form-section">
     <h3><i class="bi bi-gear"></i> Motor</h3>
     <div class="form-grid">
         <div><label>Tipo de motor</label><input name="engine_type" value="{{ $value('engine_type') }}"></div>
