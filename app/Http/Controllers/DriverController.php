@@ -14,11 +14,14 @@ use Illuminate\View\View;
 
 class DriverController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $drivers = Driver::with('personnel')->orderBy('name')->get();
+        $alertOnly = $request->query('licencia') === 'alerta';
+        $drivers = Driver::with('personnel')
+            ->when($alertOnly, fn ($q) => $q->where('active', true)->whereDate('license_expires_at', '<=', today()->addDays(Driver::WARN_DAYS)))
+            ->orderBy('name')->get();
 
-        return view('drivers.index', compact('drivers'));
+        return view('drivers.index', ['drivers' => $drivers, 'alertOnly' => $alertOnly] + Driver::licenseAlerts());
     }
 
     public function create(): View

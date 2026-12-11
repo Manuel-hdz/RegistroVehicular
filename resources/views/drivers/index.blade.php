@@ -30,6 +30,14 @@
         </div>
         <a href="{{ route('drivers.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nuevo conductor</a>
     </div>
+    <p class="form-hint">La licencia también se captura en el expediente de Personal; ahí se actualiza este registro.</p>
+    @if($overdue || $upcoming || $alertOnly)
+        <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-person-vcard"></i>
+            <span>Hay <strong>{{ $upcoming }}</strong> {{ $upcoming === 1 ? 'licencia próxima a vencer' : 'licencias próximas a vencer' }} (30 días) y <strong>{{ $overdue }}</strong> {{ $overdue === 1 ? 'vencida' : 'vencidas' }}.</span>
+            @if($alertOnly)<a class="ms-auto" href="{{ route('drivers.index') }}">Ver todos</a>@else<a class="ms-auto" href="{{ route('drivers.index', ['licencia' => 'alerta']) }}">Ver solo estas</a>@endif
+        </div>
+    @endif
     <div class="table-responsive">
     <table id="driversTable" class="table table-striped align-middle" style="width:100%">
         <thead>
@@ -50,7 +58,8 @@
                     <td>{{ $d->personnel?->full_name ?? $d->name }}</td>
                     <td>{{ $d->personnel?->employee_number ?? $d->employee_number }}</td>
                     <td>{{ $d->license ? 'Tipo '.$d->license : '-' }}</td>
-                    <td>{{ optional($d->license_expires_at)->format('d/m/Y') ?? '-' }}</td>
+                    <td data-order="{{ $d->license_expires_at?->format('Y-m-d') }}">{{ optional($d->license_expires_at)->format('d/m/Y') ?? '-' }}
+                        @if($d->active && in_array($d->licenseStatus(), ['vencida', 'proxima'], true))<span class="pill {{ $d->licenseStatus() === 'vencida' ? 'pill-danger' : 'pill-warn' }}">{{ $d->licenseStatus() === 'vencida' ? 'Vencida' : 'Por vencer' }}</span>@endif</td>
                     <td>{{ $d->active ? 'Sí' : 'No' }}</td>
                     <td>
                         <div class="table-actions">
