@@ -41,6 +41,7 @@ class Repair extends Model
     public function cause(): BelongsTo { return $this->belongsTo(FailureCode::class, 'failure_cause_id'); }
     public function remedy(): BelongsTo { return $this->belongsTo(FailureCode::class, 'failure_remedy_id'); }
     public function activities(): HasMany { return $this->hasMany(RepairActivity::class)->orderBy('id'); }
+    public function exits(): HasMany { return $this->hasMany(WarehouseMaterialExit::class)->orderBy('id'); }
     public function parts(): BelongsToMany { return $this->belongsToMany(Part::class, 'repair_part')->withPivot('quantity')->withTimestamps(); }
     public function mechanics(): BelongsToMany { return $this->belongsToMany(Mechanic::class, 'repair_mechanic')->withPivot('hours', 'hourly_cost')->withTimestamps(); }
 
@@ -49,8 +50,13 @@ class Repair extends Model
         return $this->status === 'abierta';
     }
 
+    /** Con salidas de almacén ligadas, su costo real en pesos (PEPS); si no, el estimado a costo de catálogo. */
     public function partsCost(): float
     {
+        if ($this->exits->isNotEmpty()) {
+            return (float) $this->exits->where('currency', 'MXN')->sum('total_cost');
+        }
+
         return (float) $this->parts->sum(fn($p) => $p->pivot->quantity * (float) $p->unit_cost);
     }
 

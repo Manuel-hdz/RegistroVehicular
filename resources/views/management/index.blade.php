@@ -35,6 +35,7 @@
     <div class="stat-grid" style="margin-bottom:16px;">
         <a class="stat-tile" href="{{ route('repairs.index') }}"><small>Órdenes de trabajo abiertas</small><strong>{{ $openRepairs }}</strong></a>
         <div class="stat-tile"><small>Órdenes de trabajo del mes</small><strong>{{ $monthRepairs }}</strong></div>
+        <a class="stat-tile" href="{{ route('maintenance.costs', ['desde' => $month->toDateString(), 'hasta' => $month->copy()->endOfMonth()->toDateString()]) }}"><small>Costo de mantenimiento del mes</small><strong>${{ number_format($maintenanceCost, 0) }}</strong></a>
         @foreach($fuel as $f)
             <a class="stat-tile" href="{{ route('fluids.index') }}"><small>{{ $f->product }} entregado</small><strong>{{ number_format((float) $f->total, 0) }} L</strong></a>
         @endforeach

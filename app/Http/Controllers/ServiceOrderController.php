@@ -145,7 +145,7 @@ class ServiceOrderController extends Controller
             'readings' => $vehicle->meterReadings()->with('user:id,name')->latest('read_on')->latest('id')->limit(10)->get(),
             'services' => $vehicle->preventiveServices()->with(['plan:id,name', 'user:id,name'])->latest('done_on')->latest('id')->limit(15)->get(),
             'canPreventive' => $request->user()->canPerform('mantenimiento', 'preventivo'),
-            'workOrders' => $vehicle->repairs()->with(['activities', 'parts', 'mechanics.personnel'])->latest('started_at')->latest('id')->limit(10)->get(),
+            'workOrders' => $vehicle->repairs()->with(['activities', 'parts', 'exits', 'mechanics.personnel'])->latest('started_at')->latest('id')->limit(10)->get(),
             'workOrderCount' => $vehicle->repairs()->count(),
             'canWorkOrders' => $request->user()->canPerform('mantenimiento', 'reparaciones'),
             'fluids' => $vehicle->fluidDispenses()->latest('dispensed_on')->latest('id')->limit(8)->get(),

@@ -54,9 +54,19 @@
                 <datalist id="subaccountOptions">@foreach($subaccounts as $value)<option value="{{ $value }}">@endforeach</datalist>
             </div>
             <div>
-                <label>Equipo de destino</label>
-                <input name="equipment" value="{{ old('equipment') }}" list="equipmentOptions" maxlength="60" placeholder="No aplica">
-                <datalist id="equipmentOptions">@foreach($equipment as $value)<option value="{{ $value }}">@endforeach</datalist>
+                <label for="vehicle_id">Equipo de destino</label>
+                <select id="vehicle_id" name="vehicle_id">
+                    <option value="">No aplica</option>
+                    @foreach($vehicles as $vehicle)<option value="{{ $vehicle->id }}" @selected((string) old('vehicle_id') === (string) $vehicle->id)>{{ $vehicle->identifier ?: $vehicle->plate }}{{ $vehicle->unit_name ? ' · '.$vehicle->unit_name : '' }}</option>@endforeach
+                </select>
+            </div>
+            <div>
+                <label for="repair_id">Orden de trabajo</label>
+                <select id="repair_id" name="repair_id">
+                    <option value="">No aplica</option>
+                    @foreach($workOrders as $order)<option value="{{ $order->id }}" @selected((string) old('repair_id') === (string) $order->id)>{{ $order->folio }} · {{ $order->vehicle?->identifier ?: $order->vehicle?->plate }}</option>@endforeach
+                </select>
+                <small class="form-hint">Con orden, la refacción se carga a su costo real y el equipo se toma de la orden.</small>
             </div>
             <div>
                 <label>Turno</label>

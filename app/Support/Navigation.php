@@ -42,6 +42,7 @@ class Navigation
                 $item('service-orders.index', 'Servicios externos', 'bi-building-gear', ['service-orders.*']),
                 $item('repairs.index', 'Órdenes de trabajo', 'bi-clipboard2-pulse', ['repairs.*']),
                 $item('maintenance.kpis', 'Indicadores', 'bi-graph-up-arrow', ['maintenance.kpis']),
+                $item('maintenance.costs', 'Costo por equipo', 'bi-cash-stack', ['maintenance.costs']),
                 $item('failure-codes.index', 'Códigos de falla', 'bi-tags', ['failure-codes.*']),
                 $item('fluids.index', 'Combustible', 'bi-fuel-pump', ['fluids.*']),
                 $item('maintenance.backlog.index', 'Backlog', 'bi-list-check', ['maintenance.backlog.*']),

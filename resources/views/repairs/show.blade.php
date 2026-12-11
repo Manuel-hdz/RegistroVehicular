@@ -68,8 +68,22 @@
             </table>
         </div>
         <div class="table-responsive">
+            @if($repair->exits->isNotEmpty())
             <table class="table table-sm" style="width:100%;">
-                <thead><tr><th>Refacción</th><th style="text-align:right;">Cant.</th><th style="text-align:right;">Costo</th></tr></thead>
+                <thead><tr><th>Salida de almacén</th><th style="text-align:right;">Cant.</th><th style="text-align:right;">Costo real</th></tr></thead>
+                <tbody>
+                    @foreach($repair->exits as $exit)
+                        <tr><td>@if(auth()->user()->canAccessSection('almacen'))<a href="{{ route('warehouse.exits.voucher', $exit->exit_folio) }}">{{ $exit->exit_folio }}</a>@else{{ $exit->exit_folio }}@endif · {{ $exit->part?->name }}</td>
+                            <td style="text-align:right;">{{ (float) $exit->quantity }} {{ $exit->part?->unit }}</td>
+                            <td style="text-align:right; white-space:nowrap;">{{ $exit->total_cost !== null ? '$'.number_format((float) $exit->total_cost, 2).($exit->currency !== 'MXN' ? ' '.$exit->currency.' (no se suma)' : '') : 'Varias monedas (no se suma)' }}</td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+            @if($repair->parts->isNotEmpty())<p class="form-hint">Las refacciones capturadas en la orden se muestran abajo como referencia; el costo usa las salidas de almacén.</p>@endif
+            @endif
+            @if($repair->parts->isNotEmpty() || $repair->exits->isEmpty())
+            <table class="table table-sm" style="width:100%;">
+                <thead><tr><th>Refacción{{ $repair->exits->isEmpty() ? ' (costo de catálogo)' : '' }}</th><th style="text-align:right;">Cant.</th><th style="text-align:right;">Costo</th></tr></thead>
                 <tbody>
                     @forelse($repair->parts as $p)
                         <tr><td>{{ $p->name }}</td><td style="text-align:right;">{{ $p->pivot->quantity }}</td><td style="text-align:right;">${{ number_format($p->unit_cost * $p->pivot->quantity, 2) }}</td></tr>
@@ -78,11 +92,12 @@
                     @endforelse
                 </tbody>
             </table>
+            @endif
         </div>
     </div>
     <div class="stat-grid" style="margin-top:12px;">
         <div class="stat-tile"><small>Mano de obra</small><strong>${{ number_format($repair->laborCost(), 2) }}</strong></div>
-        <div class="stat-tile"><small>Refacciones</small><strong>${{ number_format($repair->partsCost(), 2) }}</strong></div>
+        <div class="stat-tile"><small>Refacciones{{ $repair->exits->isNotEmpty() ? ' (almacén, costo real)' : ' (estimado)' }}</small><strong>${{ number_format($repair->partsCost(), 2) }}</strong></div>
         <div class="stat-tile"><small>Total</small><strong>${{ number_format($repair->totalCost(), 2) }}</strong></div>
     </div>
 </div>
