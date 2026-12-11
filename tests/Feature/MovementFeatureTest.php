@@ -188,4 +188,22 @@ class MovementFeatureTest extends TestCase
             'fuel_in_dir' => 'exact', 'arrived_at' => now()->addHour()->format('Y-m-d H:i:s')])->assertRedirect();
         $this->assertFalse(\App\Models\MeterReading::where('vehicle_id', $hours->id)->exists());
     }
+
+    public function test_movements_page_flags_vehicles_out_longer_than_the_limit(): void
+    {
+        $guard = User::create(['name' => 'Vigilante Tres', 'username' => 'vigilante3', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $late = Vehicle::create(['plate' => 'OUT-1', 'identifier' => 'Pickup Tarde', 'active' => true]);
+        $fine = Vehicle::create(['plate' => 'OUT-2', 'identifier' => 'Pickup Bien', 'active' => true]);
+        $driver = Driver::create(['name' => 'Conductor Tarde', 'active' => true]);
+        $other = Driver::create(['name' => 'Conductor Bien', 'active' => true]);
+        foreach ([[$late, $driver, 15], [$fine, $other, 2]] as [$v, $d, $hours]) {
+            Movement::create(['vehicle_id' => $v->id, 'driver_id' => $d->id, 'odometer_out' => 100, 'fuel_out' => 50, 'departed_at' => now()->subHours($hours), 'status' => 'open']);
+        }
+
+        $this->actingAs($guard)->get(route('movements.index'))->assertOk()
+            ->assertSee('1 unidad(es) con más de 12 h fuera:')
+            ->assertSee('Pickup Tarde (Conductor Tarde, 15 h)')
+            ->assertSee('15 h fuera')
+            ->assertDontSee('>2 h fuera', false);
+    }
 }

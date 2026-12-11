@@ -11,6 +11,14 @@ class Movement extends Model
 {
     use HasFactory;
 
+    /** Horas fuera a partir de las cuales una salida abierta se marca como fuera de tiempo. */
+    public const OVERDUE_HOURS = 12;
+
+    public function isOverdue(): bool
+    {
+        return $this->status === 'open' && $this->departed_at?->lte(now()->subHours(self::OVERDUE_HOURS));
+    }
+
     protected $fillable = [
         'vehicle_id',
         'driver_id',
