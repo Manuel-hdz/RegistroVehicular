@@ -63,7 +63,13 @@ class Movement extends Model
         'photo_out_path',
         'issues_in',
         'photo_in_path',
+        'repair_id',
     ];
+
+    public function repair(): BelongsTo
+    {
+        return $this->belongsTo(Repair::class);
+    }
 
     protected $casts = [
         'departed_at' => 'datetime',
