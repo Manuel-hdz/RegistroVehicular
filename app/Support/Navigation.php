@@ -137,9 +137,14 @@ class Navigation
         return array_values(array_filter($groups, fn (array $group) => $group['items'] !== []));
     }
 
-    /** El grupo y la opción de la página actual, para abrir su grupo en el menú y mostrar la ubicación. */
-    public static function current(array $groups): array
+    /**
+     * El grupo y la opción de la página actual, para abrir su grupo en el menú y mostrar la ubicación.
+     * Una opción que está en varios grupos (Pendientes, Refacciones, Vehículos) se muestra en el grupo
+     * desde donde se abrió ($preferred, la cookie nav_group); si no, en el primero que la tenga.
+     */
+    public static function current(array $groups, ?string $preferred = null): array
     {
+        usort($groups, fn (array $a, array $b) => ($b['key'] === $preferred) <=> ($a['key'] === $preferred));
         foreach ($groups as $group) {
             foreach ($group['items'] as $item) {
                 if (request()->routeIs(...$item['active'])) {

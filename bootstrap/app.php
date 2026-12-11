@@ -11,6 +11,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->encryptCookies(except: ['nav_group']); // la escribe el menú en el navegador
         $middleware->web(append: [\App\Http\Middleware\AuditRequest::class, \App\Http\Middleware\RequirePasswordChange::class]);
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\AuditRequest::class);
         $middleware->alias([
