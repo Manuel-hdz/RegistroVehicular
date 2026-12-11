@@ -45,4 +45,21 @@ class DriverLicenseFeatureTest extends TestCase
         $this->actingAs($admin)->put(route('personnel.update', $ana), ['employee_number' => '502', 'first_name' => 'ANA', 'last_name' => 'LOPEZ', 'active' => '1', 'driver_license' => ''])->assertRedirect();
         $this->assertFalse($ana->drivers()->first()->active);
     }
+
+    public function test_driver_with_expired_license_cannot_leave_with_a_vehicle(): void
+    {
+        $user = User::create(['name' => 'Caseta', 'username' => 'caseta', 'password' => 'secret', 'role' => 'admin', 'department' => 'almacen', 'active' => true]);
+        $vehicle = \App\Models\Vehicle::create(['plate' => 'LIC-1', 'identifier' => 'Unidad L1', 'active' => true]);
+        $expired = Driver::create(['name' => 'LICENCIA VENCIDA', 'license' => 'C', 'license_expires_at' => today()->subDay(), 'active' => true]);
+        $payload = ['vehicle_id' => $vehicle->id, 'odometer_out' => 1000, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->format('Y-m-d H:i:s')];
+
+        $this->actingAs($user)->get(route('movements.create'))->assertOk()->assertSee('LICENCIA VENCIDA (licencia vencida)');
+        $this->actingAs($user)->post(route('movements.store'), $payload + ['driver_id' => $expired->id])->assertSessionHasErrors('driver_id');
+        $this->assertSame(0, \App\Models\Movement::count());
+
+        // Una salida registrada con fecha anterior al vencimiento sí procede.
+        $this->actingAs($user)->post(route('movements.store'), ['driver_id' => $expired->id, 'departed_at' => today()->subDays(2)->format('Y-m-d 08:00:00')] + $payload)
+            ->assertRedirect(route('movements.index'));
+        $this->assertSame(1, \App\Models\Movement::count());
+    }
 }

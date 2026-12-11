@@ -61,6 +61,14 @@ class MovementController extends Controller
             'destination' => ['nullable', 'string', 'max:255'],
             'notes_out' => ['nullable', 'string'],
         ]);
+        // Solo salidas nuevas: corregir un movimiento viejo (edit) no se bloquea si la licencia venció después.
+        $driver = Driver::find($data['driver_id']);
+        if (! $driver->active) {
+            return back()->withInput()->withErrors(['driver_id' => 'El conductor no está activo.']);
+        }
+        if ($driver->license_expires_at?->lt(\Illuminate\Support\Carbon::parse($data['departed_at'])->startOfDay())) {
+            return back()->withInput()->withErrors(['driver_id' => 'La licencia de '.$driver->name.' venció el '.$driver->license_expires_at->format('d/m/Y').'. Actualízala en Personal o Conductores.']);
+        }
 
         if ($data['fuel_out_base'] === 'reserve' && empty($data['fuel_out_dir'])) {
             $data['fuel_out_dir'] = 'exact';
