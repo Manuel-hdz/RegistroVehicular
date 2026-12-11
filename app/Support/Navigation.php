@@ -45,6 +45,7 @@ class Navigation
                 $item('maintenance.costs', 'Costo por equipo', 'bi-cash-stack', ['maintenance.costs']),
                 $item('failure-codes.index', 'Códigos de falla', 'bi-tags', ['failure-codes.*']),
                 $item('fluids.index', 'Combustible', 'bi-fuel-pump', ['fluids.*']),
+                $item('maintenance.fuel-efficiency', 'Rendimiento de combustible', 'bi-speedometer2', ['maintenance.fuel-efficiency']),
                 $item('maintenance.backlog.index', 'Backlog', 'bi-list-check', ['maintenance.backlog.*']),
                 $item('mechanics.index', 'Mecánicos', 'bi-wrench-adjustable-circle', ['mechanics.*']),
                 $item('parts.index', 'Refacciones', 'bi-gear-wide-connected', ['parts.*']),
