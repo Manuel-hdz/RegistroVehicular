@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MaintenancePlan;
 use App\Models\MeterReading;
 use App\Models\PreventiveService;
+use App\Models\Repair;
 use App\Models\Vehicle;
 use App\Services\PreventiveSchedule;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +38,40 @@ class PreventiveController extends Controller
             'counts' => $counts, 'area' => $area, 'status' => $status, 'search' => $search,
             'withoutPlan' => $vehicles->count() - $rows->count(),
             'canEdit' => $request->user()->canPerform('mantenimiento', 'preventivo'),
+            'canWorkOrders' => $request->user()->canPerform('mantenimiento', 'reparaciones'),
+            'openOrders' => Repair::where('type', 'preventivo')->where('status', 'abierta')->whereIn('vehicle_id', $rows->pluck('vehicle.id'))
+                ->get(['id', 'folio', 'vehicle_id'])->keyBy('vehicle_id'),
         ]);
+    }
+
+    /** Genera la orden de trabajo preventiva con las tareas de la gama que le toca, para los equipos elegidos que estén vencidos o próximos. */
+    public function storeWorkOrders(Request $request, PreventiveSchedule $schedule): RedirectResponse
+    {
+        $data = $request->validate(['vehicle_ids' => ['required', 'array', 'max:500'], 'vehicle_ids.*' => ['integer']]);
+        $vehicles = Vehicle::where('active', true)->whereIn('id', $data['vehicle_ids'])
+            ->get(['id', 'identifier', 'unit_name', 'area', 'family', 'meter_type']);
+        $busy = Repair::where('type', 'preventivo')->where('status', 'abierta')->whereIn('vehicle_id', $vehicles->pluck('id'))->pluck('vehicle_id')->flip();
+        $due = $schedule->rows($vehicles)->whereIn('status', ['vencido', 'proximo'])->reject(fn ($row) => $busy->has($row['vehicle']->id));
+        if ($due->isEmpty()) {
+            return back()->withErrors(['work_orders' => 'No hay equipos vencidos o próximos sin orden preventiva abierta.']);
+        }
+
+        $folios = DB::transaction(fn () => $due->map(function (array $row) use ($request) {
+            $unit = $row['vehicle']->meter_type === 'km' ? 'km' : 'h';
+            $repair = Repair::create([
+                'folio' => Repair::nextFolio(now()), 'vehicle_id' => $row['vehicle']->id, 'type' => 'preventivo', 'status' => 'abierta',
+                'maintenance_plan_id' => $row['plan']->id, 'started_at' => now(), 'meter_reading' => $row['reading'], 'user_id' => $request->user()->id,
+                'reported_issue' => 'Servicio '.$row['plan']->name.' que toca a las '.number_format($row['next']).' '.$unit.' (generada desde el tablero de preventivo).',
+            ]);
+            $tasks = $row['plan']->tasks()->get(['system', 'application', 'description']);
+            $tasks->isEmpty()
+                ? $repair->activities()->create(['description' => 'Servicio '.$row['plan']->name])
+                : $tasks->each(fn ($task) => $repair->activities()->create($task->only(['system', 'application', 'description'])));
+
+            return $repair->folio;
+        }));
+
+        return back()->with('status', $folios->count() === 1 ? 'Orden de trabajo '.$folios->first().' generada.' : $folios->count().' órdenes de trabajo preventivas generadas.');
     }
 
     /** Captura de varias lecturas a la vez, desde la tabla de preventivo. */

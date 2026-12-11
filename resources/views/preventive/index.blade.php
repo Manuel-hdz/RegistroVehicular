@@ -12,6 +12,13 @@
         </div>
         <div class="page-actions">
             <a class="btn btn-secondary" href="{{ route('maintenance-plans.index') }}"><i class="bi bi-list-ol"></i> Gamas</a>
+            @php($pendingOrders = $rows->whereIn('status', ['vencido', 'proximo'])->reject(fn ($row) => $openOrders->has($row['vehicle']->id)))
+            @if($canWorkOrders && $pendingOrders->isNotEmpty())
+                <form method="POST" action="{{ route('preventive.work-orders.store') }}" onsubmit="return confirm('¿Generar {{ $pendingOrders->count() }} orden(es) de trabajo preventivas con las tareas de su gama?');">@csrf
+                    @foreach($pendingOrders as $row)<input type="hidden" name="vehicle_ids[]" value="{{ $row['vehicle']->id }}">@endforeach
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-clipboard2-plus"></i> Generar órdenes de vencidos y próximos ({{ $pendingOrders->count() }})</button>
+                </form>
+            @endif
         </div>
     </div>
     <div class="stat-grid" style="margin-bottom:14px;">
@@ -69,7 +76,13 @@
                         <td style="text-align:right;">{{ number_format($row['next']) }} {{ $unit($v) }}</td>
                         <td><a href="{{ route('preventive.sheet', [$v, $row['plan'], 'a' => $row['next']]) }}" target="_blank" title="Hoja de trabajo">{{ $row['plan']->name }}</a></td>
                         <td style="text-align:right; white-space:nowrap;">{{ $row['remaining'] === null ? '—' : number_format($row['remaining'], 1).' '.$unit($v) }}</td>
-                        <td><span class="pill {{ $pills[$row['status']] }}">{{ $statuses[$row['status']] }}</span></td>
+                        <td><span class="pill {{ $pills[$row['status']] }}">{{ $statuses[$row['status']] }}</span>
+                            @if($openOrders->has($v->id))
+                                <div style="font-size:12px;"><a href="{{ route('repairs.show', $openOrders[$v->id]->id) }}"><i class="bi bi-clipboard2-pulse"></i> {{ $openOrders[$v->id]->folio }}</a></div>
+                            @elseif($canWorkOrders && in_array($row['status'], ['vencido', 'proximo'], true))
+                                <div><button class="btn btn-link btn-sm" style="padding:0; font-size:12px;" type="submit" form="genOrder{{ $v->id }}">Generar orden</button></div>
+                            @endif
+                        </td>
                         @if($canEdit)
                             <td><input type="number" name="readings[{{ $v->id }}]" value="{{ old('readings.'.$v->id) }}" min="0" step="0.1" aria-label="Nueva lectura de {{ $v->identifier }}"></td>
                         @endif
@@ -92,6 +105,15 @@
             </div>
         @endif
         </form>
+    @endif
+    {{-- Formularios fuera de la tabla: la tabla ya vive dentro del formulario de lecturas. --}}
+    @if($canWorkOrders)
+        @foreach($rows as $row)
+            @if(! $openOrders->has($row['vehicle']->id) && in_array($row['status'], ['vencido', 'proximo'], true))
+                <form id="genOrder{{ $row['vehicle']->id }}" method="POST" action="{{ route('preventive.work-orders.store') }}" hidden>@csrf<input type="hidden" name="vehicle_ids[]" value="{{ $row['vehicle']->id }}"></form>
+            @endif
+        @endforeach
+        @error('work_orders')<div class="text-danger" style="margin-top:8px;">{{ $message }}</div>@enderror
     @endif
     @if($withoutPlan > 0)
         <p class="text-soft" style="font-size:13px; margin:10px 0 0;">{{ $withoutPlan }} equipo(s) activos no tienen gama para su familia y no aparecen aquí.</p>
