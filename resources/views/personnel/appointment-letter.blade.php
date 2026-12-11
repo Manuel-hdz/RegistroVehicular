@@ -24,7 +24,7 @@
     <div class="sheet">
         <div class="head">
             <div><strong>{{ $company['name'] }}</strong>{{ $company['address'] }}</div>
-            @if($company['logo'])<img src="{{ asset($company['logo']) }}" alt="">@endif
+            @if($company['logo'])<img src="@publicAsset($company['logo'])" alt="">@endif
         </div>
         @php($months = [1 => 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'])
         <p class="date">{{ $appointment->appointed_on->day }} de {{ $months[$appointment->appointed_on->month] }} de {{ $appointment->appointed_on->year }}</p>

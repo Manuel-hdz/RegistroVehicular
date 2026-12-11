@@ -47,7 +47,7 @@
         .qr-sheet { grid-template-columns:repeat(4, 1fr); }
     }
 </style>
-<script src="{{ asset('public/vendor/qrcode-generator/qrcode.js') }}"></script>
+<script src="@publicAsset('vendor/qrcode-generator/qrcode.js')"></script>
 <script>
     document.querySelectorAll('[data-qr]').forEach(function (el) {
         var qr = qrcode(0, 'M');

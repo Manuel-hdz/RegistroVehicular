@@ -16,7 +16,7 @@
 <div class="login-shell">
     <div class="card login-card">
         <div class="login-brand">
-            <span class="mark"><i class="bi bi-buildings"></i></span>
+            <img src="@publicAsset('images/logo_marca_oscuro.png')" alt="MARCA Shotcrete" style="height:56px; width:auto;">
             <span>
                 <strong>Sistema de Administración Integral</strong>
                 <small>Concreto Lanzado de Fresnillo MARCA</small>

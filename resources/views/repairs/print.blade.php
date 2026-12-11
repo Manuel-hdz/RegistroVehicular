@@ -33,7 +33,7 @@
     <div class="sheet">
         <div class="head">
             <div>
-                @if($company['logo'] ?? null)<img src="{{ asset($company['logo']) }}" alt="">@endif
+                @if($company['logo'] ?? null)<img src="@publicAsset($company['logo'])" alt="">@endif
                 <strong>{{ $company['name'] ?? '' }}</strong>{{ $company['address'] ?? '' }}
             </div>
             <div class="folio"><span>Folio</span><b>{{ $repair->folio ?? '#'.$repair->id }}</b>{{ $repair->started_at?->format('d/m/Y') }}</div>

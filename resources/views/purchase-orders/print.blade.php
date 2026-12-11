@@ -42,7 +42,7 @@
 
     <header>
         <div>
-            @if(!empty($company['logo']))<img src="{{ asset($company['logo']) }}" alt=""><br>@endif
+            @if(!empty($company['logo']))<img src="@publicAsset($company['logo'])" alt=""><br>@endif
             <h1>{{ $company['name'] }}</h1>
             @if(!empty($company['rfc']))<div>RFC: {{ $company['rfc'] }}</div>@endif
             @if(!empty($company['address']))<div>{{ $company['address'] }}</div>@endif

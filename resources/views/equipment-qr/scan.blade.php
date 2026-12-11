@@ -9,7 +9,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Escáner">
-    <link rel="apple-touch-icon" href="{{ asset('public/images/escaner-192.png') }}">
+    <link rel="apple-touch-icon" href="@publicAsset('images/escaner-192.png')">
     <style>
         * { box-sizing: border-box; }
         html, body { margin: 0; height: 100%; background: #0b1f17; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -46,7 +46,7 @@
         <button type="submit">Ir</button>
     </form>
 </main>
-<script src="{{ asset('public/vendor/jsqr/jsQR.js') }}"></script>
+<script src="@publicAsset('vendor/jsqr/jsQR.js')"></script>
 <script>
 (function () {
     var base = @json(url('/mantenimiento/equipo')) + '/';

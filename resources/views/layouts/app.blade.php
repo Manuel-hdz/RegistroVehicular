@@ -7,6 +7,8 @@
     @stack('head-pre')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" type="image/png" href="@publicAsset('images/favicon.png')">
+    <link rel="apple-touch-icon" href="@publicAsset('images/apple-touch-icon.png')">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -60,7 +62,7 @@
         }
         .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 14px 16px; min-height: var(--topbar-h); color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
         .sidebar-brand:hover { color: #fff; }
-        .sidebar-brand img { height: 30px; width: auto; }
+        .sidebar-brand img { height: 38px; width: auto; }
         .sidebar-brand strong { display: block; font-size: .92rem; line-height: 1.15; font-weight: 800; }
         .sidebar-brand small { display: block; font-size: .7rem; color: #9fc4b3; line-height: 1.2; }
         .sidebar-search { padding: 12px 12px 6px; position: relative; }
@@ -451,7 +453,7 @@
 @if($currentUser)
     <aside class="app-sidebar" id="appSidebar" aria-label="Menú principal">
         <a class="sidebar-brand" href="{{ route('public.dashboard') }}">
-            <img src="{{ asset('images/logo_marca.png') }}" alt="" onerror="this.style.display='none'">
+            <img src="@publicAsset('images/logo_marca.png')" alt="MARCA Shotcrete">
             <span>
                 <strong>Administración Integral</strong>
                 <small>Concreto Lanzado de Fresnillo</small>
