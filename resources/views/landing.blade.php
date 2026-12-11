@@ -7,6 +7,8 @@
     <meta name="description" content="Concreto Lanzado de Fresnillo MARCA: producción, aplicación y comercialización de concreto lanzado y premezclado, y desarrollo de obra minera en Fresnillo, Zacatecas, desde 2002.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" type="image/png" href="@publicAsset('images/favicon.png')">
+    <link rel="apple-touch-icon" href="@publicAsset('images/apple-touch-icon.png')">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <style>
@@ -25,7 +27,7 @@
         header.top { position:sticky; top:0; z-index:10; background:rgba(3,54,36,.92); backdrop-filter:blur(8px); color:#fff; }
         header.top .wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 0; }
         .brand { display:flex; align-items:center; gap:10px; font-weight:800; text-decoration:none; }
-        .brand img { height:38px; }
+        .brand img { height:44px; }
         .brand small { display:block; font-weight:500; font-size:.72rem; opacity:.75; letter-spacing:.06em; text-transform:uppercase; }
         nav.links { display:flex; align-items:center; gap:22px; font-weight:600; font-size:.92rem; }
         nav.links a:not(.btn) { text-decoration:none; opacity:.85; }
@@ -38,6 +40,7 @@
         .hero::after { content:""; position:absolute; inset:auto -10% -60px -10%; height:120px; background:#f6f8f7; transform:skewY(-3deg); }
         .hero .wrap { position:relative; z-index:1; padding:96px 0 130px; display:grid; grid-template-columns:1.25fr .75fr; gap:40px; align-items:center; }
         .eyebrow { display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); font-size:.76rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+        .hero-logo { display:block; width:min(300px, 70%); height:auto; margin-bottom:22px; }
         .hero h1 { font-size:clamp(2.2rem, 4.4vw, 3.6rem); line-height:1.05; margin:18px 0 16px; }
         .hero h1 span { color:var(--amber); }
         .hero p.lead { font-size:1.1rem; max-width:36rem; opacity:.88; margin:0 0 28px; }
@@ -91,7 +94,7 @@
 <header class="top">
     <div class="wrap">
         <a class="brand" href="{{ url('/') }}">
-            <img src="{{ asset('images/logo_marca.png') }}" alt="" onerror="this.remove()">
+            <img src="@publicAsset('images/logo_marca.png')" alt="MARCA Shotcrete">
             <span>Concreto Lanzado de Fresnillo<small>MARCA</small></span>
         </a>
         <nav class="links">
@@ -107,6 +110,7 @@
     <section class="hero">
         <div class="wrap">
             <div>
+                <img class="hero-logo" src="@publicAsset('images/logo_marca.png')" alt="MARCA Shotcrete">
                 <span class="eyebrow"><i class="bi bi-geo-alt"></i> Fresnillo, Zacatecas · desde 2002</span>
                 <h1>Concreto lanzado para la <span>minería</span> que no se detiene.</h1>
                 <p class="lead">Producimos, aplicamos y comercializamos concreto lanzado y premezclado, y desarrollamos obra minera con equipo especializado y personal capacitado.</p>

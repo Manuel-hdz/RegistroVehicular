@@ -44,8 +44,8 @@ class EquipmentQrController extends Controller
             'start_url' => route('equipment-qr.scan'), 'scope' => url('/mantenimiento').'/', 'display' => 'standalone',
             'background_color' => '#0f6b4a', 'theme_color' => '#0f6b4a',
             'icons' => [
-                ['src' => asset('public/images/escaner-192.png'), 'sizes' => '192x192', 'type' => 'image/png'],
-                ['src' => asset('public/images/escaner-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'],
+                ['src' => \App\Providers\AppServiceProvider::publicAsset('images/escaner-192.png'), 'sizes' => '192x192', 'type' => 'image/png'],
+                ['src' => \App\Providers\AppServiceProvider::publicAsset('images/escaner-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'],
             ],
         ], 200, ['Content-Type' => 'application/manifest+json']);
     }

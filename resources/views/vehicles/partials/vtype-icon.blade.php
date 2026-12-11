@@ -8,7 +8,7 @@
     $resolvedType = $type ?: 'auto';
     $iconSize = (int) $size;
     $iconFile = (\App\Models\Vehicle::ICON_TYPES[$resolvedType] ?? \App\Models\Vehicle::ICON_TYPES['auto'])[1].'-stroke-rounded.svg';
-    $iconUrl = asset('public/vendor/hugeicons/icons/' . $iconFile);
+    $iconUrl = \App\Providers\AppServiceProvider::publicAsset('vendor/hugeicons/icons/' . $iconFile);
 @endphp
 
 <span class="{{ $class }}" style="display:inline-flex; align-items:center; justify-content:center; line-height:1;">

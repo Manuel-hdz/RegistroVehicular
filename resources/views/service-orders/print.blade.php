@@ -30,7 +30,7 @@
     <div class="sheet">
         <div class="head">
             <div>
-                @if($company['logo'])<img src="{{ asset($company['logo']) }}" alt="">@endif
+                @if($company['logo'])<img src="@publicAsset($company['logo'])" alt="">@endif
                 <strong>{{ $company['name'] }}</strong>{{ $company['address'] }}
             </div>
             <div class="folio"><span>Folio</span><b>{{ $order->folio }}</b>{{ $order->created_on->format('d/m/Y') }}</div>

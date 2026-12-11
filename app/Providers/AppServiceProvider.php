@@ -21,6 +21,17 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     /**
+     * En Hostinger la raíz web es la del proyecto (index.php fuera de public/), así que los archivos
+     * de public/ se sirven en /public/...; con `php artisan serve` la raíz es public/.
+     */
+    public static function publicAsset(string $path): string
+    {
+        $servedFromPublic = realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(public_path('index.php'));
+
+        return asset(($servedFromPublic ? '' : 'public/').ltrim($path, '/'));
+    }
+
+    /**
      * Register any application services.
      */
     public function register(): void
@@ -38,6 +49,9 @@ class AppServiceProvider extends ServiceProvider
 
         // El sistema usa Bootstrap: sin esto la paginación sale con el estilo de Tailwind (flechas gigantes).
         Paginator::useBootstrapFive();
+
+        // @publicAsset('images/x.png'): URL de un archivo de public/ que funciona en Hostinger y en local.
+        \Illuminate\Support\Facades\Blade::directive('publicAsset', fn (string $path) => "<?php echo e(\\App\\Providers\\AppServiceProvider::publicAsset($path)); ?>");
 
         foreach (['created', 'updated', 'deleted'] as $action) {
             Event::listen('eloquent.'.$action.': *', function (string $event, array $payload) use ($action): void {
