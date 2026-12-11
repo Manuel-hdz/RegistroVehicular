@@ -71,12 +71,16 @@ class Vehicle extends Model
         'circulation_card_path',
         'tenure_path',
         'insurance_policy_path',
+        'insurance_expires_at',
+        'verification_expires_at',
     ];
 
     protected $casts = [
         'active' => 'boolean',
         'year' => 'integer',
         'registration_date' => 'date',
+        'insurance_expires_at' => 'date',
+        'verification_expires_at' => 'date',
         'manufacture_date' => 'date',
     ];
 
@@ -136,6 +140,20 @@ class Vehicle extends Model
         }
 
         return route('vehicles.document', ['vehicle' => $this, 'document' => 'tenure']);
+    }
+
+    /** Unidades activas con póliza o verificación vencida o por vencer (30 días, como las licencias). */
+    public static function documentAlerts(): \Illuminate\Support\Collection
+    {
+        $limit = today()->addDays(Driver::WARN_DAYS);
+
+        return self::where('active', true)
+            ->where(fn ($q) => $q->whereDate('insurance_expires_at', '<=', $limit)->orWhereDate('verification_expires_at', '<=', $limit))
+            ->orderBy('identifier')->get()
+            ->flatMap(fn (self $v) => collect(['Póliza' => $v->insurance_expires_at, 'Verificación' => $v->verification_expires_at])
+                ->filter(fn ($date) => $date?->lte($limit))
+                ->map(fn ($date, $doc) => ['vehicle' => $v, 'document' => $doc, 'date' => $date, 'expired' => $date->lt(today())])
+                ->values());
     }
 
     public function getInsurancePolicyUrlAttribute(): ?string

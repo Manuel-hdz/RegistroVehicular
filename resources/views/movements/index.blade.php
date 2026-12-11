@@ -31,6 +31,13 @@
     </div>
 </div>
 
+@php($documentAlerts = \App\Models\Vehicle::documentAlerts())
+@if($documentAlerts->isNotEmpty())
+    <div class="alert alert-warning">
+        <i class="bi bi-file-earmark-x"></i> <strong>Documentos vencidos o por vencer:</strong>
+        {{ $documentAlerts->map(fn ($a) => $a['vehicle']->identifier.' — '.$a['document'].' '.($a['expired'] ? 'venció' : 'vence').' el '.$a['date']->format('d/m/Y'))->implode('; ') }}.
+    </div>
+@endif
 @php($overdue = $open->filter->isOverdue())
 @if($overdue->isNotEmpty())
     <div class="alert alert-danger">

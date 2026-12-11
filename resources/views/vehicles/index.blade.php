@@ -165,6 +165,13 @@
             <a class="btn btn-primary" href="{{ route('vehicles.create') }}"><i class="bi bi-plus-lg"></i> Nueva unidad</a>
         </div>
     </div>
+    @php $documentAlerts = \App\Models\Vehicle::documentAlerts(); @endphp
+    @if($documentAlerts->isNotEmpty())
+        <div class="alert alert-warning" style="margin-top:12px;">
+            <i class="bi bi-file-earmark-x"></i> <strong>Documentos vencidos o por vencer:</strong>
+            {{ $documentAlerts->map(fn ($a) => $a['vehicle']->identifier.' — '.$a['document'].' '.($a['expired'] ? 'venció' : 'vence').' el '.$a['date']->format('d/m/Y'))->implode('; ') }}.
+        </div>
+    @endif
     <form method="GET" action="{{ route('vehicles.index') }}" class="filter-bar" style="margin:16px 0 0;">
         <div class="filter-wide">
             <label>Seleccionar unidad</label>
@@ -267,6 +274,8 @@
                         {!! $field('Marca/modelo', $v->make_model) !!}
                         {!! $field('Modelo', $v->model) !!}
                         {!! $field('Fecha de alta', $date($v->registration_date)) !!}
+                        {!! $field('Vence la póliza', $date($v->insurance_expires_at)) !!}
+                        {!! $field('Vence la verificación', $date($v->verification_expires_at)) !!}
                         {!! $field('Número de serie', $v->serial_number) !!}
                         {!! $field('Serie eq. adicional', $v->additional_serial_number) !!}
                         {!! $field('Fecha de fabricación', $date($v->manufacture_date)) !!}

@@ -63,6 +63,9 @@ class MovementController extends Controller
             return back()->withInput()->withErrors(['driver_id' => 'La licencia de '.$driver->name.' venció el '.$driver->license_expires_at->format('d/m/Y').'. Actualízala en Personal o Conductores.']);
         }
         $vehicle = Vehicle::find($data['vehicle_id']);
+        if ($vehicle->insurance_expires_at?->lt(\Illuminate\Support\Carbon::parse($data['departed_at'])->startOfDay())) {
+            return back()->withInput()->withErrors(['vehicle_id' => 'La póliza de seguro de '.$vehicle->identifier.' venció el '.$vehicle->insurance_expires_at->format('d/m/Y').'. Actualízala en Vehículos.']);
+        }
         if (Movement::where('vehicle_id', $vehicle->id)->where('status', 'open')->exists()) {
             return back()->withInput()->withErrors(['vehicle_id' => $vehicle->identifier.' ya está fuera; registra primero su entrada.']);
         }

@@ -206,4 +206,23 @@ class MovementFeatureTest extends TestCase
             ->assertSee('15 h fuera')
             ->assertDontSee('>2 h fuera', false);
     }
+
+    public function test_expired_insurance_blocks_departure_and_expiring_documents_are_listed(): void
+    {
+        $guard = User::create(['name' => 'Vigilante Cuatro', 'username' => 'vigilante4', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $expired = Vehicle::create(['plate' => 'DOC-1', 'identifier' => 'Pickup Vencida', 'active' => true, 'insurance_expires_at' => today()->subDay()]);
+        $soon = Vehicle::create(['plate' => 'DOC-2', 'identifier' => 'Pickup Pronto', 'active' => true, 'insurance_expires_at' => today()->addYear(), 'verification_expires_at' => today()->addDays(10)]);
+        Vehicle::create(['plate' => 'DOC-3', 'identifier' => 'Pickup Al Dia', 'active' => true, 'insurance_expires_at' => today()->addYear()]);
+        $driver = Driver::create(['name' => 'Conductor Docs', 'active' => true]);
+        $out = fn (Vehicle $v) => $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $v->id, 'driver_id' => $driver->id,
+            'odometer_out' => 100, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->format('Y-m-d H:i:s')]);
+
+        $out($expired)->assertSessionHasErrors(['vehicle_id' => 'La póliza de seguro de Pickup Vencida venció el '.today()->subDay()->format('d/m/Y').'. Actualízala en Vehículos.']);
+        $out($soon)->assertRedirect(route('movements.index'));
+
+        $this->actingAs($guard)->get(route('movements.index'))->assertOk()
+            ->assertSee('Pickup Vencida — Póliza venció el')
+            ->assertSee('Pickup Pronto — Verificación vence el '.today()->addDays(10)->format('d/m/Y'))
+            ->assertDontSee('Pickup Al Dia —');
+    }
 }
