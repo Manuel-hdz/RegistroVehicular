@@ -10,6 +10,26 @@ class Vehicle extends Model
 {
     use HasFactory;
 
+    /** Ícono por familia (como vienen de SISAD); el tipo capturado en vtype, si lo hay, manda. */
+    public const FAMILY_ICONS = [
+        'CLF' => 'pickup', 'CAMIONETAS' => 'pickup', 'TROMPO' => 'trompo', 'MIXER' => 'trompo', 'CVT' => 'volteo', 'HIAB' => 'grua',
+        'RETROS' => 'equipo_pesado', 'RETRO' => 'equipo_pesado', 'TRACTORES' => 'equipo_pesado', 'MINICARGADOR' => 'cargador',
+        'CARGADOR FRONTAL' => 'cargador', 'SCOOP' => 'scoop', 'JUMBOS' => 'perforacion', 'MBP' => 'perforacion', 'ANFO' => 'perforacion',
+        'ALPHA' => 'robot', 'LANZADORA DE ROBINS' => 'robot', 'ALIVA' => 'robot', 'COMPRESOR' => 'compresor', 'GENERADORES' => 'generador',
+        'PLANTA' => 'planta', 'PLANTA DOSIFICADORA' => 'planta', 'BOMBA CONCRETO' => 'bomba', 'BOMBA DE CONCRETO' => 'bomba', 'BOMBA DIESEL' => 'bomba',
+        'REMOLQUES' => 'remolcable', 'BARREDORA' => 'barredora',
+    ];
+
+    public function iconType(): string
+    {
+        if ($this->vtype) {
+            return $this->vtype;
+        }
+        $family = mb_strtoupper(trim((string) $this->family));
+
+        return self::FAMILY_ICONS[$family] ?? ($family === '' ? 'auto' : 'otro');
+    }
+
     protected $fillable = [
         'plate',
         'identifier',

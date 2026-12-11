@@ -16,6 +16,18 @@
         'remolcable' => 'caravan-stroke-rounded.svg',
         'equipo_pesado' => 'tractor-stroke-rounded.svg',
         'trompo' => 'tanker-truck-stroke-rounded.svg',
+        'volteo' => 'truck-stroke-rounded.svg',
+        'grua' => 'tow-truck-stroke-rounded.svg',
+        'barredora' => 'garbage-truck-stroke-rounded.svg',
+        'cargador' => 'lift-truck-stroke-rounded.svg',
+        'scoop' => 'mining-01-stroke-rounded.svg',
+        'perforacion' => 'mining-02-stroke-rounded.svg',
+        'robot' => 'crane-stroke-rounded.svg',
+        'compresor' => 'engine-stroke-rounded.svg',
+        'generador' => 'electric-plugs-stroke-rounded.svg',
+        'planta' => 'factory-stroke-rounded.svg',
+        'bomba' => 'water-pump-stroke-rounded.svg',
+        'otro' => 'wrench-01-stroke-rounded.svg',
         default => 'car-03-stroke-rounded.svg',
     };
     $iconUrl = asset('public/vendor/hugeicons/icons/' . $iconFile);
