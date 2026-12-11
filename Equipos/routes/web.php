@@ -91,8 +91,6 @@ Route::middleware('auth')->group(function () {
         ->name('empleados.foto');
     Route::get('unidades/{empleado}/pdf/{tipo}', [EmpleadoController::class, 'verPdf'])
         ->name('empleados.pdf');
-    Route::get('unidades/{empleado}', [EmpleadoController::class, 'show'])
-        ->name('empleados.show');
 
     // Compatibilidad con enlaces o QR generados antes del cambio de nombre.
     Route::redirect('empleados', 'unidades');
@@ -104,3 +102,14 @@ Route::middleware('auth')->group(function () {
     Route::get('empleados/{empleado}', fn (string $empleado) => redirect()->route('empleados.show', $empleado));
 });
 
+// Al final: si se registrara antes, atraparia unidades/create, unidades/catalogo-qr, etc.
+// Los QR impresos apuntan aqui: ahora abren la pagina del equipo en el sistema principal (Mantenimiento).
+Route::get('unidades/{empleado}', function (string $empleado) {
+    $clave = \App\Models\Empleado::where('clave', $empleado)->value('clave')
+        ?? (is_numeric($empleado) ? \App\Models\Empleado::whereKey($empleado)->value('clave') : null)
+        ?? $empleado;
+    // Sin SISTEMA_PRINCIPAL_URL en el .env se usa el dominio sin "equipos." (equipos.clfmarca.com -> clfmarca.com).
+    $base = rtrim(env('SISTEMA_PRINCIPAL_URL') ?: request()->getScheme().'://'.preg_replace('/^equipos\./i', '', request()->getHost()), '/');
+
+    return redirect()->away($base.'/mantenimiento/equipo/'.rawurlencode($clave));
+})->name('empleados.show');

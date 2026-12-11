@@ -233,6 +233,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/servicios-externos', [\App\Http\Controllers\ServiceOrderController::class, 'index'])->name('service-orders.index');
         Route::get('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'show'])->name('service-orders.show');
         Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
+        Route::get('/equipo/{identifier}', [\App\Http\Controllers\EquipmentQrController::class, 'show'])->name('equipment-qr.show');
+        Route::get('/etiquetas-qr', [\App\Http\Controllers\EquipmentQrController::class, 'labels'])->name('equipment-qr.labels');
         Route::get('/equipos/{vehicle}/historial', [\App\Http\Controllers\ServiceOrderController::class, 'equipment'])->name('service-orders.equipment');
         Route::get('/combustible', [\App\Http\Controllers\FluidDispenseController::class, 'index'])->name('fluids.index');
         Route::middleware('module:mantenimiento,combustible')->group(function () {
