@@ -51,4 +51,33 @@ class MaintenanceKpiFeatureTest extends TestCase
             ->assertSee('97.9%')->assertSee('10.0 h')->assertSee('470.0 h')->assertSee('SOBRECALENTAMIENTO')->assertSee('ALP001');
         $this->actingAs($viewer)->get(route('failure-codes.index'))->assertOk()->assertSee('FALLA DE TURBO')->assertDontSee('Agregar');
     }
+
+    public function test_waiting_for_parts_is_tracked_and_counted(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-05 08:00'));
+        $chief = User::create(['name' => 'Jefe', 'username' => 'jefe', 'password' => 'secret', 'role' => 'user', 'department' => 'mantenimiento',
+            'active' => true, 'module_actions' => ['mantenimiento' => ['ver', 'reparaciones']]]);
+        $vehicle = Vehicle::create(['identifier' => 'SCP001', 'family' => 'SCOOP', 'active' => true]);
+        $order = Repair::create(['vehicle_id' => $vehicle->id, 'type' => 'correctivo', 'status' => 'abierta', 'started_at' => '2026-12-05 06:00']);
+        $order->activities()->create(['description' => 'Cambio de bomba']);
+
+        $this->actingAs($chief)->patch(route('repairs.status', $order), ['status' => 'esperando_refaccion'])->assertSessionHasErrors('notes');
+        $this->actingAs($chief)->patch(route('repairs.status', $order), ['status' => 'esperando_refaccion', 'notes' => 'Bomba de agua, REQ 120'])->assertRedirect();
+        $this->assertTrue($order->refresh()->isOpen());
+
+        // Una orden esperando refacción sigue abierta: el almacén puede cargarle salidas y el tablero la cuenta.
+        $this->actingAs($chief)->get(route('repairs.index'))->assertOk()->assertSee('Esperando refacción');
+
+        $this->travel(30)->hours();
+        $this->actingAs($chief)->patch(route('repairs.status', $order), ['status' => 'abierta'])->assertRedirect();
+        $this->travel(2)->hours();
+        $codes = collect(\App\Models\FailureCode::FIELDS)->mapWithKeys(fn ($field, $kind) => [$field => \App\Models\FailureCode::where('kind', $kind)->value('id')])->all();
+        $this->actingAs($chief)->patch(route('repairs.close', $order), ['finished_at' => now()->toDateTimeString(), 'duration_hours' => 34] + $codes)->assertRedirect();
+
+        $order->refresh()->load('statusChanges');
+        $this->assertSame(['esperando_refaccion', 'abierta', 'cerrada'], $order->statusChanges->pluck('status')->all());
+        $this->assertSame(30.0, $order->waitingHours());
+        $this->actingAs($chief)->get(route('repairs.show', $order))->assertOk()->assertSee('30.0 h esperando refacción')->assertSee('Bomba de agua, REQ 120');
+        $this->actingAs($chief)->get(route('maintenance.kpis', ['desde' => '2026-12-01', 'hasta' => '2026-12-10']))->assertOk()->assertSee('30.0 h · 88%');
+    }
 }

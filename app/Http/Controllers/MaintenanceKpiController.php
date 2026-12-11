@@ -28,9 +28,9 @@ class MaintenanceKpiController extends Controller
             ->when($family !== '', fn ($q) => $q->where('family', $family))
             ->when($area !== '', fn ($q) => $q->where('area', $area))
             ->orderBy('identifier')->get();
-        $repairs = Repair::with(['problem:id,name', 'cause:id,name'])->whereIn('vehicle_id', $vehicles->pluck('id'))
+        $repairs = Repair::with(['problem:id,name', 'cause:id,name', 'statusChanges'])->whereIn('vehicle_id', $vehicles->pluck('id'))
             ->where('started_at', '>=', $from)->where('started_at', '<=', $to)->get()
-            ->each(fn (Repair $r) => $r->setAttribute('down', $this->downtime($r, $to)));
+            ->each(fn (Repair $r) => $r->setAttribute('down', $this->downtime($r, $to))->setAttribute('waiting', $r->waitingHours($to)));
 
         // shortcut: horas calendario del periodo; con horómetro confiable en todos los equipos se puede usar horas trabajadas.
         $hours = max(1, $from->diffInHours($to->copy()->addSecond()));
@@ -72,6 +72,7 @@ class MaintenanceKpiController extends Controller
 
         return [
             'orders' => $repairs->count(), 'failures' => $failures, 'preventive' => $repairs->where('type', 'preventivo')->count(), 'down' => $down,
+            'waiting' => (float) $repairs->sum('waiting'),
             'availability' => ($hours - $down) / $hours * 100,
             'mttr' => $failures ? (float) $corrective->sum('down') / $failures : null,
             'mtbf' => $failures ? ($hours - $down) / $failures : null,

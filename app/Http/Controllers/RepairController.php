@@ -27,14 +27,14 @@ class RepairController extends Controller
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('folio', 'like', "%{$search}%")
                 ->orWhere('reported_issue', 'like', "%{$search}%")
                 ->orWhereHas('activities', fn ($a) => $a->where('description', 'like', "%{$search}%"))))
-            ->orderByRaw("CASE WHEN status = 'abierta' THEN 0 ELSE 1 END")
+            ->orderByRaw("CASE WHEN status = 'cerrada' THEN 1 ELSE 0 END")
             ->orderByDesc('started_at')->orderByDesc('id')
             ->paginate(20)->withQueryString();
 
         return view('repairs.index', [
             'repairs' => $repairs,
             'vehicles' => Vehicle::orderBy('identifier')->get(['id', 'identifier']),
-            'openCount' => Repair::where('status', 'abierta')->count(),
+            'openCount' => Repair::whereIn('status', Repair::OPEN)->count(),
             'canEdit' => $request->user()->canPerform('mantenimiento', 'reparaciones'),
         ]);
     }
@@ -65,7 +65,7 @@ class RepairController extends Controller
     public function show(Repair $repair): View
     {
         return view('repairs.show', [
-            'repair' => $repair->load(['vehicle', 'plan', 'user', 'activities', 'parts', 'exits.part:id,name,unit', 'mechanics.personnel', 'problem', 'cause', 'remedy']),
+            'repair' => $repair->load(['vehicle', 'plan', 'user', 'activities', 'parts', 'exits.part:id,name,unit', 'mechanics.personnel', 'problem', 'cause', 'remedy', 'statusChanges.user:id,name']),
             'canEdit' => request()->user()->canPerform('mantenimiento', 'reparaciones'),
             'failureCodes' => \App\Models\FailureCode::where('active', true)->orderBy('name')->get()->groupBy('kind'),
         ]);
@@ -102,6 +102,7 @@ class RepairController extends Controller
         DB::transaction(function () use ($repair, $data, $request) {
             $repair->update(['status' => 'cerrada', 'finished_at' => $data['finished_at'], 'duration_hours' => $data['duration_hours']]
                 + \Illuminate\Support\Arr::only($data, \App\Models\FailureCode::FIELDS));
+            $repair->statusChanges()->create(['status' => 'cerrada', 'changed_at' => $data['finished_at'], 'user_id' => $request->user()->id]);
             if ($repair->type === 'preventivo' && $repair->maintenance_plan_id && $repair->meter_reading !== null) {
                 $vehicle = $repair->vehicle;
                 $doneOn = Carbon::parse($data['finished_at'])->toDateString();
@@ -115,6 +116,23 @@ class RepairController extends Controller
         });
 
         return back()->with('status', 'Orden de trabajo '.$repair->folio.' cerrada.');
+    }
+
+    /** Pasa una orden abierta a "esperando refacción" (con qué falta) o la regresa a "en proceso" cuando llega. */
+    public function changeStatus(Request $request, Repair $repair): RedirectResponse
+    {
+        abort_unless($repair->isOpen(), 422, 'La orden ya está cerrada.');
+        $data = $request->validate([
+            'status' => ['required', \Illuminate\Validation\Rule::in(array_diff(Repair::OPEN, [$repair->status]))],
+            'notes' => ['nullable', 'required_if:status,'.Repair::WAITING, 'string', 'max:300'],
+        ], ['notes.required_if' => 'Indica qué refacción falta (y su requisición, si ya se pidió).']);
+
+        DB::transaction(function () use ($repair, $data, $request) {
+            $repair->update(['status' => $data['status']]);
+            $repair->statusChanges()->create(['status' => $data['status'], 'changed_at' => now(), 'notes' => $data['notes'] ?? null, 'user_id' => $request->user()->id]);
+        });
+
+        return redirect()->route('repairs.show', $repair)->with('status', 'Orden '.$repair->folio.': '.mb_strtolower(Repair::STATUSES[$data['status']]).'.');
     }
 
     /** Clasificar o corregir la falla de una orden correctiva ya cerrada (también para las anteriores al catálogo). */

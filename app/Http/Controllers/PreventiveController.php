@@ -39,7 +39,7 @@ class PreventiveController extends Controller
             'withoutPlan' => $vehicles->count() - $rows->count(),
             'canEdit' => $request->user()->canPerform('mantenimiento', 'preventivo'),
             'canWorkOrders' => $request->user()->canPerform('mantenimiento', 'reparaciones'),
-            'openOrders' => Repair::where('type', 'preventivo')->where('status', 'abierta')->whereIn('vehicle_id', $rows->pluck('vehicle.id'))
+            'openOrders' => Repair::where('type', 'preventivo')->whereIn('status', Repair::OPEN)->whereIn('vehicle_id', $rows->pluck('vehicle.id'))
                 ->get(['id', 'folio', 'vehicle_id'])->keyBy('vehicle_id'),
         ]);
     }
@@ -50,7 +50,7 @@ class PreventiveController extends Controller
         $data = $request->validate(['vehicle_ids' => ['required', 'array', 'max:500'], 'vehicle_ids.*' => ['integer']]);
         $vehicles = Vehicle::where('active', true)->whereIn('id', $data['vehicle_ids'])
             ->get(['id', 'identifier', 'unit_name', 'area', 'family', 'meter_type']);
-        $busy = Repair::where('type', 'preventivo')->where('status', 'abierta')->whereIn('vehicle_id', $vehicles->pluck('id'))->pluck('vehicle_id')->flip();
+        $busy = Repair::where('type', 'preventivo')->whereIn('status', Repair::OPEN)->whereIn('vehicle_id', $vehicles->pluck('id'))->pluck('vehicle_id')->flip();
         $due = $schedule->rows($vehicles)->whereIn('status', ['vencido', 'proximo'])->reject(fn ($row) => $busy->has($row['vehicle']->id));
         if ($due->isEmpty()) {
             return back()->withErrors(['work_orders' => 'No hay equipos vencidos o próximos sin orden preventiva abierta.']);

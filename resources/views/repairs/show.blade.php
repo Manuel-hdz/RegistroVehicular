@@ -6,7 +6,7 @@
     <div class="page-head">
         <div>
             <h2>Orden {{ $repair->folio ?? '#'.$repair->id }}
-                <span class="pill {{ $repair->isOpen() ? 'pill-warn' : 'pill-ok' }}" style="vertical-align:middle;">{{ $R::STATUSES[$repair->status] ?? $repair->status }}</span></h2>
+                <span class="pill {{ $repair->statusPill() }}" style="vertical-align:middle;">{{ $R::STATUSES[$repair->status] ?? $repair->status }}</span></h2>
             <p>{{ $R::TYPES[$repair->type] ?? $repair->type }} ·
                 <a href="{{ route('service-orders.equipment', $repair->vehicle) }}">{{ $repair->vehicle->identifier }}{{ $repair->vehicle->unit_name ? ' · '.$repair->vehicle->unit_name : '' }}</a>
                 @if($repair->plan) · {{ $repair->plan->name }}@endif</p>
@@ -101,6 +101,38 @@
         <div class="stat-tile"><small>Total</small><strong>${{ number_format($repair->totalCost(), 2) }}</strong></div>
     </div>
 </div>
+
+@if($repair->statusChanges->isNotEmpty() || ($canEdit && $repair->isOpen()))
+    <div class="card">
+        <h3 class="section-title"><i class="bi bi-hourglass-split"></i> Estado de la orden
+            @if($repair->statusChanges->contains('status', $R::WAITING))<span class="pill pill-danger" style="margin-left:8px;">{{ number_format($repair->waitingHours(), 1) }} h esperando refacción</span>@endif</h3>
+        @if($canEdit && $repair->isOpen())
+            <form method="POST" action="{{ route('repairs.status', $repair) }}" class="filter-bar" style="margin:0 0 12px;">
+                @csrf @method('PATCH')
+                @if($repair->status === $R::WAITING)
+                    <input type="hidden" name="status" value="abierta">
+                    <div class="filter-wide"><label for="status_notes">Nota (opcional)</label><input id="status_notes" name="notes" maxlength="300" placeholder="Llegó la refacción por vale…"></div>
+                    <div class="filter-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-play-circle"></i> Llegó la refacción: continuar</button></div>
+                @else
+                    <input type="hidden" name="status" value="{{ $R::WAITING }}">
+                    <div class="filter-wide"><label for="status_notes">Qué refacción falta *</label><input id="status_notes" name="notes" maxlength="300" required value="{{ old('notes') }}" placeholder="Bomba de agua, requisición REQ…"></div>
+                    <div class="filter-actions"><button class="btn btn-secondary" type="submit"><i class="bi bi-pause-circle"></i> Esperando refacción</button></div>
+                @endif
+            </form>
+        @endif
+        @if($repair->statusChanges->isNotEmpty())
+            <table class="table table-sm" style="width:100%;">
+                <thead><tr><th>Fecha</th><th>Estado</th><th>Nota</th><th>Usuario</th></tr></thead>
+                <tbody>
+                    @foreach($repair->statusChanges as $change)
+                        <tr><td style="white-space:nowrap;">{{ $change->changed_at->format('d/m/Y H:i') }}</td><td>{{ $R::STATUSES[$change->status] ?? $change->status }}</td>
+                            <td>{{ $change->notes ?: '—' }}</td><td>{{ $change->user?->name ?? '—' }}</td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </div>
+@endif
 
 @if($canEdit && $repair->isOpen())
     <div class="card">

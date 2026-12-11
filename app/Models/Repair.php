@@ -20,7 +20,12 @@ class Repair extends Model
 
     public const TYPES = ['correctivo' => 'Correctivo', 'preventivo' => 'Preventivo'];
 
-    public const STATUSES = ['abierta' => 'Abierta', 'cerrada' => 'Cerrada'];
+    public const STATUSES = ['abierta' => 'En proceso', 'esperando_refaccion' => 'Esperando refacción', 'cerrada' => 'Cerrada'];
+
+    /** Estados de una orden que sigue abierta. */
+    public const OPEN = ['abierta', 'esperando_refaccion'];
+
+    public const WAITING = 'esperando_refaccion';
 
     public const SHIFTS = ['TURNO DE PRIMERA' => 'Primera', 'TURNO DE SEGUNDA' => 'Segunda', 'TURNO DE TERCERA' => 'Tercera'];
 
@@ -47,7 +52,30 @@ class Repair extends Model
 
     public function isOpen(): bool
     {
-        return $this->status === 'abierta';
+        return in_array($this->status, self::OPEN, true);
+    }
+
+    public function statusPill(): string
+    {
+        return ['abierta' => 'pill-warn', self::WAITING => 'pill-danger'][$this->status] ?? 'pill-ok';
+    }
+
+    public function statusChanges(): HasMany { return $this->hasMany(RepairStatusChange::class)->orderBy('changed_at')->orderBy('id'); }
+
+    /** Horas que la orden estuvo esperando refacción: cada espera dura hasta el siguiente cambio, el cierre o ahora. */
+    public function waitingHours(?\DateTimeInterface $until = null): float
+    {
+        $changes = $this->statusChanges->values();
+        $end = $until ? \Illuminate\Support\Carbon::instance($until) : now();
+
+        return (float) $changes->map(function (RepairStatusChange $change, int $i) use ($changes, $end) {
+            if ($change->status !== self::WAITING) {
+                return 0;
+            }
+            $next = $changes->get($i + 1)?->changed_at ?? ($this->finished_at && ! $this->isOpen() ? $this->finished_at : $end);
+
+            return max(0, $change->changed_at->diffInMinutes($next->min($end)) / 60);
+        })->sum();
     }
 
     /** Con salidas de almacén ligadas, su costo real en pesos (PEPS); si no, el estimado a costo de catálogo. */

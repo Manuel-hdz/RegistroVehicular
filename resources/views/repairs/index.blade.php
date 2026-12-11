@@ -58,7 +58,7 @@
                     <td style="max-width:360px;">
                         {{ \Illuminate\Support\Str::limit($r->reported_issue ?: $r->activities->pluck('description')->implode('; ') ?: $r->notes, 110) ?: '—' }}
                     </td>
-                    <td><span class="pill {{ $r->isOpen() ? 'pill-warn' : 'pill-ok' }}">{{ \App\Models\Repair::STATUSES[$r->status] ?? $r->status }}</span></td>
+                    <td><span class="pill {{ $r->statusPill() }}">{{ \App\Models\Repair::STATUSES[$r->status] ?? $r->status }}</span></td>
                     <td style="text-align:right; white-space:nowrap;">${{ number_format($r->totalCost(), 2) }}</td>
                     @if(auth()->user()?->canDeleteAnyRecord())<td>@include('partials.delete-record', ['deletableRecord' => $r])</td>@endif
                 </tr>

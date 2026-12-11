@@ -36,7 +36,7 @@ class WarehouseExitController extends Controller
             'accounts' => $previous('account'),
             'subaccounts' => $previous('subaccount'),
             'vehicles' => Vehicle::where('active', true)->orderBy('identifier')->get(['id', 'identifier', 'plate', 'unit_name']),
-            'workOrders' => \App\Models\Repair::with('vehicle:id,identifier,plate')->where('status', 'abierta')->orderByDesc('started_at')->get(),
+            'workOrders' => \App\Models\Repair::with('vehicle:id,identifier,plate')->whereIn('status', \App\Models\Repair::OPEN)->orderByDesc('started_at')->get(),
         ]);
     }
 
@@ -52,7 +52,7 @@ class WarehouseExitController extends Controller
             'account' => ['nullable', 'string', 'max:80'],
             'subaccount' => ['nullable', 'string', 'max:80'],
             'vehicle_id' => ['nullable', 'integer', 'exists:vehicles,id'],
-            'repair_id' => ['nullable', 'integer', Rule::exists('repairs', 'id')->where('status', 'abierta')],
+            'repair_id' => ['nullable', 'integer', Rule::exists('repairs', 'id')->whereIn('status', \App\Models\Repair::OPEN)],
             'carried_by' => ['nullable', 'string', 'max:180'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'materials' => ['required', 'array', 'min:1'],

@@ -131,7 +131,7 @@
                         <td style="white-space:nowrap;">{{ $wo->started_at?->format('d/m/Y') }}</td>
                         <td>{{ \App\Models\Repair::TYPES[$wo->type] ?? $wo->type }}</td>
                         <td>{{ \Illuminate\Support\Str::limit($wo->reported_issue ?: $wo->activities->pluck('description')->implode('; ') ?: $wo->notes, 120) ?: '—' }}</td>
-                        <td><span class="pill {{ $wo->isOpen() ? 'pill-warn' : 'pill-ok' }}">{{ \App\Models\Repair::STATUSES[$wo->status] ?? $wo->status }}</span></td>
+                        <td><span class="pill {{ $wo->statusPill() }}">{{ \App\Models\Repair::STATUSES[$wo->status] ?? $wo->status }}</span></td>
                         <td style="text-align:right; white-space:nowrap;">${{ number_format($wo->totalCost(), 2) }}</td>
                     </tr>
                 @empty
