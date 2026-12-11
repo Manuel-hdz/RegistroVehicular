@@ -65,7 +65,8 @@ class RepairController extends Controller
     public function show(Repair $repair): View
     {
         return view('repairs.show', [
-            'repair' => $repair->load(['vehicle', 'plan', 'user', 'activities', 'parts', 'exits.part:id,name,unit', 'mechanics.personnel', 'problem', 'cause', 'remedy', 'statusChanges.user:id,name']),
+            'repair' => $repair->load(['vehicle', 'plan', 'user', 'activities', 'parts', 'exits.part:id,name,unit', 'mechanics.personnel', 'problem', 'cause', 'remedy', 'statusChanges.user:id,name', 'component']),
+            'vehicleComponents' => \App\Models\Component::where('vehicle_id', $repair->vehicle_id)->orderBy('kind')->get(),
             'canEdit' => request()->user()->canPerform('mantenimiento', 'reparaciones'),
             'failureCodes' => \App\Models\FailureCode::where('active', true)->orderBy('name')->get()->groupBy('kind'),
         ]);
@@ -133,6 +134,16 @@ class RepairController extends Controller
         });
 
         return redirect()->route('repairs.show', $repair)->with('status', 'Orden '.$repair->folio.': '.mb_strtolower(Repair::STATUSES[$data['status']]).'.');
+    }
+
+    /** Liga la orden con un componente mayor del equipo (o la desliga), para su historial y su costo. */
+    public function assignComponent(Request $request, Repair $repair): RedirectResponse
+    {
+        $data = $request->validate(['component_id' => ['nullable', \Illuminate\Validation\Rule::exists('components', 'id')->where('vehicle_id', $repair->vehicle_id)]],
+            ['component_id.exists' => 'El componente ya no está montado en '.$repair->vehicle?->identifier.'.']);
+        $repair->update(['component_id' => $data['component_id'] ?? null]);
+
+        return back()->with('status', $repair->component_id ? 'Orden ligada al componente.' : 'Orden desligada del componente.');
     }
 
     /** Clasificar o corregir la falla de una orden correctiva ya cerrada (también para las anteriores al catálogo). */

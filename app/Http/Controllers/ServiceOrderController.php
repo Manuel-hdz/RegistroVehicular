@@ -148,6 +148,9 @@ class ServiceOrderController extends Controller
             'workOrders' => $vehicle->repairs()->with(['activities', 'parts', 'exits', 'mechanics.personnel'])->latest('started_at')->latest('id')->limit(10)->get(),
             'workOrderCount' => $vehicle->repairs()->count(),
             'canWorkOrders' => $request->user()->canPerform('mantenimiento', 'reparaciones'),
+            'components' => $vehicle->components()->with('installs')->get()->each(function ($c) {
+                $c->setAttribute('hours', $c->hours(ComponentController::readings($c->installs->pluck('vehicle_id')->unique())));
+            }),
             'fluids' => $vehicle->fluidDispenses()->latest('dispensed_on')->latest('id')->limit(8)->get(),
             'fluidTotals' => $vehicle->fluidDispenses()->select('product', DB::raw('SUM(quantity) AS liters'))->groupBy('product')->orderByDesc('liters')->get(),
             'legacyLogs' => $vehicle->legacyMaintenanceLogs()->orderByDesc('done_on')->orderByDesc('id')->paginate(15, ['*'], 'sisad')->withQueryString(),

@@ -234,6 +234,16 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/servicios-externos', [\App\Http\Controllers\ServiceOrderController::class, 'index'])->name('service-orders.index');
         Route::get('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'show'])->name('service-orders.show');
         Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
+        Route::get('/componentes', [\App\Http\Controllers\ComponentController::class, 'index'])->name('components.index');
+        Route::middleware('module:mantenimiento,componentes')->group(function () {
+            Route::get('/componentes/nuevo', [\App\Http\Controllers\ComponentController::class, 'create'])->name('components.create');
+            Route::post('/componentes', [\App\Http\Controllers\ComponentController::class, 'store'])->name('components.store');
+            Route::get('/componentes/{component}/editar', [\App\Http\Controllers\ComponentController::class, 'edit'])->name('components.edit');
+            Route::put('/componentes/{component}', [\App\Http\Controllers\ComponentController::class, 'update'])->name('components.update');
+            Route::post('/componentes/{component}/montar', [\App\Http\Controllers\ComponentController::class, 'install'])->name('components.install');
+            Route::post('/componentes/{component}/desmontar', [\App\Http\Controllers\ComponentController::class, 'remove'])->name('components.remove');
+        });
+        Route::get('/componentes/{component}', [\App\Http\Controllers\ComponentController::class, 'show'])->name('components.show');
         Route::get('/checklist', [\App\Http\Controllers\EquipmentChecklistController::class, 'index'])->name('checklists.index');
         Route::get('/checklist/puntos', [\App\Http\Controllers\EquipmentChecklistController::class, 'items'])->name('checklists.items');
         Route::post('/checklist/puntos', [\App\Http\Controllers\EquipmentChecklistController::class, 'storeItem'])->middleware('module:mantenimiento,preventivo')->name('checklists.items.store');
@@ -263,6 +273,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::put('/reparaciones/{repair}', [\App\Http\Controllers\RepairController::class, 'update'])->name('repairs.update');
             Route::patch('/reparaciones/{repair}/cerrar', [\App\Http\Controllers\RepairController::class, 'close'])->name('repairs.close');
             Route::patch('/reparaciones/{repair}/estado', [\App\Http\Controllers\RepairController::class, 'changeStatus'])->name('repairs.status');
+            Route::patch('/reparaciones/{repair}/componente', [\App\Http\Controllers\RepairController::class, 'assignComponent'])->name('repairs.component');
             Route::patch('/reparaciones/{repair}/falla', [\App\Http\Controllers\RepairController::class, 'classify'])->name('repairs.classify');
             Route::post('/preventivo/ordenes', [\App\Http\Controllers\PreventiveController::class, 'storeWorkOrders'])->name('preventive.work-orders.store');
             Route::post('/codigos-falla', [\App\Http\Controllers\FailureCodeController::class, 'store'])->name('failure-codes.store');

@@ -27,6 +27,22 @@
 </div>
 
 @php($unit = $vehicle->meter_type === 'km' ? 'km' : 'h')
+@if($components->isNotEmpty())
+<div class="card">
+    <h3 class="section-title"><i class="bi bi-gear-wide-connected"></i> Componentes mayores montados</h3>
+    <table class="table table-sm" style="width:100%;">
+        <thead><tr><th>Componente</th><th>Marca / modelo</th><th style="text-align:right;">Horas</th><th style="text-align:right;">Vida útil</th></tr></thead>
+        <tbody>
+            @foreach($components as $c)
+                @php($life = $c->lifeStatus($c->hours))
+                <tr><td><a href="{{ route('components.show', $c) }}">{{ $c->label() }}</a></td><td>{{ $c->make_model ?: '—' }}</td>
+                    <td style="text-align:right;">{{ number_format($c->hours, 1) }}</td>
+                    <td style="text-align:right;">@if($life)<span class="pill {{ ['vida_cumplida' => 'pill-danger', 'proxima' => 'pill-warn', 'ok' => 'pill-ok'][$life] }}">{{ number_format($c->hours / $c->expected_life_hours * 100) }} %</span>@else — @endif</td></tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
+@endif
 <div class="card">
     <div class="split-head">
         <h3 class="section-title"><i class="bi bi-speedometer2"></i> Preventivo</h3>
