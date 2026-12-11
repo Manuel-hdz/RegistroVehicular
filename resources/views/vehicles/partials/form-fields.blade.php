@@ -102,5 +102,12 @@
             <label>Tarjeta de circulación</label><input type="file" name="circulation_card" accept=".pdf,.jpg,.jpeg,.png">
             @if(!empty($vehicle?->circulation_card_url))<a class="form-hint" href="{{ $vehicle->circulation_card_url }}" target="_blank" rel="noopener">Ver archivo actual</a>@endif
         </div>
+        <div>
+            <label>Póliza de seguro</label><input type="file" name="insurance_policy" accept=".pdf,.jpg,.jpeg,.png">
+            @if(!empty($vehicle?->insurance_policy_url))<a class="form-hint" href="{{ $vehicle->insurance_policy_url }}" target="_blank" rel="noopener">Ver archivo actual</a>@endif
+        </div>
+        <div><label>Vence la póliza</label><input type="date" name="insurance_expires_at" value="{{ $dateValue('insurance_expires_at') }}">
+            <div class="form-hint">Con la póliza vencida no se puede dar la salida.</div></div>
+        <div><label>Vence la verificación</label><input type="date" name="verification_expires_at" value="{{ $dateValue('verification_expires_at') }}"></div>
     </div>
 </section>

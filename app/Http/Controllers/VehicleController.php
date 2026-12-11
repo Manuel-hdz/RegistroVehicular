@@ -76,6 +76,7 @@ class VehicleController extends Controller
         $data['photo_path'] = $this->storePhoto($request);
         $data['circulation_card_path'] = $this->storeDocument($request, 'circulation_card', 'circulation-card');
         $data['tenure_path'] = $this->storeDocument($request, 'tenure', 'tenure');
+        $data['insurance_policy_path'] = $this->storeDocument($request, 'insurance_policy', 'insurance-policy');
         $data['active'] = $this->resolveActiveFlag($request, true);
 
         $vehicle = Vehicle::create($data);
@@ -109,6 +110,12 @@ class VehicleController extends Controller
         if ($tenurePath) {
             $this->deleteDocument($vehicle->tenure_path);
             $data['tenure_path'] = $tenurePath;
+        }
+
+        $insurancePath = $this->storeDocument($request, 'insurance_policy', 'insurance-policy');
+        if ($insurancePath) {
+            $this->deleteDocument($vehicle->insurance_policy_path);
+            $data['insurance_policy_path'] = $insurancePath;
         }
 
         $vehicle->update($data);
@@ -181,6 +188,9 @@ class VehicleController extends Controller
             'photo_cropped' => ['nullable', 'string'],
             'tenure' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'circulation_card' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'insurance_policy' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'insurance_expires_at' => ['nullable', 'date'],
+            'verification_expires_at' => ['nullable', 'date'],
             'active' => ['nullable', 'boolean'],
         ]);
     }
