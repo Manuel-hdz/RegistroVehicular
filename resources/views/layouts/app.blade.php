@@ -10,7 +10,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <script>if (localStorage.getItem('sidebar-hidden') === '1') document.documentElement.classList.add('sidebar-hidden');</script>
+    <script>if (localStorage.getItem('sidebar-hidden') === '1') document.documentElement.classList.add('sidebar-hidden');
+        // Recuerda desde qué grupo del menú se abrió una opción, para mostrarla en ese mismo grupo.
+        document.addEventListener('click', e => { const g = e.target.closest('details.nav-group a')?.closest('details.nav-group')?.dataset.group; if (g) document.cookie = 'nav_group=' + g + ';path=/;SameSite=Lax'; });</script>
     <style>
         :root{
             --green: #006847;
@@ -441,7 +443,7 @@
 @php($canUsePreviewMode = $originalUser instanceof \App\Models\User && $originalUser->role === 'superadmin')
 @php($previewOptions = $canUsePreviewMode ? \App\Models\User::where('active', true)->orderBy('name')->get(['id', 'name', 'username']) : collect())
 @php($navGroups = \App\Support\Navigation::for($currentUser))
-@php($navCurrent = \App\Support\Navigation::current($navGroups))
+@php($navCurrent = \App\Support\Navigation::current($navGroups, request()->cookie('nav_group')))
 @php($displayName = $currentUser ? (trim($currentUser->name ?? '') !== '' ? $currentUser->name : $currentUser->username) : '')
 @php($initials = collect(preg_split('/\s+/', trim($displayName)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode(''))
 @php($roleLabels = ['superadmin' => 'Superadministrador', 'admin' => 'Administrador', 'user' => 'Usuario'])
