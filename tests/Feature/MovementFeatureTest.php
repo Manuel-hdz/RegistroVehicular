@@ -153,4 +153,27 @@ class MovementFeatureTest extends TestCase
             ->assertRedirect(route('movements.index'));
         $this->assertSame($guard->id, Movement::firstOrFail()->guard_out_id);
     }
+
+    public function test_departure_blocks_vehicle_or_driver_already_out_unavailable_vehicle_and_lower_odometer(): void
+    {
+        $guard = User::create(['name' => 'Vigilante Dos', 'username' => 'vigilante2', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $v1 = Vehicle::create(['plate' => 'VAL-1', 'identifier' => 'Unidad A', 'active' => true]);
+        $v2 = Vehicle::create(['plate' => 'VAL-2', 'identifier' => 'Unidad B', 'active' => true]);
+        $v3 = Vehicle::create(['plate' => 'VAL-3', 'identifier' => 'Unidad C', 'active' => true, 'availability' => 'unavailable', 'maintenance_note' => 'Falla de frenos']);
+        $d1 = Driver::create(['name' => 'Conductor A', 'active' => true]);
+        $d2 = Driver::create(['name' => 'Conductor B', 'active' => true]);
+        $out = fn (Vehicle $v, Driver $d, int $km) => $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $v->id, 'driver_id' => $d->id,
+            'odometer_out' => $km, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->format('Y-m-d H:i:s')]);
+
+        $out($v1, $d1, 1000)->assertRedirect(route('movements.index'));
+        $out($v1, $d2, 1000)->assertSessionHasErrors(['vehicle_id' => 'Unidad A ya está fuera; registra primero su entrada.']);
+        $out($v2, $d1, 500)->assertSessionHasErrors(['driver_id' => 'Conductor A ya va en Unidad A; registra primero esa entrada.']);
+        $out($v3, $d2, 10)->assertSessionHasErrors('vehicle_id');
+
+        $this->actingAs($guard)->put(route('movements.checkin', Movement::firstOrFail()), ['odometer_in' => 1200, 'fuel_in_base' => '1/4', 'fuel_in_dir' => 'exact',
+            'arrived_at' => now()->addHour()->format('Y-m-d H:i:s')])->assertRedirect();
+        $out($v1, $d2, 1100)->assertSessionHasErrors('odometer_out');
+        $out($v1, $d2, 1200)->assertRedirect(route('movements.index'));
+        $this->assertSame(2, Movement::count());
+    }
 }
