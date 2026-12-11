@@ -27,6 +27,7 @@
         <div class="stat-tile"><small>Fallas (correctivas)</small><strong>{{ $fleet['failures'] }}</strong></div>
         <div class="stat-tile"><small>Preventivo / total de órdenes</small><strong>{{ $fleet['orders'] ? number_format($fleet['preventive'] / $fleet['orders'] * 100, 0).'%' : '—' }}</strong></div>
         <div class="stat-tile"><small>Preventivo al día (hoy, {{ $preventiveTotal }} equipos)</small><strong>{{ $pct($preventiveCompliance) }}</strong></div>
+        <div class="stat-tile"><small>Esperando refacción (del tiempo parado)</small><strong>{{ $h($fleet['waiting']) }}{{ $fleet['down'] > 0 ? ' · '.number_format(min(100, $fleet['waiting'] / $fleet['down'] * 100), 0).'%' : '' }}</strong></div>
     </div>
 
     <div class="grid grid-2" style="margin-bottom:16px;">
@@ -56,13 +57,13 @@
     <h3 class="section-title"><i class="bi bi-diagram-2"></i> Por familia</h3>
     <div class="table-responsive" style="margin-bottom:16px;">
         <table class="table table-sm table-striped align-middle" style="width:100%;">
-            <thead><tr><th>Familia</th><th style="text-align:right;">Equipos</th><th style="text-align:right;">Órdenes</th><th style="text-align:right;">Fallas</th><th style="text-align:right;">Horas paradas</th>
+            <thead><tr><th>Familia</th><th style="text-align:right;">Equipos</th><th style="text-align:right;">Órdenes</th><th style="text-align:right;">Fallas</th><th style="text-align:right;">Horas paradas</th><th style="text-align:right;">Esperando refacción</th>
                 <th style="text-align:right;">Disponibilidad</th><th style="text-align:right;">MTBF</th><th style="text-align:right;">MTTR</th></tr></thead>
             <tbody>
                 @foreach($byFamily as $name => $k)
                     <tr><td><a href="{{ route('maintenance.kpis', ['desde' => $from->toDateString(), 'hasta' => $to->toDateString(), 'familia' => $name === 'SIN FAMILIA' ? '' : $name]) }}">{{ $name }}</a></td>
                         <td style="text-align:right;">{{ $k['vehicles'] }}</td><td style="text-align:right;">{{ $k['orders'] }}</td><td style="text-align:right;">{{ $k['failures'] }}</td>
-                        <td style="text-align:right;">{{ number_format($k['down'], 1) }}</td><td style="text-align:right;"><span class="pill {{ $tone($k['availability']) }}">{{ $pct($k['availability']) }}</span></td>
+                        <td style="text-align:right;">{{ number_format($k['down'], 1) }}</td><td style="text-align:right;">{{ number_format($k['waiting'], 1) }}</td><td style="text-align:right;"><span class="pill {{ $tone($k['availability']) }}">{{ $pct($k['availability']) }}</span></td>
                         <td style="text-align:right;">{{ $h($k['mtbf']) }}</td><td style="text-align:right;">{{ $h($k['mttr']) }}</td></tr>
                 @endforeach
             </tbody>
@@ -72,16 +73,16 @@
     <h3 class="section-title"><i class="bi bi-exclamation-triangle"></i> Equipos con órdenes en el periodo (menor disponibilidad primero)</h3>
     <div class="table-responsive">
         <table class="table table-sm table-striped align-middle" style="width:100%;">
-            <thead><tr><th>Equipo</th><th>Familia</th><th style="text-align:right;">Órdenes</th><th style="text-align:right;">Fallas</th><th style="text-align:right;">Horas paradas</th>
+            <thead><tr><th>Equipo</th><th>Familia</th><th style="text-align:right;">Órdenes</th><th style="text-align:right;">Fallas</th><th style="text-align:right;">Horas paradas</th><th style="text-align:right;">Esperando refacción</th>
                 <th style="text-align:right;">Disponibilidad</th><th style="text-align:right;">MTBF</th><th style="text-align:right;">MTTR</th></tr></thead>
             <tbody>
                 @forelse($worst as $row)
                     <tr><td><a href="{{ route('repairs.index', ['vehicle_id' => $row['vehicle']->id]) }}">{{ $row['vehicle']->identifier }}</a></td><td>{{ $row['vehicle']->family ?: '—' }}</td>
-                        <td style="text-align:right;">{{ $row['orders'] }}</td><td style="text-align:right;">{{ $row['failures'] }}</td><td style="text-align:right;">{{ number_format($row['down'], 1) }}</td>
+                        <td style="text-align:right;">{{ $row['orders'] }}</td><td style="text-align:right;">{{ $row['failures'] }}</td><td style="text-align:right;">{{ number_format($row['down'], 1) }}</td><td style="text-align:right;">{{ number_format($row['waiting'], 1) }}</td>
                         <td style="text-align:right;"><span class="pill {{ $tone($row['availability']) }}">{{ $pct($row['availability']) }}</span></td>
                         <td style="text-align:right;">{{ $h($row['mtbf']) }}</td><td style="text-align:right;">{{ $h($row['mttr']) }}</td></tr>
                 @empty
-                    <tr><td colspan="8" class="empty-row">No hay órdenes de trabajo en el periodo.</td></tr>
+                    <tr><td colspan="9" class="empty-row">No hay órdenes de trabajo en el periodo.</td></tr>
                 @endforelse
             </tbody>
         </table>
