@@ -39,6 +39,7 @@ Route::prefix('checador')->middleware('throttle:60,1')->withoutMiddleware([\Illu
 Route::post('/starlink/reporte', [\App\Http\Controllers\StarlinkReportController::class, 'store'])->middleware('throttle:120,1')
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->name('starlink.report');
 Route::get('/comedor', [ComedorController::class, 'index'])->name('comedor.index');
+Route::get('/escaner.webmanifest', [\App\Http\Controllers\EquipmentQrController::class, 'manifest'])->name('equipment-qr.manifest');
 Route::post('/comedor', [ComedorController::class, 'store'])->name('comedor.store');
 
 Route::prefix('registroVehicular')->group(function () {
@@ -233,6 +234,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/servicios-externos', [\App\Http\Controllers\ServiceOrderController::class, 'index'])->name('service-orders.index');
         Route::get('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'show'])->name('service-orders.show');
         Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
+        Route::get('/escanear', [\App\Http\Controllers\EquipmentQrController::class, 'scan'])->name('equipment-qr.scan');
         Route::get('/equipo/{identifier}', [\App\Http\Controllers\EquipmentQrController::class, 'show'])->name('equipment-qr.show');
         Route::get('/etiquetas-qr', [\App\Http\Controllers\EquipmentQrController::class, 'labels'])->name('equipment-qr.labels');
         Route::get('/equipos/{vehicle}/historial', [\App\Http\Controllers\ServiceOrderController::class, 'equipment'])->name('service-orders.equipment');

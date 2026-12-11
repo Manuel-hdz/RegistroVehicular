@@ -41,4 +41,31 @@ class EquipmentQrFeatureTest extends TestCase
         $this->actingAs($viewer)->get(route('equipment-qr.labels', ['buscar' => 'SC']))->assertOk()
             ->assertSee('data-qr="'.route('equipment-qr.show', 'SC-03').'"', false);
     }
+
+    public function test_scanner_web_app_and_hour_alerts_on_the_preventive_board(): void
+    {
+        $viewer = $this->user('consulta', ['ver']);
+        $this->get(route('equipment-qr.manifest'))->assertOk()->assertJsonPath('display', 'standalone')->assertJsonPath('start_url', route('equipment-qr.scan'));
+        $this->get(route('equipment-qr.scan'))->assertRedirect();
+        $this->actingAs($viewer)->get(route('equipment-qr.scan'))->assertOk()->assertSee('jsQR.js')->assertSee(route('equipment-qr.manifest'));
+
+        $this->assertSame([null, 50, 50, 20, 20, null, null], [
+            \App\Services\PreventiveSchedule::hourAlert('horas', 51), \App\Services\PreventiveSchedule::hourAlert('horas', 50),
+            \App\Services\PreventiveSchedule::hourAlert('horas', 20.5), \App\Services\PreventiveSchedule::hourAlert('horas', 20),
+            \App\Services\PreventiveSchedule::hourAlert('horas', 0), \App\Services\PreventiveSchedule::hourAlert('horas', -1),
+            \App\Services\PreventiveSchedule::hourAlert('km', 10),
+        ]);
+
+        \App\Models\MaintenancePlan::create(['code' => 'SC500', 'name' => 'Scoop 500', 'family' => 'SCOOP', 'step' => 500, 'active' => true]);
+        foreach (['SC-01' => 455, 'SC-02' => 485, 'SC-03' => 300] as $id => $reading) {
+            $v = Vehicle::create(['identifier' => $id, 'family' => 'SCOOP', 'meter_type' => 'horas', 'active' => true]);
+            MeterReading::create(['vehicle_id' => $v->id, 'read_on' => '2026-12-01', 'reading' => $reading]);
+        }
+        $this->actingAs($viewer)->get(route('preventive.index'))->assertOk()
+            ->assertSee('1 equipo(s) a 20 h o menos de su servicio:')->assertSee('SC-02 (15.0 h, Scoop 500)')
+            ->assertSee('1 equipo(s) a 50 h o menos de su servicio:')->assertSee('SC-01 (45.0 h, Scoop 500)')
+            ->assertDontSee('SC-03 (');
+        // A 45 h de un intervalo de 500 ya cuenta como próximo (antes era solo con 10%: 50 h).
+        $this->actingAs($viewer)->get(route('preventive.index', ['estado' => 'proximo']))->assertSee('SC-01')->assertSee('SC-02')->assertDontSee('SC-03');
+    }
 }

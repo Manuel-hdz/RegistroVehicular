@@ -31,6 +31,9 @@
             <h2>Estado de unidades</h2>
             <p>Toca el ícono de una unidad para marcarla como disponible o no disponible.</p>
         </div>
+        <div class="page-actions">
+            <a class="btn btn-primary" href="{{ route('equipment-qr.scan') }}"><i class="bi bi-qr-code-scan"></i> Escanear QR</a>
+        </div>
     </div>
     <div class="maint-grid">
     @forelse($vehicles as $v)
