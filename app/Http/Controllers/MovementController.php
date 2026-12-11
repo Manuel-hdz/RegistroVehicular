@@ -69,6 +69,21 @@ class MovementController extends Controller
         if ($driver->license_expires_at?->lt(\Illuminate\Support\Carbon::parse($data['departed_at'])->startOfDay())) {
             return back()->withInput()->withErrors(['driver_id' => 'La licencia de '.$driver->name.' venció el '.$driver->license_expires_at->format('d/m/Y').'. Actualízala en Personal o Conductores.']);
         }
+        $vehicle = Vehicle::find($data['vehicle_id']);
+        if (Movement::where('vehicle_id', $vehicle->id)->where('status', 'open')->exists()) {
+            return back()->withInput()->withErrors(['vehicle_id' => $vehicle->identifier.' ya está fuera; registra primero su entrada.']);
+        }
+        if ($vehicle->availability === 'unavailable') {
+            return back()->withInput()->withErrors(['vehicle_id' => $vehicle->identifier.' no está disponible'.($vehicle->maintenance_note ? ': '.$vehicle->maintenance_note : '.').' Mantenimiento debe liberarla.']);
+        }
+        if ($trip = Movement::with('vehicle:id,identifier')->where('driver_id', $driver->id)->where('status', 'open')->first()) {
+            return back()->withInput()->withErrors(['driver_id' => $driver->name.' ya va en '.$trip->vehicle?->identifier.'; registra primero esa entrada.']);
+        }
+        $last = Movement::where('vehicle_id', $vehicle->id)->orderByDesc('departed_at')->orderByDesc('id')->first();
+        $lastReading = $last ? ($last->odometer_in ?? $last->odometer_out) : null;
+        if ($lastReading !== null && $data['odometer_out'] < $lastReading) {
+            return back()->withInput()->withErrors(['odometer_out' => 'El odómetro no puede ser menor a la última lectura de '.$vehicle->identifier.': '.number_format($lastReading).' km.']);
+        }
 
         if ($data['fuel_out_base'] === 'reserve' && empty($data['fuel_out_dir'])) {
             $data['fuel_out_dir'] = 'exact';
