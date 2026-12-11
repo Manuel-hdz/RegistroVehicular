@@ -23,6 +23,8 @@ class EquipmentQrController extends Controller
             'lastReading' => $vehicle->meterReadings()->latest('read_on')->latest('id')->first(),
             'openOrders' => $vehicle->repairs()->whereIn('status', Repair::OPEN)->latest('started_at')->get(),
             'canReadings' => $user->canPerform('mantenimiento', 'preventivo'),
+            'canChecklist' => $user->canPerform('mantenimiento', 'checklist'),
+            'todayChecklist' => \App\Models\EquipmentChecklist::where('vehicle_id', $vehicle->id)->where('checked_at', '>=', today())->latest('checked_at')->first(),
             'canWorkOrders' => $user->canPerform('mantenimiento', 'reparaciones'),
             'canPhoto' => $user->canAccessSection('administracion'),
         ]);

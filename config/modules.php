@@ -71,6 +71,7 @@ return [
                 'servicios' => 'Registrar y complementar órdenes de servicio externo',
                 'preventivo' => 'Capturar lecturas, servicios preventivos y gamas',
                 'combustible' => 'Registrar despachos de combustible y lubricantes',
+                'checklist' => 'Capturar el checklist diario del operador',
             ],
         ],
         'administracion' => [

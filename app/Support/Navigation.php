@@ -39,6 +39,7 @@ class Navigation
             $user->canAccessSection('mantenimiento') ? ['key' => 'mantenimiento', 'label' => 'Mantenimiento', 'icon' => 'bi-tools', 'items' => [
                 $item('maintenance.index', 'Tablero de unidades', 'bi-grid-3x3-gap', ['maintenance.index', 'maintenance.update', 'service-orders.equipment', 'equipment-qr.show']),
                 $item('equipment-qr.scan', 'Escanear QR', 'bi-qr-code-scan', ['equipment-qr.scan']),
+                $item('checklists.index', 'Checklist diario', 'bi-clipboard2-check', ['checklists.*']),
                 $item('equipment-qr.labels', 'Etiquetas QR', 'bi-qr-code', ['equipment-qr.labels']),
                 $item('preventive.index', 'Preventivo', 'bi-speedometer', ['preventive.*', 'maintenance-plans.*']),
                 $item('service-orders.index', 'Servicios externos', 'bi-building-gear', ['service-orders.*']),

@@ -28,6 +28,19 @@
     </div>
 </div>
 
+<div class="card">
+    <h3 class="section-title"><i class="bi bi-clipboard2-check"></i> Checklist de hoy</h3>
+    @if($todayChecklist)
+        <p><a href="{{ route('checklists.show', $todayChecklist) }}">{{ $todayChecklist->checked_at->format('H:i') }} · {{ $todayChecklist->operator_name }}</a>
+            <span class="pill {{ $todayChecklist->critical_failure ? 'pill-danger' : ($todayChecklist->failures ? 'pill-warn' : 'pill-ok') }}">{{ $todayChecklist->critical_failure ? 'Falla crítica' : ($todayChecklist->failures ? $todayChecklist->failures.' falla(s)' : 'Todo bien') }}</span></p>
+    @else
+        <p class="text-soft">Todavía no se hace el checklist de hoy.</p>
+    @endif
+    @if($canChecklist)
+        <a class="btn btn-primary" href="{{ route('checklists.create', $vehicle->identifier) }}" style="width:100%; padding:12px;"><i class="bi bi-clipboard2-check"></i> {{ $todayChecklist ? 'Hacer otro checklist' : 'Hacer checklist' }}</a>
+    @endif
+</div>
+
 @if($vehicle->meter_type && $canReadings)
     <div class="card">
         <h3 class="section-title"><i class="bi bi-speedometer2"></i> Capturar {{ $meter }}</h3>
