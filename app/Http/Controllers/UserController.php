@@ -236,6 +236,7 @@ class UserController extends Controller
             'paileria' => 'Pailería',
             'produccion' => 'Producción',
             'seguridad industrial' => 'Seguridad Industrial',
+            'vigilancia' => 'Vigilancia',
         ];
     }
 
