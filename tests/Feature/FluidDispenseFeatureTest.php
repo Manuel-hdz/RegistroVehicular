@@ -68,4 +68,17 @@ class FluidDispenseFeatureTest extends TestCase
         $admin = $this->user('jefe', ['ver', 'combustible']);
         $this->actingAs($admin)->delete(route('fluids.destroy', $gas))->assertForbidden();
     }
+
+    public function test_fuel_for_metered_equipment_requires_the_reading(): void
+    {
+        $dispatcher = $this->user('despacho', ['ver', 'combustible']);
+        $scoop = Vehicle::create(['identifier' => 'SCP001', 'active' => true, 'meter_type' => 'horas']);
+        $load = ['vehicle_id' => $scoop->id, 'quantity' => 80, 'dispensed_on' => now()->toDateString()];
+
+        $this->actingAs($dispatcher)->post(route('fluids.store'), $load + ['product' => ' diesel '])->assertSessionHasErrors('meter_reading');
+        $this->actingAs($dispatcher)->post(route('fluids.store'), $load + ['product' => 'DIESEL', 'meter_reading' => 1520])->assertRedirect()->assertSessionHasNoErrors();
+        // Los lubricantes no la piden.
+        $this->actingAs($dispatcher)->post(route('fluids.store'), $load + ['product' => 'GRASA'])->assertSessionHasNoErrors();
+        $this->assertSame(2, FluidDispense::count());
+    }
 }

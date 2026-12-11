@@ -26,7 +26,8 @@
                     <input id="product" name="product" list="productList" value="{{ old('product', 'DIESEL') }}" maxlength="60" required>
                 </div>
                 <div><label for="quantity">Litros *</label><input type="number" step="0.01" min="0.01" id="quantity" name="quantity" value="{{ old('quantity') }}" required></div>
-                <div><label for="meter_reading">Horómetro / odómetro</label><input type="number" step="0.1" min="0" id="meter_reading" name="meter_reading" value="{{ old('meter_reading') }}"></div>
+                <div><label for="meter_reading">Horómetro / odómetro</label><input type="number" step="0.1" min="0" id="meter_reading" name="meter_reading" value="{{ old('meter_reading') }}">
+                    <small class="form-hint">Obligatorio en diésel y gasolina para equipos con medidor.</small></div>
                 <div><label for="dispensed_on">Fecha *</label><input type="date" id="dispensed_on" name="dispensed_on" value="{{ old('dispensed_on', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required></div>
                 <div>
                     <label for="shift">Turno</label>
