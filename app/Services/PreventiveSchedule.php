@@ -18,6 +18,9 @@ class PreventiveSchedule
     /** Avisa cuando falta este porcentaje del intervalo o menos. */
     private const WARN_SHARE = 0.10;
 
+    /** Alertas de los equipos por horómetro: cuando faltan estas horas o menos para su servicio (la más chica es la más urgente). */
+    public const HOUR_ALERTS = [50, 20];
+
     /** @return Collection<int, array> un renglón por equipo con gama; los equipos sin gama no aparecen. */
     public function rows(Collection $vehicles): Collection
     {
@@ -34,10 +37,25 @@ class PreventiveSchedule
                 return null;
             }
             $reading = $readings->get($vehicle->id);
-
-            return ['vehicle' => $vehicle, 'reading' => $reading ? (float) $reading->reading : null, 'read_on' => $reading?->read_on]
+            $row = ['vehicle' => $vehicle, 'reading' => $reading ? (float) $reading->reading : null, 'read_on' => $reading?->read_on]
                 + self::due($own, $reading ? (float) $reading->reading : null, $services->get($vehicle->id));
+            $row['alert'] = self::hourAlert($vehicle->meter_type, $row['remaining']);
+            if ($row['alert'] && $row['status'] === 'al_dia') {
+                $row['status'] = 'proximo';
+            }
+
+            return $row;
         })->filter()->values();
+    }
+
+    /** La alerta de horas que le toca (50 o 20), o null si no es por horómetro, ya está vencido o falta más. */
+    public static function hourAlert(?string $meterType, ?float $remaining): ?int
+    {
+        if ($meterType === 'km' || $remaining === null || $remaining < 0) {
+            return null;
+        }
+
+        return collect(self::HOUR_ALERTS)->sort()->first(fn ($hours) => $remaining <= $hours);
     }
 
     /** Cálculo puro de un equipo: siguiente servicio, gama que toca, cuánto falta y estado. */

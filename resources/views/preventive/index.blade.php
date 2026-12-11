@@ -21,6 +21,14 @@
             @endif
         </div>
     </div>
+    @foreach(collect(\App\Services\PreventiveSchedule::HOUR_ALERTS)->sort() as $hours)
+        @if($alerts->has($hours))
+            <div class="alert {{ $hours <= 20 ? 'alert-danger' : 'alert-warning' }}" style="margin-bottom:10px;">
+                <i class="bi bi-alarm"></i> <strong>{{ $alerts[$hours]->count() }} equipo(s) a {{ $hours }} h o menos de su servicio:</strong>
+                {{ $alerts[$hours]->map(fn ($row) => $row['vehicle']->identifier.' ('.number_format($row['remaining'], 1).' h, '.$row['plan']->name.')')->implode(', ') }}
+            </div>
+        @endif
+    @endforeach
     <div class="stat-grid" style="margin-bottom:14px;">
         @foreach($statuses as $key => $label)
             <a class="stat-tile" href="{{ route('preventive.index', array_filter(['area' => $area, 'buscar' => $search, 'estado' => $status === $key ? null : $key])) }}" style="text-decoration:none; color:inherit; {{ $status === $key ? 'outline:2px solid currentColor;' : '' }}">
@@ -75,7 +83,8 @@
                         </td>
                         <td style="text-align:right;">{{ number_format($row['next']) }} {{ $unit($v) }}</td>
                         <td><a href="{{ route('preventive.sheet', [$v, $row['plan'], 'a' => $row['next']]) }}" target="_blank" title="Hoja de trabajo">{{ $row['plan']->name }}</a></td>
-                        <td style="text-align:right; white-space:nowrap;">{{ $row['remaining'] === null ? '—' : number_format($row['remaining'], 1).' '.$unit($v) }}</td>
+                        <td style="text-align:right; white-space:nowrap;">{{ $row['remaining'] === null ? '—' : number_format($row['remaining'], 1).' '.$unit($v) }}
+                            @if($row['alert'])<div><span class="pill {{ $row['alert'] <= 20 ? 'pill-danger' : 'pill-warn' }}" style="font-size:11px;">≤ {{ $row['alert'] }} h</span></div>@endif</td>
                         <td><span class="pill {{ $pills[$row['status']] }}">{{ $statuses[$row['status']] }}</span>
                             @if($openOrders->has($v->id))
                                 <div style="font-size:12px;"><a href="{{ route('repairs.show', $openOrders[$v->id]->id) }}"><i class="bi bi-clipboard2-pulse"></i> {{ $openOrders[$v->id]->folio }}</a></div>

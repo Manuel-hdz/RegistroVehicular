@@ -28,6 +28,26 @@ class EquipmentQrController extends Controller
         ]);
     }
 
+    /** Pantalla de solo escanear: se instala en el celular como app web y manda a la página del equipo. */
+    public function scan(): View
+    {
+        return view('equipment-qr.scan');
+    }
+
+    /** Manifiesto de la app web; público porque el navegador lo pide sin la sesión. */
+    public function manifest(): \Illuminate\Http\JsonResponse
+    {
+        return response()->json([
+            'name' => 'Escáner de equipos CLF', 'short_name' => 'Escáner', 'lang' => 'es-MX',
+            'start_url' => route('equipment-qr.scan'), 'scope' => url('/mantenimiento').'/', 'display' => 'standalone',
+            'background_color' => '#0f6b4a', 'theme_color' => '#0f6b4a',
+            'icons' => [
+                ['src' => asset('public/images/escaner-192.png'), 'sizes' => '192x192', 'type' => 'image/png'],
+                ['src' => asset('public/images/escaner-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'],
+            ],
+        ], 200, ['Content-Type' => 'application/manifest+json']);
+    }
+
     public function labels(Request $request): View
     {
         $vehicles = Vehicle::where('active', true)

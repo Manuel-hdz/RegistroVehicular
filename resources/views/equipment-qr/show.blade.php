@@ -9,6 +9,9 @@
             <h2>{{ $vehicle->identifier }}{{ $vehicle->unit_name ? ' · '.$vehicle->unit_name : '' }}</h2>
             <p>{{ collect([$vehicle->family, $vehicle->area, $vehicle->make_model])->filter()->implode(' · ') }}</p>
         </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" href="{{ route('equipment-qr.scan') }}"><i class="bi bi-qr-code-scan"></i> Escanear otro</a>
+        </div>
     </div>
     @if($canPhoto && $vehicle->photo_url)
         <img src="{{ $vehicle->photo_url }}" alt="Foto de {{ $vehicle->identifier }}" style="max-width:100%; max-height:220px; object-fit:contain; display:block; margin:0 auto 12px;">

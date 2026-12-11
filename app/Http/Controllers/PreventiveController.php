@@ -36,6 +36,7 @@ class PreventiveController extends Controller
             'rows' => $rows->when($status !== '', fn ($c) => $c->where('status', $status))
                 ->sortBy(fn ($row) => [$order[$row['status']], $row['remaining'] ?? 0])->values(),
             'counts' => $counts, 'area' => $area, 'status' => $status, 'search' => $search,
+            'alerts' => $rows->whereNotNull('alert')->sortBy('remaining')->groupBy('alert'),
             'withoutPlan' => $vehicles->count() - $rows->count(),
             'canEdit' => $request->user()->canPerform('mantenimiento', 'preventivo'),
             'canWorkOrders' => $request->user()->canPerform('mantenimiento', 'reparaciones'),
