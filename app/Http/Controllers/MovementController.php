@@ -229,7 +229,7 @@ class MovementController extends Controller
         }
 
         // Los usuarios operativos pueden registrar salidas sin quedar como guardia en la FK.
-        if ($user->role === 'user') {
+        if ($user->role === 'user' && ! $user->isGuard()) {
             return null;
         }
 

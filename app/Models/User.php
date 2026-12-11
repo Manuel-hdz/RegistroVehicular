@@ -96,6 +96,12 @@ class User extends Authenticatable
         return $this->role === 'superadmin' || $this->normalizedDepartment() === 'sistemas';
     }
 
+    /** Vigilancia: solo registra salidas y entradas de vehículos. */
+    public function isGuard(): bool
+    {
+        return ! $this->isSystemsUser() && $this->normalizedDepartment() === 'vigilancia';
+    }
+
     public function belongsToDepartment(string ...$departments): bool
     {
         $department = $this->normalizedDepartment();

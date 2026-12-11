@@ -38,7 +38,7 @@ class AuthController extends Controller
             $user = Auth::user();
             $user->current_session_id = $request->session()->getId();
             $user->save();
-            return redirect()->intended(route('public.dashboard'));
+            return redirect()->intended(route($user->isGuard() ? 'movements.index' : 'public.dashboard'));
         }
         
         return back()->withErrors([

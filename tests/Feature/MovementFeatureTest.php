@@ -136,4 +136,21 @@ class MovementFeatureTest extends TestCase
         $movement = Movement::firstOrFail();
         $this->assertSame($admin->id, $movement->guard_out_id);
     }
+
+    public function test_guard_lands_on_movements_sees_only_vehicle_menu_and_is_recorded_as_guard(): void
+    {
+        $guard = User::create(['name' => 'Vigilante Uno', 'username' => 'vigilante1', 'password' => 'secret', 'role' => 'user', 'department' => 'Vigilancia', 'active' => true]);
+        $this->assertTrue($guard->isGuard());
+
+        $this->post(route('login.post'), ['username' => 'vigilante1', 'password' => 'secret'])->assertRedirect(route('movements.index'));
+        $menu = collect(\App\Support\Navigation::for($guard))->pluck('items')->flatten(1)->pluck('route')->all();
+        $this->assertSame(['movements.create', 'movements.index'], $menu);
+
+        $vehicle = Vehicle::create(['plate' => 'VIG-1', 'identifier' => 'Unidad V1', 'active' => true]);
+        $driver = Driver::create(['name' => 'Conductor Dos', 'active' => true]);
+        $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 500,
+            'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'departed_at' => now()->format('Y-m-d H:i:s'), 'destination' => 'Mina'])
+            ->assertRedirect(route('movements.index'));
+        $this->assertSame($guard->id, Movement::firstOrFail()->guard_out_id);
+    }
 }

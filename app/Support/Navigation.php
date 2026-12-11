@@ -19,6 +19,12 @@ class Navigation
         }
         $item = fn (string $route, string $label, string $icon, array $active = []) => ['route' => $route, 'label' => $label, 'icon' => $icon,
             'active' => $active ?: [$route]];
+        if ($user->isGuard()) {
+            return [['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => [
+                $item('movements.create', 'Registrar salida', 'bi-box-arrow-right', ['movements.create']),
+                $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.index', 'movements.checkin.form']),
+            ]]];
+        }
         $warehouse = $user->canAccessSection('almacen');
         $purchases = $user->canAccessModule('compras');
 
