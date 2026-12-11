@@ -31,6 +31,14 @@
     </div>
 </div>
 
+@php($overdue = $open->filter->isOverdue())
+@if($overdue->isNotEmpty())
+    <div class="alert alert-danger">
+        <i class="bi bi-alarm"></i> <strong>{{ $overdue->count() }} unidad(es) con más de {{ \App\Models\Movement::OVERDUE_HOURS }} h fuera:</strong>
+        {{ $overdue->map(fn ($m) => $m->vehicle->identifier.' ('.$m->driver->name.', '.(int) $m->departed_at->diffInHours(now()).' h)')->implode(', ') }}.
+        Confirma con el conductor o registra su entrada.
+    </div>
+@endif
 <div class="card">
     <h3 class="section-title"><i class="bi bi-signpost-split"></i> Abiertos</h3>
     <div class="table-responsive">
@@ -55,7 +63,8 @@
                     <td>{{ $m->driver->name }}</td>
                     <td>{{ $m->odometer_out }}</td>
                     <td>{{ $m->fuel_out }}%</td>
-                    <td>{{ $m->departed_at->format('Y-m-d H:i') }}</td>
+                    <td>{{ $m->departed_at->format('Y-m-d H:i') }}
+                        @if($m->isOverdue())<span class="pill-danger">{{ (int) $m->departed_at->diffInHours(now()) }} h fuera</span>@endif</td>
                     <td>{{ $m->destination }}</td>
                     <td>
                         <div class="table-actions" style="justify-content:flex-start;">
