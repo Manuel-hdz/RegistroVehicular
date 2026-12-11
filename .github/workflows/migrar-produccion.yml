@@ -1,0 +1,71 @@
+# Después de cada push a main: espera a que Hostinger termine de desplegar ese commit,
+# respalda la base y corre las migraciones pendientes. Si el respaldo falla, NO migra.
+name: Migraciones en producción
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Preparar llave SSH
+        env:
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+        run: |
+          test -n "$SSH_KEY" && test -n "$KNOWN_HOSTS" || { echo "Faltan los secretos HOSTINGER_SSH_KEY / HOSTINGER_KNOWN_HOSTS"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/hostinger && chmod 600 ~/.ssh/hostinger
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Esperar despliegue, respaldar y migrar
+        env:
+          HOST: ${{ secrets.HOSTINGER_HOST }}
+          PORT: ${{ secrets.HOSTINGER_PORT }}
+          USER: ${{ secrets.HOSTINGER_USER }}
+          APP_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
+          SHA: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/hostinger -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$USER@$HOST" \
+            "APP_PATH='$APP_PATH' SHA='$SHA' bash -s" <<'REMOTO'
+          set -euo pipefail
+          cd "$APP_PATH"
+
+          # Hostinger despliega por su cuenta; esperamos hasta 15 min a que tenga este commit.
+          for i in $(seq 1 90); do
+            actual=$(git rev-parse HEAD 2>/dev/null || echo "sin-git")
+            [ "$actual" = "$SHA" ] && break
+            [ "$actual" = "sin-git" ] && { echo "La carpeta no tiene .git; no se puede confirmar el despliegue."; exit 1; }
+            sleep 10
+          done
+          [ "$(git rev-parse HEAD)" = "$SHA" ] || { echo "Hostinger no desplegó $SHA en 15 min; no se migra."; exit 1; }
+          echo "Desplegado: $SHA"
+
+          pendientes=$(php artisan migrate:status --no-ansi | grep -c 'Pending' || true)
+          if [ "$pendientes" -eq 0 ]; then
+            echo "Sin migraciones pendientes."
+            exit 0
+          fi
+          echo "Migraciones pendientes: $pendientes"
+          php artisan migrate:status --no-ansi | grep 'Pending'
+
+          php artisan app:backup-database --dir="$HOME/respaldos-bd"
+          php artisan migrate --force --no-ansi
+          php artisan migrate:status --no-ansi | grep -q 'Pending' && { echo "Quedaron migraciones pendientes."; exit 1; }
+          echo "Migraciones aplicadas."
+          REMOTO
+
+      - name: Borrar llave
+        if: always()
+        run: rm -f ~/.ssh/hostinger
