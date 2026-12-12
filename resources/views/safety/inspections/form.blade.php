@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@php($findings = old('findings', $inspection->findings->map(fn ($f) => $f->only(['id', 'area', 'place', 'finding', 'correction']))->all() ?: [['finding' => '']]))
+@php($findings = old('findings', $inspection->findings->map(fn ($f) => [...$f->only(['id', 'area', 'place', 'finding', 'responsible', 'correction']), 'due_on' => $f->due_on?->toDateString()])->all() ?: [['finding' => '']]))
 
 @section('content')
 <div class="card">
@@ -29,13 +29,15 @@
             @error('findings')<div class="text-danger" style="margin-bottom:8px;">Agrega al menos una anomalía.</div>@enderror
             <div class="table-responsive">
                 <table class="table table-sm align-middle" style="width:100%;" id="findingsTable">
-                    <thead><tr><th style="width:16%;">Área</th><th style="width:16%;">Lugar</th><th>Anomalía</th><th>Corrección (si ya se hizo)</th><th></th></tr></thead>
+                    <thead><tr><th style="width:13%;">Área</th><th style="width:12%;">Lugar</th><th>Anomalía</th><th style="width:15%;">Responsable de corregir</th><th style="width:150px;">Fecha compromiso</th><th>Corrección (si ya se hizo)</th><th></th></tr></thead>
                     <tbody>
                         @foreach($findings as $i => $f)
                             <tr>
                                 <td><input type="hidden" name="findings[{{ $i }}][id]" value="{{ $f['id'] ?? '' }}"><input name="findings[{{ $i }}][area]" value="{{ $f['area'] ?? '' }}" maxlength="80" aria-label="Área" placeholder="Planta, nivel 610…"></td>
                                 <td><input name="findings[{{ $i }}][place]" value="{{ $f['place'] ?? '' }}" maxlength="80" aria-label="Lugar"></td>
                                 <td><textarea name="findings[{{ $i }}][finding]" rows="2" maxlength="2000" aria-label="Anomalía">{{ $f['finding'] ?? '' }}</textarea></td>
+                                <td><input name="findings[{{ $i }}][responsible]" value="{{ $f['responsible'] ?? '' }}" maxlength="120" aria-label="Responsable de corregir"></td>
+                                <td><input type="date" name="findings[{{ $i }}][due_on]" value="{{ $f['due_on'] ?? '' }}" aria-label="Fecha compromiso"></td>
                                 <td><textarea name="findings[{{ $i }}][correction]" rows="2" maxlength="2000" aria-label="Corrección">{{ $f['correction'] ?? '' }}</textarea></td>
                                 <td><button type="button" class="btn btn-sm btn-link text-danger p-0" data-remove-row title="Quitar" aria-label="Quitar"><i class="bi bi-x-lg"></i></button></td>
                             </tr>

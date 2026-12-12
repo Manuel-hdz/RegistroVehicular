@@ -68,6 +68,34 @@ class SafetyFeatureTest extends TestCase
         $this->actingAs($safety)->get(route('safety.incidents.show', $incident))->assertOk()->assertSee('MIX003')->assertSee('Cumplida');
     }
 
+    public function test_pending_page_lists_open_items_and_overdue(): void
+    {
+        $safety = $this->user('seguridad1', 'seguridad industrial', ['ver', 'recorridos']);
+        $this->actingAs($safety)->post(route('safety.inspections.store'), ['inspected_on' => now()->toDateString(), 'responsible' => 'Eliseo', 'findings' => [
+            ['finding' => 'Sin fecha'],
+            ['finding' => 'Vence hoy', 'responsible' => 'Taller', 'due_on' => today()->toDateString()],
+            ['finding' => 'Ya venció', 'responsible' => 'Planta', 'due_on' => today()->subDay()->toDateString()],
+            ['finding' => 'Corregida', 'due_on' => today()->subDay()->toDateString(), 'correction' => 'Listo'],
+        ]])->assertSessionHasNoErrors();
+        $incident = SafetyIncident::create(['folio' => 'INF1', 'type' => 'incidente', 'occurred_at' => now(), 'description' => 'x']);
+        $incident->actions()->createMany([['action' => 'Acción vencida', 'due_on' => today()->subWeek()], ['action' => 'Acción cumplida', 'due_on' => today()->subWeek(), 'done_on' => today()]]);
+
+        $page = $this->actingAs($safety)->get(route('safety.pending'))->assertOk()->assertDontSee('Acción cumplida');
+        $this->assertSame(['Ya venció', 'Vence hoy', 'Sin fecha'], $page->viewData('findings')->pluck('finding')->all());
+        // Solo tiene permiso de recorridos: cierra anomalías, no acciones.
+        $page->assertSee('Cerrar anomalía')->assertDontSee(route('safety.actions.complete', $incident->actions()->first()));
+
+        $overdue = $this->actingAs($safety)->get(route('safety.pending', ['vencidos' => 1]))->assertOk();
+        $this->assertSame(['Ya venció'], $overdue->viewData('findings')->pluck('finding')->all()); // lo de hoy aún no vence
+        $this->assertSame(['Acción vencida'], $overdue->viewData('actions')->pluck('action')->all());
+        $this->assertSame(['Vence hoy'], $this->actingAs($safety)->get(route('safety.pending', ['q' => 'taller']))->viewData('findings')->pluck('finding')->all());
+
+        // Editar el recorrido conserva responsable y fecha.
+        $this->actingAs($safety)->get(route('safety.inspections.edit', SafetyInspection::first()))->assertOk()->assertSee('value="Taller"', false)->assertSee('value="'.today()->subDay()->toDateString().'"', false);
+        $this->actingAs($safety)->get(route('safety.inspections.show', SafetyInspection::first()))->assertOk()->assertSee('Venció');
+        $this->actingAs($this->user('compras1', 'compras'))->get(route('safety.pending'))->assertForbidden();
+    }
+
     public function test_sisad_import_is_repeatable(): void
     {
         $path = tempnam(sys_get_temp_dir(), 'sg');

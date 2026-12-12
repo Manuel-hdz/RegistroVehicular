@@ -73,6 +73,7 @@ class Navigation
                 $item('cardex.import.index', 'Cargar documentos', 'bi-file-earmark-arrow-up', ['cardex.import.*']),
             ]] : null,
             $user->canAccessSection('seguridad') ? ['key' => 'seguridad', 'label' => 'Seguridad', 'icon' => 'bi-cone-striped', 'items' => [
+                $item('safety.pending', 'Pendientes', 'bi-list-check'),
                 $item('safety.inspections.index', 'Recorridos', 'bi-signpost-2', ['safety.inspections.*']),
                 $item('safety.incidents.index', 'Accidentes e incidentes', 'bi-exclamation-octagon', ['safety.incidents.*']),
             ]] : null,
