@@ -15,21 +15,19 @@
 
     <div class="table-responsive">
         <table class="table align-middle" style="width:100%">
-            <thead><tr><th>Área / lugar</th><th>Anomalía</th><th>Corrección</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Área / lugar</th><th>Anomalía</th><th>Responsable</th><th>Compromiso</th><th>Corrección</th><th>Estado</th></tr></thead>
             <tbody>
                 @foreach($inspection->findings as $f)
                     <tr>
                         <td>{{ collect([$f->area, $f->place])->filter()->unique()->implode(' · ') ?: '—' }}</td>
                         <td>{{ $f->finding }}</td>
+                        <td>{{ $f->responsible ?? '—' }}</td>
+                        <td style="white-space:nowrap;">@if($f->closed_on){{ $f->due_on?->format('d/m/Y') ?? '—' }}@else @include('safety.partials.due', ['date' => $f->due_on]) @endif</td>
                         <td>
                             @if($f->closed_on || ! $canEdit)
                                 {{ $f->correction ?? '—' }}
                             @else
-                                <form method="POST" action="{{ route('safety.findings.close', $f) }}" style="display:flex; gap:6px; align-items:flex-start;">
-                                    @csrf @method('PATCH')
-                                    <textarea name="correction" rows="2" maxlength="2000" aria-label="Corrección" placeholder="Cómo se corrigió" required>{{ $f->correction }}</textarea>
-                                    <button class="btn btn-sm btn-primary" type="submit" title="Cerrar anomalía"><i class="bi bi-check2"></i></button>
-                                </form>
+                                @include('safety.partials.close-finding')
                             @endif
                         </td>
                         <td style="white-space:nowrap;"><span class="pill {{ $f->closed_on ? 'pill-ok' : 'pill-warn' }}">{{ $f->closed_on ? 'Cerrada '.$f->closed_on->format('d/m/Y') : 'Abierta' }}</span></td>

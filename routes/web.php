@@ -130,6 +130,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::put('/accidentes/{incident}', [\App\Http\Controllers\SafetyIncidentController::class, 'update'])->name('safety.incidents.update');
             Route::patch('/acciones/{action}/cumplida', [\App\Http\Controllers\SafetyIncidentController::class, 'completeAction'])->name('safety.actions.complete');
         });
+        Route::get('/pendientes', [\App\Http\Controllers\SafetyPendingController::class, 'index'])->name('safety.pending');
         Route::get('/recorridos', [\App\Http\Controllers\SafetyInspectionController::class, 'index'])->name('safety.inspections.index');
         Route::get('/recorridos/{inspection}', [\App\Http\Controllers\SafetyInspectionController::class, 'show'])->name('safety.inspections.show');
         Route::get('/accidentes', [\App\Http\Controllers\SafetyIncidentController::class, 'index'])->name('safety.incidents.index');

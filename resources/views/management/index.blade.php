@@ -39,7 +39,7 @@
         @foreach($fuel as $f)
             <a class="stat-tile" href="{{ route('fluids.index') }}"><small>{{ $f->product }} entregado</small><strong>{{ number_format((float) $f->total, 0) }} L</strong></a>
         @endforeach
-        <a class="stat-tile" href="{{ route('safety.inspections.index') }}"><small>Anomalías de seguridad abiertas</small><strong>{{ $openFindings }}</strong></a>
+        <a class="stat-tile" href="{{ route('safety.pending') }}"><small>Anomalías de seguridad abiertas</small><strong>{{ $openFindings }}</strong></a>
         <a class="stat-tile" href="{{ route('safety.incidents.index') }}"><small>Accidentes e incidentes (mes / año)</small><strong>{{ $monthIncidents }} / {{ $yearIncidents }}</strong></a>
         <div class="stat-tile"><small>Personal activo</small><strong>{{ number_format($activePersonnel) }}</strong></div>
     </div>

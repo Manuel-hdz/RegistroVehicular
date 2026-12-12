@@ -86,6 +86,8 @@ class SafetyInspectionController extends Controller
             'findings.*.area' => ['nullable', 'string', 'max:80'],
             'findings.*.place' => ['nullable', 'string', 'max:80'],
             'findings.*.finding' => ['nullable', 'string', 'max:2000'],
+            'findings.*.responsible' => ['nullable', 'string', 'max:120'],
+            'findings.*.due_on' => ['nullable', 'date'],
             'findings.*.correction' => ['nullable', 'string', 'max:2000'],
         ]) + ['findings' => []];
     }
@@ -95,7 +97,7 @@ class SafetyInspectionController extends Controller
     {
         $keep = [];
         foreach (array_filter($rows, fn ($r) => filled($r['finding'] ?? null)) as $row) {
-            $values = array_intersect_key($row, array_flip(['area', 'place', 'finding', 'correction']));
+            $values = array_intersect_key($row, array_flip(['area', 'place', 'finding', 'responsible', 'due_on', 'correction']));
             $finding = $inspection->findings()->whereKey($row['id'] ?? 0)->first();
             // Con corrección anotada la anomalía queda cerrada; se conserva la fecha original si ya lo estaba.
             $values['closed_on'] = filled($row['correction'] ?? null) ? ($finding?->closed_on ?? now()->toDateString()) : null;

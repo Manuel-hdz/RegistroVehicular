@@ -36,14 +36,14 @@
                     <tr>
                         <td>{{ $a->action }}</td>
                         <td>{{ $a->responsible ?? '—' }}</td>
-                        <td>{{ $a->due_on?->format('d/m/Y') ?? '—' }}</td>
+                        <td>@if($a->done_on){{ $a->due_on?->format('d/m/Y') ?? '—' }}@else @include('safety.partials.due', ['date' => $a->due_on]) @endif</td>
                         <td style="white-space:nowrap;">
                             @if($a->done_on)
                                 <span class="pill pill-ok">Cumplida {{ $a->done_on->format('d/m/Y') }}</span>
                             @elseif($canEdit)
                                 <form method="POST" action="{{ route('safety.actions.complete', $a) }}">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-check2"></i> Cumplida</button></form>
                             @else
-                                <span class="pill {{ $a->due_on?->isPast() ? 'pill-danger' : 'pill-warn' }}">Pendiente</span>
+                                <span class="pill pill-warn">Pendiente</span>
                             @endif
                         </td>
                     </tr>
