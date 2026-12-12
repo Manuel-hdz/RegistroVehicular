@@ -389,7 +389,7 @@ class WarehouseMovementController extends Controller
         if ($warehouseMaterialExit->warehouse_transfer_id) {
             return redirect()->route('warehouse.transfers.show', $warehouseMaterialExit->warehouse_transfer_id);
         }
-        $warehouseMaterialExit->load(['part', 'costCenter', 'registeredBy']);
+        $warehouseMaterialExit->load(['part', 'costCenter', 'registeredBy'])->loadSum('returns', 'quantity');
 
         return view('warehouse.exit-voucher', ['exit' => $warehouseMaterialExit]);
     }

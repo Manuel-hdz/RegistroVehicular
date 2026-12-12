@@ -228,6 +228,35 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
         $this->actingAs($viewer)->post(route('warehouse.exits.return', $folio), ['quantities' => [$dadoLine->id => 1], 'reason' => 'x'])->assertForbidden();
     }
 
+    public function test_material_returns_to_stock_from_simple_exit(): void
+    {
+        $user = $this->user('almacenista', [$this->matriz]);
+        $this->actingAs($user)->post(route('warehouse.material-exits.store'), ['cost_center_id' => $this->matriz->id, 'part_id' => $this->dado->id, 'quantity' => 4, 'carried_by' => 'Luis']);
+        $exit = WarehouseMaterialExit::firstOrFail();
+        $voucher = route('warehouse.material-exits.voucher', ['warehouseMaterialExit' => $exit, 'cost_center_id' => $this->matriz->id]);
+        $return = route('warehouse.exits.return', $exit->voucher_number);
+        $this->actingAs($user)->get($voucher)->assertOk()->assertSee('Registrar devolución al almacén')->assertSee($return);
+
+        $this->actingAs($user)->post($return, ['quantities' => [$exit->id => 5], 'reason' => 'Sobró'])->assertSessionHasErrors('quantities');
+        $this->actingAs($user)->post($return, ['quantities' => [$exit->id => 3], 'reason' => 'Sobró'])->assertRedirect($voucher);
+        $this->assertSame(9.0, $this->stock($this->matriz, $this->dado));
+        $this->assertSame(120.0, (float) $exit->fresh()->returned_cost);
+        $this->actingAs($user)->get($voucher)->assertOk()->assertSee('Devuelto');
+
+        // Todo devuelto: ya no ofrece el formulario.
+        $this->actingAs($user)->post($return, ['quantities' => [$exit->id => 1], 'reason' => 'Error'])->assertRedirect($voucher);
+        $this->actingAs($user)->get($voucher)->assertOk()->assertDontSee('Registrar devolución al almacén');
+
+        // Las salidas por ajuste de inventario o traspaso no se devuelven por aquí.
+        $count = \App\Models\InventoryCount::create(['folio' => 'INV-1', 'cost_center_id' => $this->matriz->id]);
+        $transfer = WarehouseTransfer::create(['folio' => 'TRA-1', 'origin_cost_center_id' => $this->matriz->id, 'destination_cost_center_id' => $this->charcas->id, 'status' => WarehouseTransfer::STATUS_CANCELLED, 'sent_at' => now()]);
+        foreach (['INV-1-1' => ['inventory_count_id' => $count->id], 'TRA-1-1' => ['warehouse_transfer_id' => $transfer->id]] as $number => $origin) {
+            $other = WarehouseMaterialExit::create(['cost_center_id' => $this->matriz->id, 'part_id' => $this->dado->id, 'quantity' => 1, 'exit_date' => now(),
+                'source' => 'x', 'destination' => 'x', 'responsible' => 'x', 'status' => 'entregado', 'voucher_number' => $number, ...$origin]);
+            $this->actingAs($user)->post(route('warehouse.exits.return', $number), ['quantities' => [$other->id => 1], 'reason' => 'x'])->assertNotFound();
+        }
+    }
+
     public function test_receiver_signs_exit_vouchers(): void
     {
         \Illuminate\Support\Facades\Storage::fake('local');

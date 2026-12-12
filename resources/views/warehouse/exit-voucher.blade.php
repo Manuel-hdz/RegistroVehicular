@@ -29,6 +29,12 @@
             <small style="color:#6d8178; font-weight:800;">Cantidad</small>
             <div style="font-size:1.15rem; font-weight:800;">{{ number_format((float) $exit->quantity, 2) }}</div>
         </div>
+        @if($exit->returns_sum_quantity > 0)
+            <div>
+                <small style="color:#6d8178; font-weight:800;">Devuelto</small>
+                <div style="font-size:1.15rem; font-weight:800;">{{ number_format((float) $exit->returns_sum_quantity, 2) }}</div>
+            </div>
+        @endif
         <div>
             <small style="color:#6d8178; font-weight:800;">Quién despachó</small>
             <div style="font-size:1.15rem; font-weight:800;">{{ $exit->dispatched_by ?? $exit->source }}</div>
@@ -56,6 +62,10 @@
     </div>
 
     @include('warehouse.partials.receiver-signature', ['action' => route('warehouse.material-exits.delivered', $exit)])
+
+    @if($exit->voucher_number && ! $exit->inventory_count_id)
+        @include('warehouse.partials.return-form', ['lines' => collect([$exit]), 'folio' => $exit->voucher_number])
+    @endif
 
     <div class="no-print" style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap;">
         <a class="btn btn-secondary" href="{{ route('warehouse.movements', ['cost_center_id' => $exit->cost_center_id]) }}">Volver a entradas y salidas</a>

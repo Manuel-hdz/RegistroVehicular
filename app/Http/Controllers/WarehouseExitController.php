@@ -146,8 +146,10 @@ class WarehouseExitController extends Controller
             throw ValidationException::withMessages(['quantities' => 'Indica la cantidad que regresa de al menos un material.']);
         }
 
-        $total = DB::transaction(function () use ($request, $folio, $quantities, $data) {
-            $lines = WarehouseMaterialExit::where('exit_folio', $folio)->lockForUpdate()->withSum('returns', 'quantity')->with('costs')->get()->keyBy('id');
+        [$total, $simpleExit] = DB::transaction(function () use ($request, $folio, $quantities, $data) {
+            // La salida sencilla no tiene exit_folio: su folio es voucher_number. Traspasos y ajustes de inventario no se devuelven.
+            $lines = WarehouseMaterialExit::where(fn ($query) => $query->where('exit_folio', $folio)
+                ->orWhere(fn ($simple) => $simple->simple()->where('voucher_number', $folio)))->lockForUpdate()->withSum('returns', 'quantity')->with('costs')->get()->keyBy('id');
             abort_if($lines->isEmpty(), 404);
             $costCenter = $this->authorizedCostCenter($request, (int) $lines->first()->cost_center_id);
 
@@ -193,14 +195,16 @@ class WarehouseExitController extends Controller
                 $line->increment('returned_cost', round($quantity * (float) $returned->unit_cost, 2));
             }
 
-            return $quantities->count();
+            return [$quantities->count(), $lines->first()->exit_folio ? null : $lines->first()];
         });
 
         app(SystemAudit::class)->record('created', 'Devolución al almacén del vale '.$folio.' ('.$total.' materiales): '.$data['reason'], [
             'subject_type' => 'warehouse_entries',
         ]);
 
-        return redirect()->route('warehouse.exits.voucher', $folio)->with('status', 'Devolución registrada: el material regresó al inventario.');
+        return ($simpleExit
+            ? redirect()->route('warehouse.material-exits.voucher', ['warehouseMaterialExit' => $simpleExit, 'cost_center_id' => $simpleExit->cost_center_id])
+            : redirect()->route('warehouse.exits.voucher', $folio))->with('status', 'Devolución registrada: el material regresó al inventario.');
     }
 
     public function delivered(Request $request, string $folio): RedirectResponse
