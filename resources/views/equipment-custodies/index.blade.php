@@ -53,7 +53,8 @@
     <h2 style="margin:0;">Resguardos de Equipos</h2>
     <p style="margin:.6rem 0 0;">
         Aqui puedes registrar y consultar resguardos de laptops, celulares, lamparas y EPP.
-        Al registrar un correo, se envia el resguardo digital al responsable para que lo firme desde su celular o computadora.
+        Flujo: registras el resguardo aqui, el sistema lo envia por correo al responsable para que lo firme en linea,
+        y al firmar se guarda el formato firmado y se avisa a Sistemas por correo.
     </p>
 </div>
 

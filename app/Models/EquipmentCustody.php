@@ -41,6 +41,7 @@ class EquipmentCustody extends Model
         'signature_path',
         'signed_at',
         'signed_ip',
+        'signed_document_path',
         'registered_by_user_id',
         'registered_by_username',
         'notification_email',

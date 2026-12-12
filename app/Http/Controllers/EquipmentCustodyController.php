@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\EquipmentCustodyAssignedMail;
+use App\Mail\EquipmentCustodySignedMail;
 use App\Models\EquipmentCustody;
 use Illuminate\Http\Response;
 use Illuminate\Http\RedirectResponse;
@@ -166,8 +167,12 @@ class EquipmentCustodyController extends Controller
         return response()->stream($callback, Response::HTTP_OK, $headers);
     }
 
-    public function document(EquipmentCustody $equipmentCustody): View
+    public function document(EquipmentCustody $equipmentCustody): View|Response
     {
+        if ($equipmentCustody->signed_document_path && Storage::disk('local')->exists($equipmentCustody->signed_document_path)) {
+            return response(Storage::disk('local')->get($equipmentCustody->signed_document_path), 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+        }
+
         return view('equipment-custodies.document', ['custody' => $equipmentCustody, 'signing' => false]);
     }
 
@@ -197,6 +202,17 @@ class EquipmentCustodyController extends Controller
         }
 
         $custody->update(['signature_path' => $path, 'signed_at' => now(), 'signed_ip' => $request->ip()]);
+
+        // Formato firmado fijo: una copia del documento tal como quedó al firmar, aunque después cambie el registro.
+        $documentPath = 'equipment-custodies/signed/resguardo-'.$custody->folio().'-'.Str::uuid().'.html';
+        Storage::disk('local')->put($documentPath, view('equipment-custodies.document', ['custody' => $custody, 'signing' => false])->render());
+        $custody->update(['signed_document_path' => $documentPath]);
+
+        try {
+            Mail::to(config('mail.from.address'))->send(new EquipmentCustodySignedMail($custody));
+        } catch (\Throwable $exception) {
+            report($exception); // la firma ya quedó guardada; solo falló el aviso
+        }
 
         return redirect()->route('equipment-custodies.sign', $token)->with('status', 'Resguardo firmado. Gracias.');
     }

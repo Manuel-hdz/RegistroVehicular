@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('signature_path')->nullable();
             $table->dateTime('signed_at')->nullable();
             $table->string('signed_ip', 45)->nullable();
+            $table->string('signed_document_path')->nullable();
         });
     }
 
@@ -26,7 +27,7 @@ return new class extends Migration
     {
         Schema::table('equipment_custodies', function (Blueprint $table) {
             $table->dropUnique(['sign_token']);
-            $table->dropColumn(['position', 'department', 'employee_number', 'physical_condition', 'observations', 'sign_token', 'systems_signature_path', 'signature_path', 'signed_at', 'signed_ip']);
+            $table->dropColumn(['position', 'department', 'employee_number', 'physical_condition', 'observations', 'sign_token', 'systems_signature_path', 'signature_path', 'signed_at', 'signed_ip', 'signed_document_path']);
         });
     }
 };

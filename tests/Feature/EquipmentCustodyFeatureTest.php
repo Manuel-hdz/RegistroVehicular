@@ -209,6 +209,12 @@ class EquipmentCustodyFeatureTest extends TestCase
         $record->refresh();
         $this->assertNotNull($record->signed_at);
         Storage::disk('local')->assertExists($record->signature_path);
+        Storage::disk('local')->assertExists($record->signed_document_path);
+        $this->assertStringContainsString('Firmado electrónicamente', Storage::disk('local')->get($record->signed_document_path));
+        Mail::assertSent(\App\Mail\EquipmentCustodySignedMail::class, fn ($mail) => $mail->hasTo(config('mail.from.address')) && $mail->equipmentCustody->is($record));
+        $record->update(['responsible' => 'Nombre Cambiado']);
+        $this->actingAs($systemsUser)->get(route('equipment-custodies.document', $record))->assertOk()->assertSee('Luis Rios');
+        auth()->logout();
         $this->get(route('equipment-custodies.sign', $record->sign_token))->assertOk()->assertDontSee('Firmar resguardo')->assertSee('Firmado electrónicamente');
         $this->get(route('equipment-custodies.sign', 'token-falso'))->assertNotFound();
 
