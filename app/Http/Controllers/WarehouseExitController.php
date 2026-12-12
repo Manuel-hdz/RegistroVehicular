@@ -181,7 +181,7 @@ class WarehouseExitController extends Controller
                     ->whereNotNull('warehouse_entry_materials.warehouse_location_id')
                     ->orderByDesc('warehouse_entry_materials.id')
                     ->value('warehouse_entry_materials.warehouse_location_id');
-                $entry->materials()->create([
+                $returned = $entry->materials()->create([
                     'part_id' => $line->part_id,
                     'quantity' => $quantity,
                     'warehouse_location_id' => $location,
@@ -189,6 +189,8 @@ class WarehouseExitController extends Controller
                     'unit_cost' => $costQty > 0 ? round($line->costs->sum(fn ($cost) => (float) $cost->quantity * (float) $cost->unit_cost) / $costQty, 4) : null,
                     'currency' => $line->costs->first()?->currency,
                 ]);
+                // Costo neto del vale: lo devuelto se descuenta en órdenes de trabajo, mantenimiento y reportes.
+                $line->increment('returned_cost', round($quantity * (float) $returned->unit_cost, 2));
             }
 
             return $quantities->count();

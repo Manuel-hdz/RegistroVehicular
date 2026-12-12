@@ -33,7 +33,7 @@ class MaintenanceCost
             ->each(function (Repair $repair) use ($add, $foreign) {
                 $add($repair->vehicle_id, 'labor', $repair->laborCost());
                 $add($repair->vehicle_id, 'parts', $repair->partsCost());
-                $repair->exits->where('currency', '!=', 'MXN')->each(fn ($exit) => $foreign[$exit->currency ?? 'Varias'] = ($foreign[$exit->currency ?? 'Varias'] ?? 0) + (float) $exit->total_cost);
+                $repair->exits->where('currency', '!=', 'MXN')->each(fn ($exit) => $foreign[$exit->currency ?? 'Varias'] = ($foreign[$exit->currency ?? 'Varias'] ?? 0) + (float) $exit->total_cost - (float) $exit->returned_cost);
             });
 
         WarehouseMaterialExit::whereIn('vehicle_id', $vehicleIds)->whereNull('repair_id')->whereBetween('exit_date', [$from, $to])
