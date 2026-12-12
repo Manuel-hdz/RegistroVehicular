@@ -96,6 +96,48 @@ class SafetyFeatureTest extends TestCase
         $this->actingAs($this->user('compras1', 'compras'))->get(route('safety.pending'))->assertForbidden();
     }
 
+    public function test_finding_and_correction_photos(): void
+    {
+        $disk = \Illuminate\Support\Facades\Storage::fake('local');
+        $image = fn () => \Illuminate\Http\UploadedFile::fake()->image('foto.jpg');
+        $safety = $this->user('seguridad1', 'seguridad industrial', ['ver', 'recorridos']);
+        $base = ['inspected_on' => now()->toDateString(), 'responsible' => 'Eliseo'];
+
+        $this->actingAs($safety)->post(route('safety.inspections.store'), $base + ['findings' => [['finding' => 'x', 'photo' => \Illuminate\Http\UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')]]])
+            ->assertSessionHasErrors('findings.0.photo');
+        $this->actingAs($safety)->get(route('safety.inspections.create'))->assertOk()->assertSee('El archivo debe ser una foto');
+
+        $this->actingAs($safety)->post(route('safety.inspections.store'), $base + ['findings' => [['finding' => 'Con foto', 'photo' => $image()], ['finding' => 'Sin foto']]])->assertSessionHasNoErrors();
+        $inspection = SafetyInspection::firstOrFail();
+        [$with, $without] = $inspection->findings()->orderBy('id')->get()->all();
+        $this->assertNull($without->photo_path);
+        $url = route('safety.findings.photo', [$with, 'anomalia']);
+        $this->actingAs($safety)->get($url)->assertOk()->assertHeader('content-type', 'image/jpeg');
+        $this->actingAs($safety)->get(route('safety.findings.photo', [$with, 'correccion']))->assertNotFound();
+        $this->actingAs($safety)->get(route('safety.pending'))->assertOk()->assertSee($url);
+
+        // Cerrar con foto de la corrección.
+        $this->actingAs($safety)->patch(route('safety.findings.close', $with), ['correction' => 'Listo', 'correction_photo' => $image()->size(9000)])
+            ->assertSessionHasErrors(['correction_photo' => 'La foto pesa más de 8 MB.']);
+        $this->actingAs($safety)->patch(route('safety.findings.close', $with), ['correction' => 'Listo', 'correction_photo' => $image()])->assertSessionHasNoErrors();
+        $this->actingAs($safety)->get(route('safety.inspections.show', $inspection))->assertOk()->assertSee($url)->assertSee(route('safety.findings.photo', [$with, 'correccion']));
+        $old = $with->fresh();
+
+        // Editar: sin foto nueva la conserva, con foto nueva la reemplaza y borra el archivo anterior.
+        $row = ['id' => $with->id, 'finding' => 'Con foto', 'correction' => 'Listo'];
+        $this->actingAs($safety)->put(route('safety.inspections.update', $inspection), $base + ['findings' => [$row, ['id' => $without->id, 'finding' => 'Sin foto']]]);
+        $this->assertSame($old->photo_path, $with->fresh()->photo_path);
+        $this->actingAs($safety)->put(route('safety.inspections.update', $inspection), $base + ['findings' => [$row + ['photo' => $image()], ['id' => $without->id, 'finding' => 'Sin foto']]]);
+        $disk->assertMissing($old->photo_path);
+        $disk->assertExists([$with->fresh()->photo_path, $old->correction_photo_path]);
+
+        $this->actingAs($this->user('compras1', 'compras'))->get($url)->assertForbidden();
+
+        // Quitar la anomalía borra sus fotos.
+        $this->actingAs($safety)->put(route('safety.inspections.update', $inspection), $base + ['findings' => [['id' => $without->id, 'finding' => 'Sin foto']]]);
+        $this->assertSame([], $disk->allFiles('safety/photos'));
+    }
+
     public function test_sisad_import_is_repeatable(): void
     {
         $path = tempnam(sys_get_temp_dir(), 'sg');
