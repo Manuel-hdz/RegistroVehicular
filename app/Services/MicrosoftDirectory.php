@@ -71,7 +71,7 @@ class MicrosoftDirectory
         return $users;
     }
 
-    private function token(): string
+    public function token(): string
     {
         $config = config('services.microsoft_graph');
         $response = Http::asForm()->timeout(20)->post('https://login.microsoftonline.com/'.$config['tenant_id'].'/oauth2/v2.0/token', [

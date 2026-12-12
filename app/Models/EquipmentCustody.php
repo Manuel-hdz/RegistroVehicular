@@ -14,6 +14,15 @@ class EquipmentCustody extends Model
         'epp' => 'EPP',
     ];
 
+    public const TYPE_SINGULAR = [
+        'laptop' => 'Laptop',
+        'celular' => 'Celular',
+        'lampara' => 'Lámpara',
+        'epp' => 'EPP',
+    ];
+
+    public const CONDITIONS = ['Nuevo', 'Bueno', 'Regular', 'Con detalles'];
+
     protected $fillable = [
         'equipment_type',
         'brand',
@@ -22,6 +31,16 @@ class EquipmentCustody extends Model
         'accessories',
         'assigned_at',
         'responsible',
+        'position',
+        'department',
+        'employee_number',
+        'physical_condition',
+        'observations',
+        'sign_token',
+        'systems_signature_path',
+        'signature_path',
+        'signed_at',
+        'signed_ip',
         'registered_by_user_id',
         'registered_by_username',
         'notification_email',
@@ -35,12 +54,45 @@ class EquipmentCustody extends Model
         return [
             'assigned_at' => 'date',
             'cancelled_at' => 'datetime',
+            'signed_at' => 'datetime',
         ];
     }
 
     public static function typeLabels(): array
     {
         return self::TYPE_LABELS;
+    }
+
+    public function folio(): string
+    {
+        return str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
+
+    /** Firma guardada como data URI para incrustarla en el documento sin otra ruta. */
+    public static function signatureDataUri(?string $path): ?string
+    {
+        if (! $path || ! \Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+            return null;
+        }
+
+        return 'data:image/png;base64,'.base64_encode(\Illuminate\Support\Facades\Storage::disk('local')->get($path));
+    }
+
+    /** Guarda una firma dibujada (data URI PNG); devuelve la ruta o null si no es un PNG válido. */
+    public static function storeSignature(?string $dataUri, string $name): ?string
+    {
+        $prefix = 'data:image/png;base64,';
+        if (! is_string($dataUri) || ! str_starts_with($dataUri, $prefix)) {
+            return null;
+        }
+        $png = base64_decode(substr($dataUri, strlen($prefix)), true);
+        if ($png === false || ! str_starts_with($png, "\x89PNG\r\n\x1a\n")) {
+            return null;
+        }
+        $path = 'equipment-custodies/signatures/'.$name.'-'.\Illuminate\Support\Str::uuid().'.png';
+        \Illuminate\Support\Facades\Storage::disk('local')->put($path, $png);
+
+        return $path;
     }
 
     public function registeredBy(): BelongsTo

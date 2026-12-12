@@ -37,6 +37,11 @@ return [
 
     'mailers' => [
 
+        // Envía con Microsoft 365 (Graph) desde el buzón de MAIL_FROM_ADDRESS; requiere permiso de aplicación Mail.Send.
+        'graph' => [
+            'transport' => 'graph',
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),

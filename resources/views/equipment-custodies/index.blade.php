@@ -53,7 +53,7 @@
     <h2 style="margin:0;">Resguardos de Equipos</h2>
     <p style="margin:.6rem 0 0;">
         Aqui puedes registrar y consultar resguardos de laptops, celulares, lamparas y EPP.
-        Al registrar un correo, se envia una notificacion automatica cuando se asigna el resguardo.
+        Al registrar un correo, se envia el resguardo digital al responsable para que lo firme desde su celular o computadora.
     </p>
 </div>
 
@@ -112,9 +112,39 @@
                     <label>Encargado de sistemas que lo registro</label>
                     <input value="{{ $registeredByDefault }}" readonly>
                 </div>
+                <div>
+                    <label for="position-{{ $type }}">Puesto</label>
+                    <input id="position-{{ $type }}" name="position" value="{{ $oldTypeSelected ? old('position') : '' }}">
+                </div>
+                <div>
+                    <label for="department-{{ $type }}">Departamento</label>
+                    <input id="department-{{ $type }}" name="department" value="{{ $oldTypeSelected ? old('department') : '' }}">
+                </div>
+                <div>
+                    <label for="employee-{{ $type }}">No. de empleado</label>
+                    <input id="employee-{{ $type }}" name="employee_number" value="{{ $oldTypeSelected ? old('employee_number') : '' }}">
+                </div>
+                <div>
+                    <label for="condition-{{ $type }}">Estado fisico</label>
+                    <select id="condition-{{ $type }}" name="physical_condition">
+                        @foreach(\App\Models\EquipmentCustody::CONDITIONS as $condition)
+                            <option value="{{ $condition }}" @selected(($oldTypeSelected ? old('physical_condition') : 'Bueno') === $condition)>{{ $condition }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div style="grid-column: 1/-1;">
                     <label for="accessories-{{ $type }}">Accesorios</label>
                     <textarea id="accessories-{{ $type }}" name="accessories" placeholder="Ejemplo: cargador, mochila, mouse...">{{ $oldTypeSelected ? old('accessories') : '' }}</textarea>
+                </div>
+                <div style="grid-column: 1/-1;">
+                    <label for="observations-{{ $type }}">Observaciones</label>
+                    <textarea id="observations-{{ $type }}" name="observations">{{ $oldTypeSelected ? old('observations') : '' }}</textarea>
+                </div>
+                <div style="grid-column: 1/-1;">
+                    <label>Firma del encargado de sistemas (opcional)</label>
+                    <canvas data-sign-pad style="width:100%; max-width:420px; height:140px; border:1px dashed #94a3b8; border-radius:6px; touch-action:none; display:block; background:#fff;"></canvas>
+                    <input type="hidden" name="systems_signature" data-sign-value>
+                    <button type="button" class="btn btn-secondary btn-sm" data-sign-clear style="margin-top:6px;">Borrar firma</button>
                 </div>
                 <div>
                     <label for="physical_record-{{ $type }}">Resguardo fisico (PDF o imagen)</label>
@@ -129,7 +159,7 @@
                         value="{{ $oldTypeSelected ? old('notification_email') : '' }}"
                         placeholder="correo@empresa.com"
                     >
-                    <small>Si capturas un correo, el sistema enviara automaticamente el aviso de asignacion.</small>
+                    <small>Si capturas un correo, se le envia el resguardo para que lo firme en linea.</small>
                 </div>
                 <div class="form-actions" style="grid-column:1/-1; margin-top:4px;">
                     <button class="btn btn-primary" type="submit">Registrar resguardo</button>
@@ -164,9 +194,19 @@
                             <td>{{ optional($record->assigned_at)->format('d/m/Y') }}</td>
                             <td>{{ $record->responsible }}</td>
                             <td>{{ $record->registered_by_username }}</td>
-                            <td>{{ $record->notification_email ?: '-' }}</td>
+                            <td>
+                                {{ $record->notification_email ?: '-' }}
+                                @if($record->signed_at)
+                                    <br><span class="badge text-bg-success">Firmado {{ $record->signed_at->format('d/m/Y') }}</span>
+                                @elseif($record->notification_email && !$record->cancelled_at)
+                                    <br><span class="badge text-bg-warning">Pendiente de firma</span>
+                                @endif
+                            </td>
                             <td class="equipment-actions-cell">
                                 <div class="equipment-actions-group">
+                                    <a class="btn btn-secondary btn-sm btn-icon" href="{{ route('equipment-custodies.document', $record) }}" target="_blank" title="Ver resguardo digital" aria-label="Ver resguardo digital">
+                                        <i class="bi bi-file-earmark-text"></i>
+                                    </a>
                                     @if($record->physical_record_path)
                                         <a
                                             class="btn btn-secondary btn-sm btn-icon"
@@ -248,6 +288,7 @@
 @endsection
 
 @push('scripts')
+@include('equipment-custodies.partials.sign-pad-script')
 <script>
     (function () {
         const backdrop = document.getElementById('cancelCustodyBackdrop');
