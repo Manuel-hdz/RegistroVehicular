@@ -268,4 +268,41 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
         $viewer = $this->user('consulta', [$this->matriz], ['ver']);
         $this->actingAs($viewer)->patch($url, ['signing' => 1])->assertForbidden();
     }
+
+    public function test_idle_report_lists_stock_without_recent_exits(): void
+    {
+        $this->travelTo('2026-12-12 10:00');
+        $user = $this->user('almacenista', [$this->matriz]);
+        $part = fn (string $clave) => Part::create(['name' => 'Material '.$clave, 'clave' => $clave, 'unit_cost' => 10, 'active' => true]);
+        $entry = function (Part $part, string $date, float $quantity = 10) {
+            WarehouseEntry::create(['cost_center_id' => $this->matriz->id, 'entry_type' => 'Compra', 'entry_date' => $date])
+                ->materials()->create(['part_id' => $part->id, 'quantity' => $quantity]);
+        };
+        $exit = fn (Part $part, string $date, array $extra = []) => WarehouseMaterialExit::create([
+            'cost_center_id' => $this->matriz->id, 'part_id' => $part->id, 'quantity' => 1, 'exit_date' => $date,
+            'source' => 'x', 'destination' => 'x', 'responsible' => 'x', 'status' => 'entregado', ...$extra]);
+        $legacy = fn (Part $part, string $type, string $date) => \App\Models\LegacyWarehouseMovement::create([
+            'type' => $type, 'folio' => '1', 'moved_on' => $date, 'part_id' => $part->id, 'material_name' => $part->name, 'quantity' => 1]);
+
+        $entry($old = $part('VIEJO'), '2025-01-10', 100);                                    // nunca ha salido
+        $entry($used = $part('USADO'), '2025-01-10'); $exit($used, '2026-11-20');            // salió hace poco
+        $entry($slow = $part('LENTO'), '2025-01-10'); $exit($slow, '2026-03-01');            // 9 meses sin salir
+        $entry($part('NUEVO'), '2026-12-01');                                                // acaba de llegar
+        $entry($empty = $part('AGOTADO'), '2025-01-10', 1); $exit($empty, '2025-02-01');     // sin existencia
+        $entry($sisad = $part('SISADUSO'), '2026-12-01'); $legacy($sisad, 'salida', '2026-10-01');   // se usó en SISAD
+        $entry($sisadOld = $part('SISADVIEJO'), '2026-12-01'); $legacy($sisadOld, 'entrada', '2020-05-01'); // detenido desde SISAD
+        $entry($returned = $part('DEVUELTO'), '2025-01-10'); $line = $exit($returned, '2026-12-05', ['exit_folio' => 'SAL-X']);
+        $this->actingAs($user)->post(route('warehouse.exits.return', 'SAL-X'), ['quantities' => [$line->id => 1], 'reason' => 'Error'])->assertSessionHasNoErrors();
+
+        $keys = fn (array $query) => collect($this->actingAs($user)->get(route('warehouse.idle', ['cost_center_id' => $this->matriz->id, ...$query]))->assertOk()->viewData('rows')->items())->pluck('clave');
+        $six = $keys(['meses' => 6]);
+        $this->assertSame('VIEJO', $six->first()); // el más valioso primero
+        $this->assertEqualsCanonicalizing(['VIEJO', 'LENTO', 'SISADVIEJO', 'DEVUELTO'], $six->all());
+        $this->assertEqualsCanonicalizing(['VIEJO', 'SISADVIEJO', 'DEVUELTO'], $keys(['meses' => 12])->all());
+
+        $csv = $this->actingAs($user)->get(route('warehouse.idle', ['cost_center_id' => $this->matriz->id, 'exportar' => 1]))->assertOk()->streamedContent();
+        $this->assertStringContainsString('LENTO', $csv);
+        $this->assertStringContainsString('2026-03-01', $csv);
+        $this->assertStringNotContainsString('USADO', $csv);
+    }
 }

@@ -451,6 +451,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::post('/inventario-fisico/{inventoryCount}/csv', [\App\Http\Controllers\InventoryCountController::class, 'import'])->middleware('module:almacen,inventario')->name('warehouse.counts.import');
             Route::patch('/inventario-fisico/{inventoryCount}/aplicar', [\App\Http\Controllers\InventoryCountController::class, 'apply'])->middleware('module:almacen,inventario')->name('warehouse.counts.apply');
             Route::patch('/inventario-fisico/{inventoryCount}/cancelar', [\App\Http\Controllers\InventoryCountController::class, 'cancel'])->middleware('module:almacen,inventario')->name('warehouse.counts.cancel');
+            Route::get('/sin-movimiento', [\App\Http\Controllers\WarehouseValuationController::class, 'idle'])->name('warehouse.idle');
             Route::get('/costo-salidas', [\App\Http\Controllers\WarehouseValuationController::class, 'exitCosts'])->name('warehouse.exit-costs');
             Route::get('/traspasos/nuevo', [\App\Http\Controllers\WarehouseTransferController::class, 'create'])->middleware('module:almacen,salidas')->name('warehouse.transfers.create');
             Route::post('/traspasos', [\App\Http\Controllers\WarehouseTransferController::class, 'store'])->middleware('module:almacen,salidas')->name('warehouse.transfers.store');
