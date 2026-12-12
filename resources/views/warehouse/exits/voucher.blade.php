@@ -47,10 +47,7 @@
     @if($exit->notes)<p><strong>Observaciones:</strong> {{ $exit->notes }}</p>@endif
     <p style="color:#6d8178;">Despachó: {{ $exit->registeredBy?->name ?? $exit->registered_by_username }} · Se lo lleva: {{ $exit->carried_by }}</p>
 
-    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px; margin-top:58px;">
-        <div style="border-top:1px solid #203129; padding-top:8px; text-align:center; font-weight:800;">Entrega</div>
-        <div style="border-top:1px solid #203129; padding-top:8px; text-align:center; font-weight:800;">Recibe</div>
-    </div>
+    @include('warehouse.partials.receiver-signature', ['action' => route('warehouse.exits.delivered', $folio)])
 
     @if(auth()->user()->canPerform('almacen', 'entradas') && $lines->contains(fn ($l) => (float) $l->quantity > (float) $l->returns_sum_quantity))
         <details class="no-print" style="margin-top:24px;" @if($errors->has('quantities') || $errors->has('reason')) open @endif>

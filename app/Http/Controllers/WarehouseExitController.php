@@ -209,8 +209,8 @@ class WarehouseExitController extends Controller
         abort_if($lines->isEmpty(), 404);
         $this->authorizedCostCenter($request, (int) $lines->first()->cost_center_id);
 
-        WarehouseMaterialExit::where('exit_folio', $folio)->where('status', 'en_curso')->update(['status' => 'entregado', 'delivered_at' => now()]);
+        $signed = $this->registerDelivery($request, $lines, $folio);
 
-        return redirect()->route('warehouse.exits.voucher', $folio)->with('status', 'Vale '.$folio.' marcado como entregado.');
+        return redirect()->route('warehouse.exits.voucher', $folio)->with('status', 'Vale '.$folio.($signed ? ' firmado de recibido.' : ' marcado como entregado.'));
     }
 }

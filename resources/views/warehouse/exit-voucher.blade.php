@@ -55,10 +55,7 @@
         </div>
     </div>
 
-    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px; margin-top:58px;">
-        <div style="border-top:1px solid #203129; padding-top:8px; text-align:center; font-weight:800;">Entrega</div>
-        <div style="border-top:1px solid #203129; padding-top:8px; text-align:center; font-weight:800;">Recibe</div>
-    </div>
+    @include('warehouse.partials.receiver-signature', ['action' => route('warehouse.material-exits.delivered', $exit)])
 
     <div class="no-print" style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap;">
         <a class="btn btn-secondary" href="{{ route('warehouse.movements', ['cost_center_id' => $exit->cost_center_id]) }}">Volver a entradas y salidas</a>
