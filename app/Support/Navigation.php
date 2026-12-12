@@ -102,6 +102,7 @@ class Navigation
                 $item('warehouse.counts.index', 'Inventario físico', 'bi-clipboard-check', ['warehouse.counts.*']),
                 $item('warehouse.stock-alerts', 'Mínimos y máximos', 'bi-exclamation-triangle'),
                 $item('warehouse.valuation', 'Inventario valorizado', 'bi-cash-stack'),
+                $item('warehouse.idle', 'Sin movimiento', 'bi-hourglass'),
                 $item('warehouse.kardex', 'Kárdex', 'bi-journal-text'),
                 $item('warehouse.entry-report', 'Entradas por periodo', 'bi-calendar-range'),
                 $item('warehouse.exit-costs', 'Costo de salidas', 'bi-receipt-cutoff'),

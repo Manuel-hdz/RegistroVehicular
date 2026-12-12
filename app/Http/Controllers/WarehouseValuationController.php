@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\ManagesWarehouseEntries;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -23,6 +24,8 @@ class WarehouseValuationController extends Controller
         'equipment' => 'Equipo',
         'material' => 'Material',
     ];
+
+    public const IDLE_MONTHS = [6, 12, 24];
 
     public function index(Request $request): View|StreamedResponse
     {
@@ -102,6 +105,66 @@ class WarehouseValuationController extends Controller
             'withTransfers' => $withTransfers,
             'rows' => $rows,
             'totals' => $rows->groupBy('currency')->map(fn ($items) => $items->sum('amount')),
+        ]);
+    }
+
+    /** Material con existencia que no ha tenido salidas en los últimos meses, del más valioso al menos. */
+    public function idle(Request $request): View|StreamedResponse
+    {
+        [$costCenters, $selectedCostCenter] = $this->warehouseContext($request);
+        $months = in_array((int) $request->query('meses'), self::IDLE_MONTHS, true) ? (int) $request->query('meses') : self::IDLE_MONTHS[0];
+        $search = trim((string) $request->query('search', ''));
+        $category = trim((string) $request->query('categoria', ''));
+        $cutoff = now()->subMonthsNoOverflow($months)->toDateString();
+
+        // No cuentan como uso los ajustes de inventario ni los vales devueltos completos.
+        $exits = DB::table('warehouse_material_exits as x')->where('x.cost_center_id', $selectedCostCenter->id)->whereNull('x.inventory_count_id')
+            ->whereRaw('x.quantity > (SELECT COALESCE(SUM(r.quantity), 0) FROM warehouse_entry_materials r WHERE r.returned_exit_id = x.id)')
+            ->groupBy('x.part_id')->selectRaw('x.part_id, MAX(x.exit_date) AS last_exit')->pluck('last_exit', 'part_id');
+        $entries = DB::table('warehouse_entry_materials as m')->join('warehouse_entries as e', 'e.id', '=', 'm.warehouse_entry_id')
+            ->where('e.cost_center_id', $selectedCostCenter->id)->whereNull('m.returned_exit_id')
+            ->groupBy('m.part_id')->selectRaw('m.part_id, MIN(e.entry_date) AS first_entry, MAX(e.entry_date) AS last_entry')->get()->keyBy('part_id');
+
+        $rows = $this->valuationQuery($selectedCostCenter->id, now()->endOfDay(), $search, $category)->get()
+            ->reject(fn ($row) => substr((string) $exits->get($row->part_id), 0, 10) > $cutoff);
+        // El historial de SISAD no distingue almacén: una salida de allá cuenta como uso del material en cualquiera.
+        $legacy = DB::table('legacy_warehouse_movements')->whereIn('part_id', $rows->pluck('part_id')->unique()->values())
+            ->groupBy('part_id')->selectRaw("part_id, MAX(CASE WHEN type = 'salida' THEN moved_on END) AS last_exit, MIN(moved_on) AS first_move")
+            ->get()->keyBy('part_id');
+
+        $rows = $rows->map(function ($row) use ($exits, $entries, $legacy) {
+            $old = $legacy->get($row->part_id);
+            $day = fn ($value) => $value ? substr((string) $value, 0, 10) : null;
+            $row->last_exit = max($day($exits->get($row->part_id)), $day($old?->last_exit));
+            $row->last_entry = $day($entries->get($row->part_id)?->last_entry);
+            $row->idle_since = $row->last_exit ?? collect([$day($entries->get($row->part_id)?->first_entry), $day($old?->first_move)])->filter()->min();
+
+            return $row;
+        })->filter(fn ($row) => $row->idle_since !== null && $row->idle_since <= $cutoff)->sortByDesc(fn ($row) => (float) $row->total_value)->values();
+
+        if ($request->query('exportar')) {
+            return response()->streamDownload(function () use ($rows) {
+                $out = fopen('php://output', 'w');
+                fwrite($out, "\xEF\xBB\xBF");
+                fputcsv($out, ['Clave', 'Material', 'Categoría', 'Unidad', 'Existencia', 'Valor', 'Moneda', 'Última salida', 'Última entrada']);
+                foreach ($rows as $row) {
+                    fputcsv($out, [$row->clave, $row->name, $row->category, $row->unit, round($row->quantity, 2), round($row->total_value, 2), $row->currency, $row->last_exit ?? 'Nunca', $row->last_entry]);
+                }
+                fclose($out);
+            }, 'material-sin-movimiento-'.$months.'-meses-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
+
+        $page = LengthAwarePaginator::resolveCurrentPage();
+
+        return view('warehouse.idle', [
+            'costCenters' => $costCenters,
+            'selectedCostCenter' => $selectedCostCenter,
+            'months' => $months,
+            'search' => $search,
+            'category' => $category,
+            'categories' => DB::table('parts')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+            'rows' => (new LengthAwarePaginator($rows->forPage($page, 50), $rows->count(), 50, $page, ['path' => $request->url()]))->withQueryString(),
+            'totals' => $rows->groupBy('currency')->map(fn ($items) => (object) ['value' => $items->sum('total_value'), 'materials' => $items->count()]),
         ]);
     }
 
