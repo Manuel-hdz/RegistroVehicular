@@ -15,17 +15,18 @@
 
     <div class="table-responsive">
         <table class="table align-middle" style="width:100%">
-            <thead><tr><th>Área / lugar</th><th>Anomalía</th><th>Responsable</th><th>Compromiso</th><th>Corrección</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Área / lugar</th><th style="min-width:200px;">Anomalía</th><th>Responsable</th><th>Compromiso</th><th>Corrección</th><th>Estado</th></tr></thead>
             <tbody>
                 @foreach($inspection->findings as $f)
                     <tr>
                         <td>{{ collect([$f->area, $f->place])->filter()->unique()->implode(' · ') ?: '—' }}</td>
-                        <td>{{ $f->finding }}</td>
+                        <td>{{ $f->finding }}<div>@include('safety.partials.photo', ['side' => 'anomalia'])</div></td>
                         <td>{{ $f->responsible ?? '—' }}</td>
                         <td style="white-space:nowrap;">@if($f->closed_on){{ $f->due_on?->format('d/m/Y') ?? '—' }}@else @include('safety.partials.due', ['date' => $f->due_on]) @endif</td>
                         <td>
                             @if($f->closed_on || ! $canEdit)
                                 {{ $f->correction ?? '—' }}
+                                <div>@include('safety.partials.photo', ['side' => 'correccion'])</div>
                             @else
                                 @include('safety.partials.close-finding')
                             @endif
