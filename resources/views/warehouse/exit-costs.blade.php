@@ -58,7 +58,8 @@
                 <tr>
                     <th>{{ \App\Http\Controllers\WarehouseValuationController::GROUPS[$group] }}</th>
                     <th style="text-align:right;">Partidas</th>
-                    <th style="text-align:right;">Importe</th>
+                    <th style="text-align:right;">Devuelto</th>
+                    <th style="text-align:right;">Importe neto</th>
                     <th>Moneda</th>
                 </tr>
             </thead>
@@ -67,11 +68,12 @@
                     <tr>
                         <td>{{ $row->clave ? $row->clave.' · ' : '' }}{{ $row->grupo ?: 'Sin dato' }}</td>
                         <td style="text-align:right;">{{ number_format($row->line_count) }}</td>
+                        <td style="text-align:right; color:#6b7280;">{{ $row->returned > 0 ? $money($row->returned) : '—' }}</td>
                         <td style="text-align:right; font-weight:700;">{{ $money($row->amount) }}</td>
                         <td>{{ $row->currency }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" style="color:#6b7280;">Sin salidas en el periodo.</td></tr>
+                    <tr><td colspan="5" style="color:#6b7280;">Sin salidas en el periodo.</td></tr>
                 @endforelse
             </tbody>
         </table>

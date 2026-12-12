@@ -69,18 +69,29 @@ class WarehouseValuationController extends Controller
         $group = array_key_exists((string) $request->query('agrupar'), self::GROUPS) ? $request->query('agrupar') : 'destination';
         $withTransfers = $request->boolean('traspasos');
 
-        $rows = DB::table('warehouse_exit_costs as c')
-            ->join('warehouse_material_exits as x', 'x.id', '=', 'c.warehouse_material_exit_id')
+        // Salidas del periodo (por fecha del vale) menos lo que se devolvió de esos mismos vales.
+        $grouped = fn (string $table, string $alias, string $exitKey) => DB::table($table.' as '.$alias)
+            ->join('warehouse_material_exits as x', 'x.id', '=', $alias.'.'.$exitKey)
             ->join('parts as p', 'p.id', '=', 'x.part_id')
             ->where('x.cost_center_id', $selectedCostCenter->id)
             ->whereBetween('x.exit_date', [$from->copy()->startOfDay(), $to->copy()->endOfDay()])
             ->when(! $withTransfers, fn ($q) => $q->whereNull('x.warehouse_transfer_id'))
             ->when($group === 'material',
-                fn ($q) => $q->groupBy('p.id', 'p.clave', 'p.name', 'c.currency')->selectRaw('p.name AS grupo, p.clave AS clave'),
-                fn ($q) => $q->groupBy('x.'.$group, 'c.currency')->selectRaw('x.'.$group.' AS grupo, NULL AS clave'))
-            ->selectRaw('c.currency AS currency, SUM(c.quantity * c.unit_cost) AS amount, SUM(c.quantity) AS quantity, COUNT(DISTINCT x.id) AS line_count')
-            ->orderByDesc('amount')
+                fn ($q) => $q->groupBy('p.id', 'p.clave', 'p.name', $alias.'.currency')->selectRaw('p.name AS grupo, p.clave AS clave'),
+                fn ($q) => $q->groupBy('x.'.$group, $alias.'.'.'currency')->selectRaw('x.'.$group.' AS grupo, NULL AS clave'))
+            ->selectRaw($alias.'.currency AS currency, SUM('.$alias.'.quantity * COALESCE('.$alias.'.unit_cost, 0)) AS amount, SUM('.$alias.'.quantity) AS quantity, COUNT(DISTINCT x.id) AS line_count')
             ->get();
+        $returns = $grouped('warehouse_entry_materials', 'r', 'returned_exit_id')->keyBy(fn ($row) => $row->grupo.'|'.$row->clave.'|'.$row->currency);
+        $rows = $grouped('warehouse_exit_costs', 'c', 'warehouse_material_exit_id')
+            ->map(function ($row) use ($returns) {
+                $returned = $returns->get($row->grupo.'|'.$row->clave.'|'.$row->currency);
+                $row->returned = (float) ($returned->amount ?? 0);
+                $row->amount = (float) $row->amount - $row->returned;
+                $row->quantity = (float) $row->quantity - (float) ($returned->quantity ?? 0);
+
+                return $row;
+            })
+            ->sortByDesc('amount')->values();
 
         return view('warehouse.exit-costs', [
             'costCenters' => $costCenters,

@@ -40,7 +40,7 @@ class ManagementDashboardController extends Controller
                 'pours' => (float) $in(ConcretePour::query(), 'poured_on', $a, $b)->sum('volume'),
                 'advance' => (float) $in(MineAdvance::query(), 'advanced_on', $a, $b)->sum('advance'),
                 'purchases' => (float) $in(PurchaseOrder::query(), 'ordered_on', $a, $b)->where('status', '!=', PurchaseOrder::STATUS_CANCELLED)->where('currency', 'MXN')->sum('total'),
-                'exits' => (float) $in(WarehouseMaterialExit::query(), 'exit_date', $a, $b)->where(fn ($q) => $q->whereNull('currency')->orWhere('currency', 'MXN'))->sum('total_cost'),
+                'exits' => (float) $in(WarehouseMaterialExit::query(), 'exit_date', $a, $b)->where(fn ($q) => $q->whereNull('currency')->orWhere('currency', 'MXN'))->sum(\Illuminate\Support\Facades\DB::raw('total_cost - returned_cost')),
             ];
         });
 

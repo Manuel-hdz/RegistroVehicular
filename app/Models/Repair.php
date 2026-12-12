@@ -84,7 +84,9 @@ class Repair extends Model
     public function partsCost(): float
     {
         if ($this->exits->isNotEmpty()) {
-            return (float) $this->exits->where('currency', 'MXN')->sum('total_cost');
+            $exits = $this->exits->where('currency', 'MXN');
+
+            return (float) $exits->sum('total_cost') - (float) $exits->sum('returned_cost');
         }
 
         return (float) $this->parts->sum(fn($p) => $p->pivot->quantity * (float) $p->unit_cost);

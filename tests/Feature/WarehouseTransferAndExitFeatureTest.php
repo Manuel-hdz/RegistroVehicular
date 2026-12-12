@@ -186,8 +186,10 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
     public function test_material_returns_to_stock_from_exit_voucher(): void
     {
         $user = $this->user('almacenista', [$this->matriz]);
+        $jumbo = \App\Models\Vehicle::create(['identifier' => 'JUMBO-5', 'active' => true]);
+        $order = \App\Models\Repair::create(['vehicle_id' => $jumbo->id, 'type' => 'correctivo', 'status' => 'abierta', 'started_at' => now()]);
         $this->actingAs($user)->post(route('warehouse.exits.store'), [
-            'cost_center_id' => $this->matriz->id, 'exit_date' => now()->format('Y-m-d H:i'), 'responsible' => 'Joaquín', 'destination' => 'CONT008',
+            'cost_center_id' => $this->matriz->id, 'exit_date' => now()->format('Y-m-d H:i'), 'responsible' => 'Joaquín', 'destination' => 'CONT008', 'repair_id' => $order->id,
             'materials' => [['part_id' => $this->dado->id, 'quantity' => 4], ['part_id' => $this->guante->id, 'quantity' => 2]],
         ]);
         $folio = WarehouseMaterialExit::value('exit_folio');
@@ -209,6 +211,13 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
         $this->assertSame($folio, $return->invoice_number);
         $this->assertSame('Sobró material', $return->notes);
         $this->assertSame(40.0, (float) $return->materials()->value('unit_cost')); // regresa al costo con que salió
+
+        // El costo de la orden de trabajo y el reporte de costo de salidas descuentan lo devuelto: 4×40 + 2×55 − 3×40.
+        $this->assertSame(120.0, (float) $dadoLine->fresh()->returned_cost);
+        $this->assertSame(150.0, $order->fresh()->partsCost());
+        $report = $this->actingAs($user)->get(route('warehouse.exit-costs', ['cost_center_id' => $this->matriz->id, 'agrupar' => 'material']))->assertOk();
+        $this->assertSame([40.0, 120.0], [(float) $report->viewData('rows')->firstWhere('clave', 'DADO916')->amount, (float) $report->viewData('rows')->firstWhere('clave', 'DADO916')->returned]);
+        $this->assertSame(150.0, (float) $report->viewData('totals')['MXN']);
 
         // Solo queda 1 por regresar.
         $this->actingAs($user)->post(route('warehouse.exits.return', $folio), ['quantities' => [$dadoLine->id => 2], 'reason' => 'Otra'])
