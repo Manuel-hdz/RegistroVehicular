@@ -94,6 +94,30 @@ class WarehouseCostCenterFeatureTest extends TestCase
         ]);
     }
 
+    public function test_simple_exit_checks_stock_and_saves_in_one_transaction(): void
+    {
+        $user = $this->warehouseUser();
+        $charcas = CostCenter::where('code', 'ZARPEO-CHARCAS')->firstOrFail();
+        $user->costCenters()->sync([$charcas->id]);
+        $part = Part::create(['clave' => 'MAT-ULTIMO', 'name' => 'Último material', 'unit_cost' => 0, 'active' => true]);
+        $this->entry($charcas, $part, 2);
+
+        $outside = \Illuminate\Support\Facades\DB::transactionLevel();
+        $levels = [];
+        \Illuminate\Support\Facades\DB::listen(function ($query) use (&$levels) {
+            if (str_contains($query->sql, 'SUM(m.quantity)') || str_starts_with($query->sql, 'insert into "warehouse_material_exits"')) {
+                $levels[] = \Illuminate\Support\Facades\DB::transactionLevel();
+            }
+        });
+        $exit = ['cost_center_id' => $charcas->id, 'part_id' => $part->id, 'quantity' => 2];
+
+        $this->actingAs($user)->post(route('warehouse.material-exits.store'), $exit)->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame([$outside + 1, $outside + 1], $levels); // revisar existencia y guardar, dentro de la misma transacción
+
+        $this->actingAs($user)->post(route('warehouse.material-exits.store'), [...$exit, 'quantity' => 1])->assertSessionHasErrors('quantity');
+        $this->assertSame(1, \App\Models\WarehouseMaterialExit::where('part_id', $part->id)->count());
+    }
+
     public function test_user_cannot_open_an_unassigned_cost_center(): void
     {
         $user = $this->warehouseUser();
