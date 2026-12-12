@@ -81,6 +81,12 @@ class WarehouseMaterialExit extends Model
         return $this->hasMany(WarehouseEntryMaterial::class, 'returned_exit_id');
     }
 
+    /** Salidas sencillas (un solo material): sin vale múltiple, traspaso ni ajuste de inventario. */
+    public function scopeSimple(\Illuminate\Database\Eloquent\Builder $query): void
+    {
+        $query->whereNull('exit_folio')->whereNull('warehouse_transfer_id')->whereNull('inventory_count_id');
+    }
+
     public function part(): BelongsTo
     {
         return $this->belongsTo(Part::class);
