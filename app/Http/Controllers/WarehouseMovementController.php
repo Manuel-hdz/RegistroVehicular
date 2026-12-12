@@ -9,6 +9,7 @@ use App\Models\WarehouseEntry;
 use App\Models\WarehouseEntryMaterial;
 use App\Models\WarehouseLocation;
 use App\Models\WarehouseMaterialExit;
+use App\Services\WarehouseStock;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\RedirectResponse;
@@ -312,43 +313,36 @@ class WarehouseMovementController extends Controller
         ]);
         $costCenter = $this->authorizedCostCenter($request, (int) $data['cost_center_id']);
 
-        $data['quantity'] = $data['quantity'] ?? 1;
+        $data['quantity'] = round((float) ($data['quantity'] ?? 1), 2);
         $data['exit_date'] = $data['exit_date'] ?? now();
-
-        $part = Part::findOrFail($data['part_id']);
-        $availableEntries = $part->entryMaterials()
-            ->whereHas('entry', fn ($query) => $query->where('cost_center_id', $costCenter->id))
-            ->sum('quantity');
-        $availableExits = $part->materialExits()
-            ->where('cost_center_id', $costCenter->id)
-            ->sum('quantity');
-        $available = max(0, (float) $availableEntries - (float) $availableExits);
-
-        if ($available <= 0 || (float) $data['quantity'] > $available) {
-            return back()
-                ->withErrors(['quantity' => 'El material solicitado no tiene existencia suficiente en el inventario.'])
-                ->withInput();
-        }
-
-        $invoicePath = $request->hasFile('invoice_file')
-            ? $request->file('invoice_file')->store('facturas-salidas', 'public')
-            : null;
         unset($data['invoice_file']);
 
-        $exit = WarehouseMaterialExit::create([
-            ...$data,
-            'cost_center_id' => $costCenter->id,
-            'registered_by_user_id' => $request->user()?->id,
-            'registered_by_username' => $request->user()?->username,
-            'source' => $data['dispatched_by'] ?? '',
-            'destination' => $data['destination'] ?? '',
-            'responsible' => $data['responsible'] ?? '',
-            'invoice_path' => $invoicePath,
-            'status' => 'en_curso',
-        ]);
-        $exit->update([
-            'voucher_number' => 'VALE-'.$exit->exit_date->format('Ymd').'-'.str_pad((string) $exit->id, 5, '0', STR_PAD_LEFT),
-        ]);
+        $exit = DB::transaction(function () use ($request, $data, $costCenter) {
+            // Va primero: bloquea el material para que dos salidas simultáneas no usen la misma existencia.
+            $shortages = WarehouseStock::shortages($costCenter->id, [(int) $data['part_id'] => $data['quantity']]);
+            if ($shortages) {
+                throw ValidationException::withMessages(['quantity' => array_values($shortages)]);
+            }
+
+            $exit = WarehouseMaterialExit::create([
+                ...$data,
+                'cost_center_id' => $costCenter->id,
+                'registered_by_user_id' => $request->user()?->id,
+                'registered_by_username' => $request->user()?->username,
+                'source' => $data['dispatched_by'] ?? '',
+                'destination' => $data['destination'] ?? '',
+                'responsible' => $data['responsible'] ?? '',
+                'invoice_path' => $request->hasFile('invoice_file')
+                    ? $request->file('invoice_file')->store('facturas-salidas', 'public')
+                    : null,
+                'status' => 'en_curso',
+            ]);
+            $exit->update([
+                'voucher_number' => 'VALE-'.$exit->exit_date->format('Ymd').'-'.str_pad((string) $exit->id, 5, '0', STR_PAD_LEFT),
+            ]);
+
+            return $exit;
+        });
 
         return redirect()
             ->route('warehouse.material-exits.voucher', [
