@@ -71,6 +71,12 @@ class WarehouseMaterialExit extends Model
         return $this->hasMany(WarehouseExitCost::class);
     }
 
+    /** Partidas de entrada con las que regresó material de esta salida. */
+    public function returns(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(WarehouseEntryMaterial::class, 'returned_exit_id');
+    }
+
     public function part(): BelongsTo
     {
         return $this->belongsTo(Part::class);

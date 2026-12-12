@@ -12,7 +12,7 @@ class WarehouseEntryMaterial extends Model
 
     protected $fillable = [
         'warehouse_entry_id', 'part_id', 'purchase_order_item_id', 'warehouse_location_id', 'quantity', 'duplicate_authorized_by',
-        'unit_cost', 'currency',
+        'unit_cost', 'currency', 'returned_exit_id',
     ];
 
     protected $casts = [

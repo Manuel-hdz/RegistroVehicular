@@ -23,7 +23,10 @@ class WarehouseEntry extends Model
         'invoice_number',
         'warehouse_transfer_id',
         'inventory_count_id',
+        'notes',
     ];
+
+    public const TYPE_RETURN = 'Devolución';
 
     protected $casts = [
         'entry_date' => 'datetime',

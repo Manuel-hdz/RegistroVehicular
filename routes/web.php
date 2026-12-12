@@ -428,6 +428,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/salidas/nueva', [\App\Http\Controllers\WarehouseExitController::class, 'create'])->middleware('module:almacen,salidas')->name('warehouse.exits.create');
             Route::post('/salidas', [\App\Http\Controllers\WarehouseExitController::class, 'store'])->middleware('module:almacen,salidas')->name('warehouse.exits.store');
             Route::get('/salidas/{folio}/vale', [\App\Http\Controllers\WarehouseExitController::class, 'voucher'])->name('warehouse.exits.voucher');
+            Route::post('/salidas/{folio}/devolucion', [\App\Http\Controllers\WarehouseExitController::class, 'returnMaterials'])->middleware('module:almacen,entradas')->name('warehouse.exits.return');
             Route::patch('/salidas/{folio}/entregado', [\App\Http\Controllers\WarehouseExitController::class, 'delivered'])->middleware('module:almacen,salidas')->name('warehouse.exits.delivered');
             Route::get('/traspasos', [\App\Http\Controllers\WarehouseTransferController::class, 'index'])->name('warehouse.transfers.index');
             Route::get('/valorizado', [\App\Http\Controllers\WarehouseValuationController::class, 'index'])->name('warehouse.valuation');
