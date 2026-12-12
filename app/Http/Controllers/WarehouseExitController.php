@@ -125,11 +125,80 @@ class WarehouseExitController extends Controller
 
     public function voucher(Request $request, string $folio): View
     {
-        $lines = WarehouseMaterialExit::with(['part', 'costCenter', 'registeredBy'])->where('exit_folio', $folio)->orderBy('id')->get();
+        $lines = WarehouseMaterialExit::with(['part', 'costCenter', 'registeredBy'])->withSum('returns', 'quantity')->where('exit_folio', $folio)->orderBy('id')->get();
         abort_if($lines->isEmpty(), 404);
         $this->authorizedCostCenter($request, (int) $lines->first()->cost_center_id);
 
         return view('warehouse.exits.voucher', ['lines' => $lines, 'exit' => $lines->first(), 'folio' => $folio]);
+    }
+
+    /** Regresa al almacén material de un vale (sobrante o vale capturado por error), al costo con que salió. */
+    public function returnMaterials(Request $request, string $folio): RedirectResponse
+    {
+        $data = $request->validate([
+            'quantities' => ['required', 'array'],
+            'quantities.*' => ['nullable', 'numeric', 'min:0'],
+            'reason' => ['required', 'string', 'max:500'],
+        ], ['reason.required' => 'Indica el motivo de la devolución.']);
+
+        $quantities = collect($data['quantities'])->map(fn ($q) => round((float) $q, 2))->filter(fn ($q) => $q > 0);
+        if ($quantities->isEmpty()) {
+            throw ValidationException::withMessages(['quantities' => 'Indica la cantidad que regresa de al menos un material.']);
+        }
+
+        $total = DB::transaction(function () use ($request, $folio, $quantities, $data) {
+            $lines = WarehouseMaterialExit::where('exit_folio', $folio)->lockForUpdate()->withSum('returns', 'quantity')->with('costs')->get()->keyBy('id');
+            abort_if($lines->isEmpty(), 404);
+            $costCenter = $this->authorizedCostCenter($request, (int) $lines->first()->cost_center_id);
+
+            foreach ($quantities as $lineId => $quantity) {
+                $line = $lines->get($lineId);
+                $pending = $line ? round((float) $line->quantity - (float) $line->returns_sum_quantity, 2) : 0;
+                if ($quantity > $pending + 0.0001) {
+                    throw ValidationException::withMessages(['quantities' => ($line?->part?->name ?? 'Material').': solo se pueden devolver '.rtrim(rtrim(number_format($pending, 2), '0'), '.').'.']);
+                }
+            }
+
+            $entry = \App\Models\WarehouseEntry::create([
+                'cost_center_id' => $costCenter->id,
+                'entry_type' => \App\Models\WarehouseEntry::TYPE_RETURN,
+                'entry_date' => now(),
+                'invoice_number' => $folio,
+                'notes' => $data['reason'],
+                'registered_by_user_id' => $request->user()->id,
+                'registered_by_username' => $request->user()->username,
+            ]);
+            $entry->update(['entry_key' => 'ENT-'.$entry->entry_date->format('Ymd').'-'.str_pad((string) $entry->id, 5, '0', STR_PAD_LEFT)]);
+
+            foreach ($quantities as $lineId => $quantity) {
+                $line = $lines->get($lineId);
+                $costQty = (float) $line->costs->sum('quantity');
+                // Vuelve a la última ubicación donde se guardó ese material en este almacén.
+                $location = \App\Models\WarehouseEntryMaterial::query()
+                    ->join('warehouse_entries', 'warehouse_entries.id', '=', 'warehouse_entry_materials.warehouse_entry_id')
+                    ->where('warehouse_entries.cost_center_id', $costCenter->id)
+                    ->where('warehouse_entry_materials.part_id', $line->part_id)
+                    ->whereNotNull('warehouse_entry_materials.warehouse_location_id')
+                    ->orderByDesc('warehouse_entry_materials.id')
+                    ->value('warehouse_entry_materials.warehouse_location_id');
+                $entry->materials()->create([
+                    'part_id' => $line->part_id,
+                    'quantity' => $quantity,
+                    'warehouse_location_id' => $location,
+                    'returned_exit_id' => $line->id,
+                    'unit_cost' => $costQty > 0 ? round($line->costs->sum(fn ($cost) => (float) $cost->quantity * (float) $cost->unit_cost) / $costQty, 4) : null,
+                    'currency' => $line->costs->first()?->currency,
+                ]);
+            }
+
+            return $quantities->count();
+        });
+
+        app(SystemAudit::class)->record('created', 'Devolución al almacén del vale '.$folio.' ('.$total.' materiales): '.$data['reason'], [
+            'subject_type' => 'warehouse_entries',
+        ]);
+
+        return redirect()->route('warehouse.exits.voucher', $folio)->with('status', 'Devolución registrada: el material regresó al inventario.');
     }
 
     public function delivered(Request $request, string $folio): RedirectResponse

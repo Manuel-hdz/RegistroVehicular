@@ -182,4 +182,40 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
         $this->assertSame(WarehouseTransfer::STATUS_CANCELLED, $transfer->fresh()->status);
         $this->assertSame(10.0, $this->stock($this->matriz, $this->dado));
     }
+
+    public function test_material_returns_to_stock_from_exit_voucher(): void
+    {
+        $user = $this->user('almacenista', [$this->matriz]);
+        $this->actingAs($user)->post(route('warehouse.exits.store'), [
+            'cost_center_id' => $this->matriz->id, 'exit_date' => now()->format('Y-m-d H:i'), 'responsible' => 'Joaquín', 'destination' => 'CONT008',
+            'materials' => [['part_id' => $this->dado->id, 'quantity' => 4], ['part_id' => $this->guante->id, 'quantity' => 2]],
+        ]);
+        $folio = WarehouseMaterialExit::value('exit_folio');
+        $dadoLine = WarehouseMaterialExit::where('part_id', $this->dado->id)->first();
+        $this->assertSame(6.0, $this->stock($this->matriz, $this->dado));
+
+        $this->actingAs($user)->get(route('warehouse.exits.voucher', $folio))->assertOk()->assertSee('Registrar devolución al almacén');
+
+        // No deja regresar más de lo que salió, ni sin motivo.
+        $this->actingAs($user)->post(route('warehouse.exits.return', $folio), ['quantities' => [$dadoLine->id => 5], 'reason' => 'Sobró'])
+            ->assertSessionHasErrors('quantities');
+        $this->actingAs($user)->post(route('warehouse.exits.return', $folio), ['quantities' => [$dadoLine->id => 1]])
+            ->assertSessionHasErrors('reason');
+
+        $this->actingAs($user)->post(route('warehouse.exits.return', $folio), ['quantities' => [$dadoLine->id => 3], 'reason' => 'Sobró material'])
+            ->assertRedirect(route('warehouse.exits.voucher', $folio));
+        $this->assertSame(9.0, $this->stock($this->matriz, $this->dado));
+        $return = WarehouseEntry::where('entry_type', WarehouseEntry::TYPE_RETURN)->firstOrFail();
+        $this->assertSame($folio, $return->invoice_number);
+        $this->assertSame('Sobró material', $return->notes);
+        $this->assertSame(40.0, (float) $return->materials()->value('unit_cost')); // regresa al costo con que salió
+
+        // Solo queda 1 por regresar.
+        $this->actingAs($user)->post(route('warehouse.exits.return', $folio), ['quantities' => [$dadoLine->id => 2], 'reason' => 'Otra'])
+            ->assertSessionHasErrors('quantities');
+
+        // Sin permiso de entradas no se puede.
+        $viewer = $this->user('consulta', [$this->matriz], ['ver', 'salidas']);
+        $this->actingAs($viewer)->post(route('warehouse.exits.return', $folio), ['quantities' => [$dadoLine->id => 1], 'reason' => 'x'])->assertForbidden();
+    }
 }
