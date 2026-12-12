@@ -180,4 +180,59 @@ class EquipmentCustodyFeatureTest extends TestCase
         $response->assertHeader('content-type', 'application/vnd.ms-excel; charset=UTF-8');
         $this->assertStringContainsString('Resguardos de Celulares', $response->streamedContent());
     }
+
+    public function test_responsible_signs_custody_from_emailed_link(): void
+    {
+        Storage::fake('local');
+        Mail::fake();
+        $png = 'data:image/png;base64,'.base64_encode(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
+        $systemsUser = User::create(['name' => 'Sistemas', 'username' => 'sistemas-firma', 'password' => 'secret', 'role' => 'admin', 'department' => 'sistemas', 'active' => true]);
+
+        $this->actingAs($systemsUser)->post(route('equipment-custodies.store'), [
+            'equipment_type' => 'laptop', 'brand' => 'HP', 'model' => 'ProBook', 'serial_number' => 'SN-FIRMA',
+            'assigned_at' => '2026-12-11', 'responsible' => 'Luis Rios', 'position' => 'Residente', 'physical_condition' => 'Nuevo',
+            'notification_email' => 'luis@example.com', 'systems_signature' => $png,
+        ])->assertRedirect(route('equipment-custodies.index'));
+
+        $record = EquipmentCustody::query()->firstOrFail();
+        $this->assertNotNull($record->sign_token);
+        Storage::disk('local')->assertExists($record->systems_signature_path);
+        Mail::assertSent(EquipmentCustodyAssignedMail::class, fn ($mail) => str_contains($mail->render(), route('equipment-custodies.sign', $record->sign_token)));
+        auth()->logout();
+
+        $this->get(route('equipment-custodies.sign', $record->sign_token))->assertOk()->assertSee('Firmar resguardo')->assertSee('Residente');
+        $this->post(route('equipment-custodies.sign.store', $record->sign_token), ['signature' => 'data:image/png;base64,bm9wbmc=', 'accept' => '1'])
+            ->assertSessionHasErrors('signature');
+        $this->post(route('equipment-custodies.sign.store', $record->sign_token), ['signature' => $png, 'accept' => '1'])
+            ->assertRedirect(route('equipment-custodies.sign', $record->sign_token));
+
+        $record->refresh();
+        $this->assertNotNull($record->signed_at);
+        Storage::disk('local')->assertExists($record->signature_path);
+        Storage::disk('local')->assertExists($record->signed_document_path);
+        $this->assertStringContainsString('Firmado electrónicamente', Storage::disk('local')->get($record->signed_document_path));
+        Mail::assertSent(\App\Mail\EquipmentCustodySignedMail::class, fn ($mail) => $mail->hasTo(config('mail.from.address')) && $mail->equipmentCustody->is($record));
+        $record->update(['responsible' => 'Nombre Cambiado']);
+        $this->actingAs($systemsUser)->get(route('equipment-custodies.document', $record))->assertOk()->assertSee('Luis Rios');
+        auth()->logout();
+        $this->get(route('equipment-custodies.sign', $record->sign_token))->assertOk()->assertDontSee('Firmar resguardo')->assertSee('Firmado electrónicamente');
+        $this->get(route('equipment-custodies.sign', 'token-falso'))->assertNotFound();
+
+        $record->update(['cancelled_at' => now()]);
+        $this->get(route('equipment-custodies.sign', $record->sign_token))->assertNotFound();
+    }
+
+    public function test_graph_mailer_sends_mime_from_sender_mailbox(): void
+    {
+        config(['services.microsoft_graph' => ['tenant_id' => 't', 'client_id' => 'c', 'client_secret' => 's'], 'mail.from.address' => 'sistemas@clfmarca.com']);
+        \Illuminate\Support\Facades\Http::fake([
+            'login.microsoftonline.com/*' => \Illuminate\Support\Facades\Http::response(['access_token' => 'tok']),
+            'graph.microsoft.com/*' => \Illuminate\Support\Facades\Http::response(null, 202),
+        ]);
+
+        Mail::mailer('graph')->raw('Hola', fn ($m) => $m->to('luis@example.com')->subject('Prueba'));
+
+        \Illuminate\Support\Facades\Http::assertSent(fn ($request) => $request->url() === 'https://graph.microsoft.com/v1.0/users/sistemas%40clfmarca.com/sendMail'
+            && str_contains(base64_decode($request->body()), 'luis@example.com'));
+    }
 }

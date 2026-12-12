@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\EquipmentCustodyAssignedMail;
+use App\Mail\EquipmentCustodySignedMail;
 use App\Models\EquipmentCustody;
 use Illuminate\Http\Response;
 use Illuminate\Http\RedirectResponse;
@@ -51,16 +52,25 @@ class EquipmentCustodyController extends Controller
             'accessories' => ['nullable', 'string', 'max:1000'],
             'assigned_at' => ['required', 'date'],
             'responsible' => ['required', 'string', 'max:180'],
+            'position' => ['nullable', 'string', 'max:120'],
+            'department' => ['nullable', 'string', 'max:120'],
+            'employee_number' => ['nullable', 'string', 'max:40'],
+            'physical_condition' => ['nullable', Rule::in(EquipmentCustody::CONDITIONS)],
+            'observations' => ['nullable', 'string', 'max:1000'],
+            'systems_signature' => ['nullable', 'string', 'max:500000'],
             'notification_email' => ['nullable', 'email', 'max:190'],
             'physical_record' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
         $user = $request->user();
         $physicalRecordPath = $this->storePhysicalRecord($request);
-        unset($data['physical_record']);
+        $systemsSignature = EquipmentCustody::storeSignature($data['systems_signature'] ?? null, 'sistemas');
+        unset($data['physical_record'], $data['systems_signature']);
 
         $equipmentCustody = EquipmentCustody::create([
             ...$data,
+            'sign_token' => Str::random(48),
+            'systems_signature_path' => $systemsSignature,
             'registered_by_user_id' => $user?->id,
             'registered_by_username' => $user?->username ?: ($user?->name ?? 'Sistema'),
             'physical_record_path' => $physicalRecordPath,
@@ -73,7 +83,7 @@ class EquipmentCustodyController extends Controller
                 Mail::to($equipmentCustody->notification_email)
                     ->send(new EquipmentCustodyAssignedMail($equipmentCustody));
 
-                $statusMessage = 'Resguardo registrado y correo enviado correctamente.';
+                $statusMessage = 'Resguardo registrado y enviado a firma por correo.';
             } catch (\Throwable $exception) {
                 report($exception);
                 $statusMessage = 'Resguardo registrado, pero no se pudo enviar el correo de notificacion.';
@@ -155,6 +165,61 @@ class EquipmentCustodyController extends Controller
         };
 
         return response()->stream($callback, Response::HTTP_OK, $headers);
+    }
+
+    public function document(EquipmentCustody $equipmentCustody): View|Response
+    {
+        if ($equipmentCustody->signed_document_path && Storage::disk('local')->exists($equipmentCustody->signed_document_path)) {
+            return response(Storage::disk('local')->get($equipmentCustody->signed_document_path), 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+        }
+
+        return view('equipment-custodies.document', ['custody' => $equipmentCustody, 'signing' => false]);
+    }
+
+    /** Página pública: el responsable abre el enlace del correo, revisa el resguardo y firma. */
+    public function signForm(string $token): View
+    {
+        $custody = $this->custodyByToken($token);
+
+        return view('equipment-custodies.document', ['custody' => $custody, 'signing' => ! $custody->signed_at]);
+    }
+
+    public function sign(Request $request, string $token): RedirectResponse
+    {
+        $custody = $this->custodyByToken($token);
+        if ($custody->signed_at) {
+            return redirect()->route('equipment-custodies.sign', $token);
+        }
+
+        $request->validate([
+            'signature' => ['required', 'string', 'max:500000'],
+            'accept' => ['accepted'],
+        ], ['signature.required' => 'Dibuja tu firma antes de enviar.', 'accept.accepted' => 'Debes aceptar las condiciones del resguardo.']);
+
+        $path = EquipmentCustody::storeSignature($request->input('signature'), 'responsable-'.$custody->id);
+        if (! $path) {
+            return back()->withErrors(['signature' => 'No se pudo leer la firma, vuelve a dibujarla.']);
+        }
+
+        $custody->update(['signature_path' => $path, 'signed_at' => now(), 'signed_ip' => $request->ip()]);
+
+        // Formato firmado fijo: una copia del documento tal como quedó al firmar, aunque después cambie el registro.
+        $documentPath = 'equipment-custodies/signed/resguardo-'.$custody->folio().'-'.Str::uuid().'.html';
+        Storage::disk('local')->put($documentPath, view('equipment-custodies.document', ['custody' => $custody, 'signing' => false])->render());
+        $custody->update(['signed_document_path' => $documentPath]);
+
+        try {
+            Mail::to(config('mail.from.address'))->send(new EquipmentCustodySignedMail($custody));
+        } catch (\Throwable $exception) {
+            report($exception); // la firma ya quedó guardada; solo falló el aviso
+        }
+
+        return redirect()->route('equipment-custodies.sign', $token)->with('status', 'Resguardo firmado. Gracias.');
+    }
+
+    private function custodyByToken(string $token): EquipmentCustody
+    {
+        return EquipmentCustody::query()->where('sign_token', $token)->whereNull('cancelled_at')->firstOrFail();
     }
 
     public function physicalRecord(EquipmentCustody $equipmentCustody): BinaryFileResponse

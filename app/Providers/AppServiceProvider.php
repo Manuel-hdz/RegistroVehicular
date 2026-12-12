@@ -51,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrapFive();
 
         // @publicAsset('images/x.png'): URL de un archivo de public/ que funciona en Hostinger y en local.
+        \Illuminate\Support\Facades\Mail::extend('graph', fn () => new \App\Mail\GraphTransport());
         \Illuminate\Support\Facades\Blade::directive('publicAsset', fn (string $path) => "<?php echo e(\\App\\Providers\\AppServiceProvider::publicAsset($path)); ?>");
 
         foreach (['created', 'updated', 'deleted'] as $action) {

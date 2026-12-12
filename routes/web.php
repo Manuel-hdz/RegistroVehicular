@@ -30,6 +30,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('impersonation-preview')->group(function () {
 Route::view('/', 'landing');
+Route::get('/resguardo/firmar/{token}', [EquipmentCustodyController::class, 'signForm'])->middleware('throttle:30,1')->name('equipment-custodies.sign');
+Route::post('/resguardo/firmar/{token}', [EquipmentCustodyController::class, 'sign'])->middleware('throttle:10,1')->name('equipment-custodies.sign.store');
 // Checadas que manda la PC de la red interna (php artisan checador:enviar). Se autentica con ATTENDANCE_SYNC_TOKEN.
 Route::prefix('checador')->middleware('throttle:60,1')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->group(function () {
     Route::get('/ultima', [\App\Http\Controllers\AttendanceSyncController::class, 'last'])->name('attendance.sync.last');
@@ -330,6 +332,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/equipos', [EquipmentCustodyController::class, 'index'])->name('equipment-custodies.index');
             Route::post('/equipos', [EquipmentCustodyController::class, 'store'])->name('equipment-custodies.store');
             Route::patch('/equipos/{equipmentCustody}/cancelar', [EquipmentCustodyController::class, 'cancel'])->name('equipment-custodies.cancel');
+            Route::get('/equipos/{equipmentCustody}/documento', [EquipmentCustodyController::class, 'document'])->name('equipment-custodies.document');
             Route::get('/equipos/{equipmentCustody}/resguardo', [EquipmentCustodyController::class, 'physicalRecord'])->name('equipment-custodies.physical-record');
             Route::get('/equipos/exportar-excel/{type}', [EquipmentCustodyController::class, 'exportExcel'])->name('equipment-custodies.export.excel');
         });

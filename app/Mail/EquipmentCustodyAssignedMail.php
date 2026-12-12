@@ -20,7 +20,7 @@ class EquipmentCustodyAssignedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Asignacion de resguardo de equipo',
+            subject: 'Resguardo de equipo No. '.$this->equipmentCustody->folio().' - firma pendiente',
         );
     }
 
