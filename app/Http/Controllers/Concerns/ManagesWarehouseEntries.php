@@ -4,7 +4,12 @@ namespace App\Http\Controllers\Concerns;
 
 use App\Models\CostCenter;
 use App\Models\Part;
+use App\Models\WarehouseMaterialExit;
+use App\Services\SystemAudit;
+use App\Support\Signature;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -141,6 +146,43 @@ trait ManagesWarehouseEntries
         $request->session()->put('warehouse.cost_center_id', $selectedCostCenter->id);
 
         return [$costCenters, $selectedCostCenter];
+    }
+
+    /**
+     * Marca como entregadas las salidas de un vale; si viene la firma de quien recibe, la guarda en todas.
+     *
+     * @param  Collection<int, WarehouseMaterialExit>  $lines
+     */
+    private function registerDelivery(Request $request, Collection $lines, string $voucher): bool
+    {
+        $data = $request->validate([
+            'signature' => ['nullable', 'required_with:signing', 'string', 'max:500000'],
+            'received_by' => ['nullable', 'required_with:signing', 'string', 'max:180'],
+        ], [
+            'signature.required_with' => 'Dibuja la firma antes de guardar.',
+            'received_by.required_with' => 'Indica el nombre de quien recibe.',
+        ]);
+        $ids = $lines->pluck('id');
+        $signed = $request->boolean('signing');
+
+        if ($signed) {
+            $path = Signature::store($data['signature'], 'warehouse/signatures', Str::slug($voucher));
+            if (! $path) {
+                throw ValidationException::withMessages(['signature' => 'No se pudo leer la firma, vuelve a dibujarla.']);
+            }
+            // Solo firma si nadie firmó antes: la firma del vale no se reemplaza.
+            $updated = WarehouseMaterialExit::whereIn('id', $ids)->whereNull('receiver_signed_at')
+                ->update(['receiver_signature_path' => $path, 'received_by' => $data['received_by'], 'receiver_signed_at' => now()]);
+            if (! $updated) {
+                Storage::disk('local')->delete($path);
+                throw ValidationException::withMessages(['signature' => 'Este vale ya estaba firmado.']);
+            }
+            app(SystemAudit::class)->record('updated', 'Vale '.$voucher.' firmado de recibido por '.$data['received_by'].'.', ['subject_type' => 'warehouse_material_exits']);
+        }
+
+        WarehouseMaterialExit::whereIn('id', $ids)->where('status', 'en_curso')->update(['status' => 'entregado', 'delivered_at' => now()]);
+
+        return $signed;
     }
 
     private function authorizedCostCenter(Request $request, int $costCenterId): CostCenter

@@ -227,4 +227,45 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
         $viewer = $this->user('consulta', [$this->matriz], ['ver', 'salidas']);
         $this->actingAs($viewer)->post(route('warehouse.exits.return', $folio), ['quantities' => [$dadoLine->id => 1], 'reason' => 'x'])->assertForbidden();
     }
+
+    public function test_receiver_signs_exit_vouchers(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+        $user = $this->user('almacenista', [$this->matriz]);
+        $this->actingAs($user)->post(route('warehouse.exits.store'), [
+            'cost_center_id' => $this->matriz->id, 'exit_date' => now()->format('Y-m-d H:i'), 'responsible' => 'Joaquín', 'destination' => 'CONT008',
+            'materials' => [['part_id' => $this->dado->id, 'quantity' => 1], ['part_id' => $this->guante->id, 'quantity' => 2]],
+        ]);
+        $folio = WarehouseMaterialExit::value('exit_folio');
+        $url = route('warehouse.exits.delivered', $folio);
+        $this->actingAs($user)->get(route('warehouse.exits.voucher', $folio))->assertOk()->assertSee('Firmar de recibido');
+
+        // Sin firma o con algo que no es una imagen, no se guarda ni se entrega.
+        $this->actingAs($user)->patch($url, ['signing' => 1, 'received_by' => 'Ana', 'signature' => ''])->assertSessionHasErrors('signature');
+        $this->actingAs($user)->patch($url, ['signing' => 1, 'received_by' => 'Ana', 'signature' => 'data:image/png;base64,bm9wbmc='])->assertSessionHasErrors('signature');
+        $this->assertSame(2, WarehouseMaterialExit::where('status', 'en_curso')->count());
+
+        $this->actingAs($user)->patch($url, ['signing' => 1, 'received_by' => 'Ana Ruiz', 'signature' => $png])->assertRedirect(route('warehouse.exits.voucher', $folio));
+        $this->assertSame(2, WarehouseMaterialExit::where('status', 'entregado')->where('received_by', 'Ana Ruiz')->whereNotNull('receiver_signed_at')->count());
+        $this->actingAs($user)->get(route('warehouse.exits.voucher', $folio))->assertOk()->assertSee('Ana Ruiz')->assertSee('Firma de quien recibe')->assertDontSee('Firmar de recibido');
+
+        // La firma no se reemplaza, y no queda un archivo suelto del intento.
+        $this->actingAs($user)->patch($url, ['signing' => 1, 'received_by' => 'Otro', 'signature' => $png])->assertSessionHasErrors('signature');
+        $this->assertSame('Ana Ruiz', WarehouseMaterialExit::value('received_by'));
+        $this->assertCount(1, \Illuminate\Support\Facades\Storage::disk('local')->allFiles('warehouse/signatures'));
+
+        // También en la salida sencilla, aunque ya estuviera marcada como entregada.
+        $this->actingAs($user)->post(route('warehouse.material-exits.store'), ['cost_center_id' => $this->matriz->id, 'part_id' => $this->dado->id, 'quantity' => 1, 'carried_by' => 'Luis']);
+        $simple = WarehouseMaterialExit::whereNull('exit_folio')->firstOrFail();
+        $this->actingAs($user)->patch(route('warehouse.material-exits.delivered', $simple))->assertRedirect();
+        $this->assertSame('entregado', $simple->fresh()->status);
+        $this->actingAs($user)->get(route('warehouse.material-exits.voucher', $simple))->assertOk()->assertSee('Firmar de recibido');
+        $this->actingAs($user)->patch(route('warehouse.material-exits.delivered', $simple), ['signing' => 1, 'received_by' => 'Luis', 'signature' => $png])->assertRedirect();
+        $this->actingAs($user)->get(route('warehouse.material-exits.voucher', $simple))->assertOk()->assertSee('Firma de quien recibe');
+
+        // Solo consulta: ni ve el recuadro ni puede firmar.
+        $viewer = $this->user('consulta', [$this->matriz], ['ver']);
+        $this->actingAs($viewer)->patch($url, ['signing' => 1])->assertForbidden();
+    }
 }

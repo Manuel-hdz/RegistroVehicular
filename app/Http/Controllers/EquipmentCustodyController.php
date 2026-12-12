@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\EquipmentCustodyAssignedMail;
 use App\Mail\EquipmentCustodySignedMail;
 use App\Models\EquipmentCustody;
+use App\Support\Signature;
 use Illuminate\Http\Response;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,7 +65,7 @@ class EquipmentCustodyController extends Controller
 
         $user = $request->user();
         $physicalRecordPath = $this->storePhysicalRecord($request);
-        $systemsSignature = EquipmentCustody::storeSignature($data['systems_signature'] ?? null, 'sistemas');
+        $systemsSignature = Signature::store($data['systems_signature'] ?? null, 'equipment-custodies/signatures', 'sistemas');
         unset($data['physical_record'], $data['systems_signature']);
 
         $equipmentCustody = EquipmentCustody::create([
@@ -196,7 +197,7 @@ class EquipmentCustodyController extends Controller
             'accept' => ['accepted'],
         ], ['signature.required' => 'Dibuja tu firma antes de enviar.', 'accept.accepted' => 'Debes aceptar las condiciones del resguardo.']);
 
-        $path = EquipmentCustody::storeSignature($request->input('signature'), 'responsable-'.$custody->id);
+        $path = Signature::store($request->input('signature'), 'equipment-custodies/signatures', 'responsable-'.$custody->id);
         if (! $path) {
             return back()->withErrors(['signature' => 'No se pudo leer la firma, vuelve a dibujarla.']);
         }

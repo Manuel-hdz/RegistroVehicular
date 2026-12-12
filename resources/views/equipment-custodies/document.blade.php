@@ -87,11 +87,11 @@
 
         <div class="signs">
             <div>
-                <div class="box">@if($img = \App\Models\EquipmentCustody::signatureDataUri($custody->systems_signature_path))<img src="{{ $img }}" alt="Firma sistemas">@endif</div>
+                <div class="box">@if($img = \App\Support\Signature::dataUri($custody->systems_signature_path))<img src="{{ $img }}" alt="Firma sistemas">@endif</div>
                 <div class="line">FIRMA ENCARGADO DE SISTEMAS<br>{{ $custody->registered_by_username }}</div>
             </div>
             <div>
-                <div class="box">@if($img = \App\Models\EquipmentCustody::signatureDataUri($custody->signature_path))<img src="{{ $img }}" alt="Firma responsable">@endif</div>
+                <div class="box">@if($img = \App\Support\Signature::dataUri($custody->signature_path))<img src="{{ $img }}" alt="Firma responsable">@endif</div>
                 <div class="line">FIRMA DE RESPONSABLE<br>{{ $custody->responsible }}</div>
             </div>
         </div>

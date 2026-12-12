@@ -356,6 +356,14 @@ class WarehouseMovementController extends Controller
     {
         $costCenter = $this->authorizedCostCenter($request, (int) $warehouseMaterialExit->cost_center_id);
 
+        if ($request->boolean('signing')) {
+            $this->registerDelivery($request, collect([$warehouseMaterialExit]), $warehouseMaterialExit->voucher_number ?: 'VALE-'.$warehouseMaterialExit->id);
+
+            return redirect()
+                ->route('warehouse.material-exits.voucher', ['warehouseMaterialExit' => $warehouseMaterialExit, 'cost_center_id' => $costCenter->id])
+                ->with('status', 'Vale firmado de recibido.');
+        }
+
         if ($warehouseMaterialExit->status !== 'en_curso') {
             return redirect()
                 ->route('warehouse.inventory', ['cost_center_id' => $costCenter->id])

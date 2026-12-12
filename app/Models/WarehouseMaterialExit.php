@@ -25,6 +25,9 @@ class WarehouseMaterialExit extends Model
         'invoice_path',
         'status',
         'delivered_at',
+        'received_by',
+        'receiver_signature_path',
+        'receiver_signed_at',
         'voucher_number',
         'exit_folio',
         'department',
@@ -52,6 +55,7 @@ class WarehouseMaterialExit extends Model
         'quantity' => 'decimal:2',
         'exit_date' => 'datetime',
         'delivered_at' => 'datetime',
+        'receiver_signed_at' => 'datetime',
         'unit_cost' => 'decimal:4',
         'total_cost' => 'decimal:2',
     ];
