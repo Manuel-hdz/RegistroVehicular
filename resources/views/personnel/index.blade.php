@@ -178,6 +178,7 @@
                 {!! $field('Centro de costos', $p->cost_control_name) !!}
                 {!! $field('Fecha de ingreso', $date($p->hire_date)) !!}
                 {!! $field('Fecha de inducción', $date($p->induction_date)) !!}
+                {!! $field('Contrato', $p->contract_type ? $p->contract_type.($p->contract_ends_on ? ' · vence '.$p->contract_ends_on->format('d/m/Y') : '') : null) !!}
                 {!! $field('Último examen médico', $lastMedicalExamOn ? \Carbon\Carbon::parse($lastMedicalExamOn)->format('d/m/Y') : null) !!}
                 @if($canSeeSalary)
                     {!! $field('Sueldo diario', $p->daily_salary !== null ? '$'.number_format((float) $p->daily_salary, 2) : null) !!}

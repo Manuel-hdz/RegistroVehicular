@@ -357,6 +357,8 @@ class PersonnelController extends Controller
             'position' => ['nullable', 'string', 'max:120'],
             'hire_date' => ['nullable', 'date'],
             'induction_date' => ['nullable', 'date'],
+            'contract_type' => ['nullable', \Illuminate\Validation\Rule::in(Personnel::CONTRACT_TYPES)],
+            'contract_ends_on' => ['nullable', 'date'],
             'overall_size' => ['nullable', 'string', 'max:10'],
             'safety_boot_size' => ['nullable', 'string', 'max:10'],
             'rubber_boot_size' => ['nullable', 'string', 'max:10'],
