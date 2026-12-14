@@ -10,6 +10,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Illuminate\View\View;
 
 /**
@@ -95,6 +98,7 @@ class AttendanceKioskController extends Controller
         $data = $request->validate([
             'numero' => ['required', 'string', 'max:50'],
             'en' => ['nullable', 'integer'], // milisegundos; solo en checadas guardadas sin conexión
+            'foto' => ['nullable', 'string', 'max:1500000'], // data URI JPEG de la cámara
         ]);
 
         $at = now();
@@ -111,10 +115,15 @@ class AttendanceKioskController extends Controller
             return response()->json(['ok' => false, 'mensaje' => 'NO VERIFICADO'], 422);
         }
 
-        AttendancePunch::firstOrCreate(
+        $punch = AttendancePunch::firstOrCreate(
             ['employee_number' => $person->employee_number, 'punched_at' => $at->copy()->startOfSecond()],
             ['personnel_id' => $person->id, 'source' => 'dispositivo', 'attendance_device_id' => $device->id],
         );
+        if ($punch->wasRecentlyCreated && ($jpeg = $this->jpeg($data['foto'] ?? null))) {
+            $path = 'attendance/photos/'.$at->format('Y-m').'/'.Str::slug($person->employee_number).'-'.Str::uuid().'.jpg';
+            Storage::disk('local')->put($path, $jpeg);
+            $punch->update(['photo_path' => $path]);
+        }
 
         $photo = $person->photoFile();
 
@@ -127,6 +136,25 @@ class AttendanceKioskController extends Controller
                 ? 'data:'.(mime_content_type($photo) ?: 'image/jpeg').';base64,'.base64_encode((string) file_get_contents($photo))
                 : null,
         ]);
+    }
+
+    public function photo(AttendancePunch $punch): BinaryFileResponse
+    {
+        abort_unless($punch->photo_path && Storage::disk('local')->exists($punch->photo_path), 404);
+
+        return response()->file(Storage::disk('local')->path($punch->photo_path));
+    }
+
+    /** Bytes del JPEG de un data URI de la cámara, o null si no es una imagen JPEG válida. */
+    private function jpeg(?string $dataUri): ?string
+    {
+        $prefix = 'data:image/jpeg;base64,';
+        if (! $dataUri || ! str_starts_with($dataUri, $prefix)) {
+            return null;
+        }
+        $bytes = base64_decode(substr($dataUri, strlen($prefix)), true);
+
+        return $bytes !== false && str_starts_with($bytes, "\xFF\xD8") && @getimagesizefromstring($bytes) ? $bytes : null;
     }
 
     private function device(Request $request): ?AttendanceDevice

@@ -7,7 +7,9 @@ use App\Models\AttendancePunch;
 use App\Models\Personnel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AttendanceKioskTest extends TestCase
@@ -93,5 +95,35 @@ class AttendanceKioskTest extends TestCase
         $this->app['auth']->forgetGuards();
         $kiosk(['numero' => '57'])->assertForbidden();
         $this->assertSame('Revocado', $device->fresh()->status_label);
+    }
+
+    public function test_camera_photo_is_stored_with_the_punch_and_shown_in_attendance(): void
+    {
+        Storage::fake('local');
+        Carbon::setTestNow('2027-01-04 07:55:12');
+        $person = Personnel::create(['employee_number' => '57', 'first_name' => 'Ana', 'last_name' => 'Pérez', 'active' => true]);
+        [, $secret] = $this->activatedDevice();
+        $jpeg = 'data:image/jpeg;base64,'.base64_encode(UploadedFile::fake()->image('cara.jpg', 480, 360)->getContent());
+        $kiosk = fn (array $body) => $this->withCredentials()->withCookie(AttendanceDevice::COOKIE, $secret)->postJson(route('attendance.kiosk.punch'), $body);
+
+        $kiosk(['numero' => '57', 'foto' => $jpeg])->assertOk();
+        $punch = AttendancePunch::sole();
+        $this->assertStringStartsWith('attendance/photos/2027-01/57-', $punch->photo_path);
+        Storage::disk('local')->assertExists($punch->photo_path);
+
+        // Algo que no es JPEG no se guarda; la checada sí.
+        $kiosk(['numero' => '57', 'en' => Carbon::parse('2027-01-03 18:00:00')->getTimestampMs(), 'foto' => 'data:image/jpeg;base64,'.base64_encode('<?php echo 1;')])->assertOk();
+        $this->assertNull(AttendancePunch::where('punched_at', '2027-01-03 18:00:00')->value('photo_path'));
+        // Reenviar la misma checada no cambia su foto.
+        $kiosk(['numero' => '57', 'en' => Carbon::parse('2027-01-04 07:55:12')->getTimestampMs(), 'foto' => $jpeg])->assertOk();
+        $this->assertCount(1, Storage::disk('local')->allFiles('attendance/photos'));
+
+        $this->get(route('attendance.punch-photo', $punch))->assertRedirect();
+        $this->actingAs(User::create(['name' => 'Otro', 'username' => 'otro', 'password' => 'secret', 'role' => 'user', 'department' => 'almacen',
+            'active' => true, 'must_change_password' => false]))->get(route('attendance.punch-photo', $punch))->assertForbidden();
+        $rh = $this->user(['ver']);
+        $this->actingAs($rh)->get(route('attendance.punch-photo', $punch))->assertOk();
+        $this->actingAs($rh)->get(route('attendance.daily', ['fecha' => '2027-01-04']))->assertOk()
+            ->assertSee(route('attendance.punch-photo', $punch), false);
     }
 }

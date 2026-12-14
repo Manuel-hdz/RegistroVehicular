@@ -120,10 +120,15 @@ El checador se abre en **https://clfmarca.com/checador**, pero solo funciona en 
 3. En el dispositivo, escanea el QR o abre el enlace y pulsa **Activar este dispositivo**. Queda abierta la pantalla del checador.
 4. Si se pierde o roban el dispositivo: **Revocar**. Para reactivarlo o cambiarlo por otro: **Nuevo enlace** (el anterior deja de funcionar al usarse el nuevo).
 
-**Checar:** el empleado teclea o escanea su número y pulsa **Checar**. Ve su nombre, su foto y la hora.
+**Cámara:** al checar se toma una foto con la cámara del dispositivo. La primera vez el navegador pide permiso para usar la cámara: pulsa **Permitir**.
+- **Tableta o celular:** usa la cámara frontal.
+- **PC con webcam:** si hay más de una cámara aparece **Cambiar cámara** debajo de la imagen; elige la webcam y el dispositivo la recuerda.
+- Si la cámara no funciona, la pantalla lo avisa en amarillo y las checadas se registran **sin foto**.
+
+**Checar:** el empleado se pone frente a la cámara, teclea o escanea su número y pulsa **Checar**. Ve su nombre, su foto y la hora.
 - Solo pueden checar los empleados **de alta** en el sistema; los demás ven "NO VERIFICADO".
 - **Sin internet:** la checada se guarda en el dispositivo con su hora ("GUARDADA SIN CONEXIÓN") y se envía sola al volver la señal. No cierres ni recargues la pantalla mientras no haya señal, y no borres los datos del navegador.
-- Las checadas aparecen en **Asistencia** junto con las del reloj anterior.
+- Las checadas aparecen en **Asistencia** junto con las del reloj anterior. Junto a la hora de entrada o salida, el ícono 📷 abre la foto tomada al checar.
 
 **[Por completar]**
 
