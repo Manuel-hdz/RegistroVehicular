@@ -67,6 +67,7 @@
 
 @php
     $p = $selectedPersonnel;
+    $docsByType = $p?->documents->toBase()->groupBy('type');
     $date = fn ($value) => $value ? $value->format('d/m/Y') : null;
     $field = function (string $label, $value, bool $wide = false) {
         $html = '<div'.($wide ? ' class="wide"' : '').'><dt>'.e($label).'</dt>';
@@ -258,6 +259,53 @@
                 </details>
             @endif
         </div>
+    </div>
+
+    <div class="card pf-section">
+        <h3><i class="bi bi-folder2-open"></i> Documentos del expediente ({{ $docsByType->except('otros')->count() }} de {{ count(\App\Models\PersonnelDocument::TYPES) - 1 }})</h3>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle" style="width:100%; margin:0;">
+                <tbody>
+                    @foreach(\App\Models\PersonnelDocument::TYPES as $type => $label)
+                        <tr>
+                            <td style="width:28px;">
+                                @if($docsByType->has($type))<i class="bi bi-check-circle-fill text-success" title="Entregado"></i>@else<i class="bi bi-circle text-secondary" title="Pendiente"></i>@endif
+                            </td>
+                            <td style="white-space:nowrap;">{{ $loop->iteration }}. {{ $label }}</td>
+                            <td>
+                                @foreach($docsByType->get($type, []) as $document)
+                                    <span style="display:inline-flex; align-items:center; gap:4px; margin-right:12px;">
+                                        <a href="{{ route('personnel.documents.show', [$p, $document]) }}" target="_blank" title="Subido el {{ $document->created_at->format('d/m/Y') }}{{ $document->user ? ' por ' . $document->user->name : '' }}"><i class="bi bi-file-earmark"></i> {{ \Illuminate\Support\Str::limit($document->original_name, 40) }}</a>
+                                        @if($canEditPersonnel)
+                                            <form method="POST" action="{{ route('personnel.documents.destroy', [$p, $document]) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar este documento?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-sm btn-link text-danger p-0" type="submit" title="Eliminar"><i class="bi bi-x-lg"></i></button>
+                                            </form>
+                                        @endif
+                                    </span>
+                                @endforeach
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @if($canEditPersonnel)
+            <form method="POST" action="{{ route('personnel.documents.store', $p) }}" enctype="multipart/form-data" class="grid grid-2" style="margin-top:12px;">
+                @csrf
+                <div>
+                    <label>Documento</label>
+                    <select name="type" required>
+                        @foreach(\App\Models\PersonnelDocument::TYPES as $type => $label)
+                            <option value="{{ $type }}" @selected(old('type') === $type)>{{ $loop->iteration }}. {{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div><label>Archivo (PDF, JPG o PNG, máx. 10 MB)</label><input type="file" name="files[]" accept=".pdf,.jpg,.jpeg,.png" multiple required></div>
+                <div><button class="btn btn-outline-primary" type="submit"><i class="bi bi-upload"></i> Subir</button></div>
+            </form>
+        @endif
     </div>
 
     <div class="card pf-section">

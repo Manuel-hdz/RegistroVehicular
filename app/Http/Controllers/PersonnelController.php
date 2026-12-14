@@ -66,7 +66,7 @@ class PersonnelController extends Controller
             }
         }
 
-        $selectedPersonnel?->load(['drivers', 'beneficiaries', 'movements.user', 'trainings', 'appointments']);
+        $selectedPersonnel?->load(['drivers', 'beneficiaries', 'movements.user', 'trainings', 'appointments', 'documents']);
         $canSeeSalary = (bool) $request->user()?->canPerform('rrhh', 'sueldos');
         $canEditPersonnel = (bool) $request->user()?->canPerform('rrhh', 'personal');
 
@@ -125,6 +125,41 @@ class PersonnelController extends Controller
         $appointment->delete();
 
         return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Nombramiento eliminado.');
+    }
+
+    public function storeDocument(Request $request, Personnel $personnel): RedirectResponse
+    {
+        $data = $request->validate([
+            'type' => ['required', \Illuminate\Validation\Rule::in(array_keys(\App\Models\PersonnelDocument::TYPES))],
+            'files' => ['required', 'array', 'max:10'],
+            'files.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+        ]);
+        foreach ($request->file('files') as $file) {
+            $personnel->documents()->create([
+                'type' => $data['type'],
+                'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
+                'path' => $file->store('personnel/documents/' . $personnel->id, 'local'),
+                'user_id' => $request->user()->id,
+            ]);
+        }
+
+        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Documento guardado.');
+    }
+
+    public function document(Personnel $personnel, \App\Models\PersonnelDocument $document): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        abort_unless($document->personnel_id === $personnel->id && Storage::disk('local')->exists($document->path), 404);
+
+        return Storage::disk('local')->response($document->path, $document->original_name, [], 'inline');
+    }
+
+    public function destroyDocument(Personnel $personnel, \App\Models\PersonnelDocument $document): RedirectResponse
+    {
+        abort_unless($document->personnel_id === $personnel->id, 404);
+        Storage::disk('local')->delete($document->path);
+        $document->delete();
+
+        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Documento eliminado.');
     }
 
     public function appointmentLetter(Personnel $personnel, \App\Models\PersonnelAppointment $appointment): View
@@ -238,6 +273,7 @@ class PersonnelController extends Controller
     public function destroy(Personnel $personnel): RedirectResponse
     {
         $this->deletePhoto($personnel->photo_path);
+        Storage::disk('local')->deleteDirectory('personnel/documents/' . $personnel->id);
         $personnel->delete();
 
         return redirect()->route('personnel.index')->with('status', 'Personal eliminado.');
