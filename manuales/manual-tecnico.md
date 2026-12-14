@@ -138,7 +138,7 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 
 ## 11. Pendientes conocidos
 
-- Corte de compras y almacén con SISAD después del inventario anual.
+- Corte con SISAD: inicio de uso el 1 de enero de 2027, carga final el 31 de diciembre después del inventario anual. Pasos y orden de importación en `manuales/migracion-2027/sistemas.md`; guías por área en la misma carpeta.
 - Facturas CFDI de proveedores (pendiente de revisar con Contabilidad).
 - Respaldo de archivos privados.
 

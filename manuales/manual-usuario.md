@@ -5,6 +5,8 @@
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
 
+**Cambio de SISAD al sistema nuevo (1 de enero de 2027):** cada área tiene su guía en `manuales/migracion-2027/`; empieza por `00-plan-general.md`.
+
 ---
 
 ## 1. Entrar al sistema
