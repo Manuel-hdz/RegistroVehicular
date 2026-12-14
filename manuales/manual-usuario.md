@@ -113,9 +113,11 @@ Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj 
 
 ### Documentos del expediente
 En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del expediente** con la lista de la hoja de ingreso (solicitud, INE, IMSS, acta de nacimiento, cuenta BBVA, RFC, CURP, estudios, domicilio, no antecedentes, licencia, Infonavit/Fonacot, DC-3, carta de liberación, vacunas COVID y otros).
-- El círculo verde indica que ya se entregó; el contador del título dice cuántos van de 15 (no cuenta "Otros").
-- Para subir: elige el documento, selecciona uno o varios archivos (PDF, JPG o PNG, máx. 10 MB cada uno) y pulsa **Subir**. Un documento puede tener varios archivos (por ejemplo INE frente y reverso).
+- El círculo verde indica que ya se entregó. Si un documento no le corresponde al colaborador (por ejemplo licencia o Infonavit), pulsa **No aplica**; se marca N/A y cuenta como completo. **Quitar N/A** lo regresa a pendiente.
+- El contador del título dice cuántos van de 15 (entregados más N/A; no cuenta "Otros").
+- Para subir: elige el documento, selecciona uno o varios archivos (PDF, JPG o PNG; el tamaño máximo aparece junto al campo, hasta 10 MB) y pulsa **Subir**. Un documento puede tener varios archivos (por ejemplo INE frente y reverso).
 - Haz clic en el nombre del archivo para verlo. La ✕ lo elimina.
+- En **Datos laborales** aparecen la **Fecha de inducción** (se captura en Editar) y el **Último examen médico**, que se toma solo de los exámenes registrados en Clínica.
 - Ver los documentos requiere acceso a Recursos Humanos; subir o borrar requiere el permiso **Personal**.
 
 ### Checador

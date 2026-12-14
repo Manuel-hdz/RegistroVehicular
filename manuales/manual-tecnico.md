@@ -61,7 +61,7 @@ Definidos en `config/modules.php` y evaluados en `App\Models\User`:
 | Compras | `RequisitionController`, `PurchaseOrderController` | Requisición → pedido autorizado → recepción en almacén. |
 | Seguridad | `SafetyInspectionController`, `SafetyIncidentController`, `SafetyPendingController` | Fotos en `safety/photos` (disco `local`); se borran al reemplazarlas o quitar la anomalía. |
 | Clínica | `MedicalExam` | `data` con cast `encrypted:array`: **depende de `APP_KEY`**. |
-| Documentos de personal | `PersonnelController` (`storeDocument`, `document`, `destroyDocument`), `PersonnelDocument` | Lista fija en `PersonnelDocument::TYPES`. Archivos en `personnel/documents/{id}` (disco `local`), tabla `personnel_documents` (migración 102). Al eliminar al colaborador se borra su carpeta. Los archivos no están en el respaldo de la base. |
+| Documentos de personal | `PersonnelController` (`storeDocument`, `document`, `destroyDocument`), `PersonnelDocument` | Lista fija en `PersonnelDocument::TYPES`. Archivos en `personnel/documents/{id}` (disco `local`), tabla `personnel_documents` (migración 102). N/A en `personnels.documents_not_applicable` (JSON) y `induction_date` (migración 103). Tamaño máximo: `PersonnelDocument::maxKilobytes()` (10 MB o el límite de PHP). Al eliminar al colaborador se borra su carpeta. |
 | Checador web | `AttendanceKioskController`, `AttendanceDevice` | `/checador` sin sesión, solo con la cookie `checador_dispositivo` (SameSite=Strict, sin CSRF en `/checador/registrar`). En la base solo queda el sha256 de la clave del dispositivo y del enlace de activación (un solo uso, 24 h; se activa con POST para que las vistas previas no lo gasten). Checadas sin conexión: cola en `localStorage`, se aceptan hasta 7 días atrás con la hora del dispositivo. Foto de la cámara (`getUserMedia`, requiere HTTPS) como JPEG de 480 px en `attendance/photos/AAAA-MM` (disco `local`), columna `attendance_punches.photo_path`; solo se guarda si el archivo es JPEG válido y la checada es nueva. Migraciones 100 y 101. |
 | Configuración | `UserController`, `EquipmentCustodyController` | Resguardo con firma pública por token (`/resguardo/firmar/{token}`). |
 
@@ -135,6 +135,7 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 ## 10. Respaldo y recuperación
 
 - La base se respalda antes de cada migración en `~/respaldos-bd` del servidor.
+- En cada despliegue, `app:backup-files` copia a `~/respaldos-archivos` los archivos privados nuevos o cambiados (fotos, firmas, documentos). Nunca borra: lo eliminado en el sistema sigue en el respaldo. Ocupa el mismo espacio que `storage/app/private`; sigue en el mismo servidor, así que conviene bajar una copia de vez en cuando.
 - **Los archivos de `storage/app` (fotos, firmas, documentos, fotos del checador) no entran en ese respaldo.** Las fotos del checador crecen unos 3 MB por día con 100 checadas; no se borran solas. **[Por completar]** Procedimiento de respaldo de archivos.
 - Restaurar la base: **[Por completar]**.
 

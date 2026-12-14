@@ -51,4 +51,35 @@ class PersonnelDocumentTest extends TestCase
         Storage::disk('local')->assertMissing($docs[0]->path);
         $this->assertSame(1, PersonnelDocument::count());
     }
+
+    public function test_not_applicable_dates_and_files_backup(): void
+    {
+        Storage::fake('local');
+        $person = Personnel::create(['employee_number' => '90', 'first_name' => 'Eva', 'last_name' => 'Paz', 'active' => true, 'induction_date' => '2026-09-21']);
+        \App\Models\MedicalExam::create(['folio' => 'HIS0926001', 'exam_type' => 'ingreso', 'personnel_id' => $person->id, 'full_name' => 'Eva Paz', 'examined_on' => '2026-09-10']);
+        $hr = $this->user('rrhh', ['ver', 'personal']);
+
+        $this->actingAs($hr)->patch(route('personnel.documents.not-applicable', [$person, 'infonavit_fonacot']))->assertRedirect();
+        $this->actingAs($hr)->patch(route('personnel.documents.not-applicable', [$person, 'otros']))->assertNotFound();
+        $this->assertSame(['infonavit_fonacot'], $person->fresh()->documents_not_applicable);
+        $this->actingAs($hr)->get(route('personnel.index', ['personnel_id' => $person->id]))->assertOk()
+            ->assertSee('Documentos del expediente (1 de 15)')->assertSee('Quitar N/A')->assertSee('21/09/2026')->assertSee('10/09/2026');
+        $this->actingAs($hr)->patch(route('personnel.documents.not-applicable', [$person, 'infonavit_fonacot']))->assertRedirect();
+        $this->assertSame([], $person->fresh()->documents_not_applicable);
+
+        $dir = sys_get_temp_dir().'/respaldo-archivos-'.uniqid();
+        $src = storage_path('app/private/zz-prueba-respaldo');
+        \Illuminate\Support\Facades\File::ensureDirectoryExists($src);
+        file_put_contents($src.'/a.txt', 'uno');
+        try {
+            $this->artisan('app:backup-files', ['--dir' => $dir])->assertSuccessful();
+            $this->assertSame('uno', file_get_contents($dir.'/zz-prueba-respaldo/a.txt'));
+            unlink($src.'/a.txt');
+            $this->artisan('app:backup-files', ['--dir' => $dir])->assertSuccessful();
+            $this->assertFileExists($dir.'/zz-prueba-respaldo/a.txt');
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($src);
+            \Illuminate\Support\Facades\File::deleteDirectory($dir);
+        }
+    }
 }

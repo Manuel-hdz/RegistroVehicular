@@ -69,6 +69,7 @@
         <div><label>Departamento</label><input name="department" value="{{ $value('department') }}" maxlength="120"></div>
         <div><label>Centro de costos</label><input name="cost_control_name" value="{{ $value('cost_control_name') }}" maxlength="120"></div>
         <div><label>Fecha de ingreso</label><input type="date" name="hire_date" value="{{ $dateValue('hire_date') }}"></div>
+        <div><label>Fecha de inducción</label><input type="date" name="induction_date" value="{{ $dateValue('induction_date') }}"></div>
         <div>
             <label>Turno (checador)</label>
             <select name="work_shift_id">

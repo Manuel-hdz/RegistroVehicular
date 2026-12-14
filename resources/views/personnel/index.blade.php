@@ -68,6 +68,9 @@
 @php
     $p = $selectedPersonnel;
     $docsByType = $p?->documents->toBase()->groupBy('type');
+    $docsNotApplicable = $p?->documents_not_applicable ?? [];
+    $docsComplete = collect(\App\Models\PersonnelDocument::TYPES)->keys()->reject(fn ($t) => $t === 'otros')
+        ->filter(fn ($t) => $docsByType?->has($t) || in_array($t, $docsNotApplicable, true))->count();
     $date = fn ($value) => $value ? $value->format('d/m/Y') : null;
     $field = function (string $label, $value, bool $wide = false) {
         $html = '<div'.($wide ? ' class="wide"' : '').'><dt>'.e($label).'</dt>';
@@ -173,6 +176,8 @@
                 {!! $field('Departamento', $p->department) !!}
                 {!! $field('Centro de costos', $p->cost_control_name) !!}
                 {!! $field('Fecha de ingreso', $date($p->hire_date)) !!}
+                {!! $field('Fecha de inducción', $date($p->induction_date)) !!}
+                {!! $field('Último examen médico', $lastMedicalExamOn ? \Carbon\Carbon::parse($lastMedicalExamOn)->format('d/m/Y') : null) !!}
                 @if($canSeeSalary)
                     {!! $field('Sueldo diario', $p->daily_salary !== null ? '$'.number_format((float) $p->daily_salary, 2) : null) !!}
                 @endif
@@ -262,17 +267,18 @@
     </div>
 
     <div class="card pf-section">
-        <h3><i class="bi bi-folder2-open"></i> Documentos del expediente ({{ $docsByType->except('otros')->count() }} de {{ count(\App\Models\PersonnelDocument::TYPES) - 1 }})</h3>
+        <h3><i class="bi bi-folder2-open"></i> Documentos del expediente ({{ $docsComplete }} de {{ count(\App\Models\PersonnelDocument::TYPES) - 1 }})</h3>
         <div class="table-responsive">
             <table class="table table-sm align-middle" style="width:100%; margin:0;">
                 <tbody>
                     @foreach(\App\Models\PersonnelDocument::TYPES as $type => $label)
                         <tr>
                             <td style="width:28px;">
-                                @if($docsByType->has($type))<i class="bi bi-check-circle-fill text-success" title="Entregado"></i>@else<i class="bi bi-circle text-secondary" title="Pendiente"></i>@endif
+                                @if($docsByType->has($type))<i class="bi bi-check-circle-fill text-success" title="Entregado"></i>@elseif(in_array($type, $docsNotApplicable, true))<i class="bi bi-dash-circle text-secondary" title="No aplica"></i>@else<i class="bi bi-circle text-secondary" title="Pendiente"></i>@endif
                             </td>
                             <td style="white-space:nowrap;">{{ $loop->iteration }}. {{ $label }}</td>
                             <td>
+                                @if(in_array($type, $docsNotApplicable, true))<span class="badge text-bg-light">N/A</span>@endif
                                 @foreach($docsByType->get($type, []) as $document)
                                     <span style="display:inline-flex; align-items:center; gap:4px; margin-right:12px;">
                                         <a href="{{ route('personnel.documents.show', [$p, $document]) }}" target="_blank" title="Subido el {{ $document->created_at->format('d/m/Y') }}{{ $document->user ? ' por ' . $document->user->name : '' }}"><i class="bi bi-file-earmark"></i> {{ \Illuminate\Support\Str::limit($document->original_name, 40) }}</a>
@@ -285,6 +291,15 @@
                                         @endif
                                     </span>
                                 @endforeach
+                            </td>
+                            <td style="text-align:right; white-space:nowrap;">
+                                @if($canEditPersonnel && $type !== 'otros' && ! $docsByType->has($type))
+                                    <form method="POST" action="{{ route('personnel.documents.not-applicable', [$p, $type]) }}" style="display:inline;">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="btn btn-sm btn-link p-0" type="submit">{{ in_array($type, $docsNotApplicable, true) ? 'Quitar N/A' : 'No aplica' }}</button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @endforeach
@@ -302,7 +317,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div><label>Archivo (PDF, JPG o PNG, máx. 10 MB)</label><input type="file" name="files[]" accept=".pdf,.jpg,.jpeg,.png" multiple required></div>
+                <div><label>Archivo (PDF, JPG o PNG, máx. {{ round(\App\Models\PersonnelDocument::maxKilobytes() / 1024, 1) }} MB)</label><input type="file" name="files[]" accept=".pdf,.jpg,.jpeg,.png" multiple required></div>
                 <div><button class="btn btn-outline-primary" type="submit"><i class="bi bi-upload"></i> Subir</button></div>
             </form>
         @endif
