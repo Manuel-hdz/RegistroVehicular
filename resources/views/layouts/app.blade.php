@@ -738,5 +738,30 @@
     })();
 </script>
 @stack('scripts')
+<script>
+    // Las listas de los buscadores (.searchable-list) son position: fixed; al desplazar la página siguen a su buscador en vez de quedarse flotando.
+    (function () {
+        function follow() {
+            var input = document.activeElement;
+            if (!input || !input.classList || !input.classList.contains('searchable-input')) {
+                return;
+            }
+            var rect = input.getBoundingClientRect();
+            // Si el buscador quedó fuera de la pantalla o debajo de la barra superior, se cierra la lista.
+            var visible = document.elementFromPoint(rect.left + 5, rect.top + rect.height / 2) === input;
+            document.querySelectorAll('.searchable-list:not([hidden])').forEach(function (list) {
+                if (!visible) {
+                    list.hidden = true;
+                    return;
+                }
+                list.style.left = rect.left + 'px';
+                list.style.top = rect.bottom + 'px';
+                list.style.width = rect.width + 'px';
+            });
+        }
+        document.addEventListener('scroll', follow, true);
+        window.addEventListener('resize', follow);
+    })();
+</script>
 </body>
 </html>
