@@ -121,6 +121,14 @@ En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del ex
 - **Imprimir expediente** (botón junto a Editar y Cardex) abre la hoja de expediente con el formato de ingreso: datos del trabajador, tallas, la lista de documentos marcada con X o N/A, fechas de inducción y examen médico, foto, datos oficiales y beneficiarios. Las tallas de overol, bota de casquillo y bota de hule se capturan en Editar › Datos personales. No incluye el sueldo.
 - Ver los documentos requiere acceso a Recursos Humanos; subir o borrar requiere el permiso **Personal**.
 
+### Reportes
+Menú **Recursos Humanos › Reportes** (cualquiera con acceso a RRHH puede consultarlos):
+- **Expedientes:** colaboradores activos con documentos pendientes y cuáles les faltan; filtro por departamento y opción para ver también los completos.
+- **Altas y bajas:** movimientos de un periodo con totales, rotación (bajas entre activos de hoy), resumen por departamento y motivo de cada baja.
+- **Plantilla:** activos por departamento y puesto, y por centro de costos.
+- **Contratos:** contratos vencidos o que vencen en los próximos días (30 por omisión) y cuántos hay de cada tipo. El tipo de contrato y su vencimiento se capturan en Personal › Editar › Datos laborales.
+- **Cumpleaños:** cumpleaños y aniversarios de ingreso del mes que elijas.
+
 ### Checador
 El checador se abre en **https://clfmarca.com/checador**, pero solo funciona en los dispositivos (tabletas, celulares o PC) que Recursos Humanos activó.
 

@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Personnel extends Model
 {
+    public const CONTRACT_TYPES = ['Indeterminado', 'Determinado', 'Periodo de prueba', 'Capacitación inicial', 'Obra determinada'];
+
     use HasFactory;
 
     protected $fillable = [
@@ -27,6 +29,8 @@ class Personnel extends Model
         'position',
         'hire_date',
         'induction_date',
+        'contract_type',
+        'contract_ends_on',
         'overall_size',
         'safety_boot_size',
         'rubber_boot_size',
@@ -65,6 +69,7 @@ class Personnel extends Model
     protected $casts = [
         'hire_date' => 'date',
         'induction_date' => 'date',
+        'contract_ends_on' => 'date',
         'documents_not_applicable' => 'array',
         'birth_date' => 'date',
         'active' => 'boolean',

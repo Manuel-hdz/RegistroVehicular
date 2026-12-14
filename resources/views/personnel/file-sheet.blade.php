@@ -97,6 +97,7 @@
             <tr><th>NSS</th><td>{{ $p->nss }}</td><th>Fecha de nacimiento</th><td>{{ $d($p->birth_date) }}</td></tr>
             <tr><th>Sexo</th><td>{{ $p->sex }}</td><th>Nacionalidad</th><td>{{ $p->nationality }}</td></tr>
             <tr><th>Departamento</th><td>{{ $p->department }}</td><th>Centro de costos</th><td>{{ $p->cost_control_name }}</td></tr>
+            <tr><th>Contrato</th><td>{{ $p->contract_type }}</td><th>Vencimiento</th><td>{{ $d($p->contract_ends_on) }}</td></tr>
             <tr><th>Jornada</th><td>{{ $p->workday_hours ? $p->workday_hours.' horas' : '' }}</td><th>Antigüedad</th><td>{{ $p->seniority_label }}</td></tr>
             <tr><th>Cuenta bancaria</th><td>{{ $p->account_number }} {{ $p->account_type ? '('.$p->account_type.')' : '' }}</td><th>Discapacidad</th><td>{{ $p->disability }}</td></tr>
             <tr><th>Licencia de conducir</th><td>{{ $driver?->license }}</td><th>Vigencia</th><td>{{ $d($driver?->license_expires_at) }}</td></tr>

@@ -71,6 +71,14 @@
         <div><label>Fecha de ingreso</label><input type="date" name="hire_date" value="{{ $dateValue('hire_date') }}"></div>
         <div><label>Fecha de inducción</label><input type="date" name="induction_date" value="{{ $dateValue('induction_date') }}"></div>
         <div>
+            <label>Tipo de contrato</label>
+            <select name="contract_type">
+                <option value="">Selecciona una opción</option>
+                @foreach(\App\Models\Personnel::CONTRACT_TYPES as $option)<option value="{{ $option }}" @selected($value('contract_type') === $option)>{{ $option }}</option>@endforeach
+            </select>
+        </div>
+        <div><label>Vencimiento del contrato</label><input type="date" name="contract_ends_on" value="{{ $dateValue('contract_ends_on') }}"></div>
+        <div>
             <label>Turno (checador)</label>
             <select name="work_shift_id">
                 <option value="">Sin turno</option>

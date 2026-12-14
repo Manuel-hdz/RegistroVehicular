@@ -403,6 +403,13 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
                 Route::get('/cardex/importar/plantilla', [CardexImportController::class, 'template'])->name('cardex.import.template');
                 Route::post('/cardex/importar', [CardexImportController::class, 'store'])->name('cardex.import.store');
             });
+            Route::prefix('reportes')->name('hr-reports.')->controller(\App\Http\Controllers\HrReportController::class)->group(function () {
+                Route::get('/expedientes', 'files')->name('files');
+                Route::get('/altas-bajas', 'movements')->name('movements');
+                Route::get('/plantilla', 'headcount')->name('headcount');
+                Route::get('/contratos', 'contracts')->name('contracts');
+                Route::get('/cumpleanos', 'birthdays')->name('birthdays');
+            });
             Route::get('/registrosComedor', [ComedorController::class, 'records'])->name('comedor.records');
             Route::get('/asistencia', [\App\Http\Controllers\AttendanceController::class, 'daily'])->name('attendance.daily');
             Route::get('/asistencia/periodo', [\App\Http\Controllers\AttendanceController::class, 'period'])->name('attendance.period');

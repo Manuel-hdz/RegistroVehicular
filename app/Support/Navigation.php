@@ -71,6 +71,7 @@ class Navigation
                 $item('cardex.index', 'Kardex', 'bi-calendar3-week', ['cardex.index']),
                 $item('trainings.index', 'Capacitaciones', 'bi-mortarboard', ['trainings.*']),
                 $item('comedor.records', 'Comedor', 'bi-cup-hot', ['comedor.*']),
+                $item('hr-reports.files', 'Reportes', 'bi-bar-chart', ['hr-reports.*']),
                 $item('cardex.import.index', 'Cargar documentos', 'bi-file-earmark-arrow-up', ['cardex.import.*']),
             ]] : null,
             $user->canAccessSection('seguridad') ? ['key' => 'seguridad', 'label' => 'Seguridad', 'icon' => 'bi-cone-striped', 'items' => [
