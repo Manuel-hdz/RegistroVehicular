@@ -128,7 +128,7 @@ El checador se abre en **https://clfmarca.com/checador**, pero solo funciona en 
 **Checar:** el empleado se pone frente a la cámara, teclea o escanea su número y pulsa **Checar**. Ve su nombre, su foto y la hora.
 - Solo pueden checar los empleados **de alta** en el sistema; los demás ven "NO VERIFICADO".
 - **Sin internet:** la checada se guarda en el dispositivo con su hora ("GUARDADA SIN CONEXIÓN") y se envía sola al volver la señal. No cierres ni recargues la pantalla mientras no haya señal, y no borres los datos del navegador.
-- Las checadas aparecen en **Asistencia** junto con las del reloj anterior. Junto a la hora de entrada o salida, el ícono 📷 abre la foto tomada al checar.
+- Las checadas aparecen en **Asistencia** junto con las del reloj anterior. La columna **Fotos** muestra cada checada del día que tiene foto (📷 y la hora); al pulsarla se abre la foto. En **Checador**, la columna **Con foto** dice cuántas checadas de hoy de cada dispositivo traen foto: si es 0, la cámara de ese dispositivo no está funcionando.
 
 **[Por completar]**
 

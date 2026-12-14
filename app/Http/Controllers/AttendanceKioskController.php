@@ -29,7 +29,10 @@ class AttendanceKioskController extends Controller
     public function devices(Request $request): View
     {
         return view('attendance.devices', [
-            'devices' => AttendanceDevice::withCount(['punches as today_count' => fn ($q) => $q->where('punched_at', '>=', today())])
+            'devices' => AttendanceDevice::withCount([
+                'punches as today_count' => fn ($q) => $q->where('punched_at', '>=', today()),
+                'punches as today_photo_count' => fn ($q) => $q->where('punched_at', '>=', today())->whereNotNull('photo_path'),
+            ])
                 ->orderBy('name')->get(),
             'canEdit' => $request->user()->canPerform('rrhh', 'personal'),
         ]);

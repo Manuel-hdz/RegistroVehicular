@@ -57,7 +57,7 @@
     </div>
     <div class="table-responsive">
         <table class="table table-sm align-middle at-table" style="width:100%;">
-            <thead><tr><th>Colaborador</th><th>Turno</th><th>Entrada</th><th>Salida</th><th style="text-align:right;">Horas</th><th>Estado</th><th>Cardex</th></tr></thead>
+            <thead><tr><th>Colaborador</th><th>Turno</th><th>Entrada</th><th>Salida</th><th style="text-align:right;">Horas</th><th>Estado</th><th>Cardex</th><th>Fotos</th></tr></thead>
             <tbody>
                 @forelse($rows as $row)
                     <tr>
@@ -66,20 +66,22 @@
                             <div class="at-muted">{{ $row['personnel']->employee_number }}{{ $row['personnel']->department ? ' · '.$row['personnel']->department : '' }}</div>
                         </td>
                         <td>{{ $row['shift'] ? $row['shift']->schedule_label : '—' }}</td>
-                        @foreach(['entry', 'exit'] as $side)
-                            @php($photo = $row[$side] ? $photos->get($row['personnel']->id.'|'.$row[$side]->format('Y-m-d H:i:s')) : null)
-                            <td>{{ $row[$side]?->format('H:i') ?? '—' }}@if($row[$side] && ! $row[$side]->isSameDay($date)) <span class="at-muted">({{ $row[$side]->format('d/m') }})</span>@endif
-                                @if($photo)<a href="{{ route('attendance.punch-photo', $photo) }}" target="_blank" title="Foto de la checada"><i class="bi bi-camera"></i></a>@endif</td>
-                        @endforeach
+                        <td>{{ $row['entry']?->format('H:i') ?? '—' }}@if($row['entry'] && ! $row['entry']->isSameDay($date)) <span class="at-muted">({{ $row['entry']->format('d/m') }})</span>@endif</td>
+                        <td>{{ $row['exit']?->format('H:i') ?? '—' }}@if($row['exit'] && ! $row['exit']->isSameDay($date)) <span class="at-muted">({{ $row['exit']->format('d/m') }})</span>@endif</td>
                         <td style="text-align:right;">{{ $row['hours'] !== null ? number_format($row['hours'], 1) : '—' }}</td>
                         <td>
                             <span class="at-badge at-{{ $row['status'] }}">{{ $statuses[$row['status']] }}</span>
                             @if($row['late_minutes'])<span class="at-muted">{{ $row['late_minutes'] }} min</span>@endif
                         </td>
                         <td>{{ $row['cardex'] ?? '' }}</td>
+                        <td style="white-space:nowrap;">
+                            @foreach($photos->get($row['personnel']->id, []) as $photo)
+                                <a href="{{ route('attendance.punch-photo', $photo) }}" target="_blank" title="Foto de la checada de las {{ $photo->punched_at->format('H:i') }}"><i class="bi bi-camera"></i> {{ $photo->punched_at->format('H:i') }}</a>
+                            @endforeach
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="at-muted">Nadie con turno asignado ni con checadas en este día{{ $status ? ' con ese estado' : '' }}.</td></tr>
+                    <tr><td colspan="8" class="at-muted">Nadie con turno asignado ni con checadas en este día{{ $status ? ' con ese estado' : '' }}.</td></tr>
                 @endforelse
             </tbody>
         </table>
