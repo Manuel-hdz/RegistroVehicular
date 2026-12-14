@@ -118,6 +118,7 @@ En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del ex
 - Para subir: elige el documento, selecciona uno o varios archivos (PDF, JPG o PNG; el tamaño máximo aparece junto al campo, hasta 10 MB) y pulsa **Subir**. Un documento puede tener varios archivos (por ejemplo INE frente y reverso).
 - Haz clic en el nombre del archivo para verlo. La ✕ lo elimina.
 - En **Datos laborales** aparecen la **Fecha de inducción** (se captura en Editar) y el **Último examen médico**, que se toma solo de los exámenes registrados en Clínica.
+- **Imprimir expediente** (botón junto a Editar y Cardex) abre la hoja de expediente con el formato de ingreso: datos del trabajador, tallas, la lista de documentos marcada con X o N/A, fechas de inducción y examen médico, foto, datos oficiales y beneficiarios. Las tallas de overol, bota de casquillo y bota de hule se capturan en Editar › Datos personales. No incluye el sueldo.
 - Ver los documentos requiere acceso a Recursos Humanos; subir o borrar requiere el permiso **Personal**.
 
 ### Checador

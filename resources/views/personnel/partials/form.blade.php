@@ -128,6 +128,9 @@
             </select>
         </div>
         <div class="span-2"><label>Carrera</label><input name="career" value="{{ $value('career') }}" maxlength="120"></div>
+        <div><label>Talla de overol</label><input name="overall_size" value="{{ $value('overall_size') }}" maxlength="10"></div>
+        <div><label>Talla de bota de casquillo</label><input name="safety_boot_size" value="{{ $value('safety_boot_size') }}" maxlength="10"></div>
+        <div><label>Talla de bota de hule</label><input name="rubber_boot_size" value="{{ $value('rubber_boot_size') }}" maxlength="10"></div>
     </div>
 </section>
 

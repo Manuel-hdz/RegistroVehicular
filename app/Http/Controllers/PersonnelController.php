@@ -173,6 +173,17 @@ class PersonnelController extends Controller
         return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Documento eliminado.');
     }
 
+    public function fileSheet(Personnel $personnel): View
+    {
+        $personnel->load(['documents', 'beneficiaries', 'drivers']);
+
+        return view('personnel.file-sheet', [
+            'personnel' => $personnel,
+            'company' => config('compras.company'),
+            'lastMedicalExamOn' => $personnel->medicalExams()->max('examined_on'),
+        ]);
+    }
+
     public function appointmentLetter(Personnel $personnel, \App\Models\PersonnelAppointment $appointment): View
     {
         abort_unless($appointment->personnel_id === $personnel->id, 404);
@@ -346,6 +357,9 @@ class PersonnelController extends Controller
             'position' => ['nullable', 'string', 'max:120'],
             'hire_date' => ['nullable', 'date'],
             'induction_date' => ['nullable', 'date'],
+            'overall_size' => ['nullable', 'string', 'max:10'],
+            'safety_boot_size' => ['nullable', 'string', 'max:10'],
+            'rubber_boot_size' => ['nullable', 'string', 'max:10'],
             'pending_vacation_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
             'account_number' => ['nullable', 'string', 'max:50'],
             'account_type' => ['nullable', 'string', 'max:50'],

@@ -153,6 +153,7 @@
                     <a class="btn btn-primary btn-sm" href="{{ route('personnel.edit', $p) }}"><i class="bi bi-pencil"></i> Editar</a>
                 @endif
                 <a class="btn btn-outline-secondary btn-sm" href="{{ route('cardex.index', ['personnel_id' => $p->id, 'quick_code' => 'A']) }}"><i class="bi bi-calendar-check"></i> Cardex</a>
+                <a class="btn btn-outline-secondary btn-sm" href="{{ route('personnel.file-sheet', $p) }}" target="_blank"><i class="bi bi-printer"></i> Imprimir expediente</a>
             </div>
         </div>
 

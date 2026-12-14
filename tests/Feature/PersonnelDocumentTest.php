@@ -67,6 +67,13 @@ class PersonnelDocumentTest extends TestCase
         $this->actingAs($hr)->patch(route('personnel.documents.not-applicable', [$person, 'infonavit_fonacot']))->assertRedirect();
         $this->assertSame([], $person->fresh()->documents_not_applicable);
 
+        $person->update(['overall_size' => '46', 'safety_boot_size' => '27', 'birth_date' => now()->subYears(30)->subDay()->toDateString(), 'documents_not_applicable' => ['licencia']]);
+        $person->documents()->create(['type' => 'curp', 'original_name' => 'curp.pdf', 'path' => 'x/curp.pdf']);
+        $sheet = $this->actingAs($this->user('consulta', ['ver']))->get(route('personnel.file-sheet', $person))->assertOk()
+            ->assertSee('Edad: 30 años')->assertSee('Tallas Ov: 46')->assertSee('Casquillo: 27')->assertSee('21/09/2026')->assertSee('10/09/2026')->getContent();
+        $this->assertMatchesRegularExpression('/CURP<\/span>\s*<span class="box">X</', $sheet);
+        $this->assertMatchesRegularExpression('/Licencia vigente \(si aplica\)<\/span>\s*<span class="box">N\/A</', $sheet);
+
         $dir = sys_get_temp_dir().'/respaldo-archivos-'.uniqid();
         $src = storage_path('app/private/zz-prueba-respaldo');
         \Illuminate\Support\Facades\File::ensureDirectoryExists($src);
