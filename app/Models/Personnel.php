@@ -201,6 +201,11 @@ class Personnel extends Model
         return $this->belongsToMany(Training::class)->withTimestamps()->orderByDesc('starts_on');
     }
 
+    public function documents(): HasMany
+    {
+        return $this->hasMany(PersonnelDocument::class)->orderBy('id');
+    }
+
     public function appointments(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(PersonnelAppointment::class)->orderByDesc('appointed_on')->orderByDesc('id');

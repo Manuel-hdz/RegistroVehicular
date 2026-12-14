@@ -111,6 +111,13 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 
 Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj checador, turnos, kardex, capacitaciones (constancias DC-3), comedor y carga de documentos.
 
+### Documentos del expediente
+En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del expediente** con la lista de la hoja de ingreso (solicitud, INE, IMSS, acta de nacimiento, cuenta BBVA, RFC, CURP, estudios, domicilio, no antecedentes, licencia, Infonavit/Fonacot, DC-3, carta de liberación, vacunas COVID y otros).
+- El círculo verde indica que ya se entregó; el contador del título dice cuántos van de 15 (no cuenta "Otros").
+- Para subir: elige el documento, selecciona uno o varios archivos (PDF, JPG o PNG, máx. 10 MB cada uno) y pulsa **Subir**. Un documento puede tener varios archivos (por ejemplo INE frente y reverso).
+- Haz clic en el nombre del archivo para verlo. La ✕ lo elimina.
+- Ver los documentos requiere acceso a Recursos Humanos; subir o borrar requiere el permiso **Personal**.
+
 ### Checador
 El checador se abre en **https://clfmarca.com/checador**, pero solo funciona en los dispositivos (tabletas, celulares o PC) que Recursos Humanos activó.
 
