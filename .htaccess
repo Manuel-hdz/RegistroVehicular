@@ -5,6 +5,12 @@
 
     RewriteEngine On
 
+    # Archivos internos del proyecto: nunca se sirven por web (bitácoras, código, dependencias, respaldos).
+    # Hostinger publica la raíz del proyecto, así que esto los bloquea aunque existan.
+    RewriteRule ^(Equipos/)?(app|bootstrap|config|database|lang|resources|routes|storage|tests|tools|docs|manuales|node_modules|vendor|\.github)(/|$) - [F,L]
+    RewriteRule ^(Equipos/)?[^/]+\.(md|json|lock|xml|yml|yaml|zip|log|sql|gz|sqlite|env|example|old\.php)$ - [F,L]
+    RewriteRule ^(Equipos/)?(artisan|\.env.*)$ - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
