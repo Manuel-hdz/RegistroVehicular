@@ -69,6 +69,7 @@
         <div><label>Departamento</label><input name="department" value="{{ $value('department') }}" maxlength="120"></div>
         <div><label>Centro de costos</label><input name="cost_control_name" value="{{ $value('cost_control_name') }}" maxlength="120"></div>
         <div><label>Fecha de ingreso</label><input type="date" name="hire_date" value="{{ $dateValue('hire_date') }}"></div>
+        <div><label>Fecha de inducción</label><input type="date" name="induction_date" value="{{ $dateValue('induction_date') }}"></div>
         <div>
             <label>Turno (checador)</label>
             <select name="work_shift_id">
@@ -127,6 +128,9 @@
             </select>
         </div>
         <div class="span-2"><label>Carrera</label><input name="career" value="{{ $value('career') }}" maxlength="120"></div>
+        <div><label>Talla de overol</label><input name="overall_size" value="{{ $value('overall_size') }}" maxlength="10"></div>
+        <div><label>Talla de bota de casquillo</label><input name="safety_boot_size" value="{{ $value('safety_boot_size') }}" maxlength="10"></div>
+        <div><label>Talla de bota de hule</label><input name="rubber_boot_size" value="{{ $value('rubber_boot_size') }}" maxlength="10"></div>
     </div>
 </section>
 

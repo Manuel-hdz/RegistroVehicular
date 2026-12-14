@@ -66,6 +66,7 @@ class PersonnelController extends Controller
             }
         }
 
+        $lastMedicalExamOn = $selectedPersonnel?->medicalExams()->max('examined_on');
         $selectedPersonnel?->load(['drivers', 'beneficiaries', 'movements.user', 'trainings', 'appointments', 'documents']);
         $canSeeSalary = (bool) $request->user()?->canPerform('rrhh', 'sueldos');
         $canEditPersonnel = (bool) $request->user()?->canPerform('rrhh', 'personal');
@@ -77,6 +78,7 @@ class PersonnelController extends Controller
             'personnelList',
             'selectedPersonnelId',
             'selectedPersonnel',
+            'lastMedicalExamOn',
             'emptyFields'
         ) + ['licenseAlerts' => Driver::licenseAlerts()]);
     }
@@ -132,7 +134,7 @@ class PersonnelController extends Controller
         $data = $request->validate([
             'type' => ['required', \Illuminate\Validation\Rule::in(array_keys(\App\Models\PersonnelDocument::TYPES))],
             'files' => ['required', 'array', 'max:10'],
-            'files.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+            'files.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:'.\App\Models\PersonnelDocument::maxKilobytes()],
         ]);
         foreach ($request->file('files') as $file) {
             $personnel->documents()->create([
@@ -144,6 +146,15 @@ class PersonnelController extends Controller
         }
 
         return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Documento guardado.');
+    }
+
+    public function toggleDocumentNotApplicable(Personnel $personnel, string $type): RedirectResponse
+    {
+        abort_unless(array_key_exists($type, \App\Models\PersonnelDocument::TYPES) && $type !== 'otros', 404);
+        $flags = collect($personnel->documents_not_applicable ?? []);
+        $personnel->update(['documents_not_applicable' => $flags->contains($type) ? $flags->reject(fn ($t) => $t === $type)->values()->all() : $flags->push($type)->all()]);
+
+        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Expediente actualizado.');
     }
 
     public function document(Personnel $personnel, \App\Models\PersonnelDocument $document): \Symfony\Component\HttpFoundation\StreamedResponse
@@ -160,6 +171,17 @@ class PersonnelController extends Controller
         $document->delete();
 
         return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Documento eliminado.');
+    }
+
+    public function fileSheet(Personnel $personnel): View
+    {
+        $personnel->load(['documents', 'beneficiaries', 'drivers']);
+
+        return view('personnel.file-sheet', [
+            'personnel' => $personnel,
+            'company' => config('compras.company'),
+            'lastMedicalExamOn' => $personnel->medicalExams()->max('examined_on'),
+        ]);
     }
 
     public function appointmentLetter(Personnel $personnel, \App\Models\PersonnelAppointment $appointment): View
@@ -334,6 +356,10 @@ class PersonnelController extends Controller
             'department' => ['nullable', 'string', 'max:120'],
             'position' => ['nullable', 'string', 'max:120'],
             'hire_date' => ['nullable', 'date'],
+            'induction_date' => ['nullable', 'date'],
+            'overall_size' => ['nullable', 'string', 'max:10'],
+            'safety_boot_size' => ['nullable', 'string', 'max:10'],
+            'rubber_boot_size' => ['nullable', 'string', 'max:10'],
             'pending_vacation_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
             'account_number' => ['nullable', 'string', 'max:50'],
             'account_type' => ['nullable', 'string', 'max:50'],

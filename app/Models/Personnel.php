@@ -26,6 +26,11 @@ class Personnel extends Model
         'department',
         'position',
         'hire_date',
+        'induction_date',
+        'overall_size',
+        'safety_boot_size',
+        'rubber_boot_size',
+        'documents_not_applicable',
         'account_number',
         'account_type',
         'phone',
@@ -59,6 +64,8 @@ class Personnel extends Model
 
     protected $casts = [
         'hire_date' => 'date',
+        'induction_date' => 'date',
+        'documents_not_applicable' => 'array',
         'birth_date' => 'date',
         'active' => 'boolean',
         'terminated_at' => 'date',
@@ -199,6 +206,11 @@ class Personnel extends Model
     public function trainings(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
         return $this->belongsToMany(Training::class)->withTimestamps()->orderByDesc('starts_on');
+    }
+
+    public function medicalExams(): HasMany
+    {
+        return $this->hasMany(MedicalExam::class);
     }
 
     public function documents(): HasMany

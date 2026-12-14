@@ -377,8 +377,10 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
                 Route::post('/personal/{personnel}/nombramientos', [PersonnelController::class, 'storeAppointment'])->name('personnel.appointments.store');
                 Route::delete('/personal/{personnel}/nombramientos/{appointment}', [PersonnelController::class, 'destroyAppointment'])->name('personnel.appointments.destroy');
                 Route::post('/personal/{personnel}/documentos', [PersonnelController::class, 'storeDocument'])->name('personnel.documents.store');
+                Route::patch('/personal/{personnel}/documentos/{type}/no-aplica', [PersonnelController::class, 'toggleDocumentNotApplicable'])->name('personnel.documents.not-applicable');
                 Route::delete('/personal/{personnel}/documentos/{document}', [PersonnelController::class, 'destroyDocument'])->name('personnel.documents.destroy');
             });
+            Route::get('/personal/{personnel}/expediente', [PersonnelController::class, 'fileSheet'])->name('personnel.file-sheet');
             Route::get('/personal/{personnel}/foto', [PersonnelController::class, 'photo'])->name('personnel.photo');
             Route::get('/personal/{personnel}/documentos/{document}', [PersonnelController::class, 'document'])->name('personnel.documents.show');
             Route::get('/personal/{personnel}/nombramientos/{appointment}/carta', [PersonnelController::class, 'appointmentLetter'])->name('personnel.appointments.letter');

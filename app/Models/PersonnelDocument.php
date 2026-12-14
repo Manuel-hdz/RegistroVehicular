@@ -27,6 +27,19 @@ class PersonnelDocument extends Model
         'otros' => 'Otros',
     ];
 
+    /** Tamaño máximo por archivo: 10 MB o lo que permita el PHP del servidor, lo que sea menor. */
+    public static function maxKilobytes(): int
+    {
+        $toKb = function (string $value): int {
+            $n = (int) $value;
+
+            return match (strtolower(substr(trim($value), -1))) { 'g' => $n * 1048576, 'm' => $n * 1024, 'k' => $n, default => intdiv($n, 1024) };
+        };
+        $limits = array_filter([$toKb((string) ini_get('upload_max_filesize')), $toKb((string) ini_get('post_max_size'))]);
+
+        return min([10240, ...$limits]);
+    }
+
     protected $fillable = ['personnel_id', 'type', 'original_name', 'path', 'user_id'];
 
     public function personnel(): BelongsTo
