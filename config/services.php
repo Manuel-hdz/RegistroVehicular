@@ -50,4 +50,9 @@ return [
         ],
     ],
 
+    // Correos (separados por coma) que reciben el aviso semanal de pendientes de seguridad vencidos.
+    'safety' => [
+        'notice_to' => env('SAFETY_NOTICE_TO'),
+    ],
+
 ];

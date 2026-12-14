@@ -1,0 +1,152 @@
+# Manual técnico — Sistema de Administración Integral
+
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 14/12/2026
+
+> Se actualiza en el mismo commit que el cambio que describe: módulo nuevo, migración, variable de `.env`,
+> comando, tarea programada o cambio de despliegue. **No escribas aquí contraseñas, llaves, IP ni usuarios
+> de servidor**: solo el nombre de la variable y dónde vive.
+
+---
+
+## 1. Resumen
+
+Sistema web que unifica Registro Vehicular y el sistema anterior **SISAD** (PHP/MySQL en la red interna) en una sola aplicación Laravel por módulos. Se publica en Hostinger (`clfmarca.com`).
+
+| Pieza | Versión / detalle |
+|---|---|
+| Lenguaje | PHP 8.3 (mínimo 8.2) |
+| Framework | Laravel 12 |
+| Base de datos | MariaDB en producción; SQLite en pruebas |
+| Interfaz | Blade, Bootstrap 5.3, Bootstrap Icons; sin compilación de JS |
+| Correo | Microsoft Graph (mailer `graph`) desde la cuenta de Sistemas |
+| Pruebas | PHPUnit (`php artisan test`), `RefreshDatabase` |
+| Zona horaria / idioma | `America/Mexico_City`; `APP_LOCALE=en` en producción |
+
+## 2. Estructura del proyecto
+
+```
+app/Http/Controllers     Un controlador por pantalla o flujo (p. ej. SafetyPendingController)
+app/Http/Controllers/Concerns   Rasgos compartidos (ManagesWarehouseEntries: almacén del usuario, entregas)
+app/Models               Modelos Eloquent; reglas del dominio cerca del modelo
+app/Services             Lógica de negocio reutilizable (WarehouseStock, WarehouseCosting, PreventiveSchedule, MaintenanceCost, SystemAudit)
+app/Support              Navigation (menú), Signature (firmas PNG)
+app/Console/Commands     Comandos artisan (importaciones de SISAD, respaldos, avisos)
+app/Mail                 Correos y GraphTransport
+config/modules.php       Catálogo de módulos, departamentos y acciones (permisos)
+database/migrations      Numeradas NNN_fecha_nombre.php
+resources/views          Vistas Blade por módulo; partials/ para piezas compartidas
+routes/web.php           Todas las rutas web
+tests/Feature            Pruebas por módulo
+manuales/                Estos manuales (bloqueados por web)
+Equipos/                 Aplicación anterior; solo redirige los QR viejos al sistema
+```
+
+## 3. Permisos
+
+Definidos en `config/modules.php` y evaluados en `App\Models\User`:
+
+- `canAccessModule($modulo)`, `canPerform($modulo, $accion)`, `canAccessSection($seccion)`.
+- Middleware de rutas: `section:<modulo>` para ver, `module:<modulo>,<acción>` para modificar.
+- Sistemas y SuperAdmin: todo. Administrador: su módulo completo. Auxiliar: acciones en `users.module_actions`. Gerencia: consulta todo menos Configuración.
+- Módulos `confidential` (Clínica): solo SuperAdmin, la clínica o permiso explícito.
+- El menú (`App\Support\Navigation::for`) ya filtra por permisos: **una pantalla nueva necesita ruta, permiso y opción de menú**.
+
+## 4. Módulos y piezas clave
+
+| Módulo | Controladores / servicios principales | Notas |
+|---|---|---|
+| Registro vehicular | `MovementController`, `VehicleController`, `DriverController` | Vigilancia solo ve movimientos. Fotos en disco privado. |
+| Mantenimiento | `RepairController`, `PreventiveController` + `PreventiveSchedule`, `MaintenanceCost` | Costo de refacciones = salidas de almacén − devoluciones (`returned_cost`). |
+| Almacén | `WarehouseMovementController`, `WarehouseExitController`, `WarehouseValuationController` | Existencia = entradas − salidas por centro de costos (`WarehouseStock`). Costeo **PEPS** en `WarehouseCosting` (capas en `warehouse_entry_materials.remaining_quantity`, costos de salida en `warehouse_exit_costs`). `WarehouseStock::shortages` bloquea las filas del material: llamarlo **dentro** de la transacción. |
+| Compras | `RequisitionController`, `PurchaseOrderController` | Requisición → pedido autorizado → recepción en almacén. |
+| Seguridad | `SafetyInspectionController`, `SafetyIncidentController`, `SafetyPendingController` | Fotos en `safety/photos` (disco `local`); se borran al reemplazarlas o quitar la anomalía. |
+| Clínica | `MedicalExam` | `data` con cast `encrypted:array`: **depende de `APP_KEY`**. |
+| Configuración | `UserController`, `EquipmentCustodyController` | Resguardo con firma pública por token (`/resguardo/firmar/{token}`). |
+
+**Archivos privados:** fotos, firmas y documentos van al disco `local` (`storage/app/private`) y se sirven por una ruta con permisos, nunca por URL directa.
+
+## 5. Variables de entorno
+
+Viven solo en el `.env` de cada servidor (nunca en el repositorio ni en este manual).
+
+| Variable | Uso |
+|---|---|
+| `APP_KEY` | Cifra sesiones y **los exámenes médicos**. Ver §9 antes de cambiarla. |
+| `APP_URL` | Debe ser `https://clfmarca.com`: lo usan los enlaces de los correos. |
+| `DB_*` | Base de datos principal. |
+| `SISAD_DB_*` | Conexión de solo lectura a SISAD (solo en la red interna). |
+| `MAIL_MAILER=graph`, `MAIL_FROM_*`, `MS_GRAPH_*` | Envío de correo por Microsoft 365 (permiso de aplicación Mail.Send). |
+| `SAFETY_NOTICE_TO` | Correos, separados por coma, del aviso semanal de Seguridad. Vacío = no se envía. |
+| `ATTENDANCE_SYNC_URL`, `ATTENDANCE_SYNC_TOKEN` | Envío de checadas del reloj desde la red interna. |
+| `TAILSCALE_*` | Consulta de dispositivos Tailscale. |
+| `COMPRAS_*` | Datos fiscales y de contacto impresos en los pedidos. |
+
+Después de editar el `.env` en el servidor: `php artisan config:clear`.
+
+## 6. Desarrollo y pruebas
+
+1. Trabaja en la rama **`desarrollo`**; `main` es producción.
+2. Corre las pruebas: `php artisan test` (usa SQLite en memoria).
+3. Convenciones que ya causaron errores:
+   - Las pruebas usan SQLite pero producción es MariaDB: evita alias con palabras reservadas y la concatenación `||`.
+   - Producción tiene `APP_LOCALE=en`: no uses `translatedFormat`; escribe los textos en español directamente.
+   - En una misma vista Blade no mezcles `@php(...)` en línea con bloques `@php ... @endphp`.
+   - Archivos de `public/` en vistas: `@publicAsset('images/x.png')` (Hostinger publica la raíz del proyecto).
+   - Al editar con scripts, respeta los finales de línea CRLF de los archivos que los tengan.
+4. La base local de `.env` puede apuntar a una copia vieja: no migres contra ella.
+
+## 7. Despliegue
+
+- **Cada push a `main` se publica solo:** Hostinger despliega desde GitHub.
+- `.github/workflows/migrar-produccion.yml` espera a que Hostinger tenga el commit, **respalda la base** (`app:backup-database`, carpeta `~/respaldos-bd`) y corre `migrate --force`. Si el respaldo falla, no migra.
+- Secretos del flujo (en GitHub → Settings → Secrets): `HOSTINGER_SSH_KEY`, `HOSTINGER_KNOWN_HOSTS`, `HOSTINGER_HOST`, `HOSTINGER_PORT`, `HOSTINGER_USER`, `HOSTINGER_APP_PATH`.
+- Si falla con "Connection timed out", vuelve a lanzarlo: `gh run rerun <id>`. El código pudo quedar publicado sin su migración.
+- Flujo recomendado: commit en `desarrollo` → `php artisan test` → merge a `main` → push → revisar el flujo de Actions.
+
+### Tareas programadas
+
+| Tarea | Cuándo | Dónde |
+|---|---|---|
+| Aviso de pendientes de Seguridad (`seguridad:avisar-vencidos`) | Lunes 8:07 | `.github/workflows/aviso-seguridad.yml` (por SSH) |
+| Envío de checadas (`checador:enviar`) | Cada 15 min | Programador de tareas de una PC de la red interna |
+
+## 8. Comandos artisan propios
+
+| Comando | Para qué |
+|---|---|
+| `app:backup-database` | Respaldo comprimido de la base y limpieza de los viejos. |
+| `app:temporary-password` | Contraseña temporal a cuentas no activadas. |
+| `almacen:recalcular-costos` | Recalcula el costo PEPS de las salidas. |
+| `seguridad:avisar-vencidos` | Aviso por correo de pendientes vencidos. |
+| `checador:enviar` | Manda checadas del reloj a producción (corre en la red interna). |
+| `sisad:exportar-*` / `sisad:importar-*` | Migración de cada módulo de SISAD: exportar en la red interna a JSON, importar en producción. Las importaciones se pueden repetir; sin `--aplicar` solo simulan. **Borra el JSON después** si trae datos personales o médicos. |
+
+## 9. Seguridad del sitio
+
+- Hostinger publica **la raíz del proyecto**. El `.htaccess` de la raíz (y el de `Equipos/`) bloquea con 403 las carpetas internas (`app`, `config`, `database`, `storage`, `vendor`, `manuales`, `.github`…), archivos `.md`, `.json`, `.lock`, `.zip`, `.log`, `.sql`, `artisan` y `.env*`. **Una carpeta o tipo de archivo nuevo en la raíz debe revisarse contra esas reglas.**
+- Comprobación rápida después de un cambio de despliegue (debe dar 403):
+  `curl -s -o /dev/null -w "%{http_code}" https://clfmarca.com/storage/logs/laravel.log`
+- Nunca subas al repositorio `.env`, respaldos, zips del proyecto ni exportaciones de SISAD.
+- **Cambio de `APP_KEY`** (si se expuso): genera la nueva con `php artisan key:generate --show`, pon la anterior en `APP_PREVIOUS_KEYS` y la nueva en `APP_KEY`, y corre `config:clear`. Así se siguen leyendo los exámenes médicos cifrados con la anterior. Todas las sesiones se cierran.
+- Bitácora del sistema: **Configuración › Bitácora del sistema** (`SystemAudit`).
+
+## 10. Respaldo y recuperación
+
+- La base se respalda antes de cada migración en `~/respaldos-bd` del servidor.
+- **Los archivos de `storage/app` (fotos, firmas, documentos) no entran en ese respaldo.** **[Por completar]** Procedimiento de respaldo de archivos.
+- Restaurar la base: **[Por completar]**.
+
+## 11. Pendientes conocidos
+
+- Corte de compras y almacén con SISAD después del inventario anual.
+- Facturas CFDI de proveedores (pendiente de revisar con Contabilidad).
+- Respaldo de archivos privados.
+
+---
+
+## Cómo mantener estos manuales
+
+Con cada cambio, en el mismo commit:
+1. **Pantalla o procedimiento nuevo o distinto** → actualiza `manual-usuario.md` en la sección del módulo.
+2. **Migración, variable de entorno, comando, tarea programada, regla de seguridad o despliegue** → actualiza `manual-tecnico.md`.
+3. Cambia la fecha de "Última revisión" del manual que tocaste.

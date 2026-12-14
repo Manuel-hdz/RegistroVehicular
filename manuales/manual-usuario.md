@@ -1,0 +1,165 @@
+# Manual de usuario — Sistema de Administración Integral
+
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 14/12/2026
+
+> Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
+> debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
+
+---
+
+## 1. Entrar al sistema
+
+1. Abre **https://clfmarca.com/registroVehicular/login** desde la computadora o el celular.
+2. Escribe tu **usuario** y **contraseña**.
+3. La primera vez el sistema te pide **cambiar la contraseña** (también si Sistemas te asignó una temporal).
+
+**Una sola sesión por usuario.** Si entras desde otro equipo, la sesión anterior se cierra.
+
+**¿Olvidaste tu contraseña?** Pide a Sistemas una contraseña temporal; al entrar tendrás que cambiarla.
+
+## 2. Cómo está organizado
+
+- **Menú lateral:** agrupa las opciones por área (Mantenimiento, Almacén, Compras…). Solo ves las áreas a las que tienes permiso.
+- **Buscar en el menú:** el cuadro de arriba del menú (atajo `Ctrl K`) encuentra cualquier opción escribiendo parte de su nombre.
+- **Ubicación:** arriba de cada pantalla se ve dónde estás, por ejemplo *Seguridad › Pendientes*.
+- **En el celular** el menú se abre con el botón ☰. Las tablas anchas se deslizan hacia un lado.
+
+### Permisos
+
+| Tipo de usuario | Qué puede hacer |
+|---|---|
+| **Administrador de área** | Todo en el módulo de su departamento. Asigna acciones a su equipo en **Inicio › Mi equipo**. |
+| **Auxiliar** | Solo las acciones que le asignaron (por ejemplo, en Almacén: registrar salidas pero no entradas). |
+| **Gerencia** | Consulta todos los módulos sin modificar, más el **Panel de Gerencia**. |
+| **Sistemas** | Todo, más **Configuración**. |
+| **Vigilancia** | Solo registra salidas y entradas de vehículos. |
+
+**Clínica es confidencial:** ni Sistemas ni Gerencia la ven por su departamento.
+
+Si te falta una opción que necesitas, pide el permiso al administrador de tu área.
+
+## 3. Inicio
+
+- **Panel principal:** gráficas de movimientos de vehículos.
+- **Panel de Gerencia:** indicadores del mes de cada área y comparativo de 6 meses.
+- **Requisiciones:** pide material o servicios a Compras. Cada requisición pasa por *autorización → revisión → en proceso → comprada → entregada* y puedes seguir su estado.
+- **Directorio:** contactos de la empresa.
+- **Mi equipo** (solo administradores): asigna las acciones de cada auxiliar.
+
+## 4. Registro vehicular
+
+**Movimientos (Vigilancia):**
+1. **Registrar salida:** elige la unidad y el conductor, anota el motivo y el kilometraje, y marca solo lo que esté mal en la revisión. La foto es opcional y sirve como evidencia de daños.
+2. **Registrar entrada:** busca el movimiento abierto, anota el kilometraje de regreso y la revisión.
+
+**Salidas, Conductores y Vehículos:** reportes de salidas (exportables a Excel), alta de conductores con su licencia, y ficha de cada vehículo con sus documentos (tenencia, tarjeta de circulación, póliza).
+
+## 5. Mantenimiento
+
+| Opción | Para qué sirve |
+|---|---|
+| Tablero de unidades | Estado de cada equipo (operando, en taller…). |
+| Escanear QR | Abre la ficha del equipo desde la etiqueta QR con el celular. |
+| Checklist diario | El operador revisa el equipo al iniciar; las fallas pueden abrir una orden de trabajo. |
+| Preventivo | Lecturas de horómetro/odómetro, servicios por gama y órdenes de trabajo preventivas. |
+| Órdenes de trabajo | Reparaciones: mecánicos, refacciones usadas (desde Almacén) y cierre. |
+| Servicios externos | Trabajos hechos por talleres externos. |
+| Componentes mayores, Llantas | Montajes y vida de componentes. |
+| Combustible, Rendimiento | Despachos de combustible y lubricantes, y consumo por equipo. |
+| Indicadores, Costo por equipo | Disponibilidad, fallas y costo de mantenimiento (refacciones netas de devoluciones). |
+| Backlog, Códigos de falla, Mecánicos | Catálogos y trabajos pendientes. |
+
+**[Por completar]** Paso a paso de una orden de trabajo desde que se abre hasta que se cierra.
+
+## 6. Almacén
+
+### Salidas de material
+- **Vale con varios materiales:** *Entradas y salidas › Nuevo vale*. Captura por clave o código de barras; el sistema no deja sacar más de lo que hay. Puede ligarse a una orden de trabajo.
+- **Salida sencilla:** un solo material, desde *Entradas y salidas*.
+- **Firma de quien recibe:** en el vale, botón **Firmar de recibido**; quien recibe firma con el dedo en el celular o la tableta. Una vez firmado no se reemplaza.
+
+### Devoluciones
+Si sobró material o el vale se capturó por error: abre el vale → **Registrar devolución al almacén** → cantidad y motivo. El material regresa al inventario al mismo costo con que salió y se descuenta del costo de la orden de trabajo. Requiere el permiso de **entradas**.
+
+### Entradas, recepción y traspasos
+- **Recepción de pedidos:** recibe lo que Compras pidió, total o parcial.
+- **Traspasos:** envía material a otro almacén; el otro almacén lo recibe para que entre a su inventario.
+
+### Inventario
+- **Inventario:** existencias por almacén.
+- **Inventario físico:** conteo, importación desde Excel y ajuste de diferencias.
+- **Mínimos y máximos:** alertas y requisición de lo que falta.
+
+### Reportes
+- **Inventario valorizado:** valor de las existencias a una fecha, con costo PEPS.
+- **Sin movimiento:** material con existencia que no ha salido en 6, 12 o 24 meses, del más valioso al menos. Sirve para preparar el inventario anual.
+- **Kárdex:** entradas y salidas de un material con su saldo.
+- **Entradas por periodo, Costo de salidas, Reportes:** exportables a CSV o Excel.
+- **Historial de SISAD:** movimientos del sistema anterior (solo consulta).
+
+## 7. Compras
+
+- **Pendientes:** requisiciones por atender.
+- **Pedidos:** se elaboran desde requisiciones; el administrador los autoriza y se imprimen para el proveedor.
+- **Proveedores, Pagos, Caja chica.**
+
+**[Por completar]** Flujo de autorización de pedidos y registro de pagos.
+
+## 8. Recursos Humanos
+
+Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj checador, turnos, kardex, capacitaciones (constancias DC-3), comedor y carga de documentos.
+
+**[Por completar]**
+
+## 9. Seguridad
+
+### Recorridos
+1. **Seguridad › Recorridos › Nuevo recorrido.**
+2. Por cada anomalía anota: área, lugar, descripción, **responsable de corregir**, **fecha compromiso** y una **foto** (opcional).
+3. Si ya se corrigió en el momento, anota la corrección (y su foto): la anomalía queda cerrada.
+
+### Pendientes
+**Seguridad › Pendientes** reúne las anomalías sin corregir y las acciones de accidentes sin cumplir. Primero sale lo que vence antes; lo vencido aparece en rojo.
+- Para cerrar una anomalía: escribe cómo se corrigió, agrega la foto si la hay y pulsa ✓.
+- Para una acción de accidente: **Cumplida**.
+- Filtros: búsqueda por responsable, área o descripción, y "Solo vencidos".
+
+**Aviso por correo:** cada lunes se envía un resumen de los pendientes vencidos a los correos configurados por Sistemas. Si no hay vencidos, no se envía.
+
+### Accidentes e incidentes
+Informe con fecha, turno, área, equipo, persona involucrada, lesión, causas y acciones preventivas o correctivas con responsable y fecha.
+
+## 10. Laboratorio, Producción, Desarrollo
+
+- **Laboratorio:** muestras y pruebas de resistencia; el sistema avisa qué rupturas tocan hoy.
+- **Producción:** producción diaria, presupuesto y colados con su cobranza.
+- **Desarrollo:** avance de obra, voladuras y estimaciones de topografía.
+
+**[Por completar]**
+
+## 11. Clínica (confidencial)
+
+Historiales clínicos, exámenes periódicos, empresas externas, médico designado y reportes. Los datos médicos se guardan cifrados.
+
+**[Por completar]**
+
+## 12. Configuración (Sistemas)
+
+Usuarios y permisos, centros de costos, tabla de vacaciones, cargas masivas, resguardo de equipos de cómputo (con firma digital por correo), Tailscale, Starlink, consumibles, bitácora del sistema y eliminación de registros.
+
+### Resguardo de equipos
+1. Registra el resguardo con el correo del responsable.
+2. El sistema le envía un enlace para firmar desde el celular.
+3. Al firmar, queda guardado el formato firmado y Sistemas recibe un aviso por correo.
+
+---
+
+## Preguntas frecuentes
+
+**No veo un módulo.** Te falta el permiso; pídelo al administrador de tu área o a Sistemas.
+
+**Me sacó del sistema.** Alguien entró con tu usuario desde otro equipo, o la sesión expiró.
+
+**Al guardar marcó un error y perdí las fotos.** El navegador no conserva las fotos elegidas cuando hay un error; vuelve a elegirlas.
+
+**Soporte:** Sistemas · sistemas@clfmarca.com

@@ -1,0 +1,42 @@
+# Cada lunes a las 8:07 (Fresnillo, UTC-6): correo con los pendientes de seguridad vencidos.
+# También se puede lanzar a mano desde Actions → Run workflow. Sin vencidos no se envía nada.
+name: Aviso de seguridad
+
+on:
+  schedule:
+    - cron: '7 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Enviar aviso
+        env:
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+          HOST: ${{ secrets.HOSTINGER_HOST }}
+          PORT: ${{ secrets.HOSTINGER_PORT }}
+          USER: ${{ secrets.HOSTINGER_USER }}
+          APP_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/hostinger && chmod 600 ~/.ssh/hostinger
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          APP_PATH=$(printf '%s' "$APP_PATH" | tr -d '\r\n')
+          SSH_OPTS="-i $HOME/.ssh/hostinger -p $PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30"
+          # Solo se reintenta la conexión vacía, nunca el envío, para no mandar el correo dos veces.
+          for intento in 1 2 3; do
+            ssh $SSH_OPTS "$USER@$HOST" true && break
+            [ "$intento" = 3 ] && { echo "Hostinger no respondió por SSH en 3 intentos; no se envió el aviso."; exit 1; }
+            sleep 30
+          done
+          ssh $SSH_OPTS "$USER@$HOST" "cd '$APP_PATH' && php artisan seguridad:avisar-vencidos --no-ansi"
+
+      - name: Borrar llave
+        if: always()
+        run: rm -f ~/.ssh/hostinger

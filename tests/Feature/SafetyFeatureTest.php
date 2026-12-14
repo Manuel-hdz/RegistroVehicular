@@ -138,6 +138,34 @@ class SafetyFeatureTest extends TestCase
         $this->assertSame([], $disk->allFiles('safety/photos'));
     }
 
+    public function test_overdue_notice_is_emailed_only_when_needed(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $inspection = SafetyInspection::create(['folio' => 'REC1', 'inspected_on' => today(), 'responsible' => 'Eliseo']);
+        $inspection->findings()->create(['finding' => 'Vence hoy', 'due_on' => today()]);
+        $inspection->findings()->create(['finding' => 'Ya corregida', 'due_on' => today()->subWeek(), 'closed_on' => today()]);
+
+        // Sin vencidos, o sin destinatarios, no se envía.
+        config(['services.safety.notice_to' => 'ana@example.com, luis@example.com']);
+        $this->artisan('seguridad:avisar-vencidos')->expectsOutputToContain('Sin pendientes vencidos')->assertSuccessful();
+        $inspection->findings()->create(['finding' => 'Extintor vencido', 'responsible' => 'Taller', 'due_on' => today()->subDays(2)]);
+        $incident = SafetyIncident::create(['folio' => 'INF1', 'type' => 'incidente', 'occurred_at' => now(), 'description' => 'x']);
+        $incident->actions()->create(['action' => 'Plática de EPP', 'due_on' => today()->subWeek()]);
+        config(['services.safety.notice_to' => null]);
+        $this->artisan('seguridad:avisar-vencidos')->expectsOutputToContain('SAFETY_NOTICE_TO')->assertSuccessful();
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
+
+        config(['services.safety.notice_to' => 'ana@example.com, luis@example.com']);
+        $this->artisan('seguridad:avisar-vencidos')->assertSuccessful();
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\SafetyOverdueMail::class, function ($mail) {
+            $mail->assertHasSubject('Seguridad: 2 pendientes vencidos');
+            $mail->assertSeeInOrderInHtml(['Plática de EPP', 'Extintor vencido', 'Taller']); // primero lo más atrasado
+            $mail->assertDontSeeInHtml('Vence hoy')->assertDontSeeInHtml('Ya corregida');
+
+            return $mail->hasTo('ana@example.com') && $mail->hasTo('luis@example.com');
+        });
+    }
+
     public function test_sisad_import_is_repeatable(): void
     {
         $path = tempnam(sys_get_temp_dir(), 'sg');
