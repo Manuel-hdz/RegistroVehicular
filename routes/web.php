@@ -404,6 +404,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/asistencia/turnos', [\App\Http\Controllers\AttendanceController::class, 'shifts'])->name('attendance.shifts');
             Route::post('/asistencia/cardex', [\App\Http\Controllers\AttendanceController::class, 'toCardex'])->middleware('module:rrhh,cardex')->name('attendance.to-cardex');
             Route::get('/asistencia/dispositivos', [\App\Http\Controllers\AttendanceKioskController::class, 'devices'])->name('attendance.devices');
+            Route::get('/asistencia/checadas/{punch}/foto', [\App\Http\Controllers\AttendanceKioskController::class, 'photo'])->name('attendance.punch-photo');
             Route::middleware('module:rrhh,personal')->controller(\App\Http\Controllers\AttendanceKioskController::class)->group(function () {
                 Route::post('/asistencia/dispositivos', 'storeDevice')->name('attendance.devices.store');
                 Route::post('/asistencia/dispositivos/{device}/enlace', 'newLink')->name('attendance.devices.link');

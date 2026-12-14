@@ -48,6 +48,11 @@ class AttendanceController extends Controller
             'counts' => $counts,
             'lastPunch' => AttendancePunch::max('punched_at'),
             'canCardex' => $request->user()->canPerform('rrhh', 'cardex'),
+            // Fotos del checador web, por colaborador y hora exacta, para ligarlas a su entrada o salida.
+            'photos' => AttendancePunch::whereNotNull('photo_path')->whereIn('personnel_id', $people->pluck('id'))
+                ->whereBetween('punched_at', [$date->copy()->subDay(), $date->copy()->addDays(2)])
+                ->get(['id', 'personnel_id', 'punched_at'])
+                ->keyBy(fn ($punch) => $punch->personnel_id.'|'.$punch->punched_at->format('Y-m-d H:i:s')),
         ]);
     }
 
