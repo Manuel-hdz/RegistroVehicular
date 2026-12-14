@@ -37,7 +37,7 @@
 <div class="card">
     <div class="table-responsive">
         <table class="table table-sm align-middle at-table" style="width:100%;">
-            <thead><tr><th>Dispositivo</th><th>Estado</th><th>Activado</th><th>Última conexión</th><th style="text-align:right;">Checadas hoy</th>@if($canEdit)<th></th>@endif</tr></thead>
+            <thead><tr><th>Dispositivo</th><th>Estado</th><th>Activado</th><th>Última conexión</th><th style="text-align:right;">Checadas hoy</th><th style="text-align:right;">Con foto</th>@if($canEdit)<th></th>@endif</tr></thead>
             <tbody>
                 @forelse($devices as $device)
                     <tr>
@@ -46,6 +46,7 @@
                         <td>{{ $device->activated_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td>{{ $device->last_seen_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td style="text-align:right;">{{ $device->today_count }}</td>
+                        <td style="text-align:right;">{{ $device->today_photo_count }}</td>
                         @if($canEdit)
                             <td style="text-align:right; white-space:nowrap;">
                                 <form method="POST" action="{{ route('attendance.devices.link', $device) }}" style="display:inline;" onsubmit="return {{ $device->device_hash ? 'confirm(\'Al usar el enlace nuevo, el dispositivo que está activo deja de funcionar. ¿Continuar?\')' : 'true' }};">
@@ -62,7 +63,7 @@
                         @endif
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="at-muted">Aún no hay dispositivos.</td></tr>
+                    <tr><td colspan="7" class="at-muted">Aún no hay dispositivos.</td></tr>
                 @endforelse
             </tbody>
         </table>

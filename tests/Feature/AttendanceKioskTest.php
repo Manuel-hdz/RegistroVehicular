@@ -117,6 +117,10 @@ class AttendanceKioskTest extends TestCase
         // Reenviar la misma checada no cambia su foto.
         $kiosk(['numero' => '57', 'en' => Carbon::parse('2027-01-04 07:55:12')->getTimestampMs(), 'foto' => $jpeg])->assertOk();
         $this->assertCount(1, Storage::disk('local')->allFiles('attendance/photos'));
+        // Otra checada con foto a los pocos minutos: no es entrada ni salida, pero su foto también debe verse.
+        $kiosk(['numero' => '57', 'en' => Carbon::parse('2027-01-04 07:30:00')->getTimestampMs(), 'foto' => $jpeg])->assertOk();
+        $early = AttendancePunch::where('punched_at', '2027-01-04 07:30:00')->sole();
+        $this->assertNotNull($early->photo_path);
 
         $this->get(route('attendance.punch-photo', $punch))->assertRedirect();
         $this->actingAs(User::create(['name' => 'Otro', 'username' => 'otro', 'password' => 'secret', 'role' => 'user', 'department' => 'almacen',
@@ -124,6 +128,8 @@ class AttendanceKioskTest extends TestCase
         $rh = $this->user(['ver']);
         $this->actingAs($rh)->get(route('attendance.punch-photo', $punch))->assertOk();
         $this->actingAs($rh)->get(route('attendance.daily', ['fecha' => '2027-01-04']))->assertOk()
-            ->assertSee(route('attendance.punch-photo', $punch), false);
+            ->assertSee(route('attendance.punch-photo', $punch), false)
+            ->assertSee(route('attendance.punch-photo', $early), false);
+        $this->actingAs($rh)->get(route('attendance.devices'))->assertOk()->assertSeeInOrder(['Tableta mina', '>2</td>', '>2</td>'], false);
     }
 }
