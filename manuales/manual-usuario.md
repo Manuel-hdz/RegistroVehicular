@@ -5,6 +5,8 @@
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
 
+**Cambio de SISAD al sistema nuevo (1 de enero de 2027):** cada área tiene su guía en `manuales/migracion-2027/`; empieza por `00-plan-general.md`.
+
 ---
 
 ## 1. Entrar al sistema
@@ -108,6 +110,20 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 ## 8. Recursos Humanos
 
 Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj checador, turnos, kardex, capacitaciones (constancias DC-3), comedor y carga de documentos.
+
+### Checador
+El checador se abre en **https://clfmarca.com/checador**, pero solo funciona en los dispositivos (tabletas, celulares o PC) que Recursos Humanos activó.
+
+**Activar un dispositivo** (requiere el permiso de registrar personal):
+1. **Recursos Humanos › Checador** → escribe el nombre del dispositivo (por ejemplo, "Tableta unidad San Julián") → **Dar de alta**.
+2. Aparece un **QR y un enlace** que solo se muestran una vez y vencen en 24 horas.
+3. En el dispositivo, escanea el QR o abre el enlace y pulsa **Activar este dispositivo**. Queda abierta la pantalla del checador.
+4. Si se pierde o roban el dispositivo: **Revocar**. Para reactivarlo o cambiarlo por otro: **Nuevo enlace** (el anterior deja de funcionar al usarse el nuevo).
+
+**Checar:** el empleado teclea o escanea su número y pulsa **Checar**. Ve su nombre, su foto y la hora.
+- Solo pueden checar los empleados **de alta** en el sistema; los demás ven "NO VERIFICADO".
+- **Sin internet:** la checada se guarda en el dispositivo con su hora ("GUARDADA SIN CONEXIÓN") y se envía sola al volver la señal. No cierres ni recargues la pantalla mientras no haya señal, y no borres los datos del navegador.
+- Las checadas aparecen en **Asistencia** junto con las del reloj anterior.
 
 **[Por completar]**
 

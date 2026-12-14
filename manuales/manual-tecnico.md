@@ -61,6 +61,7 @@ Definidos en `config/modules.php` y evaluados en `App\Models\User`:
 | Compras | `RequisitionController`, `PurchaseOrderController` | Requisición → pedido autorizado → recepción en almacén. |
 | Seguridad | `SafetyInspectionController`, `SafetyIncidentController`, `SafetyPendingController` | Fotos en `safety/photos` (disco `local`); se borran al reemplazarlas o quitar la anomalía. |
 | Clínica | `MedicalExam` | `data` con cast `encrypted:array`: **depende de `APP_KEY`**. |
+| Checador web | `AttendanceKioskController`, `AttendanceDevice` | `/checador` sin sesión, solo con la cookie `checador_dispositivo` (SameSite=Strict, sin CSRF en `/checador/registrar`). En la base solo queda el sha256 de la clave del dispositivo y del enlace de activación (un solo uso, 24 h; se activa con POST para que las vistas previas no lo gasten). Checadas sin conexión: cola en `localStorage`, se aceptan hasta 7 días atrás con la hora del dispositivo. Migración 100. |
 | Configuración | `UserController`, `EquipmentCustodyController` | Resguardo con firma pública por token (`/resguardo/firmar/{token}`). |
 
 **Archivos privados:** fotos, firmas y documentos van al disco `local` (`storage/app/private`) y se sirven por una ruta con permisos, nunca por URL directa.
@@ -108,7 +109,7 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 | Tarea | Cuándo | Dónde |
 |---|---|---|
 | Aviso de pendientes de Seguridad (`seguridad:avisar-vencidos`) | Lunes 8:07 | `.github/workflows/aviso-seguridad.yml` (por SSH) |
-| Envío de checadas (`checador:enviar`) | Cada 15 min | Programador de tareas de una PC de la red interna |
+| Envío de checadas (`checador:enviar`) | Cada 15 min | Programador de tareas de una PC de la red interna. Lee lo que registra el checador anterior (`checadorclf`, que valida contra el personal de SISAD); se retira cuando todos los puntos usen el checador web. |
 
 ## 8. Comandos artisan propios
 
@@ -138,7 +139,7 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 
 ## 11. Pendientes conocidos
 
-- Corte de compras y almacén con SISAD después del inventario anual.
+- Corte con SISAD: inicio de uso el 1 de enero de 2027, carga final el 31 de diciembre después del inventario anual. Pasos y orden de importación en `manuales/migracion-2027/sistemas.md`; guías por área en la misma carpeta.
 - Facturas CFDI de proveedores (pendiente de revisar con Contabilidad).
 - Respaldo de archivos privados.
 

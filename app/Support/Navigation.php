@@ -67,6 +67,7 @@ class Navigation
                 $item('personnel.index', 'Personal', 'bi-person-lines-fill', ['personnel.*', 'hr.*']),
                 $item('attendance.daily', 'Asistencia', 'bi-fingerprint', ['attendance.daily', 'attendance.period']),
                 $item('attendance.shifts', 'Turnos', 'bi-clock', ['attendance.shifts']),
+                $item('attendance.devices', 'Checador', 'bi-phone', ['attendance.devices*']),
                 $item('cardex.index', 'Kardex', 'bi-calendar3-week', ['cardex.index']),
                 $item('trainings.index', 'Capacitaciones', 'bi-mortarboard', ['trainings.*']),
                 $item('comedor.records', 'Comedor', 'bi-cup-hot', ['comedor.*']),

@@ -245,24 +245,10 @@ class PersonnelController extends Controller
 
     public function photo(Personnel $personnel): BinaryFileResponse
     {
-        $photoPath = (string) ($personnel->photo_path ?? '');
-        if ($photoPath === '') {
-            abort(404);
-        }
+        $file = $personnel->photoFile();
+        abort_unless($file, 404);
 
-        if (str_starts_with($photoPath, 'images/')) {
-            $legacyPath = public_path($photoPath);
-            if (!File::exists($legacyPath)) {
-                abort(404);
-            }
-            return response()->file($legacyPath);
-        }
-
-        if (!Storage::disk('local')->exists($photoPath)) {
-            abort(404);
-        }
-
-        return response()->file(Storage::disk('local')->path($photoPath));
+        return response()->file($file);
     }
 
     private function recordMovement(Personnel $personnel, string $type, mixed $date, ?string $notes = null): void

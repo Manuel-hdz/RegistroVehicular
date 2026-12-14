@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Personnel extends Model
@@ -115,6 +116,18 @@ class Personnel extends Model
             $this->last_name,
             $this->middle_name,
         ])));
+    }
+
+    /** Ruta del archivo de la foto en disco, o null si no hay. */
+    public function photoFile(): ?string
+    {
+        $photoPath = (string) ($this->photo_path ?? '');
+        if ($photoPath === '') {
+            return null;
+        }
+        $file = str_starts_with($photoPath, 'images/') ? public_path($photoPath) : Storage::disk('local')->path($photoPath);
+
+        return is_file($file) ? $file : null;
     }
 
     public function getPhotoUrlAttribute(): ?string

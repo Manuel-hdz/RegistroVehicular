@@ -37,6 +37,15 @@ Route::prefix('checador')->middleware('throttle:60,1')->withoutMiddleware([\Illu
     Route::get('/ultima', [\App\Http\Controllers\AttendanceSyncController::class, 'last'])->name('attendance.sync.last');
     Route::post('/checadas', [\App\Http\Controllers\AttendanceSyncController::class, 'store'])->name('attendance.sync.store');
 });
+// Checador web: solo en dispositivos activados por RH (cookie del dispositivo, sin iniciar sesión).
+Route::prefix('checador')->controller(\App\Http\Controllers\AttendanceKioskController::class)->group(function () {
+    Route::get('/', 'kiosk')->name('attendance.kiosk');
+    Route::get('/activar/{token}', 'activationForm')->middleware('throttle:30,1')->name('attendance.kiosk.activate');
+    Route::post('/activar/{token}', 'activate')->middleware('throttle:10,1')->name('attendance.kiosk.activate.store');
+    // Sin CSRF: la pantalla queda abierta días; la cookie del dispositivo es SameSite=Strict.
+    Route::post('/registrar', 'punch')->middleware('throttle:120,1')
+        ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->name('attendance.kiosk.punch');
+});
 // Estado de cada antena Starlink que manda el agente de su sitio. Cada antena se autentica con su propia clave.
 Route::post('/starlink/reporte', [\App\Http\Controllers\StarlinkReportController::class, 'store'])->middleware('throttle:120,1')
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->name('starlink.report');
@@ -394,6 +403,12 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/asistencia/periodo', [\App\Http\Controllers\AttendanceController::class, 'period'])->name('attendance.period');
             Route::get('/asistencia/turnos', [\App\Http\Controllers\AttendanceController::class, 'shifts'])->name('attendance.shifts');
             Route::post('/asistencia/cardex', [\App\Http\Controllers\AttendanceController::class, 'toCardex'])->middleware('module:rrhh,cardex')->name('attendance.to-cardex');
+            Route::get('/asistencia/dispositivos', [\App\Http\Controllers\AttendanceKioskController::class, 'devices'])->name('attendance.devices');
+            Route::middleware('module:rrhh,personal')->controller(\App\Http\Controllers\AttendanceKioskController::class)->group(function () {
+                Route::post('/asistencia/dispositivos', 'storeDevice')->name('attendance.devices.store');
+                Route::post('/asistencia/dispositivos/{device}/enlace', 'newLink')->name('attendance.devices.link');
+                Route::patch('/asistencia/dispositivos/{device}/revocar', 'revoke')->name('attendance.devices.revoke');
+            });
             Route::middleware('module:rrhh,personal')->group(function () {
                 Route::post('/asistencia/turnos', [\App\Http\Controllers\AttendanceController::class, 'storeShift'])->name('attendance.shifts.store');
                 Route::put('/asistencia/turnos/{shift}', [\App\Http\Controllers\AttendanceController::class, 'updateShift'])->name('attendance.shifts.update');
