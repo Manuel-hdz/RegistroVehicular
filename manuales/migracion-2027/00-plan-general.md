@@ -43,7 +43,7 @@ Nada que se capture en SISAD después del cierre pasará al sistema nuevo.
 | Almacén | [almacen.md](almacen.md) | Inventario anual y saldo inicial; entradas y salidas solo en el sistema nuevo. |
 | Compras | [compras.md](compras.md) | Requisiciones, pedidos, pagos y caja chica en el sistema nuevo. |
 | Mantenimiento | [mantenimiento.md](mantenimiento.md) | Órdenes de trabajo, preventivo, combustible y vehículos. |
-| Recursos Humanos | [recursos-humanos.md](recursos-humanos.md) | Altas, bajas y expedientes solo en el sistema nuevo. |
+| Recursos Humanos | [recursos-humanos.md](recursos-humanos.md) | Altas, bajas y expedientes solo en el sistema nuevo; todos checan en el checador web. |
 | Clínica | [clinica.md](clinica.md) | Historiales y exámenes solo en el sistema nuevo. |
 | Seguridad | [seguridad.md](seguridad.md) | Recorridos, pendientes y accidentes. |
 | Laboratorio | [laboratorio.md](laboratorio.md) | Muestras y rupturas. |

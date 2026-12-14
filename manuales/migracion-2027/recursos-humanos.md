@@ -14,6 +14,8 @@ El expediente de personal, el checador, las capacitaciones (DC-3) y los nombrami
 | 14 – 23 dic | Revisar **Conductores**: licencia y vigencia de cada uno. |
 | 14 – 23 dic | Revisar la **tabla de vacaciones** de 2027 con Sistemas. |
 | 21 – 23 dic | Práctica con Sistemas: alta de un empleado, baja, carga de documentos, constancia DC-3. |
+| 14 – 23 dic | **Checador web:** dar de alta en **Recursos Humanos › Checador** cada tableta, celular o PC donde se checará (unidades y oficina) y activarla con su enlace. Probar una checada en cada una. |
+| 28 – 30 dic | Cambiar la PC del checador anterior por el checador web (abrir `https://clfmarca.com/checador` en esa PC después de activarla). |
 | **31 dic, 14:00** | **Última alta o baja en SISAD.** Sistemas hace la carga final del personal (trae las altas y bajas de diciembre). |
 
 ## El 1 de enero
@@ -21,7 +23,8 @@ El expediente de personal, el checador, las capacitaciones (DC-3) y los nombrami
 1. Revisar que las altas y bajas de diciembre aparezcan correctas.
 2. Toda alta, baja o cambio: **solo en el sistema nuevo**.
 3. Asistencia, turnos, kardex, capacitaciones y documentos: en el sistema nuevo.
-4. **Requisiciones** de RH: **Inicio › Requisiciones**.
+4. **Todos checan en el checador web.** El checador anterior valida contra SISAD: no reconoce a quien se dé de alta en enero ni bloquea a quien se dé de baja.
+5. **Requisiciones** de RH: **Inicio › Requisiciones**.
 
 ## Qué ya no se hace
 
