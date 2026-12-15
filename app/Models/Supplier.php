@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Supplier extends Model
 {
@@ -38,6 +39,42 @@ class Supplier extends Model
 
     public const BANKS = [self::BBVA, 'Banamex', 'Banorte', 'Santander', 'HSBC', 'Scotiabank', 'Inbursa', 'BanBajío', 'Banregio',
         'Afirme', 'BanCoppel', 'Banco Azteca', 'Multiva', 'Monex', 'Otro'];
+
+    /**
+     * Carga banco y cuenta/CLABE desde filas [rfc, bank, account_number, clabe]. Solo llena
+     * proveedores sin banco (lo capturado no se pisa) y revisa cada dato. Sin $apply no guarda.
+     */
+    public static function importBanks(array $rows, bool $apply): array
+    {
+        $key = fn (?string $rfc) => strtoupper(preg_replace('/\s+/', '', (string) $rfc) ?? '');
+        $suppliers = self::query()->get()->keyBy(fn (self $supplier) => $key($supplier->rfc));
+        $summary = ['cargado' => 0, 'ya tenía banco' => 0, 'no existe' => 0, 'dato inválido' => 0];
+
+        $run = function () use ($rows, $suppliers, $key, $apply, &$summary) {
+            foreach ($rows as $row) {
+                $row = is_array($row) ? $row : [];
+                $supplier = $suppliers->get($key($row['rfc'] ?? ''));
+                $bank = $row['bank'] ?? null;
+                $isBbva = $bank === self::BBVA;
+                $valid = in_array($bank, self::BANKS, true) && ($isBbva
+                    ? preg_match('/^\d{10}$/', (string) ($row['account_number'] ?? '')) === 1
+                    : self::validClabe((string) ($row['clabe'] ?? '')));
+
+                $result = ! $supplier ? 'no existe' : (! $valid ? 'dato inválido' : (filled($supplier->bank) ? 'ya tenía banco' : 'cargado'));
+                $summary[$result]++;
+                if ($result === 'cargado' && $apply) {
+                    $supplier->update([
+                        'bank' => $bank,
+                        'account_number' => $isBbva ? $row['account_number'] : null,
+                        'clabe' => $isBbva ? null : $row['clabe'],
+                    ]);
+                }
+            }
+        };
+        $apply ? DB::transaction($run) : $run();
+
+        return $summary;
+    }
 
     /** Dígito verificador de la CLABE (Banxico): pesos 3, 7, 1 sobre los primeros 17 dígitos. */
     public static function validClabe(string $clabe): bool

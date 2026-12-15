@@ -114,6 +114,23 @@ class SupplierController extends Controller
         return $data;
     }
 
+    public function importBanks(Request $request): RedirectResponse
+    {
+        $request->validate(['archivo' => ['required', 'file', 'max:2048']], ['archivo.required' => 'Elige el archivo de datos bancarios.']);
+        $rows = json_decode((string) file_get_contents($request->file('archivo')->getRealPath()), true);
+        if (! is_array($rows) || ! array_is_list($rows)) {
+            return back()->withErrors(['archivo' => 'El archivo no es una lista de datos bancarios válida (JSON).']);
+        }
+
+        $apply = $request->boolean('aplicar');
+        $summary = Supplier::importBanks($rows, $apply);
+        if ($apply) {
+            app(SystemAudit::class)->record('updated', 'Carga de datos bancarios de proveedores: '.$summary['cargado'].' cargados.', ['subject_type' => 'suppliers']);
+        }
+
+        return back()->with('bankImport', ['applied' => $apply, 'summary' => $summary]);
+    }
+
     private function audit(string $action, string $description, Supplier $supplier): void
     {
         app(SystemAudit::class)->record($action, $description, [
