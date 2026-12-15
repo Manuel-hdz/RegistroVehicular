@@ -190,13 +190,13 @@ class UserController extends Controller
         if ((int) $previewUser->id === (int) $originalUser->id) {
             $request->session()->forget(['impersonation.preview_user_id', 'impersonation.origin_user_id']);
 
-            return redirect()->route('public.dashboard')->with('status', 'Volviste a tu propia vista.');
+            return redirect()->route('home')->with('status', 'Volviste a tu propia vista.');
         }
 
         $request->session()->put('impersonation.origin_user_id', $originalUser->id);
         $request->session()->put('impersonation.preview_user_id', $previewUser->id);
 
-        return redirect()->route('public.dashboard')->with('status', 'Vista cambiada a '.$previewUser->name.'.');
+        return redirect()->route('home')->with('status', 'Vista cambiada a '.$previewUser->name.'.');
     }
 
     public function stopPreview(Request $request): RedirectResponse
@@ -208,7 +208,7 @@ class UserController extends Controller
 
         $request->session()->forget(['impersonation.preview_user_id', 'impersonation.origin_user_id']);
 
-        return redirect()->route('public.dashboard')->with('status', 'Vista original restaurada.');
+        return redirect()->route('home')->with('status', 'Vista original restaurada.');
     }
 
     private function roles(): array

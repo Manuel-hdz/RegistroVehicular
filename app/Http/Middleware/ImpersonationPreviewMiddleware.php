@@ -31,7 +31,7 @@ class ImpersonationPreviewMiddleware
 
             if (!$previewUser || $previewUser->active === false) {
                 $request->session()->forget(['impersonation.preview_user_id', 'impersonation.origin_user_id']);
-                return redirect()->route('public.dashboard')->with('status', 'La vista seleccionada ya no esta disponible.');
+                return redirect()->route('home')->with('status', 'La vista seleccionada ya no esta disponible.');
             }
 
             $request->attributes->set('preview_user', $previewUser);
