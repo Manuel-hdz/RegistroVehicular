@@ -32,6 +32,10 @@ class ModulePanelTest extends TestCase
         $hr = User::create(['name' => 'Rh', 'username' => 'rh', 'password' => 'secret', 'role' => 'admin', 'department' => 'recursos humanos', 'active' => true]);
         $this->actingAs($hr)->get(route('home'))->assertRedirect(route('panels.rrhh'));
         $this->actingAs($hr)->get(route('panels.compras'))->assertForbidden();
+        // Accesos directos según permisos y gráficas con datos.
+        $this->actingAs($hr)->get(route('panels.rrhh'))->assertSee('Nueva alta')->assertSee('data-chart', false)->assertSee('Personal activo por departamento');
+        $viewer = User::create(['name' => 'Ve', 'username' => 've', 'password' => 'secret', 'role' => 'user', 'department' => 'recursos humanos', 'active' => true, 'module_actions' => ['rrhh' => ['ver']]]);
+        $this->actingAs($viewer)->get(route('panels.rrhh'))->assertOk()->assertSee('Asistencia')->assertDontSee('Nueva alta');
 
         // Sin módulo propio con panel: el panel de control vehicular.
         $other = User::create(['name' => 'Otro', 'username' => 'otro', 'password' => 'secret', 'role' => 'user', 'department' => 'contabilidad', 'active' => true]);
