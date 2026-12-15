@@ -78,7 +78,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 ### Salidas de material
 - **Vale con varios materiales:** *Entradas y salidas › Nuevo vale*. Captura por clave o código de barras; el sistema no deja sacar más de lo que hay. Puede ligarse a una orden de trabajo.
 - **Salida sencilla:** un solo material, desde *Entradas y salidas*.
-- **EPP a un trabajador:** en el vale elige **Entregado a trabajador (EPP)**; se llenan el solicitante y el departamento. Lo entregado aparece en el expediente del trabajador en Recursos Humanos. También se llega desde el expediente con **Entregar EPP desde almacén**.
+- **Entrega de EPP:** menú *Almacén › Entrega de EPP*. Solo se elige al trabajador, la fecha y el material; la lista muestra únicamente las categorías de equipo de seguridad (con **Ver todo el material** se muestra lo demás). Se genera un vale de entrega con el nombre, número de empleado y puesto del trabajador, para que firme de recibido. Lo entregado aparece en su expediente en Recursos Humanos. También se llega desde el expediente con **Entregar EPP desde almacén**.
 - **Firma de quien recibe:** en el vale, botón **Firmar de recibido**; quien recibe firma con el dedo en el celular o la tableta. Una vez firmado no se reemplaza.
 
 ### Devoluciones

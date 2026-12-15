@@ -99,6 +99,7 @@ class Navigation
             ]] : null,
             $warehouse ? ['key' => 'almacen', 'label' => 'Almacén', 'icon' => 'bi-box-seam', 'items' => [
                 $item('warehouse.movements', 'Entradas y salidas', 'bi-arrow-left-right'),
+                $user->canPerform('almacen', 'salidas') ? $item('warehouse.epp.create', 'Entrega de EPP', 'bi-shield-check') : null,
                 $item('warehouse.receipts.index', 'Recepción de pedidos', 'bi-box-arrow-in-down', ['warehouse.receipts.*']),
                 $item('warehouse.transfers.index', 'Traspasos', 'bi-truck', ['warehouse.transfers.*']),
                 $item('warehouse.inventory', 'Inventario', 'bi-boxes'),
