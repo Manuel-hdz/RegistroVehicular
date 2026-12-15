@@ -31,11 +31,11 @@
         <div class="grid grid-3" style="margin-top:16px;">
             <div>
                 <label>Solicitante *</label>
-                <input name="responsible" value="{{ old('responsible', $personnel->firstWhere('id', request('personnel_id'))?->full_name) }}" required maxlength="180">
+                <input name="responsible" value="{{ old('responsible') }}" required maxlength="180">
             </div>
             <div>
                 <label>Departamento</label>
-                <input name="department" value="{{ old('department', $personnel->firstWhere('id', request('personnel_id'))?->department) }}" list="departmentOptions" maxlength="60">
+                <input name="department" value="{{ old('department') }}" list="departmentOptions" maxlength="60">
                 <datalist id="departmentOptions">@foreach($departments as $value)<option value="{{ $value }}">@endforeach</datalist>
             </div>
             <div>
@@ -76,17 +76,6 @@
                         <option value="{{ $shift }}" @selected(old('shift') === $shift)>{{ $shift }}</option>
                     @endforeach
                 </select>
-            </div>
-            <div>
-                <label for="personnel_id">Entregado a trabajador (EPP)</label>
-                <select id="personnel_id" name="personnel_id"
-                    onchange="const o=this.selectedOptions[0], f=this.form; if(o.value){ f.responsible.value ||= o.dataset.name; f.department.value ||= o.dataset.department; }">
-                    <option value="">No aplica</option>
-                    @foreach($personnel as $person)
-                        <option value="{{ $person->id }}" data-name="{{ $person->full_name }}" data-department="{{ $person->department }}" @selected((string) old('personnel_id', request('personnel_id')) === (string) $person->id)>{{ $person->employee_number ? $person->employee_number.' · ' : '' }}{{ $person->full_name }}</option>
-                    @endforeach
-                </select>
-                <small class="form-hint">Lo entregado aparece en el expediente del trabajador en Recursos Humanos.</small>
             </div>
             <div>
                 <label>Quién se lo lleva</label>

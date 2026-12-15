@@ -30,13 +30,22 @@ class PersonnelEppTest extends TestCase
             'department' => 'almacen', 'active' => true, 'module_actions' => ['almacen' => ['ver', 'salidas']]]);
         $storekeeper->costCenters()->sync([$center->id]);
 
-        $this->actingAs($storekeeper)->get(route('warehouse.exits.create', ['cost_center_id' => $center->id, 'personnel_id' => $person->id]))
-            ->assertOk()->assertSee('Entregado a trabajador');
-        $this->actingAs($storekeeper)->post(route('warehouse.exits.store'), [
-            'cost_center_id' => $center->id, 'exit_date' => now()->format('Y-m-d H:i'), 'responsible' => 'Ana Ruiz', 'destination' => 'Indirectos Matriz',
+        $wrench = Part::create(['name' => 'Llave española', 'clave' => 'LLAVE', 'unit_cost' => 90, 'active' => true, 'category' => 'Ferreteria y Herramienta']);
+        $entry->materials()->create(['part_id' => $wrench->id, 'quantity' => 2]);
+
+        // La pantalla de EPP solo ofrece equipo de seguridad, salvo que se pida todo.
+        $this->actingAs($storekeeper)->get(route('warehouse.epp.create', ['cost_center_id' => $center->id, 'personnel_id' => $person->id]))
+            ->assertOk()->assertSee('BOTA')->assertDontSee('LLAVE');
+        $this->actingAs($storekeeper)->get(route('warehouse.epp.create', ['cost_center_id' => $center->id, 'todos' => 1]))->assertOk()->assertSee('LLAVE');
+
+        // Solo trabajador, fecha y material: el resto del vale se llena con sus datos.
+        $response = $this->actingAs($storekeeper)->post(route('warehouse.exits.store'), [
+            'cost_center_id' => $center->id, 'exit_date' => now()->format('Y-m-d H:i'),
             'personnel_id' => $person->id, 'materials' => [['part_id' => $boots->id, 'quantity' => 1]],
-        ])->assertRedirect();
-        $this->assertSame($person->id, WarehouseMaterialExit::value('personnel_id'));
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $exit = WarehouseMaterialExit::firstOrFail();
+        $this->assertSame([$person->id, 'Ana Ruiz', 'Operación', 'Entrega de EPP'], [$exit->personnel_id, $exit->responsible, $exit->department, $exit->destination]);
+        $this->actingAs($storekeeper)->get($response->headers->get('Location'))->assertOk()->assertSee('Entrega de EPP')->assertSee('No. de empleado')->assertDontSee('Cuenta / Subcuenta');
 
         // Resguardo anterior sin liga: se encuentra por número de empleado. Uno cancelado no cuenta.
         EquipmentCustody::create(['equipment_type' => 'lampara', 'brand' => 'Wisdom', 'model' => 'KL5', 'serial_number' => 'LAMP-1',

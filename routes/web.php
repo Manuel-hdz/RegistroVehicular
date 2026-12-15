@@ -456,6 +456,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/recepciones', [\App\Http\Controllers\PurchaseOrderReceiptController::class, 'index'])->name('warehouse.receipts.index');
             Route::get('/historial-sisad', [\App\Http\Controllers\LegacyWarehouseHistoryController::class, 'index'])->name('warehouse.legacy-history');
             Route::get('/salidas/nueva', [\App\Http\Controllers\WarehouseExitController::class, 'create'])->middleware('module:almacen,salidas')->name('warehouse.exits.create');
+            Route::get('/epp/nueva', [\App\Http\Controllers\WarehouseExitController::class, 'createEpp'])->middleware('module:almacen,salidas')->name('warehouse.epp.create');
             Route::post('/salidas', [\App\Http\Controllers\WarehouseExitController::class, 'store'])->middleware('module:almacen,salidas')->name('warehouse.exits.store');
             Route::get('/salidas/{folio}/vale', [\App\Http\Controllers\WarehouseExitController::class, 'voucher'])->name('warehouse.exits.voucher');
             Route::post('/salidas/{folio}/devolucion', [\App\Http\Controllers\WarehouseExitController::class, 'returnMaterials'])->middleware('module:almacen,entradas')->name('warehouse.exits.return');

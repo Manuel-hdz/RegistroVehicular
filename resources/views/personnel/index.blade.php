@@ -330,7 +330,7 @@
     <div class="card pf-section">
         <h3><i class="bi bi-shield-check"></i> EPP y equipo asignado</h3>
         @if($canDeliverEpp)
-            <p><a class="btn btn-sm btn-outline-primary" href="{{ route('warehouse.exits.create', ['personnel_id' => $p->id]) }}"><i class="bi bi-box-arrow-right"></i> Entregar EPP desde almacén</a></p>
+            <p><a class="btn btn-sm btn-outline-primary" href="{{ route('warehouse.epp.create', ['personnel_id' => $p->id]) }}"><i class="bi bi-box-arrow-right"></i> Entregar EPP desde almacén</a></p>
         @endif
         <h4 style="font-size:.95rem; margin:8px 0;">Entregado por almacén</h4>
         @if($eppLines->isEmpty())

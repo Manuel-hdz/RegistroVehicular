@@ -37,13 +37,41 @@ class WarehouseExitController extends Controller
             'subaccounts' => $previous('subaccount'),
             'vehicles' => Vehicle::where('active', true)->orderBy('identifier')->get(['id', 'identifier', 'plate', 'unit_name']),
             'workOrders' => \App\Models\Repair::with('vehicle:id,identifier,plate')->whereIn('status', \App\Models\Repair::OPEN)->orderByDesc('started_at')->get(),
+        ]);
+    }
+
+    /** Entrega de EPP: solo trabajador, fecha y material de las categorías de equipo de seguridad. */
+    public function createEpp(Request $request): View
+    {
+        [$costCenters, $selectedCostCenter] = $this->warehouseContext($request);
+        $all = $request->boolean('todos');
+        $materials = WarehouseStock::availableMaterials($selectedCostCenter->id);
+        if (! $all) {
+            $epp = \App\Models\Part::whereIn('id', $materials->pluck('id'))->where('category', 'like', 'Equipo de Seguridad%')->pluck('id')->flip();
+            $materials = $materials->filter(fn ($material) => $epp->has($material['id']))->values();
+        }
+
+        return view('warehouse.exits.epp', [
+            'costCenters' => $costCenters,
+            'selectedCostCenter' => $selectedCostCenter,
+            'materials' => $materials,
+            'showAll' => $all,
             'personnel' => \App\Models\Personnel::where('active', true)->orderBy('last_name')->orderBy('first_name')
-                ->get(['id', 'employee_number', 'first_name', 'last_name', 'middle_name', 'department']),
+                ->get(['id', 'employee_number', 'first_name', 'last_name', 'middle_name', 'department', 'position']),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        // Entrega de EPP: el vale se llena con los datos del trabajador.
+        if ($person = \App\Models\Personnel::find($request->integer('personnel_id'))) {
+            $request->mergeIfMissing([
+                'responsible' => $person->full_name,
+                'carried_by' => $person->full_name,
+                'department' => \Illuminate\Support\Str::limit((string) $person->department, 60, '') ?: null,
+                'destination' => 'Entrega de EPP',
+            ]);
+        }
         $data = $request->validate([
             'cost_center_id' => ['required', 'integer'],
             'exit_date' => ['required', 'date'],
@@ -129,7 +157,7 @@ class WarehouseExitController extends Controller
 
     public function voucher(Request $request, string $folio): View
     {
-        $lines = WarehouseMaterialExit::with(['part', 'costCenter', 'registeredBy'])->withSum('returns', 'quantity')->where('exit_folio', $folio)->orderBy('id')->get();
+        $lines = WarehouseMaterialExit::with(['part', 'costCenter', 'registeredBy', 'personnel'])->withSum('returns', 'quantity')->where('exit_folio', $folio)->orderBy('id')->get();
         abort_if($lines->isEmpty(), 404);
         $this->authorizedCostCenter($request, (int) $lines->first()->cost_center_id);
 
