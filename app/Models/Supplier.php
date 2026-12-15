@@ -28,7 +28,30 @@ class Supplier extends Model
         'notes',
         'active',
         'legacy_source',
+        'bank',
+        'account_number',
+        'clabe',
     ];
+
+    /** Con BBVA se paga a número de cuenta; con cualquier otro banco, a CLABE interbancaria. */
+    public const BBVA = 'BBVA Bancomer';
+
+    public const BANKS = [self::BBVA, 'Banamex', 'Banorte', 'Santander', 'HSBC', 'Scotiabank', 'Inbursa', 'BanBajío', 'Banregio',
+        'Afirme', 'BanCoppel', 'Banco Azteca', 'Multiva', 'Monex', 'Otro'];
+
+    /** Dígito verificador de la CLABE (Banxico): pesos 3, 7, 1 sobre los primeros 17 dígitos. */
+    public static function validClabe(string $clabe): bool
+    {
+        if (! preg_match('/^\d{18}$/', $clabe)) {
+            return false;
+        }
+        $sum = 0;
+        for ($i = 0; $i < 17; $i++) {
+            $sum += ((int) $clabe[$i] * [3, 7, 1][$i % 3]) % 10;
+        }
+
+        return (10 - $sum % 10) % 10 === (int) $clabe[17];
+    }
 
     protected $casts = [
         'is_critical' => 'boolean',

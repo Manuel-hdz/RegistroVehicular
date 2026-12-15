@@ -52,6 +52,30 @@
     </div>
 
     <div class="card">
+        <h3 style="margin-top:0;">Datos bancarios</h3>
+        @php($bank = old('bank', $supplier->bank))
+        <div class="grid grid-3">
+            <div>
+                <label for="bank">Banco</label>
+                <select id="bank" name="bank" onchange="document.getElementById('accountField').hidden = this.value !== '{{ \App\Models\Supplier::BBVA }}'; document.getElementById('clabeField').hidden = this.value === '' || this.value === '{{ \App\Models\Supplier::BBVA }}';">
+                    <option value="">Sin datos bancarios</option>
+                    @foreach(\App\Models\Supplier::BANKS as $option)
+                        <option value="{{ $option }}" @selected($bank === $option)>{{ $option }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div id="accountField" @if($bank !== \App\Models\Supplier::BBVA) hidden @endif>
+                <label for="account_number">Número de cuenta (10 dígitos)</label>
+                <input id="account_number" name="account_number" value="{{ old('account_number', $supplier->account_number) }}" inputmode="numeric" maxlength="10" pattern="\d{10}">
+            </div>
+            <div id="clabeField" @if(blank($bank) || $bank === \App\Models\Supplier::BBVA) hidden @endif>
+                <label for="clabe">CLABE interbancaria (18 dígitos)</label>
+                <input id="clabe" name="clabe" value="{{ old('clabe', $supplier->clabe) }}" inputmode="numeric" maxlength="18" pattern="\d{18}">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
         <h3 style="margin-top:0;">Domicilio</h3>
         <div class="grid grid-3">
             <div>

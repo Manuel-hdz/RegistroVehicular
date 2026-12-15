@@ -93,11 +93,21 @@ class SupplierController extends Controller
             'contact_name' => ['nullable', 'string', 'max:120'],
             'supplies' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'bank' => ['nullable', Rule::in(Supplier::BANKS)],
+            // Solo se valida y guarda el dato con el que se le paga según su banco.
+            'account_number' => [Rule::excludeIf($request->input('bank') !== Supplier::BBVA), 'required', 'digits:10'],
+            'clabe' => [Rule::excludeIf(blank($request->input('bank')) || $request->input('bank') === Supplier::BBVA), 'required', 'digits:18',
+                fn ($attribute, $value, $fail) => Supplier::validClabe((string) $value) ?: $fail('La CLABE no es válida: revisa los 18 dígitos.')],
         ], [
+            'account_number.required' => 'Con BBVA captura el número de cuenta.',
+            'account_number.digits' => 'El número de cuenta BBVA tiene 10 dígitos.',
+            'clabe.required' => 'Con otro banco captura la CLABE interbancaria.',
+            'clabe.digits' => 'La CLABE tiene 18 dígitos.',
             'rfc.regex' => 'El RFC no tiene un formato válido (12 o 13 caracteres).',
             'rfc.unique' => 'Ya existe un proveedor con ese RFC.',
         ]);
 
+        $data += ['account_number' => null, 'clabe' => null];
         $data['is_critical'] = $request->boolean('is_critical');
         $data['active'] = $request->boolean('active');
 
