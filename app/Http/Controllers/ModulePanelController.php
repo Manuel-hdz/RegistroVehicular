@@ -74,15 +74,108 @@ class ModulePanelController extends Controller
         return redirect()->route($module ? 'panels.'.$module : 'public.dashboard');
     }
 
-    private function render(string $module, array $sections): View
+    /** Accesos directos de cada panel: [etiqueta, icono, ruta, módulo, acción que se necesita]. */
+    private const SHORTCUTS = [
+        'mantenimiento' => [
+            ['Nueva orden de trabajo', 'bi-clipboard2-plus', 'repairs.create', 'mantenimiento', 'reparaciones'],
+            ['Escanear QR', 'bi-qr-code-scan', 'equipment-qr.scan', 'mantenimiento', 'ver'],
+            ['Tablero de unidades', 'bi-grid-3x3-gap', 'maintenance.index', 'mantenimiento', 'ver'],
+            ['Combustible', 'bi-fuel-pump', 'fluids.index', 'mantenimiento', 'ver'],
+            ['Servicio externo', 'bi-building-gear', 'service-orders.create', 'mantenimiento', 'servicios'],
+            ['Indicadores', 'bi-graph-up-arrow', 'maintenance.kpis', 'mantenimiento', 'ver'],
+        ],
+        'rrhh' => [
+            ['Personal', 'bi-person-lines-fill', 'personnel.index', 'rrhh', 'ver'],
+            ['Nueva alta', 'bi-person-plus', 'personnel.create', 'rrhh', 'personal'],
+            ['Asistencia', 'bi-fingerprint', 'attendance.daily', 'rrhh', 'ver'],
+            ['Kardex', 'bi-calendar3-week', 'cardex.index', 'rrhh', 'ver'],
+            ['Nueva capacitación', 'bi-mortarboard', 'trainings.create', 'rrhh', 'personal'],
+            ['Reportes', 'bi-bar-chart', 'hr-reports.files', 'rrhh', 'ver'],
+        ],
+        'seguridad' => [
+            ['Nuevo recorrido', 'bi-signpost-2', 'safety.inspections.create', 'seguridad', 'recorridos'],
+            ['Reportar accidente', 'bi-exclamation-octagon', 'safety.incidents.create', 'seguridad', 'accidentes'],
+            ['Pendientes', 'bi-list-check', 'safety.pending', 'seguridad', 'ver'],
+        ],
+        'laboratorio' => [
+            ['Nueva muestra', 'bi-eyedropper', 'lab.create', 'laboratorio', 'capturar'],
+            ['Pruebas de resistencia', 'bi-bar-chart-steps', 'lab.index', 'laboratorio', 'ver'],
+        ],
+        'produccion' => [
+            ['Producción diaria', 'bi-graph-up', 'production.index', 'produccion', 'ver'],
+            ['Colados', 'bi-truck', 'pours.index', 'produccion', 'ver'],
+        ],
+        'desarrollo' => [
+            ['Capturar avance', 'bi-plus-circle', 'mine.create', 'desarrollo', 'capturar'],
+            ['Avance de obra', 'bi-signpost-split', 'mine.index', 'desarrollo', 'ver'],
+            ['Estimaciones', 'bi-rulers', 'mine.estimates', 'desarrollo', 'ver'],
+        ],
+        'clinica' => [
+            ['Nuevo historial', 'bi-file-earmark-medical', 'clinic.create', 'clinica', 'capturar'],
+            ['Periódicos', 'bi-calendar-check', 'clinic.periodic', 'clinica', 'ver'],
+            ['Reportes', 'bi-bar-chart', 'clinic.reports', 'clinica', 'ver'],
+        ],
+        'almacen' => [
+            ['Nuevo vale de salida', 'bi-box-arrow-right', 'warehouse.exits.create', 'almacen', 'salidas'],
+            ['Entrega de EPP', 'bi-shield-check', 'warehouse.epp.create', 'almacen', 'salidas'],
+            ['Recepción de pedidos', 'bi-box-arrow-in-down', 'warehouse.receipts.index', 'almacen', 'ver'],
+            ['Nuevo traspaso', 'bi-truck', 'warehouse.transfers.create', 'almacen', 'salidas'],
+            ['Inventario', 'bi-boxes', 'warehouse.inventory', 'almacen', 'ver'],
+            ['Mínimos y máximos', 'bi-exclamation-triangle', 'warehouse.stock-alerts', 'almacen', 'ver'],
+        ],
+        'compras' => [
+            ['Requisiciones pendientes', 'bi-hourglass-split', 'requisitions.pending', 'compras', 'ver'],
+            ['Nuevo pedido', 'bi-receipt', 'purchase-orders.create', 'compras', 'pedidos'],
+            ['Por pagar', 'bi-cash-stack', 'supplier-payments.payables', 'compras', 'ver'],
+            ['Registrar pago', 'bi-credit-card', 'supplier-payments.create', 'compras', 'pagos'],
+            ['Caja chica', 'bi-wallet2', 'petty-cash.index', 'compras', 'ver'],
+        ],
+    ];
+
+    private function render(string $module, array $sections, array $charts = []): View
     {
-        return view('panels.show', ['title' => self::MODULES[$module], 'month' => $this->from, 'sections' => $sections]);
+        $user = request()->user();
+
+        return view('panels.show', [
+            'title' => self::MODULES[$module], 'month' => $this->from, 'sections' => $sections, 'charts' => $charts,
+            'shortcuts' => array_filter(self::SHORTCUTS[$module] ?? [], fn (array $s) => $user->canPerform($s[3], $s[4])),
+        ]);
     }
 
     /** Filtro del mes en curso que sirve para columnas de fecha y de fecha y hora. */
     private function inMonth($query, string $column)
     {
         return $query->where($column, '>=', $this->from->toDateString())->where($column, '<', $this->to->copy()->addDay()->toDateString());
+    }
+
+    /** Los últimos 6 meses, terminando en el actual. */
+    private function months(): \Illuminate\Support\Collection
+    {
+        return collect(range(5, 0))->map(fn (int $back) => $this->from->copy()->subMonthsNoOverflow($back));
+    }
+
+    /** Un valor por cada uno de los últimos 6 meses: $value(consulta filtrada al mes). */
+    private function monthly(callable $query, string $column, callable $value): array
+    {
+        return $this->months()->map(fn (Carbon $a) => round((float) $value($query()->where($column, '>=', $a->toDateString())
+            ->where($column, '<', $a->copy()->addMonthNoOverflow()->toDateString())), 1))->all();
+    }
+
+    /** Gráfica: tipo line o bar, etiquetas y series [nombre => valores]. */
+    private function chart(string $title, string $type, array $labels, array $series): array
+    {
+        return compact('title', 'type', 'labels', 'series');
+    }
+
+    private function monthLabels(): array
+    {
+        return $this->months()->map(fn (Carbon $m) => ucfirst($m->locale('es')->isoFormat('MMM YY')))->all();
+    }
+
+    /** Top N de una consulta agrupada: [etiquetas, [serie => valores]] para chart(). */
+    private static function top($rows, string $label, string $value): array
+    {
+        return [$rows->pluck($label)->map(fn ($l) => (string) ($l ?: 'Sin dato'))->all(), ['Total' => $rows->pluck($value)->map(fn ($v) => round((float) $v, 1))->all()]];
     }
 
     private static function tile(string $label, $value, ?string $route = null, array $params = [], ?string $tone = null): array
@@ -123,6 +216,16 @@ class ModulePanelController extends Controller
                 ...$this->inMonth(FluidDispense::query(), 'dispensed_on')->selectRaw('product, SUM(quantity) AS total')->groupBy('product')->orderByDesc('total')->limit(3)->get()
                     ->map(fn ($row) => self::tile($row->product.' entregado', number_format((float) $row->total, 0).' L', 'fluids.index'))->all(),
             ]],
+        ], [
+            $this->chart('Órdenes de trabajo por mes', 'bar', $this->monthLabels(), [
+                'Correctivas' => $this->monthly(fn () => Repair::where('type', 'correctivo'), 'started_at', fn ($q) => $q->count()),
+                'Preventivas' => $this->monthly(fn () => Repair::where('type', 'preventivo'), 'started_at', fn ($q) => $q->count()),
+            ]),
+            $this->chart('Equipos con más órdenes del mes', 'bar', ...self::top($this->inMonth(Repair::query(), 'started_at')->join('vehicles', 'vehicles.id', '=', 'repairs.vehicle_id')
+                ->selectRaw('vehicles.identifier AS equipo, COUNT(*) AS total')->groupBy('vehicles.identifier')->orderByDesc('total')->limit(5)->get(), 'equipo', 'total')),
+            $this->chart('Diésel entregado por mes (L)', 'line', $this->monthLabels(), [
+                'Diésel' => $this->monthly(fn () => FluidDispense::where('product', 'DIESEL'), 'dispensed_on', fn ($q) => $q->sum('quantity')),
+            ]),
         ]);
     }
 
@@ -150,6 +253,13 @@ class ModulePanelController extends Controller
                 self::tile('Capacitaciones del mes', $this->inMonth(Training::query(), 'starts_on')->count(), 'trainings.index'),
                 self::tile('Cumpleaños del mes', Personnel::where('active', true)->whereMonth('birth_date', $this->from->month)->count(), 'hr-reports.birthdays'),
             ]],
+        ], [
+            $this->chart('Altas y bajas por mes', 'bar', $this->monthLabels(), [
+                'Altas' => $this->monthly(fn () => PersonnelMovement::whereIn('type', ['alta', 'reingreso']), 'moved_on', fn ($q) => $q->count()),
+                'Bajas' => $this->monthly(fn () => PersonnelMovement::where('type', 'baja'), 'moved_on', fn ($q) => $q->count()),
+            ]),
+            $this->chart('Personal activo por departamento', 'bar', ...self::top(Personnel::where('active', true)->selectRaw('department, COUNT(*) AS total')
+                ->groupBy('department')->orderByDesc('total')->limit(8)->get(), 'department', 'total')),
         ]);
     }
 
@@ -172,6 +282,13 @@ class ModulePanelController extends Controller
                 self::tile('Anomalías vencidas', SafetyFinding::whereNull('closed_on')->whereDate('due_on', '<', today())->count(), 'safety.pending', [], 'warn'),
                 self::tile('Anomalías cerradas del mes', $this->inMonth(SafetyFinding::query(), 'closed_on')->count(), 'safety.pending'),
             ]],
+        ], [
+            $this->chart('Accidentes e incidentes por mes', 'bar', $this->monthLabels(), [
+                'Accidentes' => $this->monthly(fn () => SafetyIncident::where('type', 'accidente'), 'occurred_at', fn ($q) => $q->count()),
+                'Incidentes' => $this->monthly(fn () => SafetyIncident::where('type', 'incidente'), 'occurred_at', fn ($q) => $q->count()),
+            ]),
+            $this->chart('Anomalías abiertas por área', 'bar', ...self::top(SafetyFinding::whereNull('closed_on')->selectRaw('area, COUNT(*) AS total')
+                ->groupBy('area')->orderByDesc('total')->limit(8)->get(), 'area', 'total')),
         ]);
     }
 
@@ -184,6 +301,11 @@ class ModulePanelController extends Controller
                 self::tile('Sin ruptura a 28 días', LabSample::whereDate('cast_on', '<=', today()->subDays(28))->whereDate('cast_on', '>=', today()->subDays(90))
                     ->whereDoesntHave('breaks', fn ($q) => $q->where('age_days', 28))->count(), 'lab.index', [], 'warn'),
             ]],
+        ], [
+            $this->chart('Muestras y rupturas por mes', 'bar', $this->monthLabels(), [
+                'Muestras' => $this->monthly(fn () => LabSample::query(), 'cast_on', fn ($q) => $q->count()),
+                'Rupturas' => $this->monthly(fn () => LabBreak::query(), 'tested_on', fn ($q) => $q->count()),
+            ]),
         ]);
     }
 
@@ -201,6 +323,12 @@ class ModulePanelController extends Controller
                 self::tile('Colados del mes', number_format((float) $this->inMonth(ConcretePour::query(), 'poured_on')->sum('volume'), 1).' m³', 'pours.index'),
                 self::tile('Cobranza pendiente', self::money((float) ConcretePour::where('paid', false)->sum('amount')), 'pours.index', [], 'warn'),
             ]],
+        ], [
+            $this->chart('Producción por mes (m³)', 'line', $this->monthLabels(), [
+                'Producción' => $this->monthly(fn () => ProductionLog::query(), 'produced_on', fn ($q) => $q->sum('volume')),
+                'Colados' => $this->monthly(fn () => ConcretePour::query(), 'poured_on', fn ($q) => $q->sum('volume')),
+            ]),
+            $this->chart('Producción del mes por destino (m³)', 'bar', $byDestination->keys()->all(), ['m³' => $byDestination->map(fn ($v) => round((float) $v, 1))->values()->all()]),
         ]);
     }
 
@@ -216,6 +344,12 @@ class ModulePanelController extends Controller
                 self::tile('Anclas', (int) (clone $advances)->sum('anchors'), 'mine.index'),
                 self::tile('Estimado de topografía', self::money((float) $this->inMonth(TopographyEstimate::query(), 'estimated_on')->sum('total_mn')), 'mine.estimates'),
             ]],
+        ], [
+            $this->chart('Avance por mes (m)', 'line', $this->monthLabels(), [
+                'Avance' => $this->monthly(fn () => MineAdvance::query(), 'advanced_on', fn ($q) => $q->sum('advance')),
+            ]),
+            $this->chart('Avance del mes por área (m)', 'bar', ...self::top((clone $advances)->selectRaw('area, SUM(advance) AS total')
+                ->groupBy('area')->orderByDesc('total')->limit(8)->get(), 'area', 'total')),
         ]);
     }
 
@@ -231,6 +365,10 @@ class ModulePanelController extends Controller
                 self::tile('Periódicos vencidos', $nextByPerson->filter(fn ($date) => $date < today()->toDateString())->count(), 'clinic.periodic', [], 'warn'),
                 self::tile('Periódicos por vencer (30 días)', $nextByPerson->filter(fn ($date) => $date >= today()->toDateString() && $date <= today()->addDays(30)->toDateString())->count(), 'clinic.periodic'),
             ]],
+        ], [
+            $this->chart('Exámenes por mes', 'bar', $this->monthLabels(), [
+                'Exámenes' => $this->monthly(fn () => MedicalExam::query(), 'examined_on', fn ($q) => $q->count()),
+            ]),
         ]);
     }
 
@@ -252,6 +390,13 @@ class ModulePanelController extends Controller
                 self::tile('Pedidos por recibir', PurchaseOrder::where('status', PurchaseOrder::STATUS_AUTHORIZED)->count(), 'warehouse.receipts.index'),
                 self::tile('Mínimos y máximos', 'Ver alertas', 'warehouse.stock-alerts'),
             ]],
+        ], [
+            $this->chart('Costo de salidas por mes', 'line', $this->monthLabels(), [
+                'Costo' => $this->monthly(fn () => WarehouseMaterialExit::where(fn ($q) => $q->whereNull('currency')->orWhere('currency', 'MXN')), 'exit_date',
+                    fn ($q) => $q->sum(\Illuminate\Support\Facades\DB::raw('total_cost - returned_cost'))),
+            ]),
+            $this->chart('Materiales con más costo de salida del mes', 'bar', ...self::top((clone $exits)->join('parts', 'parts.id', '=', 'warehouse_material_exits.part_id')
+                ->selectRaw('parts.name AS material, SUM(total_cost - returned_cost) AS total')->groupBy('parts.name')->orderByDesc('total')->limit(5)->get(), 'material', 'total')),
         ]);
     }
 
@@ -274,6 +419,12 @@ class ModulePanelController extends Controller
                     ->sum(\Illuminate\Support\Facades\DB::raw('total - paid_amount'))), 'supplier-payments.payables', [], 'warn'),
                 self::tile('Pagado en el mes', self::money((float) $mxn($this->inMonth(SupplierPayment::query(), 'paid_on'))->where('status', SupplierPayment::STATUS_APPLIED)->sum('amount')), 'supplier-payments.payables'),
             ]],
+        ], [
+            $this->chart('Pedidos por mes (M.N.)', 'line', $this->monthLabels(), [
+                'Pedidos' => $this->monthly(fn () => PurchaseOrder::where('currency', 'MXN')->where('status', '!=', PurchaseOrder::STATUS_CANCELLED), 'ordered_on', fn ($q) => $q->sum('total')),
+            ]),
+            $this->chart('Requisiciones abiertas por departamento', 'bar', ...self::top(Requisition::whereNotIn('status', $closed)->selectRaw('department, COUNT(*) AS total')
+                ->groupBy('department')->orderByDesc('total')->limit(8)->get(), 'department', 'total')),
         ]);
     }
 }
