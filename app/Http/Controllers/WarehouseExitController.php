@@ -37,6 +37,8 @@ class WarehouseExitController extends Controller
             'subaccounts' => $previous('subaccount'),
             'vehicles' => Vehicle::where('active', true)->orderBy('identifier')->get(['id', 'identifier', 'plate', 'unit_name']),
             'workOrders' => \App\Models\Repair::with('vehicle:id,identifier,plate')->whereIn('status', \App\Models\Repair::OPEN)->orderByDesc('started_at')->get(),
+            'personnel' => \App\Models\Personnel::where('active', true)->orderBy('last_name')->orderBy('first_name')
+                ->get(['id', 'employee_number', 'first_name', 'last_name', 'middle_name', 'department']),
         ]);
     }
 
@@ -54,6 +56,7 @@ class WarehouseExitController extends Controller
             'vehicle_id' => ['nullable', 'integer', 'exists:vehicles,id'],
             'repair_id' => ['nullable', 'integer', Rule::exists('repairs', 'id')->whereIn('status', \App\Models\Repair::OPEN)],
             'carried_by' => ['nullable', 'string', 'max:180'],
+            'personnel_id' => ['nullable', 'integer', 'exists:personnels,id'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'materials' => ['required', 'array', 'min:1'],
             'materials.*.part_id' => ['required', 'integer', 'exists:parts,id'],
@@ -107,6 +110,7 @@ class WarehouseExitController extends Controller
                     'vehicle_id' => $data['vehicle_id'],
                     'repair_id' => $repair?->id,
                     'notes' => $data['notes'] ?? null,
+                    'personnel_id' => $data['personnel_id'] ?? null,
                     'status' => 'en_curso',
                     'exit_folio' => $folio,
                     'voucher_number' => $folio.'-'.$line,

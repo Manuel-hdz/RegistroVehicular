@@ -78,6 +78,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 ### Salidas de material
 - **Vale con varios materiales:** *Entradas y salidas › Nuevo vale*. Captura por clave o código de barras; el sistema no deja sacar más de lo que hay. Puede ligarse a una orden de trabajo.
 - **Salida sencilla:** un solo material, desde *Entradas y salidas*.
+- **EPP a un trabajador:** en el vale elige **Entregado a trabajador (EPP)**; se llenan el solicitante y el departamento. Lo entregado aparece en el expediente del trabajador en Recursos Humanos. También se llega desde el expediente con **Entregar EPP desde almacén**.
 - **Firma de quien recibe:** en el vale, botón **Firmar de recibido**; quien recibe firma con el dedo en el celular o la tableta. Una vez firmado no se reemplaza.
 
 ### Devoluciones
@@ -120,6 +121,13 @@ En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del ex
 - En **Datos laborales** aparecen la **Fecha de inducción** (se captura en Editar) y el **Último examen médico**, que se toma solo de los exámenes registrados en Clínica.
 - **Imprimir expediente** (botón junto a Editar y Cardex) abre la hoja de expediente con el formato de ingreso: datos del trabajador, tallas, la lista de documentos marcada con X o N/A, fechas de inducción y examen médico, foto, datos oficiales y beneficiarios. Las tallas de overol, bota de casquillo y bota de hule se capturan en Editar › Datos personales. No incluye el sueldo.
 - Ver los documentos requiere acceso a Recursos Humanos; subir o borrar requiere el permiso **Personal**.
+
+### EPP y equipo asignado
+En el expediente, la tarjeta **EPP y equipo asignado** muestra:
+- **Entregado por almacén:** material de los vales de salida en los que se eligió al trabajador, con fecha, cantidad (ya sin lo devuelto), vale y hace cuánto se entregó. Lo de las categorías *Equipo de Seguridad* lleva la etiqueta **EPP**.
+- **Resguardos de sistemas:** laptops, celulares, lámparas y EPP en resguardo vigente, ligados al trabajador o con su número de empleado. Los cancelados no aparecen.
+- El botón **Entregar EPP desde almacén** aparece si tienes el permiso de salidas de Almacén.
+- La hoja **Imprimir expediente** incluye esta misma lista.
 
 ### Reportes
 Menú **Recursos Humanos › Reportes** (cualquiera con acceso a RRHH puede consultarlos):
@@ -187,7 +195,7 @@ Historiales clínicos, exámenes periódicos, empresas externas, médico designa
 Usuarios y permisos, centros de costos, tabla de vacaciones, cargas masivas, resguardo de equipos de cómputo (con firma digital por correo), Tailscale, Starlink, consumibles, bitácora del sistema y eliminación de registros.
 
 ### Resguardo de equipos
-1. Registra el resguardo con el correo del responsable.
+1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente.
 2. El sistema le envía un enlace para firmar desde el celular.
 3. Al firmar, queda guardado el formato firmado y Sistemas recibe un aviso por correo.
 

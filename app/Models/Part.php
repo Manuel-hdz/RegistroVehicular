@@ -27,6 +27,12 @@ class Part extends Model
         'photo_path', 'application',
     ];
 
+    /** Categorías de almacén (catálogo de SISAD) que son equipo de protección personal. */
+    public function isSafetyEquipment(): bool
+    {
+        return str_starts_with((string) $this->category, 'Equipo de Seguridad');
+    }
+
     protected $casts = [
         'unit_cost' => 'decimal:2',
         'active' => 'boolean',

@@ -38,6 +38,8 @@ class EquipmentCustodyController extends Controller
             'equipmentTypes' => $types,
             'recordsByType' => $recordsByType,
             'registeredByDefault' => request()->user()?->username ?? request()->user()?->name ?? '',
+            'personnel' => \App\Models\Personnel::where('active', true)->orderBy('last_name')->orderBy('first_name')
+                ->get(['id', 'employee_number', 'first_name', 'last_name', 'middle_name', 'position', 'department']),
         ]);
     }
 
@@ -56,6 +58,7 @@ class EquipmentCustodyController extends Controller
             'position' => ['nullable', 'string', 'max:120'],
             'department' => ['nullable', 'string', 'max:120'],
             'employee_number' => ['nullable', 'string', 'max:40'],
+            'personnel_id' => ['nullable', 'integer', 'exists:personnels,id'],
             'physical_condition' => ['nullable', Rule::in(EquipmentCustody::CONDITIONS)],
             'observations' => ['nullable', 'string', 'max:1000'],
             'systems_signature' => ['nullable', 'string', 'max:500000'],

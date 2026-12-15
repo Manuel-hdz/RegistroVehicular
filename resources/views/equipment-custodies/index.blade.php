@@ -106,6 +106,16 @@
                     <input id="date-{{ $type }}" type="date" name="assigned_at" value="{{ $oldTypeSelected ? old('assigned_at') : '' }}" required>
                 </div>
                 <div>
+                    <label for="personnel-{{ $type }}">Trabajador (de Personal)</label>
+                    <select id="personnel-{{ $type }}" name="personnel_id"
+                        onchange="const o=this.selectedOptions[0], f=this.form; if(o.value){ f.responsible.value=o.dataset.name; f.position.value=o.dataset.position; f.department.value=o.dataset.department; f.employee_number.value=o.dataset.number; }">
+                        <option value="">Captura manual</option>
+                        @foreach($personnel as $person)
+                            <option value="{{ $person->id }}" data-name="{{ $person->full_name }}" data-position="{{ $person->position }}" data-department="{{ $person->department }}" data-number="{{ $person->employee_number }}" @selected($oldTypeSelected && (string) old('personnel_id') === (string) $person->id)>{{ $person->employee_number ? $person->employee_number.' · ' : '' }}{{ $person->full_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label for="responsible-{{ $type }}">Responsable</label>
                     <input id="responsible-{{ $type }}" name="responsible" value="{{ $oldTypeSelected ? old('responsible') : '' }}" required>
                 </div>

@@ -113,6 +113,19 @@
             </table>
         @endif
 
+        @if($eppLines->isNotEmpty() || $custodies->isNotEmpty())
+            <h2>EPP y equipo asignado</h2>
+            <table>
+                <tr><th style="width:auto;">Fecha</th><th style="width:auto;">Concepto</th><th style="width:auto;">Cantidad / serie</th><th style="width:auto;">Origen</th></tr>
+                @foreach($eppLines as $exit)
+                    <tr><td>{{ $d($exit->exit_date) }}</td><td>{{ $exit->part?->name }}</td><td>{{ rtrim(rtrim(number_format($exit->quantity - $exit->returns_sum_quantity, 2), '0'), '.') }} {{ $exit->part?->unit }}</td><td>Almacén {{ $exit->exit_folio ?? $exit->voucher_number }}</td></tr>
+                @endforeach
+                @foreach($custodies as $custody)
+                    <tr><td>{{ $d($custody->assigned_at) }}</td><td>{{ \App\Models\EquipmentCustody::TYPE_SINGULAR[$custody->equipment_type] ?? $custody->equipment_type }} {{ $custody->brand }} {{ $custody->model }}</td><td>{{ $custody->serial_number }}</td><td>Sistemas, resguardo {{ $custody->folio() }}</td></tr>
+                @endforeach
+            </table>
+        @endif
+
         @if($p->notes)
             <h2>Observaciones</h2>
             <p style="margin:0; white-space:pre-line;">{{ $p->notes }}</p>
