@@ -41,6 +41,7 @@
                     <th>Contacto</th>
                     <th>Teléfono / correo</th>
                     <th>Giro</th>
+                    <th>Datos bancarios</th>
                     <th>Pedidos</th>
                     <th>Estado</th>
                     @if($canManage)<th></th>@endif
@@ -65,6 +66,20 @@
                             @if($supplier->email)<div style="font-size:.85rem;">{{ $supplier->email }}</div>@endif
                         </td>
                         <td style="max-width:260px;">{{ $supplier->supplies }}</td>
+                        <td>
+                            @if($supplier->bank)
+                                {{ $supplier->bank }}
+                                <div style="font-size:.85rem;">
+                                    @if($supplier->bank === \App\Models\Supplier::BBVA)
+                                        Cuenta <code>{{ $supplier->account_number }}</code>
+                                    @else
+                                        CLABE <code>{{ $supplier->clabe }}</code>
+                                    @endif
+                                </div>
+                            @else
+                                <span style="color:#6b7280;">Sin capturar</span>
+                            @endif
+                        </td>
                         <td>{{ $supplier->purchase_orders_count }}</td>
                         <td>{{ $supplier->active ? 'Activo' : 'Inactivo' }}</td>
                         @if($canManage)
@@ -72,7 +87,7 @@
                         @endif
                     </tr>
                 @empty
-                    <tr><td colspan="8" style="text-align:center; color:#6b7280;">No hay proveedores con esos filtros.</td></tr>
+                    <tr><td colspan="9" style="text-align:center; color:#6b7280;">No hay proveedores con esos filtros.</td></tr>
                 @endforelse
             </tbody>
         </table>

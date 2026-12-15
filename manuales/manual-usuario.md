@@ -105,7 +105,8 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 
 - **Pendientes:** requisiciones por atender.
 - **Pedidos:** se elaboran desde requisiciones; el administrador los autoriza y se imprimen para el proveedor.
-- **Proveedores, Pagos, Caja chica.**
+- **Proveedores:** catálogo con RFC, contacto, domicilio y **datos bancarios**. Al editar, elige el banco: con **BBVA Bancomer** se captura el número de cuenta (10 dígitos); con cualquier otro banco, la **CLABE interbancaria** (18 dígitos; el sistema revisa que el dígito verificador sea correcto). La tabla muestra el banco con la cuenta o la CLABE según corresponda.
+- **Pagos, Caja chica.**
 
 **[Por completar]** Flujo de autorización de pedidos y registro de pagos.
 

@@ -186,6 +186,28 @@ class PurchaseOrderFeatureTest extends TestCase
         $this->assertFalse($legacy->fresh()->active);
     }
 
+    public function test_supplier_bank_details_account_for_bbva_and_clabe_for_other_banks(): void
+    {
+        $admin = $this->user('admin-compras', 'admin', 'compras');
+        $base = ['business_name' => 'Ferretera', 'active' => '1'];
+
+        $this->actingAs($admin)->post(route('suppliers.store'), $base + ['rfc' => 'xyz9901015a3', 'bank' => Supplier::BBVA, 'account_number' => '123'])
+            ->assertSessionHasErrors('account_number');
+        $this->actingAs($admin)->post(route('suppliers.store'), $base + ['rfc' => 'xyz9901015a3', 'bank' => 'Banorte', 'clabe' => '002010077777777772'])
+            ->assertSessionHasErrors('clabe');
+
+        // Lo que queda oculto en el formulario no se valida ni se guarda.
+        $this->actingAs($admin)->post(route('suppliers.store'), $base + ['rfc' => 'xyz9901015a3', 'bank' => Supplier::BBVA, 'account_number' => '0123456789', 'clabe' => 'basura'])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('suppliers', ['rfc' => 'XYZ9901015A3', 'account_number' => '0123456789', 'clabe' => null]);
+
+        $this->actingAs($admin)->post(route('suppliers.store'), $base + ['rfc' => 'abd9901015a3', 'bank' => 'Banamex', 'clabe' => '002010077777777771', 'account_number' => '0123456789'])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('suppliers', ['rfc' => 'ABD9901015A3', 'clabe' => '002010077777777771', 'account_number' => null]);
+
+        $this->actingAs($admin)->get(route('suppliers.index'))->assertSee('Cuenta')->assertSee('0123456789')->assertSee('CLABE')->assertSee('002010077777777771');
+    }
+
     public function test_pagination_uses_bootstrap_style(): void
     {
         foreach (range(1, 30) as $n) {
