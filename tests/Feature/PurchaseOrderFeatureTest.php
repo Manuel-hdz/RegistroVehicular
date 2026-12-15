@@ -186,6 +186,30 @@ class PurchaseOrderFeatureTest extends TestCase
         $this->assertFalse($legacy->fresh()->active);
     }
 
+    public function test_import_supplier_banks_fills_only_empty_and_valid(): void
+    {
+        $empty = Supplier::create(['rfc' => 'AAA010101AA1', 'business_name' => 'Uno', 'active' => true]);
+        $bbva = Supplier::create(['rfc' => 'BBB010101BB2', 'business_name' => 'Dos', 'active' => true]);
+        $captured = Supplier::create(['rfc' => 'CCC010101CC3', 'business_name' => 'Tres', 'active' => true, 'bank' => 'HSBC', 'clabe' => '002010077777777771']);
+        $path = tempnam(sys_get_temp_dir(), 'bancos');
+        file_put_contents($path, json_encode([
+            ['rfc' => 'aaa010101aa1', 'bank' => 'Banamex', 'account_number' => null, 'clabe' => '002010077777777771'],
+            ['rfc' => 'BBB010101BB2', 'bank' => 'BBVA Bancomer', 'account_number' => '0146322190', 'clabe' => null],
+            ['rfc' => 'CCC010101CC3', 'bank' => 'Banorte', 'account_number' => null, 'clabe' => '002010077777777771'],
+            ['rfc' => 'DDD010101DD4', 'bank' => 'Banorte', 'account_number' => null, 'clabe' => '002010077777777771'],
+            ['rfc' => 'AAA010101AA1', 'bank' => 'Banorte', 'account_number' => null, 'clabe' => '002010077777777772'],
+        ]));
+
+        $this->artisan('proveedores:importar-bancos', ['archivo' => $path])->expectsOutputToContain('Simulación')->assertSuccessful();
+        $this->assertNull($empty->fresh()->bank);
+
+        $this->artisan('proveedores:importar-bancos', ['archivo' => $path, '--aplicar' => true])->assertSuccessful();
+        unlink($path);
+        $this->assertSame(['Banamex', null, '002010077777777771'], [$empty->fresh()->bank, $empty->fresh()->account_number, $empty->fresh()->clabe]);
+        $this->assertSame(['BBVA Bancomer', '0146322190', null], [$bbva->fresh()->bank, $bbva->fresh()->account_number, $bbva->fresh()->clabe]);
+        $this->assertSame('HSBC', $captured->fresh()->bank);
+    }
+
     public function test_supplier_bank_details_account_for_bbva_and_clabe_for_other_banks(): void
     {
         $admin = $this->user('admin-compras', 'admin', 'compras');
