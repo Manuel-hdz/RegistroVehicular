@@ -548,7 +548,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         });
 
         Route::middleware('module:compras,caja_chica')->group(function () {
-            Route::post('/caja-chica', [\App\Http\Controllers\PettyCashController::class, 'storeFund'])->name('petty-cash.funds.store');
+            Route::post('/caja-chica/ingresos', [\App\Http\Controllers\PettyCashController::class, 'storeIncome'])->name('petty-cash.incomes.store');
+            Route::post('/caja-chica/salidas', [\App\Http\Controllers\PettyCashController::class, 'storeExpense'])->name('petty-cash.expenses.store');
             Route::post('/caja-chica/{pettyCashFund}/entregas', [\App\Http\Controllers\PettyCashController::class, 'storeMovement'])->name('petty-cash.movements.store');
             Route::patch('/caja-chica/entregas/{pettyCashMovement}/comprobar', [\App\Http\Controllers\PettyCashController::class, 'settle'])->name('petty-cash.movements.settle');
             Route::patch('/caja-chica/{pettyCashFund}/cerrar', [\App\Http\Controllers\PettyCashController::class, 'close'])->name('petty-cash.close');
@@ -559,6 +560,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/por-pagar', [\App\Http\Controllers\SupplierPaymentController::class, 'payables'])->name('supplier-payments.payables');
             Route::get('/pagos/{supplierPayment}', [\App\Http\Controllers\SupplierPaymentController::class, 'show'])->name('supplier-payments.show');
             Route::get('/caja-chica', [\App\Http\Controllers\PettyCashController::class, 'index'])->name('petty-cash.index');
+            Route::get('/caja-chica/fondos', [\App\Http\Controllers\PettyCashController::class, 'funds'])->name('petty-cash.funds');
             Route::get('/caja-chica/{pettyCashFund}', [\App\Http\Controllers\PettyCashController::class, 'show'])->name('petty-cash.show');
             Route::get('/proveedores', [\App\Http\Controllers\SupplierController::class, 'index'])->name('suppliers.index');
             Route::get('/pedidos', [\App\Http\Controllers\PurchaseOrderController::class, 'index'])->name('purchase-orders.index');

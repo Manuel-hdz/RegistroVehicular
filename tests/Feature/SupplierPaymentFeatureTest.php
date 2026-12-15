@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\CostCenter;
+use App\Models\PettyCashEntry;
 use App\Models\PettyCashFund;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Models\SupplierPayment;
 use App\Models\User;
+use App\Models\Vehicle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -142,9 +145,7 @@ class SupplierPaymentFeatureTest extends TestCase
         $aux = $this->user('aux-caja', 'user', ['compras' => ['caja_chica']]);
         $viewer = $this->user('viewer', 'user');
 
-        $this->actingAs($aux)->post(route('petty-cash.funds.store'), ['budget' => 1000, 'name' => 'Diciembre', 'opened_on' => '2026-12-01'])->assertRedirect();
-        $fund = PettyCashFund::firstOrFail();
-        $this->assertSame('CCH-'.now()->format('my'), $fund->code);
+        $fund = PettyCashFund::create(['code' => PettyCashFund::nextCode(), 'budget' => 1000, 'name' => 'Diciembre', 'opened_on' => '2026-12-01', 'status' => 'open']);
 
         $this->actingAs($aux)->post(route('petty-cash.movements.store', $fund), [
             'given_on' => '2026-12-02', 'responsible' => 'Juan', 'description' => 'Viáticos', 'amount_given' => 600,
@@ -170,6 +171,29 @@ class SupplierPaymentFeatureTest extends TestCase
 
         $this->actingAs($aux)->patch(route('petty-cash.close', $fund))->assertRedirect();
         $this->assertSame('closed', $fund->fresh()->status);
+    }
+
+    public function test_petty_cash_box_incomes_and_expenses(): void
+    {
+        $aux = $this->user('aux-caja', 'user', ['compras' => ['caja_chica']]);
+        $viewer = $this->user('viewer', 'user');
+        $center = CostCenter::create(['code' => 'CC-1', 'name' => 'Indirectos', 'active' => true]);
+        $truck = Vehicle::create(['identifier' => 'CA-07', 'family' => 'CAMION', 'meter_type' => 'km', 'active' => true]);
+        $order = $this->order('OC-0001', 900);
+
+        $this->actingAs($aux)->post(route('petty-cash.incomes.store'), ['entry_date' => '2026-12-01', 'origin' => 'Retiro de banco', 'amount' => 1000])->assertRedirect();
+        $expense = ['entry_date' => '2026-12-02', 'amount' => 300, 'description' => 'Manguera', 'purchase_order_id' => $order->id,
+            'invoice_number' => 'F-123', 'cost_center_id' => $center->id, 'vehicle_id' => $truck->id, 'delivered_to' => 'Juan'];
+        $this->actingAs($aux)->post(route('petty-cash.expenses.store'), $expense)->assertRedirect();
+        $this->actingAs($aux)->post(route('petty-cash.expenses.store'), ['amount' => 200, 'invoice_number' => null, 'vehicle_id' => null, 'purchase_order_id' => null] + $expense)->assertRedirect();
+        $this->actingAs($aux)->post(route('petty-cash.expenses.store'), ['amount' => 600] + $expense)->assertSessionHasErrors('amount');
+        $this->actingAs($aux)->post(route('petty-cash.expenses.store'), ['cost_center_id' => null] + $expense)->assertSessionHasErrors('cost_center_id');
+        $this->assertSame(500.0, PettyCashEntry::balance());
+
+        $this->actingAs($viewer)->get(route('petty-cash.index'))->assertOk()
+            ->assertSee('Retiro de banco')->assertSee('OC-0001')->assertSee('F-123')->assertSee('Sin factura')->assertSee('CA-07')->assertSee('Indirectos')
+            ->assertDontSee('Registrar salida');
+        $this->actingAs($viewer)->post(route('petty-cash.incomes.store'), [])->assertForbidden();
     }
 
     public function test_petty_cash_import_loads_closed_history(): void

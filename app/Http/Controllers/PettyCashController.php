@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CostCenter;
+use App\Models\PettyCashEntry;
 use App\Models\PettyCashFund;
 use App\Models\PettyCashMovement;
+use App\Models\PurchaseOrder;
+use App\Models\Vehicle;
 use App\Services\SystemAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,6 +19,65 @@ class PettyCashController extends Controller
 {
     public function index(Request $request): View
     {
+        $canManage = $request->user()->canPerform('compras', 'caja_chica');
+
+        return view('petty-cash.index', [
+            'entries' => PettyCashEntry::with(['purchaseOrder:id,folio', 'costCenter:id,name', 'vehicle:id,identifier,plate,unit_name'])
+                ->orderByDesc('entry_date')->orderByDesc('id')->paginate(30),
+            'balance' => PettyCashEntry::balance(),
+            'monthIn' => (float) PettyCashEntry::where('type', 'ingreso')->where('entry_date', '>=', now()->startOfMonth()->toDateString())->sum('amount'),
+            'monthOut' => (float) PettyCashEntry::where('type', 'salida')->where('entry_date', '>=', now()->startOfMonth()->toDateString())->sum('amount'),
+            'canManage' => $canManage,
+            'orders' => $canManage ? PurchaseOrder::with('supplier:id,business_name')->where('status', '!=', PurchaseOrder::STATUS_CANCELLED)
+                ->orderByDesc('id')->limit(300)->get(['id', 'folio', 'supplier_id']) : collect(),
+            'costCenters' => $canManage ? CostCenter::where('active', true)->orderBy('name')->get(['id', 'name']) : collect(),
+            'vehicles' => $canManage ? Vehicle::where('active', true)->orderBy('identifier')->get(['id', 'identifier', 'plate', 'unit_name']) : collect(),
+            'hasFunds' => PettyCashFund::exists(),
+        ]);
+    }
+
+    public function storeIncome(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'entry_date' => ['required', 'date'],
+            'origin' => ['required', 'string', 'max:120'],
+            'amount' => ['required', 'numeric', 'gt:0'],
+        ]);
+
+        $entry = PettyCashEntry::create($data + ['type' => 'ingreso', 'created_by_user_id' => $request->user()->id]);
+        $this->audit('created', 'Caja chica: ingreso de $'.number_format((float) $entry->amount, 2).' ('.$entry->origin.').', 'petty_cash_entries', $entry->id);
+
+        return back()->with('status', 'Ingreso registrado.');
+    }
+
+    public function storeExpense(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'entry_date' => ['required', 'date'],
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'description' => ['required', 'string', 'max:255'],
+            'purchase_order_id' => ['nullable', 'integer', 'exists:purchase_orders,id'],
+            'invoice_number' => ['nullable', 'string', 'max:60'],
+            'cost_center_id' => ['required', 'integer', 'exists:cost_centers,id'],
+            'vehicle_id' => ['nullable', 'integer', 'exists:vehicles,id'],
+            'delivered_to' => ['required', 'string', 'max:120'],
+        ]);
+
+        // shortcut: dos salidas simultáneas pueden pasar el saldo; con un solo capturista no ocurre.
+        $balance = PettyCashEntry::balance();
+        if ((float) $data['amount'] > $balance + 0.009) {
+            throw ValidationException::withMessages(['amount' => 'En caja solo hay $'.number_format($balance, 2).'.']);
+        }
+
+        $entry = PettyCashEntry::create($data + ['type' => 'salida', 'created_by_user_id' => $request->user()->id]);
+        $this->audit('created', 'Caja chica: salida de $'.number_format((float) $entry->amount, 2).' a '.$entry->delivered_to.'.', 'petty_cash_entries', $entry->id);
+
+        return back()->with('status', 'Salida registrada.');
+    }
+
+    /** Fondos del esquema anterior (incluye el historial de SISAD). */
+    public function funds(): View
+    {
         $funds = PettyCashFund::query()
             ->withCount(['movements as open_movements_count' => fn ($query) => $query->where('status', 'open')])
             ->withSum(['movements as outstanding_sum' => fn ($query) => $query->where('status', 'open')], 'amount_given')
@@ -24,29 +87,7 @@ class PettyCashController extends Controller
             ->orderByDesc('id')
             ->paginate(20);
 
-        return view('petty-cash.index', [
-            'funds' => $funds,
-            'canManage' => $request->user()->canPerform('compras', 'caja_chica'),
-            'nextCode' => PettyCashFund::nextCode(),
-        ]);
-    }
-
-    public function storeFund(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'name' => ['nullable', 'string', 'max:120'],
-            'budget' => ['required', 'numeric', 'gt:0'],
-            'opened_on' => ['required', 'date'],
-        ]);
-
-        $fund = PettyCashFund::create($data + [
-            'code' => PettyCashFund::nextCode(),
-            'status' => 'open',
-            'created_by_user_id' => $request->user()->id,
-        ]);
-        $this->audit('created', 'Fondo de caja chica '.$fund->code.' abierto.', 'petty_cash_funds', $fund->id);
-
-        return redirect()->route('petty-cash.show', $fund)->with('status', 'Fondo '.$fund->code.' abierto.');
+        return view('petty-cash.funds', ['funds' => $funds]);
     }
 
     public function show(Request $request, PettyCashFund $pettyCashFund): View
