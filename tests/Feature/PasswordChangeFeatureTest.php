@@ -45,7 +45,7 @@ class PasswordChangeFeatureTest extends TestCase
             'current_password' => 'Temporal123',
             'password' => 'NuevaClave2026',
             'password_confirmation' => 'NuevaClave2026',
-        ])->assertRedirect(route('public.dashboard'));
+        ])->assertRedirect(route('home'));
 
         $user->refresh();
         $this->assertFalse($user->must_change_password);

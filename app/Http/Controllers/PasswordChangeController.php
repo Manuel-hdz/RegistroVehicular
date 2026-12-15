@@ -49,6 +49,6 @@ class PasswordChangeController extends Controller
             'subject_id' => $user->id,
         ], $user);
 
-        return redirect()->route('public.dashboard')->with('status', 'Contraseña actualizada.');
+        return redirect()->route('home')->with('status', 'Contraseña actualizada.');
     }
 }

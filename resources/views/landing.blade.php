@@ -88,7 +88,7 @@
     </style>
 </head>
 <body>
-@php($systemUrl = auth()->check() ? route('public.dashboard') : route('login'))
+@php($systemUrl = auth()->check() ? route('home') : route('login'))
 @php($systemLabel = auth()->check() ? 'Ir al sistema' : 'Iniciar sesión')
 
 <header class="top">

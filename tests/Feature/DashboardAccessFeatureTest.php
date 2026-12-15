@@ -31,7 +31,7 @@ class DashboardAccessFeatureTest extends TestCase
         $this->post(route('login.post'), [
             'username' => 'dashboard-user',
             'password' => 'password',
-        ])->assertRedirect(route('public.dashboard'));
+        ])->assertRedirect(route('home'));
 
     }
 
@@ -41,6 +41,6 @@ class DashboardAccessFeatureTest extends TestCase
 
         $this->actingAs($user)->get(route('public.dashboard'))
             ->assertOk()
-            ->assertSee('Panel principal');
+            ->assertSee('Registro vehicular');
     }
 }

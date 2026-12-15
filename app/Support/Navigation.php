@@ -30,19 +30,20 @@ class Navigation
 
         $groups = [
             ['key' => 'inicio', 'label' => 'Inicio', 'icon' => 'bi-house-door', 'items' => [
-                $item('public.dashboard', 'Panel principal', 'bi-speedometer2'),
                 $user->canAccessSection('gerencia') ? $item('management.index', 'Panel de Gerencia', 'bi-bar-chart-line') : null,
                 $item('requisitions.index', 'Requisiciones', 'bi-clipboard-check', ['requisitions.index', 'requisitions.create', 'requisitions.show', 'requisitions.edit']),
                 $item('directory.index', 'Directorio', 'bi-person-rolodex'),
                 $user->managedTeamModules() ? $item('team.index', 'Mi equipo', 'bi-people', ['team.*']) : null,
             ]],
             ['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => [
+                $item('public.dashboard', 'Panel', 'bi-speedometer2'),
                 $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.*']),
                 $user->canPerform('administracion', 'salidas') ? $item('departures.index', 'Salidas', 'bi-box-arrow-up-right', ['departures.*']) : null,
                 $user->canAccessSection('conductores') ? $item('drivers.index', 'Conductores', 'bi-person-vcard', ['drivers.*']) : null,
                 $user->canAccessSection('administracion') ? $item('vehicles.index', 'Vehículos', 'bi-truck', ['vehicles.*']) : null,
             ]],
             $user->canAccessSection('mantenimiento') ? ['key' => 'mantenimiento', 'label' => 'Mantenimiento', 'icon' => 'bi-tools', 'items' => [
+                $item('panels.mantenimiento', 'Panel', 'bi-speedometer2'),
                 $item('maintenance.index', 'Tablero de unidades', 'bi-grid-3x3-gap', ['maintenance.index', 'maintenance.update', 'service-orders.equipment', 'equipment-qr.show']),
                 $item('equipment-qr.scan', 'Escanear QR', 'bi-qr-code-scan', ['equipment-qr.scan']),
                 $item('checklists.index', 'Checklist diario', 'bi-clipboard2-check', ['checklists.*']),
@@ -64,6 +65,7 @@ class Navigation
                 $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split'),
             ]] : null,
             $user->canAccessSection('rrhh') ? ['key' => 'rrhh', 'label' => 'Recursos Humanos', 'icon' => 'bi-people', 'items' => [
+                $item('panels.rrhh', 'Panel', 'bi-speedometer2'),
                 $item('personnel.index', 'Personal', 'bi-person-lines-fill', ['personnel.*', 'hr.*']),
                 $item('attendance.daily', 'Asistencia', 'bi-fingerprint', ['attendance.daily', 'attendance.period']),
                 $item('attendance.shifts', 'Turnos', 'bi-clock', ['attendance.shifts']),
@@ -75,22 +77,27 @@ class Navigation
                 $item('cardex.import.index', 'Cargar documentos', 'bi-file-earmark-arrow-up', ['cardex.import.*']),
             ]] : null,
             $user->canAccessSection('seguridad') ? ['key' => 'seguridad', 'label' => 'Seguridad', 'icon' => 'bi-cone-striped', 'items' => [
+                $item('panels.seguridad', 'Panel', 'bi-speedometer2'),
                 $item('safety.pending', 'Pendientes', 'bi-list-check'),
                 $item('safety.inspections.index', 'Recorridos', 'bi-signpost-2', ['safety.inspections.*']),
                 $item('safety.incidents.index', 'Accidentes e incidentes', 'bi-exclamation-octagon', ['safety.incidents.*']),
             ]] : null,
             $user->canAccessSection('laboratorio') ? ['key' => 'laboratorio', 'label' => 'Laboratorio', 'icon' => 'bi-eyedropper', 'items' => [
+                $item('panels.laboratorio', 'Panel', 'bi-speedometer2'),
                 $item('lab.index', 'Pruebas de resistencia', 'bi-bar-chart-steps', ['lab.*']),
             ]] : null,
             $user->canAccessSection('produccion') ? ['key' => 'produccion', 'label' => 'Producción', 'icon' => 'bi-bricks', 'items' => [
+                $item('panels.produccion', 'Panel', 'bi-speedometer2'),
                 $item('production.index', 'Producción diaria', 'bi-graph-up', ['production.*']),
                 $item('pours.index', 'Colados', 'bi-truck', ['pours.*']),
             ]] : null,
             $user->canAccessSection('desarrollo') ? ['key' => 'desarrollo', 'label' => 'Desarrollo', 'icon' => 'bi-minecart-loaded', 'items' => [
+                $item('panels.desarrollo', 'Panel', 'bi-speedometer2'),
                 $item('mine.index', 'Avance de obra', 'bi-signpost-split', ['mine.index', 'mine.create', 'mine.edit']),
                 $item('mine.estimates', 'Estimaciones topografía', 'bi-rulers', ['mine.estimates']),
             ]] : null,
             $user->canAccessSection('clinica') ? ['key' => 'clinica', 'label' => 'Clínica', 'icon' => 'bi-heart-pulse', 'items' => [
+                $item('panels.clinica', 'Panel', 'bi-speedometer2'),
                 $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.index', 'clinic.create', 'clinic.show', 'clinic.edit']),
                 $item('clinic.periodic', 'Periódicos', 'bi-calendar-check', ['clinic.periodic']),
                 $item('clinic.companies.index', 'Empresas externas', 'bi-building', ['clinic.companies.*']),
@@ -98,6 +105,7 @@ class Navigation
                 $item('clinic.reports', 'Reportes', 'bi-bar-chart', ['clinic.reports']),
             ]] : null,
             $warehouse ? ['key' => 'almacen', 'label' => 'Almacén', 'icon' => 'bi-box-seam', 'items' => [
+                $item('panels.almacen', 'Panel', 'bi-speedometer2'),
                 $item('warehouse.movements', 'Entradas y salidas', 'bi-arrow-left-right'),
                 $user->canPerform('almacen', 'salidas') ? $item('warehouse.epp.create', 'Entrega de EPP', 'bi-shield-check') : null,
                 $item('warehouse.receipts.index', 'Recepción de pedidos', 'bi-box-arrow-in-down', ['warehouse.receipts.*']),
@@ -117,6 +125,7 @@ class Navigation
                 $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split'),
             ]] : null,
             $user->canAccessSection('compras') ? ['key' => 'compras', 'label' => 'Compras', 'icon' => 'bi-bag-check', 'items' => [
+                $item('panels.compras', 'Panel', 'bi-speedometer2'),
                 $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split'),
                 $purchases ? $item('purchase-orders.index', 'Pedidos', 'bi-receipt', ['purchase-orders.*']) : null,
                 $purchases ? $item('suppliers.index', 'Proveedores', 'bi-shop', ['suppliers.*']) : null,

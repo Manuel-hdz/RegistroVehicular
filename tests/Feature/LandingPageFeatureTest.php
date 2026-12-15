@@ -17,6 +17,6 @@ class LandingPageFeatureTest extends TestCase
         $this->get('/')->assertOk()->assertSee(asset('public/images/logo_marca.png'), false)->assertSee(asset('public/images/favicon.png'), false)->assertSee('Concreto Lanzado de Fresnillo')->assertSee(route('login'), false)->assertSee('Iniciar sesión');
 
         $user = User::create(['name' => 'Usuario', 'username' => 'landing', 'password' => 'secret', 'role' => 'user', 'department' => 'almacen', 'active' => true]);
-        $this->actingAs($user)->get('/')->assertOk()->assertSee(route('public.dashboard'), false)->assertSee('Ir al sistema');
+        $this->actingAs($user)->get('/')->assertOk()->assertSee(route('home'), false)->assertSee('Ir al sistema');
     }
 }

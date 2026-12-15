@@ -452,7 +452,7 @@
 <body class="{{ $currentUser ? '' : 'no-sidebar' }}">
 @if($currentUser)
     <aside class="app-sidebar" id="appSidebar" aria-label="Menú principal">
-        <a class="sidebar-brand" href="{{ route('public.dashboard') }}">
+        <a class="sidebar-brand" href="{{ route('home') }}">
             <img src="@publicAsset('images/logo_marca.png')" alt="MARCA Shotcrete">
             <span>
                 <strong>Administración Integral</strong>

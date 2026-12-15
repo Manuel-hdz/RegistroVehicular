@@ -111,6 +111,12 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class])->group(fu
 });
 
 Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersonation-preview'])->group(function () {
+    // Pantalla principal de cada módulo; /inicio lleva a la del departamento del usuario.
+    Route::get('/inicio', [\App\Http\Controllers\ModulePanelController::class, 'home'])->name('home');
+    foreach (array_keys(\App\Http\Controllers\ModulePanelController::MODULES) as $panel) {
+        Route::get('/panel/'.$panel, [\App\Http\Controllers\ModulePanelController::class, $panel])->middleware('section:'.$panel)->name('panels.'.$panel);
+    }
+
     // Requisiciones: cualquier usuario con sesión elabora; el admin de su departamento autoriza.
     Route::get('/requisitar', [RequisitionController::class, 'create'])->name('requisitions.create');
     Route::post('/requisitar', [RequisitionController::class, 'store'])->name('requisitions.store');

@@ -32,7 +32,7 @@ class ImpersonationPreviewFeatureTest extends TestCase
 
         $this->actingAs($superadmin)->post(route('impersonation.start'), [
             'preview_user_id' => $warehouseUser->id,
-        ])->assertRedirect(route('public.dashboard'));
+        ])->assertRedirect(route('home'));
 
         $this->actingAs($superadmin)
             ->withSession([
@@ -130,7 +130,7 @@ class ImpersonationPreviewFeatureTest extends TestCase
                 'impersonation.preview_user_id' => $warehouseUser->id,
             ])
             ->delete(route('impersonation.stop'))
-            ->assertRedirect(route('public.dashboard'));
+            ->assertRedirect(route('home'));
 
         $this->actingAs($superadmin)->get(route('vacation-policies.index'))->assertOk();
     }
