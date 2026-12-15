@@ -67,7 +67,8 @@ class PersonnelController extends Controller
         }
 
         $lastMedicalExamOn = $selectedPersonnel?->medicalExams()->max('examined_on');
-        $selectedPersonnel?->load(['drivers', 'beneficiaries', 'movements.user', 'trainings', 'appointments', 'documents']);
+        $selectedPersonnel?->load(['drivers', 'beneficiaries', 'movements.user', 'trainings', 'appointments', 'documents', 'warehouseExits' => fn ($q) => $q->with('part')->withSum('returns', 'quantity')]);
+        $custodies = $selectedPersonnel?->activeCustodies() ?? collect();
         $canSeeSalary = (bool) $request->user()?->canPerform('rrhh', 'sueldos');
         $canEditPersonnel = (bool) $request->user()?->canPerform('rrhh', 'personal');
 
@@ -79,8 +80,9 @@ class PersonnelController extends Controller
             'selectedPersonnelId',
             'selectedPersonnel',
             'lastMedicalExamOn',
-            'emptyFields'
-        ) + ['licenseAlerts' => Driver::licenseAlerts()]);
+            'emptyFields',
+            'custodies'
+        ) + ['licenseAlerts' => Driver::licenseAlerts(), 'canDeliverEpp' => (bool) $request->user()?->canPerform('almacen', 'salidas')]);
     }
 
     public function storeBeneficiary(Request $request, Personnel $personnel): RedirectResponse
@@ -175,10 +177,12 @@ class PersonnelController extends Controller
 
     public function fileSheet(Personnel $personnel): View
     {
-        $personnel->load(['documents', 'beneficiaries', 'drivers']);
+        $personnel->load(['documents', 'beneficiaries', 'drivers', 'warehouseExits' => fn ($q) => $q->with('part')->withSum('returns', 'quantity')]);
 
         return view('personnel.file-sheet', [
             'personnel' => $personnel,
+            'eppLines' => $personnel->warehouseExits->filter(fn ($exit) => $exit->quantity - $exit->returns_sum_quantity > 0),
+            'custodies' => $personnel->activeCustodies(),
             'company' => config('compras.company'),
             'lastMedicalExamOn' => $personnel->medicalExams()->max('examined_on'),
         ]);

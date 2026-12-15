@@ -48,6 +48,7 @@ class EquipmentCustody extends Model
         'physical_record_path',
         'cancelled_at',
         'cancelled_by_user_id',
+        'personnel_id',
     ];
 
     protected function casts(): array
@@ -67,6 +68,11 @@ class EquipmentCustody extends Model
     public function folio(): string
     {
         return str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
+
+    public function personnel(): BelongsTo
+    {
+        return $this->belongsTo(Personnel::class);
     }
 
     public function registeredBy(): BelongsTo

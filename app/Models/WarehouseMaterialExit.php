@@ -40,6 +40,7 @@ class WarehouseMaterialExit extends Model
         'notes',
         'warehouse_transfer_id',
         'inventory_count_id',
+        'personnel_id',
     ];
 
     protected static function booted(): void
@@ -85,6 +86,12 @@ class WarehouseMaterialExit extends Model
     public function scopeSimple(\Illuminate\Database\Eloquent\Builder $query): void
     {
         $query->whereNull('exit_folio')->whereNull('warehouse_transfer_id')->whereNull('inventory_count_id');
+    }
+
+    /** Trabajador que recibió el material (EPP, herramienta personal). */
+    public function personnel(): BelongsTo
+    {
+        return $this->belongsTo(Personnel::class);
     }
 
     public function part(): BelongsTo

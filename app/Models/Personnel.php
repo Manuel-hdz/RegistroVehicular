@@ -223,6 +223,21 @@ class Personnel extends Model
         return $this->hasMany(PersonnelDocument::class)->orderBy('id');
     }
 
+    /** Material de almacén entregado al trabajador (EPP, herramienta personal). */
+    public function warehouseExits(): HasMany
+    {
+        return $this->hasMany(WarehouseMaterialExit::class)->orderByDesc('exit_date')->orderByDesc('id');
+    }
+
+    /** Resguardos de sistemas vigentes: ligados al trabajador o, los anteriores, por número de empleado. */
+    public function activeCustodies(): \Illuminate\Support\Collection
+    {
+        return EquipmentCustody::whereNull('cancelled_at')
+            ->where(fn ($q) => $q->where('personnel_id', $this->id)
+                ->when(filled($this->employee_number), fn ($q) => $q->orWhere('employee_number', $this->employee_number)))
+            ->orderByDesc('assigned_at')->get();
+    }
+
     public function appointments(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(PersonnelAppointment::class)->orderByDesc('appointed_on')->orderByDesc('id');

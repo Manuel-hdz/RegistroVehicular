@@ -71,6 +71,8 @@
     $docsNotApplicable = $p?->documents_not_applicable ?? [];
     $docsComplete = collect(\App\Models\PersonnelDocument::TYPES)->keys()->reject(fn ($t) => $t === 'otros')
         ->filter(fn ($t) => $docsByType?->has($t) || in_array($t, $docsNotApplicable, true))->count();
+    // Lo devuelto al almacén por completo ya no cuenta como entregado.
+    $eppLines = ($p?->warehouseExits ?? collect())->filter(fn ($exit) => $exit->quantity - $exit->returns_sum_quantity > 0);
     $date = fn ($value) => $value ? $value->format('d/m/Y') : null;
     $field = function (string $label, $value, bool $wide = false) {
         $html = '<div'.($wide ? ' class="wide"' : '').'><dt>'.e($label).'</dt>';
@@ -322,6 +324,55 @@
                 <div><label>Archivo (PDF, JPG o PNG, máx. {{ round(\App\Models\PersonnelDocument::maxKilobytes() / 1024, 1) }} MB)</label><input type="file" name="files[]" accept=".pdf,.jpg,.jpeg,.png" multiple required></div>
                 <div><button class="btn btn-outline-primary" type="submit"><i class="bi bi-upload"></i> Subir</button></div>
             </form>
+        @endif
+    </div>
+
+    <div class="card pf-section">
+        <h3><i class="bi bi-shield-check"></i> EPP y equipo asignado</h3>
+        @if($canDeliverEpp)
+            <p><a class="btn btn-sm btn-outline-primary" href="{{ route('warehouse.exits.create', ['personnel_id' => $p->id]) }}"><i class="bi bi-box-arrow-right"></i> Entregar EPP desde almacén</a></p>
+        @endif
+        <h4 style="font-size:.95rem; margin:8px 0;">Entregado por almacén</h4>
+        @if($eppLines->isEmpty())
+            <p style="color:#6b7280;">Sin entregas registradas a su nombre.</p>
+        @else
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th>Fecha</th><th>Material</th><th>Cantidad</th><th>Vale</th><th>Hace</th></tr></thead>
+                    <tbody>
+                        @foreach($eppLines as $exit)
+                            <tr>
+                                <td>{{ $date($exit->exit_date) }}</td>
+                                <td>{{ $exit->part?->name }} @if($exit->part?->isSafetyEquipment())<span class="badge text-bg-success">EPP</span>@endif</td>
+                                <td>{{ rtrim(rtrim(number_format($exit->quantity - $exit->returns_sum_quantity, 2), '0'), '.') }} {{ $exit->part?->unit }}</td>
+                                <td>@if($exit->exit_folio && auth()->user()->canAccessSection('almacen'))<a href="{{ route('warehouse.exits.voucher', $exit->exit_folio) }}" target="_blank">{{ $exit->exit_folio }}</a>@else{{ $exit->exit_folio ?? $exit->voucher_number }}@endif</td>
+                                <td>{{ $exit->exit_date?->diffForHumans(null, true) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+        <h4 style="font-size:.95rem; margin:8px 0;">Resguardos de sistemas</h4>
+        @if($custodies->isEmpty())
+            <p style="color:#6b7280; margin:0;">Sin equipo en resguardo.</p>
+        @else
+            <div class="table-responsive">
+                <table class="table table-sm" style="margin:0;">
+                    <thead><tr><th>Folio</th><th>Equipo</th><th>Serie</th><th>Desde</th><th>Firma</th></tr></thead>
+                    <tbody>
+                        @foreach($custodies as $custody)
+                            <tr>
+                                <td>{{ $custody->folio() }}</td>
+                                <td>{{ \App\Models\EquipmentCustody::TYPE_SINGULAR[$custody->equipment_type] ?? $custody->equipment_type }} · {{ $custody->brand }} {{ $custody->model }}</td>
+                                <td>{{ $custody->serial_number }}</td>
+                                <td>{{ $date($custody->assigned_at) }}</td>
+                                <td>{{ $custody->signed_at ? 'Firmado' : 'Pendiente' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         @endif
     </div>
 
