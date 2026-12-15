@@ -530,6 +530,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::middleware('module:compras,proveedores')->group(function () {
             Route::get('/proveedores/nuevo', [\App\Http\Controllers\SupplierController::class, 'create'])->name('suppliers.create');
             Route::post('/proveedores', [\App\Http\Controllers\SupplierController::class, 'store'])->name('suppliers.store');
+            Route::post('/proveedores/importar-bancos', [\App\Http\Controllers\SupplierController::class, 'importBanks'])->name('suppliers.import-banks');
             Route::get('/proveedores/{supplier}/editar', [\App\Http\Controllers\SupplierController::class, 'edit'])->name('suppliers.edit');
             Route::put('/proveedores/{supplier}', [\App\Http\Controllers\SupplierController::class, 'update'])->name('suppliers.update');
         });

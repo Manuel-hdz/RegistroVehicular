@@ -8,6 +8,7 @@ use App\Models\Requisition;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class PurchaseOrderFeatureTest extends TestCase
@@ -208,6 +209,19 @@ class PurchaseOrderFeatureTest extends TestCase
         $this->assertSame(['Banamex', null, '002010077777777771'], [$empty->fresh()->bank, $empty->fresh()->account_number, $empty->fresh()->clabe]);
         $this->assertSame(['BBVA Bancomer', '0146322190', null], [$bbva->fresh()->bank, $bbva->fresh()->account_number, $bbva->fresh()->clabe]);
         $this->assertSame('HSBC', $captured->fresh()->bank);
+
+        $web = Supplier::create(['rfc' => 'EEE010101EE5', 'business_name' => 'Cinco', 'active' => true]);
+        $file = fn () => UploadedFile::fake()->createWithContent('bancos.json', json_encode([['rfc' => 'EEE010101EE5', 'bank' => 'HSBC', 'clabe' => '002010077777777771']]));
+        $admin = $this->user('compras-banco', 'user', 'compras', ['compras' => ['proveedores']]);
+        $viewer = $this->user('ver-banco', 'user', 'compras');
+
+        $this->actingAs($admin)->post(route('suppliers.import-banks'), ['archivo' => $file()])->assertSessionHas('bankImport.summary.cargado', 1);
+        $this->assertNull($web->fresh()->bank);
+        $this->actingAs($admin)->post(route('suppliers.import-banks'), ['archivo' => $file(), 'aplicar' => 1])->assertSessionHas('bankImport.applied', true);
+        $this->assertSame('HSBC', $web->fresh()->bank);
+        $this->actingAs($admin)->post(route('suppliers.import-banks'), ['archivo' => UploadedFile::fake()->createWithContent('x.json', 'nada')])->assertSessionHasErrors('archivo');
+        $this->actingAs($viewer)->post(route('suppliers.import-banks'), ['archivo' => $file()])->assertForbidden();
+        $this->actingAs($admin)->get(route('suppliers.index'))->assertSee('Cargar datos bancarios desde archivo');
     }
 
     public function test_supplier_bank_details_account_for_bbva_and_clabe_for_other_banks(): void

@@ -12,6 +12,29 @@
         @endif
     </div>
 
+    @if($canManage)
+        <details style="margin-top:12px;" @if(session('bankImport') || $errors->has('archivo')) open @endif>
+            <summary style="cursor:pointer; color:#173629; font-weight:600;">Cargar datos bancarios desde archivo</summary>
+            <form method="POST" action="{{ route('suppliers.import-banks') }}" enctype="multipart/form-data" style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:8px;">
+                @csrf
+                <div>
+                    <label for="archivo">Archivo de bancos (.json)</label>
+                    <input id="archivo" type="file" name="archivo" accept=".json,application/json" required>
+                </div>
+                <label style="display:flex; gap:6px; align-items:center;"><input type="checkbox" name="aplicar" value="1"> Guardar (sin marcar solo simula)</label>
+                <button class="btn btn-secondary" type="submit">Procesar</button>
+            </form>
+            <p style="margin:6px 0 0; color:#6b7280; font-size:.85rem;">Solo llena proveedores que aún no tienen banco; lo ya capturado no se modifica.</p>
+            @error('archivo')<div style="color:#b91c1c; margin-top:6px;">{{ $message }}</div>@enderror
+            @if(session('bankImport'))
+                <div class="alert {{ session('bankImport.applied') ? 'alert-success' : 'alert-info' }}" style="margin-top:8px;">
+                    <strong>{{ session('bankImport.applied') ? 'Datos guardados' : 'Simulación (no se guardó nada)' }}:</strong>
+                    @foreach(session('bankImport.summary') as $label => $count) {{ $label }}: {{ $count }}@if(! $loop->last) · @endif @endforeach
+                </div>
+            @endif
+        </details>
+    @endif
+
     <form method="GET" action="{{ route('suppliers.index') }}" class="grid grid-3" style="margin-top:14px;">
         <div>
             <label>Buscar</label>
