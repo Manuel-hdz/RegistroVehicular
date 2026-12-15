@@ -106,7 +106,11 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 - **Pendientes:** requisiciones por atender.
 - **Pedidos:** se elaboran desde requisiciones; el administrador los autoriza y se imprimen para el proveedor.
 - **Proveedores:** catálogo con RFC, contacto, domicilio y **datos bancarios**. Al editar, elige el banco: con **BBVA Bancomer** se captura el número de cuenta (10 dígitos); con cualquier otro banco, la **CLABE interbancaria** (18 dígitos; el sistema revisa que el dígito verificador sea correcto). La tabla muestra el banco con la cuenta o la CLABE según corresponda.
-- **Pagos, Caja chica.**
+- **Pagos.**
+- **Caja chica:** solo efectivo. Arriba se ve el **efectivo en caja** (ingresos menos salidas) y lo que entró y salió en el mes.
+  - **Ingreso de efectivo:** fecha, origen (por ejemplo retiro de banco o reposición) y monto.
+  - **Salida de efectivo:** fecha, monto, descripción, pedido relacionado (opcional), número de factura (si se deja vacío aparece como **Sin factura**), centro de costos, equipo al que se destinó (opcional) y a quién se le entregó. No deja sacar más de lo que hay en caja.
+  - **Fondos anteriores:** consulta del esquema anterior de fondos y entregas por comprobar, incluido el historial de SISAD.
 
 **[Por completar]** Flujo de autorización de pedidos y registro de pagos.
 

@@ -98,7 +98,7 @@
     </div>
 
     <div style="display:flex; gap:8px; margin-top:8px;">
-        <a class="btn btn-secondary" href="{{ route('petty-cash.index') }}">Volver</a>
+        <a class="btn btn-secondary" href="{{ route('petty-cash.funds') }}">Volver</a>
         @if($canManage && $fund->isOpen())
             <form method="POST" action="{{ route('petty-cash.close', $fund) }}">
                 @csrf @method('PATCH')
