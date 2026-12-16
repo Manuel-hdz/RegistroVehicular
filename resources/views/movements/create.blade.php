@@ -56,6 +56,7 @@
         <div>
             <label for="departed_at">Fecha/Hora salida</label>
             <input id="departed_at" type="datetime-local" name="departed_at" value="{{ old('departed_at', now()->format('Y-m-d\TH:i')) }}" required>
+            <small class="form-hint">Si la capturas más de {{ \App\Models\Movement::LATE_MINUTES }} min después de la salida real, queda marcada como capturada después.</small>
         </div>
         <div>
             <label for="destination">Destino</label>
@@ -83,14 +84,6 @@
 </div>
 <script>
     (function(){
-        var input = document.querySelector('input[name="departed_at"]');
-        if(input){
-            var d = new Date();
-            var yyyy = d.getFullYear();
-            var mm = String(d.getMonth()+1).padStart(2,'0');
-            var dd = String(d.getDate()).padStart(2,'0');
-            input.value = yyyy + '-' + mm + '-' + dd + 'T08:00';
-        }
 
         function makeSearchable(select){
             if(!select) return;

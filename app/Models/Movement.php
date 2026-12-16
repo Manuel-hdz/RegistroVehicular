@@ -37,6 +37,22 @@ class Movement extends Model
         return array_values(array_diff($this->issues_in ?? [], $this->issues_out ?? []));
     }
 
+    /** Minutos de tolerancia entre la hora del movimiento y su captura; después cuenta como capturado tarde. */
+    public const LATE_MINUTES = 30;
+
+    /** Cuánto después de la hora real se capturó la salida ('out') o la entrada ('in'); null si fue a tiempo. */
+    public function lateCapture(string $side): ?string
+    {
+        $at = $side === 'out' ? $this->departed_at : $this->arrived_at;
+        $recorded = $side === 'out' ? $this->out_recorded_at : $this->in_recorded_at;
+        if (! $at || ! $recorded || $recorded->lte($at->copy()->addMinutes(self::LATE_MINUTES))) {
+            return null;
+        }
+        $minutes = (int) $at->diffInMinutes($recorded);
+
+        return $minutes >= 1440 ? intdiv($minutes, 1440).' d' : ($minutes >= 60 ? intdiv($minutes, 60).' h' : $minutes.' min');
+    }
+
     public function isOverdue(): bool
     {
         return $this->status === 'open' && $this->departed_at?->lte(now()->subHours(self::OVERDUE_HOURS));
@@ -64,6 +80,8 @@ class Movement extends Model
         'issues_in',
         'photo_in_path',
         'repair_id',
+        'out_recorded_at',
+        'in_recorded_at',
     ];
 
     public function repair(): BelongsTo
@@ -76,6 +94,8 @@ class Movement extends Model
         'issues_out' => 'array',
         'issues_in' => 'array',
         'arrived_at' => 'datetime',
+        'out_recorded_at' => 'datetime',
+        'in_recorded_at' => 'datetime',
         'odometer_out' => 'integer',
         'odometer_in' => 'integer',
         'fuel_out' => 'integer',

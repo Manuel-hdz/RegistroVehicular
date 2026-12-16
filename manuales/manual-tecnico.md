@@ -55,7 +55,7 @@ Definidos en `config/modules.php` y evaluados en `App\Models\User`:
 
 | Módulo | Controladores / servicios principales | Notas |
 |---|---|---|
-| Registro vehicular | `MovementController`, `VehicleController`, `DriverController` | Vigilancia solo ve movimientos. Fotos en disco privado. |
+| Registro vehicular | `MovementController`, `VehicleController`, `DriverController` | Vigilancia solo ve movimientos. Fotos en disco privado; el input usa `capture="environment"` (cámara en tablet, explorador en PC). `out_recorded_at` / `in_recorded_at` (migración 109) guardan cuándo se capturó; `Movement::lateCapture()` marca lo capturado más de `LATE_MINUTES` (30) después de `departed_at` / `arrived_at`. Movimientos anteriores a la migración no se marcan. |
 | Mantenimiento | `RepairController`, `PreventiveController` + `PreventiveSchedule`, `MaintenanceCost` | Costo de refacciones = salidas de almacén − devoluciones (`returned_cost`). |
 | Almacén | `WarehouseMovementController`, `WarehouseExitController`, `WarehouseValuationController` | Existencia = entradas − salidas por centro de costos (`WarehouseStock`). Costeo **PEPS** en `WarehouseCosting` (capas en `warehouse_entry_materials.remaining_quantity`, costos de salida en `warehouse_exit_costs`). `WarehouseStock::shortages` bloquea las filas del material: llamarlo **dentro** de la transacción. |
 | Compras | `RequisitionController`, `PurchaseOrderController` | Requisición → pedido autorizado → recepción en almacén. |

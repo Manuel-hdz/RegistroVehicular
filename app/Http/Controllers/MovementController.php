@@ -98,9 +98,10 @@ class MovementController extends Controller
         unset($data['photo_out']);
         $data['guard_out_id'] = $this->resolveGuardUserId();
         $data['status'] = 'open';
+        $data['out_recorded_at'] = now();
 
         try {
-            Movement::create($data);
+            $movement = Movement::create($data);
         } catch (QueryException $exception) {
             if (($exception->errorInfo[1] ?? null) === 1452) {
                 return back()
@@ -113,7 +114,9 @@ class MovementController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('movements.index')->with('status', 'Salida registrada.');
+        $late = $movement->lateCapture('out');
+
+        return redirect()->route('movements.index')->with('status', 'Salida registrada.'.($late ? ' Quedó marcada como capturada '.$late.' después de la hora de salida.' : ''));
     }
 
     public function checkinForm(Movement $movement): View
@@ -148,6 +151,7 @@ class MovementController extends Controller
         unset($data['photo_in']);
         $data['guard_in_id'] = $this->resolveGuardUserId();
         $data['status'] = 'closed';
+        $data['in_recorded_at'] = now();
 
         DB::transaction(function () use ($movement, $data) {
             $movement->update($data);
@@ -170,7 +174,9 @@ class MovementController extends Controller
             }
         });
 
-        return redirect()->route('movements.index')->with('status', 'Entrada registrada.'.($movement->repair
+        $late = $movement->lateCapture('in');
+
+        return redirect()->route('movements.index')->with('status', 'Entrada registrada.'.($late ? ' Quedó marcada como capturada '.$late.' después de la hora de entrada.' : '').($movement->repair
             ? ' Regresó con anomalías que no tenía al salir: '.implode(', ', array_map(fn ($k) => Movement::INSPECTION_ITEMS[$k], $movement->newIssues()))
                 .'. Se avisó a Mantenimiento con la orden '.$movement->repair->folio.'.' : ''));
     }
