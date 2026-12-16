@@ -37,6 +37,30 @@ class Movement extends Model
         return array_values(array_diff($this->issues_in ?? [], $this->issues_out ?? []));
     }
 
+    /** Turnos de vigilancia [inicio, fin] en horas; el de noche termina al día siguiente. */
+    public const GUARD_SHIFTS = ['dia' => [7, 19], 'noche' => [19, 7]];
+
+    /** Inicio y fin del turno ('dia' | 'noche') que empieza el día $date. */
+    public static function shiftRange(\Illuminate\Support\Carbon $date, string $shift): array
+    {
+        [$from, $to] = self::GUARD_SHIFTS[$shift];
+        $start = $date->copy()->setTime($from, 0);
+        $end = $date->copy()->setTime($to, 0);
+
+        return [$start, $end->lte($start) ? $end->addDay() : $end];
+    }
+
+    /** Turno en curso a la hora $at: [fecha en que empezó, 'dia' | 'noche']. */
+    public static function currentShift(\Illuminate\Support\Carbon $at): array
+    {
+        $hour = (int) $at->format('G');
+        if ($hour >= self::GUARD_SHIFTS['dia'][0] && $hour < self::GUARD_SHIFTS['dia'][1]) {
+            return [$at->copy()->startOfDay(), 'dia'];
+        }
+
+        return [$hour < self::GUARD_SHIFTS['dia'][0] ? $at->copy()->subDay()->startOfDay() : $at->copy()->startOfDay(), 'noche'];
+    }
+
     /** Minutos de tolerancia entre la hora del movimiento y su captura; después cuenta como capturado tarde. */
     public const LATE_MINUTES = 30;
 

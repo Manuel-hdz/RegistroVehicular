@@ -59,6 +59,11 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 
 **Desde PC, después:** también se puede registrar desde una computadora, anotando la fecha y hora reales (en PC, **Tomar foto** abre el explorador para elegir una foto guardada). Si se captura más de 30 minutos después de la hora real de salida o entrada, el movimiento queda marcado con la etiqueta amarilla **Capturada … después** (por ejemplo *Capturada 3 h después*) en la lista de movimientos y al registrar la entrada. Al pasar el cursor sobre la etiqueta se ve cuándo se capturó.
 
+**Reporte de turno (Vigilancia):** en *Registro vehicular › Reporte de turno* (o el botón **Reporte de turno** en Movimientos). Al abrirlo muestra el turno en curso; se puede elegir otra fecha y el turno (**Día 07:00 a 19:00** o **Noche 19:00 a 07:00**, que termina al día siguiente) y pulsar **Ver**. Con **Solo lo que registré yo** muestra únicamente los movimientos que capturó quien imprime.
+- La hoja trae: resumen (salidas, entradas y unidades fuera al cierre), cada movimiento del turno con unidad, conductor, salida (hora, km y combustible), destino y motivo, quién autorizó, entrada, km recorridos, revisión (anomalías al salir y las nuevas al regresar), notas y quién registró la salida (S) y la entrada (E). Las capturas tardías aparecen marcadas.
+- Después, la lista de **unidades que se entregan fuera** al cierre del turno, un espacio para observaciones y las firmas en papel: **Entrega** (vigilante del turno), **Recibe** (vigilante del siguiente turno) y **Vo. Bo.** del supervisor.
+- **Imprimir** abre la impresión en hoja carta horizontal; también se puede guardar como PDF.
+
 **Salidas, Conductores y Vehículos:** reportes de salidas (exportables a Excel), alta de conductores con su licencia, y ficha de cada vehículo con sus documentos (tenencia, tarjeta de circulación, póliza).
 
 ## 5. Mantenimiento

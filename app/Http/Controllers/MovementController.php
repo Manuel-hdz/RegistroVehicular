@@ -181,6 +181,50 @@ class MovementController extends Controller
                 .'. Se avisó a Mantenimiento con la orden '.$movement->repair->folio.'.' : ''));
     }
 
+    /** Hoja de entrega de turno de vigilancia: salidas y entradas del turno y unidades que siguen fuera. */
+    public function shiftReport(Request $request): View
+    {
+        [$defaultDate, $defaultShift] = Movement::currentShift(now());
+        $data = $request->validate([
+            'fecha' => ['nullable', 'date'],
+            'turno' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Movement::GUARD_SHIFTS))],
+            'mios' => ['nullable', 'boolean'],
+        ]);
+        $date = isset($data['fecha']) ? \Illuminate\Support\Carbon::parse($data['fecha'])->startOfDay() : $defaultDate;
+        $shift = $data['turno'] ?? $defaultShift;
+        [$start, $end] = Movement::shiftRange($date, $shift);
+        $mine = (bool) ($data['mios'] ?? false);
+        $userId = Auth::id();
+
+        $movements = Movement::with(['vehicle:id,identifier,plate', 'driver:id,name', 'guardOut:id,name', 'guardIn:id,name'])
+            ->where('status', '!=', 'cancelled')
+            ->where(fn ($q) => $q->whereBetween('departed_at', [$start, $end])->orWhereBetween('arrived_at', [$start, $end]))
+            ->when($mine, fn ($q) => $q->where(fn ($q) => $q->where('guard_out_id', $userId)->orWhere('guard_in_id', $userId)))
+            ->orderBy('departed_at')
+            ->get();
+
+        // Lo que se entrega al siguiente turno: unidades que salieron antes del cierre y no habían regresado.
+        $stillOut = Movement::with(['vehicle:id,identifier,plate', 'driver:id,name'])
+            ->where('status', '!=', 'cancelled')
+            ->where('departed_at', '<=', $end)
+            ->where(fn ($q) => $q->whereNull('arrived_at')->orWhere('arrived_at', '>', $end))
+            ->orderBy('departed_at')
+            ->get();
+
+        return view('movements.shift-report', [
+            'movements' => $movements,
+            'stillOut' => $stillOut,
+            'start' => $start,
+            'end' => $end,
+            'date' => $date,
+            'shift' => $shift,
+            'mine' => $mine,
+            'departures' => $movements->filter(fn ($m) => $m->departed_at->between($start, $end))->count(),
+            'arrivals' => $movements->filter(fn ($m) => $m->arrived_at?->between($start, $end))->count(),
+            'company' => config('compras.company'),
+        ]);
+    }
+
     public function photo(Movement $movement, string $side)
     {
         $path = $side === 'salida' ? $movement->photo_out_path : ($side === 'entrada' ? $movement->photo_in_path : null);
