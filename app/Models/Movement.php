@@ -38,7 +38,7 @@ class Movement extends Model
     }
 
     /** Turnos de vigilancia [inicio, fin] en horas; el de noche termina al día siguiente. */
-    public const GUARD_SHIFTS = ['dia' => [7, 19], 'noche' => [19, 7]];
+    public const GUARD_SHIFTS = ['dia' => [6, 18], 'noche' => [18, 6]];
 
     /** Inicio y fin del turno ('dia' | 'noche') que empieza el día $date. */
     public static function shiftRange(\Illuminate\Support\Carbon $date, string $shift): array
