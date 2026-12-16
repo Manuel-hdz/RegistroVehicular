@@ -27,7 +27,10 @@
             <h2>Movimientos</h2>
             <p>Unidades fuera y entradas recientes.</p>
         </div>
-        <a href="{{ route('movements.create') }}" class="btn btn-primary"><i class="bi bi-box-arrow-right"></i> Registrar salida</a>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="{{ route('movements.shift-report') }}" class="btn btn-secondary"><i class="bi bi-printer"></i> Reporte de turno</a>
+            <a href="{{ route('movements.create') }}" class="btn btn-primary"><i class="bi bi-box-arrow-right"></i> Registrar salida</a>
+        </div>
     </div>
 </div>
 

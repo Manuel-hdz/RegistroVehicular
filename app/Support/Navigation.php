@@ -23,6 +23,7 @@ class Navigation
             return [['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => [
                 $item('movements.create', 'Registrar salida', 'bi-box-arrow-right', ['movements.create']),
                 $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.index', 'movements.checkin.form']),
+                $item('movements.shift-report', 'Reporte de turno', 'bi-printer'),
             ]]];
         }
         $warehouse = $user->canAccessSection('almacen');
@@ -37,7 +38,8 @@ class Navigation
             ]],
             ['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => [
                 $item('public.dashboard', 'Panel', 'bi-speedometer2'),
-                $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.*']),
+                $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.index', 'movements.create', 'movements.checkin.form', 'movements.edit']),
+                $item('movements.shift-report', 'Reporte de turno', 'bi-printer'),
                 $user->canPerform('administracion', 'salidas') ? $item('departures.index', 'Salidas', 'bi-box-arrow-up-right', ['departures.*']) : null,
                 $user->canAccessSection('conductores') ? $item('drivers.index', 'Conductores', 'bi-person-vcard', ['drivers.*']) : null,
                 $user->canAccessSection('administracion') ? $item('vehicles.index', 'Vehículos', 'bi-truck', ['vehicles.*']) : null,

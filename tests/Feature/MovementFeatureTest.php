@@ -144,7 +144,7 @@ class MovementFeatureTest extends TestCase
 
         $this->post(route('login.post'), ['username' => 'vigilante1', 'password' => 'secret'])->assertRedirect(route('movements.index'));
         $menu = collect(\App\Support\Navigation::for($guard))->pluck('items')->flatten(1)->pluck('route')->all();
-        $this->assertSame(['movements.create', 'movements.index'], $menu);
+        $this->assertSame(['movements.create', 'movements.index', 'movements.shift-report'], $menu);
 
         $vehicle = Vehicle::create(['plate' => 'VIG-1', 'identifier' => 'Unidad V1', 'active' => true]);
         $driver = Driver::create(['name' => 'Conductor Dos', 'active' => true]);
@@ -285,6 +285,41 @@ class MovementFeatureTest extends TestCase
             'arrived_at' => now()->format('Y-m-d H:i:s')])->assertSessionHas('status', 'Entrada registrada.');
         $this->assertNotNull($lateTrip->refresh()->in_recorded_at);
         $this->assertNull($lateTrip->lateCapture('in'));
+    }
+
+    public function test_guard_prints_shift_report_with_movements_units_still_out_and_signatures(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-16 21:00:00');
+        $guard = User::create(['name' => 'Vigilante Turno', 'username' => 'vigilante7', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $other = User::create(['name' => 'Vigilante Otro', 'username' => 'vigilante8', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $driver = Driver::create(['name' => 'Conductor Turno', 'active' => true]);
+        $trip = function (string $plate, string $out, ?string $in, User $by) use ($driver) {
+            $vehicle = Vehicle::create(['plate' => $plate, 'identifier' => 'Unidad '.$plate, 'active' => true]);
+
+            return Movement::create(['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 100, 'fuel_out' => 50, 'departed_at' => $out,
+                'purpose' => 'Viaje '.$plate, 'status' => $in ? 'closed' : 'open', 'arrived_at' => $in, 'odometer_in' => $in ? 130 : null, 'fuel_in' => $in ? 40 : null,
+                'guard_out_id' => $by->id, 'guard_in_id' => $in ? $by->id : null]);
+        };
+        $trip('DIA-1', '2026-12-16 08:00', '2026-12-16 12:00', $guard);       // turno de día, completo
+        $trip('NOC-1', '2026-12-16 20:00', '2026-12-16 23:00', $guard);       // turno de noche, completo
+        $trip('NOC-2', '2026-12-17 02:00', null, $other);                     // noche, sigue fuera
+        $trip('CRU-1', '2026-12-16 15:00', '2026-12-16 22:00', $other);       // salió de día, regresó de noche
+
+        $this->actingAs($guard)->get(route('movements.index'))->assertSee('Reporte de turno');
+        // Sin parámetros: el turno en curso (noche del 16).
+        $this->actingAs($guard)->get(route('movements.shift-report'))->assertOk()
+            ->assertSee('Turno de noche')->assertSee('Del 16/12/2026 19:00 al 17/12/2026 07:00')
+            ->assertSee('Unidad NOC-1')->assertSee('Unidad NOC-2')->assertSee('Unidad CRU-1')->assertDontSee('Unidad DIA-1')
+            ->assertSee('Sigue fuera')->assertSee('Entrega: nombre y firma')->assertSee('Recibe: nombre y firma');
+
+        $day = $this->actingAs($guard)->get(route('movements.shift-report', ['fecha' => '2026-12-16', 'turno' => 'dia']))->assertOk()
+            ->assertSee('Unidad DIA-1')->assertSee('Unidad CRU-1')->assertDontSee('Unidad NOC-1');
+        // CRU-1 seguía fuera a las 19:00: se entrega al turno de noche.
+        $this->assertSame(1, $day->viewData('stillOut')->count());
+
+        $this->actingAs($guard)->get(route('movements.shift-report', ['mios' => 1]))->assertOk()
+            ->assertSee('Unidad NOC-1')->assertDontSee('Unidad CRU-1');
+        \Illuminate\Support\Carbon::setTestNow();
     }
 
     public function test_departure_requires_purpose_and_off_hours_requires_who_authorized(): void
