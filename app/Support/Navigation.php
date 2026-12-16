@@ -130,6 +130,7 @@ class Navigation
                 $item('panels.compras', 'Panel', 'bi-speedometer2'),
                 $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split'),
                 $purchases ? $item('purchase-orders.index', 'Pedidos', 'bi-receipt', ['purchase-orders.*']) : null,
+                $purchases && ! $user->canAccessSection('mantenimiento') ? $item('service-orders.index', 'Servicios externos', 'bi-building-gear', ['service-orders.*']) : null,
                 $purchases ? $item('suppliers.index', 'Proveedores', 'bi-shop', ['suppliers.*']) : null,
                 $purchases ? $item('supplier-payments.payables', 'Pagos', 'bi-cash-stack', ['supplier-payments.*']) : null,
                 $purchases ? $item('petty-cash.index', 'Caja chica', 'bi-wallet2', ['petty-cash.*']) : null,

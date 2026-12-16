@@ -72,7 +72,8 @@ class ServiceOrderController extends Controller
     {
         $serviceOrder->load(['activities.vehicle', 'materials', 'supplier', 'user']);
 
-        return view('service-orders.show', ['order' => $serviceOrder, 'canEdit' => $request->user()->canPerform('mantenimiento', 'servicios')]);
+        return view('service-orders.show', ['order' => $serviceOrder, 'canEdit' => $request->user()->canPerform('mantenimiento', 'servicios'),
+            'canComplete' => self::canComplete($request->user())]);
     }
 
     public function edit(ServiceOrder $serviceOrder): View
@@ -92,8 +93,15 @@ class ServiceOrderController extends Controller
     }
 
     /** Complementar: fecha de recepción, costo por actividad, factura. El total es la suma de las actividades. */
+    /** Complementar (costos, factura, recepción) lo hace Mantenimiento o quien hace pedidos en Compras. */
+    public static function canComplete(\App\Models\User $user): bool
+    {
+        return $user->canPerform('mantenimiento', 'servicios') || $user->canPerform('compras', 'pedidos');
+    }
+
     public function complete(Request $request, ServiceOrder $serviceOrder): RedirectResponse
     {
+        abort_unless(self::canComplete($request->user()), 403, 'No tienes permiso para complementar órdenes de servicio.');
         $data = $request->validate([
             'received_on' => ['required', 'date', 'after_or_equal:'.$serviceOrder->created_on->toDateString()],
             'invoice' => ['nullable', 'string', 'max:60'],

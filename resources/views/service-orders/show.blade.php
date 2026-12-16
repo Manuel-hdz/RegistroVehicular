@@ -30,7 +30,7 @@
 </div>
 
 <div class="card">
-    @if($canEdit)<form method="POST" action="{{ route('service-orders.complete', $order) }}">@csrf @method('PATCH')@endif
+    @if($canComplete)<form method="POST" action="{{ route('service-orders.complete', $order) }}">@csrf @method('PATCH')@endif
     <h3 class="section-title"><i class="bi bi-wrench"></i> Trabajos</h3>
     <div class="table-responsive">
         <table class="table table-sm align-middle" style="width:100%;">
@@ -41,7 +41,7 @@
                         <td>{{ $activity->line }}</td>
                         <td>
                             @if($activity->vehicle)
-                                <a href="{{ route('service-orders.equipment', $activity->vehicle) }}">{{ $activity->vehicle->identifier }}</a>
+                                @if(auth()->user()->canAccessSection('mantenimiento'))<a href="{{ route('service-orders.equipment', $activity->vehicle) }}">{{ $activity->vehicle->identifier }}</a>@else{{ $activity->vehicle->identifier }}@endif
                                 <div class="text-soft" style="font-size:12px;">{{ $activity->vehicle->unit_name }}</div>
                             @else
                                 {{ $activity->equipment_code ?: '—' }}
@@ -50,14 +50,14 @@
                         <td>{{ $activity->system ?: '—' }}@if($activity->application)<div class="text-soft" style="font-size:12px;">{{ $activity->application }}</div>@endif</td>
                         <td style="white-space:pre-line;">{{ $activity->description }}</td>
                         <td style="text-align:right;">
-                            @if($canEdit)
+                            @if($canComplete)
                                 <input type="number" name="costs[{{ $activity->id }}]" value="{{ (float) $activity->cost ?: '' }}" min="0" step="0.01" aria-label="Costo de la actividad {{ $activity->line }}" style="text-align:right;">
                             @else
                                 ${{ number_format((float) $activity->cost, 2) }}
                             @endif
                         </td>
                         <td style="text-align:center;">
-                            @if($canEdit)
+                            @if($canComplete)
                                 <input type="checkbox" name="done[{{ $activity->id }}]" value="1" @checked($activity->done) aria-label="Actividad {{ $activity->line }} realizada">
                             @else
                                 {{ $activity->done ? 'Sí' : 'No' }}
@@ -68,7 +68,7 @@
             </tbody>
         </table>
     </div>
-    @if($canEdit)
+    @if($canComplete)
         <div class="filter-bar" style="margin:12px 0 0;">
             <div><label>Fecha de recepción *</label><input type="date" name="received_on" value="{{ old('received_on', ($order->received_on ?? now())->format('Y-m-d')) }}" required></div>
             <div><label>Factura</label><input name="invoice" value="{{ old('invoice', $order->invoice) }}" maxlength="60"></div>

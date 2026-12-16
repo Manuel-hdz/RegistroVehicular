@@ -261,6 +261,51 @@ class PurchaseOrderFeatureTest extends TestCase
         $this->actingAs($viewer)->get(route('suppliers.index'))->assertSee('10 / 18');
     }
 
+    public function test_order_is_modified_keeping_folio_and_returns_to_authorization_for_auxiliar(): void
+    {
+        $aux = $this->user('aux-mod', 'user', 'compras', ['compras' => ['pedidos']]);
+        $admin = $this->user('admin-mod', 'admin', 'compras');
+        $viewer = $this->user('ver-mod', 'user', 'compras');
+        $this->actingAs($admin)->post(route('purchase-orders.store'), $this->payload())->assertRedirect();
+        $order = PurchaseOrder::with('items')->firstOrFail();
+        $other = Supplier::create(['rfc' => 'XYZ010203AB1', 'business_name' => 'Ferretera Sur', 'active' => true]);
+        [$filter, $oil] = $order->items;
+        $payload = fn (array $items) => ['supplier_id' => $other->id, 'currency' => 'MXN', 'tax_percent' => 16, 'discount_percent' => 0,
+            'payment_terms' => 'Crédito 15 días', 'order_channel' => 'telefonica', 'items' => $items];
+        $line = fn ($item, $include, $qty, $price) => ['id' => $item->id, 'include' => $include, 'description' => $item->description, 'unit' => $item->unit, 'quantity' => $qty, 'unit_price' => $price];
+
+        $this->actingAs($viewer)->get(route('purchase-orders.edit', $order))->assertForbidden();
+        $this->actingAs($aux)->get(route('purchase-orders.show', $order))->assertSee('Modificar');
+        $this->actingAs($aux)->get(route('purchase-orders.edit', $order))->assertOk()->assertSee('Modificar pedido '.$order->folio)->assertSee('vuelve a quedar');
+        $this->actingAs($aux)->put(route('purchase-orders.update', $order), $payload([$line($filter, '0', 2, 100), $line($oil, '0', 4, 50)]))->assertSessionHasErrors('items');
+
+        // Se quita el aceite y cambia el precio del filtro.
+        $this->actingAs($aux)->put(route('purchase-orders.update', $order), $payload([$line($filter, '1', 3, 120), $line($oil, '0', 4, 50)]))
+            ->assertRedirect(route('purchase-orders.show', $order));
+        $order->refresh();
+        $this->assertSame($other->id, $order->supplier_id);
+        $this->assertSame('Crédito 15 días', $order->payment_terms);
+        $this->assertSame('417.60', $order->total);
+        $this->assertSame(PurchaseOrder::STATUS_AWAITING_AUTHORIZATION, $order->status);
+        $this->assertNull($order->authorized_by_user_id);
+        $this->assertSame(1, $order->items()->count());
+        $this->assertSame('3.00', $order->items()->value('quantity'));
+        $requisitionItems = $this->requisition->items()->get()->keyBy('material_name');
+        $this->assertSame('pending', $requisitionItems['Aceite']->status);
+        $this->assertSame('pending', $requisitionItems['Filtro']->status);
+
+        // El administrador lo autoriza; si él lo modifica, sigue autorizado.
+        $this->actingAs($admin)->patch(route('purchase-orders.authorize', $order))->assertRedirect();
+        $this->actingAs($admin)->put(route('purchase-orders.update', $order), $payload([$line($filter->fresh(), '1', 3, 110)]))->assertRedirect();
+        $this->assertSame(PurchaseOrder::STATUS_AUTHORIZED, $order->refresh()->status);
+        $this->assertSame('ordered', $this->requisition->items()->where('material_name', 'Filtro')->value('status'));
+
+        // Con una entrada de almacén ya no se modifica.
+        \App\Models\WarehouseEntry::create(['cost_center_id' => $this->requisition->cost_center_id, 'purchase_order_id' => $order->id, 'entry_date' => now()]);
+        $this->actingAs($admin)->get(route('purchase-orders.edit', $order))->assertForbidden();
+        $this->actingAs($admin)->get(route('purchase-orders.show', $order))->assertDontSee(route('purchase-orders.edit', $order));
+    }
+
     public function test_supplier_bank_details_account_for_bbva_and_clabe_for_other_banks(): void
     {
         $admin = $this->user('admin-compras', 'admin', 'compras');

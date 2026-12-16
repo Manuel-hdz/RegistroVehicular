@@ -234,7 +234,6 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::post('/servicios-externos', [\App\Http\Controllers\ServiceOrderController::class, 'store'])->name('service-orders.store');
             Route::get('/servicios-externos/{serviceOrder}/editar', [\App\Http\Controllers\ServiceOrderController::class, 'edit'])->name('service-orders.edit');
             Route::put('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'update'])->name('service-orders.update');
-            Route::patch('/servicios-externos/{serviceOrder}/complementar', [\App\Http\Controllers\ServiceOrderController::class, 'complete'])->name('service-orders.complete');
             Route::delete('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'destroy'])->name('service-orders.destroy');
         });
         Route::middleware('module:mantenimiento,preventivo')->group(function () {
@@ -252,9 +251,6 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/preventivo', [\App\Http\Controllers\PreventiveController::class, 'index'])->name('preventive.index');
         Route::get('/equipos/{vehicle}/gama/{plan}', [\App\Http\Controllers\PreventiveController::class, 'sheet'])->name('preventive.sheet');
         Route::get('/gamas', [\App\Http\Controllers\MaintenancePlanController::class, 'index'])->name('maintenance-plans.index');
-        Route::get('/servicios-externos', [\App\Http\Controllers\ServiceOrderController::class, 'index'])->name('service-orders.index');
-        Route::get('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'show'])->name('service-orders.show');
-        Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
         Route::get('/componentes', [\App\Http\Controllers\ComponentController::class, 'index'])->name('components.index');
         Route::get('/llantas', [\App\Http\Controllers\ComponentController::class, 'index'])->name('tires.index');
         Route::middleware('module:mantenimiento,componentes')->group(function () {
@@ -304,6 +300,14 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         });
         Route::get('/reparaciones/{repair}', [\App\Http\Controllers\RepairController::class, 'show'])->name('repairs.show');
         Route::get('/reparaciones/{repair}/imprimir', [\App\Http\Controllers\RepairController::class, 'print'])->name('repairs.print');
+    });
+
+    // Servicios externos: Mantenimiento los registra; Compras también los consulta y complementa.
+    Route::prefix('mantenimiento')->middleware('section:servicios_externos')->group(function () {
+        Route::get('/servicios-externos', [\App\Http\Controllers\ServiceOrderController::class, 'index'])->name('service-orders.index');
+        Route::get('/servicios-externos/{serviceOrder}', [\App\Http\Controllers\ServiceOrderController::class, 'show'])->name('service-orders.show');
+        Route::get('/servicios-externos/{serviceOrder}/imprimir', [\App\Http\Controllers\ServiceOrderController::class, 'print'])->name('service-orders.print');
+        Route::patch('/servicios-externos/{serviceOrder}/complementar', [\App\Http\Controllers\ServiceOrderController::class, 'complete'])->name('service-orders.complete');
     });
 
     Route::prefix('administracion')->group(function () {
@@ -472,6 +476,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/valorizado', [\App\Http\Controllers\WarehouseValuationController::class, 'index'])->name('warehouse.valuation');
             Route::get('/kardex', [\App\Http\Controllers\WarehouseKardexController::class, 'index'])->name('warehouse.kardex');
             Route::get('/entradas-periodo', [\App\Http\Controllers\WarehouseEntryReportController::class, 'index'])->name('warehouse.entry-report');
+            Route::get('/entradas/{warehouseEntry}/imprimir', [\App\Http\Controllers\WarehouseEntryReportController::class, 'print'])->name('warehouse.entries.print');
             Route::get('/etiquetas', [\App\Http\Controllers\WarehouseLabelController::class, 'index'])->name('warehouse.labels');
             Route::get('/materiales/{part}/ficha', [\App\Http\Controllers\WarehouseMaterialCardController::class, 'show'])->name('warehouse.material-card');
             Route::put('/materiales/{part}/ficha', [\App\Http\Controllers\WarehouseMaterialCardController::class, 'update'])->middleware('module:almacen,materiales')->name('warehouse.material-card.update');
@@ -541,6 +546,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::middleware('module:compras,pedidos')->group(function () {
             Route::get('/pedidos/nuevo', [\App\Http\Controllers\PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
             Route::post('/pedidos', [\App\Http\Controllers\PurchaseOrderController::class, 'store'])->name('purchase-orders.store');
+            Route::get('/pedidos/{purchaseOrder}/modificar', [\App\Http\Controllers\PurchaseOrderController::class, 'edit'])->name('purchase-orders.edit');
+            Route::put('/pedidos/{purchaseOrder}', [\App\Http\Controllers\PurchaseOrderController::class, 'update'])->name('purchase-orders.update');
             Route::patch('/pedidos/{purchaseOrder}/autorizar', [\App\Http\Controllers\PurchaseOrderController::class, 'authorizeOrder'])->name('purchase-orders.authorize');
             Route::patch('/pedidos/{purchaseOrder}/cancelar', [\App\Http\Controllers\PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
         });

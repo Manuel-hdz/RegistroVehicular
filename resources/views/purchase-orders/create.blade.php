@@ -1,15 +1,22 @@
 @extends('layouts.app')
 
 @section('content')
+@php($order ??= null)
 <div class="card" style="background:linear-gradient(135deg, #f5fff9, #ffffff 55%, #eefbf4); border-color:#cfe8d8;">
-    <h2 style="margin:0 0 6px;">Nuevo pedido · requisición {{ $requisition->folio }}</h2>
+    <h2 style="margin:0 0 6px;">{{ $order ? 'Modificar pedido '.$order->folio : 'Nuevo pedido' }} · requisición {{ $requisition?->folio ?? '—' }}</h2>
+    @if($requisition)
     <p style="margin:0; color:#4b5563;">
         {{ ucwords((string) $requisition->department) }} · Solicitante: <strong>{{ $requisition->requester_name }}</strong>
         · Prioridad: {{ $requisition->priority_label }}
         @if($requisition->justification)<br>{{ $requisition->justification }}@endif
     </p>
+    @endif
     <p style="margin:8px 0 0; color:#4b5563;">
-        @if($needsAuthorization)
+        @if($order && $needsAuthorization && $order->status === \App\Models\PurchaseOrder::STATUS_AUTHORIZED)
+            Al guardar los cambios, el pedido vuelve a quedar <strong>por autorizar</strong> por el administrador de Compras.
+        @elseif($order)
+            Se conserva el folio. Quitar un material lo deja libre otra vez en la requisición.
+        @elseif($needsAuthorization)
             El pedido quedará <strong>por autorizar</strong> por el administrador de Compras.
         @else
             El pedido quedará <strong>autorizado</strong> al guardarlo.
@@ -23,9 +30,13 @@
     </div>
 @endif
 
-<form method="POST" action="{{ route('purchase-orders.store') }}" class="grid" id="purchaseOrderForm">
+<form method="POST" action="{{ $order ? route('purchase-orders.update', $order) : route('purchase-orders.store') }}" class="grid" id="purchaseOrderForm">
     @csrf
-    <input type="hidden" name="requisition_id" value="{{ $requisition->id }}">
+    @if($order)
+        @method('PUT')
+    @else
+        <input type="hidden" name="requisition_id" value="{{ $requisition->id }}">
+    @endif
 
     <div class="card">
         <h3 style="margin-top:0;">Proveedor y condiciones</h3>
@@ -35,7 +46,7 @@
                 <select id="supplier_id" name="supplier_id" required>
                     <option value="">Elige un proveedor…</option>
                     @foreach($suppliers as $supplier)
-                        <option value="{{ $supplier->id }}" @selected((int) old('supplier_id') === $supplier->id)>{{ $supplier->business_name }} — {{ $supplier->rfc }}</option>
+                        <option value="{{ $supplier->id }}" @selected((int) old('supplier_id', $order?->supplier_id) === $supplier->id)>{{ $supplier->business_name }} — {{ $supplier->rfc }}</option>
                     @endforeach
                 </select>
                 @if(auth()->user()->canPerform('compras', 'proveedores'))
@@ -44,13 +55,17 @@
             </div>
             <div>
                 <label for="ordered_on">Fecha</label>
-                <input id="ordered_on" type="date" name="ordered_on" value="{{ old('ordered_on', now()->toDateString()) }}" required>
+                @if($order)
+                    <input id="ordered_on" type="date" value="{{ $order->ordered_on?->toDateString() }}" disabled title="La fecha no cambia: de ella sale el folio">
+                @else
+                    <input id="ordered_on" type="date" name="ordered_on" value="{{ old('ordered_on', now()->toDateString()) }}" required>
+                @endif
             </div>
             <div>
                 <label for="currency">Moneda</label>
                 <select id="currency" name="currency">
                     @foreach(\App\Models\PurchaseOrder::CURRENCIES as $key => $label)
-                        <option value="{{ $key }}" @selected(old('currency', 'MXN') === $key)>{{ $label }}</option>
+                        <option value="{{ $key }}" @selected(old('currency', $order?->currency ?? 'MXN') === $key)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
@@ -60,33 +75,33 @@
             </div>
             <div>
                 <label for="discount_percent">Descuento (%)</label>
-                <input id="discount_percent" type="number" step="0.01" min="0" max="100" name="discount_percent" value="{{ old('discount_percent', 0) }}">
+                <input id="discount_percent" type="number" step="0.01" min="0" max="100" name="discount_percent" value="{{ old('discount_percent', $order ? (float) $order->discount_percent : 0) }}">
             </div>
             <div>
                 <label for="delivery_terms">Condiciones de entrega</label>
-                <input id="delivery_terms" name="delivery_terms" value="{{ old('delivery_terms') }}" maxlength="120" placeholder="Ej. LAB nuestro almacén">
+                <input id="delivery_terms" name="delivery_terms" value="{{ old('delivery_terms', $order?->delivery_terms) }}" maxlength="120" placeholder="Ej. LAB nuestro almacén">
             </div>
             <div>
                 <label for="payment_terms">Condiciones de pago</label>
-                <input id="payment_terms" name="payment_terms" value="{{ old('payment_terms') }}" maxlength="150" placeholder="Ej. Crédito 30 días">
+                <input id="payment_terms" name="payment_terms" value="{{ old('payment_terms', $order?->payment_terms) }}" maxlength="150" placeholder="Ej. Crédito 30 días">
             </div>
             <div>
                 <label for="delivery_time">Plazo de entrega</label>
-                <input id="delivery_time" name="delivery_time" value="{{ old('delivery_time') }}" maxlength="40" placeholder="Ej. 5 días">
+                <input id="delivery_time" name="delivery_time" value="{{ old('delivery_time', $order?->delivery_time) }}" maxlength="40" placeholder="Ej. 5 días">
             </div>
             <div>
                 <label for="expected_delivery_on">Fecha estimada de entrega</label>
-                <input id="expected_delivery_on" type="date" name="expected_delivery_on" value="{{ old('expected_delivery_on') }}">
+                <input id="expected_delivery_on" type="date" name="expected_delivery_on" value="{{ old('expected_delivery_on', $order?->expected_delivery_on?->toDateString()) }}">
             </div>
             <div>
                 <label for="payment_method">Forma de pago</label>
-                <input id="payment_method" name="payment_method" value="{{ old('payment_method') }}" maxlength="40" placeholder="Ej. Transferencia">
+                <input id="payment_method" name="payment_method" value="{{ old('payment_method', $order?->payment_method) }}" maxlength="40" placeholder="Ej. Transferencia">
             </div>
             <div>
                 <label for="order_channel">Vía del pedido</label>
                 <select id="order_channel" name="order_channel">
                     @foreach(\App\Models\PurchaseOrder::ORDER_CHANNELS as $key => $label)
-                        <option value="{{ $key }}" @selected(old('order_channel', 'electronica') === $key)>{{ $label }}</option>
+                        <option value="{{ $key }}" @selected(old('order_channel', $order ? $order->order_channel : 'electronica') === $key)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
@@ -113,22 +128,25 @@
                     <tbody>
                         @foreach($items as $i => $item)
                             @php($old = old('items.'.$i, []))
+                            @php($line = $order
+                                ? ['description' => $item->description, 'info' => $item->equipment ? 'Equipo '.$item->equipment : '', 'equipment' => $item->equipment, 'quantity' => (float) $item->quantity, 'unit' => $item->unit, 'unit_price' => (float) $item->unit_price]
+                                : ['description' => $item->material_name, 'info' => $item->application.($item->legacy_equipment ? ' · Equipo '.$item->legacy_equipment : ''), 'equipment' => $item->legacy_equipment, 'quantity' => (float) $item->quantity, 'unit' => $item->unit, 'unit_price' => (float) $item->unit_price ?: ''])
                             <tr class="po-line">
                                 <td>
-                                    <input type="hidden" name="items[{{ $i }}][requisition_item_id]" value="{{ $item->id }}">
+                                    <input type="hidden" name="items[{{ $i }}][{{ $order ? 'id' : 'requisition_item_id' }}]" value="{{ $item->id }}">
                                     <input type="hidden" name="items[{{ $i }}][include]" value="0">
                                     <input type="checkbox" class="po-include" name="items[{{ $i }}][include]" value="1" @checked(old('items') ? ($old['include'] ?? false) : true)>
                                 </td>
                                 <td>
-                                    <input name="items[{{ $i }}][description]" value="{{ $old['description'] ?? $item->material_name }}" maxlength="400">
+                                    <input name="items[{{ $i }}][description]" value="{{ $old['description'] ?? $line['description'] }}" maxlength="400">
                                     <div style="color:#6b7280; font-size:.8rem;">
-                                        {{ $item->application }}{{ $item->legacy_equipment ? ' · Equipo '.$item->legacy_equipment : '' }}
+                                        {{ $line['info'] }}
                                     </div>
-                                    <input type="hidden" name="items[{{ $i }}][equipment]" value="{{ $item->legacy_equipment }}">
+                                    <input type="hidden" name="items[{{ $i }}][equipment]" value="{{ $line['equipment'] }}">
                                 </td>
-                                <td><input class="po-qty" type="number" step="0.01" min="0.01" name="items[{{ $i }}][quantity]" value="{{ $old['quantity'] ?? (float) $item->quantity }}"></td>
-                                <td><input name="items[{{ $i }}][unit]" value="{{ $old['unit'] ?? $item->unit }}" maxlength="20"></td>
-                                <td><input class="po-price" type="number" step="0.0001" min="0" name="items[{{ $i }}][unit_price]" value="{{ $old['unit_price'] ?? ((float) $item->unit_price ?: '') }}"></td>
+                                <td><input class="po-qty" type="number" step="0.01" min="0.01" name="items[{{ $i }}][quantity]" value="{{ $old['quantity'] ?? $line['quantity'] }}"></td>
+                                <td><input name="items[{{ $i }}][unit]" value="{{ $old['unit'] ?? $line['unit'] }}" maxlength="20"></td>
+                                <td><input class="po-price" type="number" step="0.0001" min="0" name="items[{{ $i }}][unit_price]" value="{{ $old['unit_price'] ?? $line['unit_price'] }}"></td>
                                 <td class="po-amount" style="text-align:right;">$0.00</td>
                             </tr>
                         @endforeach
@@ -146,11 +164,11 @@
         @endif
 
         <label for="comments" style="margin-top:12px;">Comentarios</label>
-        <textarea id="comments" name="comments" rows="2" maxlength="2000">{{ old('comments') }}</textarea>
+        <textarea id="comments" name="comments" rows="2" maxlength="2000">{{ old('comments', $order?->comments) }}</textarea>
 
         <div style="display:flex; gap:8px; margin-top:16px;">
-            <button class="btn btn-primary" type="submit" @disabled($items->isEmpty())>Guardar pedido</button>
-            <a class="btn btn-secondary" href="{{ route('requisitions.pending') }}">Cancelar</a>
+            <button class="btn btn-primary" type="submit" @disabled($items->isEmpty())>{{ $order ? 'Guardar cambios' : 'Guardar pedido' }}</button>
+            <a class="btn btn-secondary" href="{{ $order ? route('purchase-orders.show', $order) : route('requisitions.pending') }}">Cancelar</a>
         </div>
     </div>
 </form>

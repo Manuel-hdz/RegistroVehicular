@@ -147,6 +147,8 @@ return [
     'shared_sections' => [
         'refacciones' => ['almacen', 'mantenimiento'],
         'pendientes' => ['compras', 'almacen', 'mantenimiento'],
+        // Compras complementa costos y factura de las órdenes de servicio externo.
+        'servicios_externos' => ['mantenimiento', 'compras'],
     ],
 
     // Departamentos con acceso de consulta a todo (menos Configuración).

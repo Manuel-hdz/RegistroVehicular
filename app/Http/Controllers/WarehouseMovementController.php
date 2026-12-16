@@ -292,7 +292,8 @@ class WarehouseMovementController extends Controller
 
         return redirect()
             ->route('warehouse.movements', ['cost_center_id' => $costCenter->id])
-            ->with('status', 'Entrada registrada con folio '.$entry->entry_key.'.');
+            ->with('status', 'Entrada registrada con folio '.$entry->entry_key.'.')
+            ->with('printEntryId', $entry->id);
     }
 
     public function storeMaterialExit(Request $request): RedirectResponse
