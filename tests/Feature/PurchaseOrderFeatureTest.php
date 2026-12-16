@@ -224,6 +224,43 @@ class PurchaseOrderFeatureTest extends TestCase
         $this->actingAs($admin)->get(route('suppliers.index'))->assertSee('Cargar datos bancarios desde archivo');
     }
 
+    public function test_supplier_evaluation_scores_and_sisad_import_without_duplicates(): void
+    {
+        $supplier = Supplier::create(['rfc' => 'AAA010101AA1', 'business_name' => 'Aceros Uno', 'active' => true]);
+        $admin = $this->user('compras-eval', 'user', 'compras', ['compras' => ['proveedores']]);
+        $viewer = $this->user('ver-eval', 'user', 'compras');
+        $scores = ['period_start' => '2026-11-01', 'period_end' => '2026-11-30', 'delivery_points' => 6, 'quality_points' => 4, 'certificate_points' => 0];
+
+        $this->actingAs($admin)->post(route('suppliers.evaluations.store', $supplier), ['quality_points' => 5] + $scores)->assertSessionHasErrors('quality_points');
+        $this->actingAs($admin)->post(route('suppliers.evaluations.store', $supplier), ['period_end' => '2026-10-01'] + $scores)->assertSessionHasErrors('period_end');
+        $this->actingAs($admin)->post(route('suppliers.evaluations.store', $supplier), $scores + ['comments' => 'Entregó tarde una vez'])
+            ->assertSessionHasNoErrors()->assertSessionHas('status', 'Evaluación guardada: 10 de 18 puntos.');
+        $this->assertDatabaseHas('supplier_evaluations', ['supplier_id' => $supplier->id, 'total_points' => 10, 'evaluated_by_user_id' => $admin->id]);
+        $this->actingAs($viewer)->post(route('suppliers.evaluations.store', $supplier), $scores)->assertForbidden();
+        $this->actingAs($viewer)->get(route('suppliers.evaluations', $supplier))->assertOk()
+            ->assertSee('Entregó tarde una vez')->assertSee('Confiable condicionado')->assertDontSee('Guardar evaluación');
+        $this->actingAs($viewer)->get(route('suppliers.index'))->assertSee('10 / 18');
+
+        $file = fn () => UploadedFile::fake()->createWithContent('evaluaciones.json', json_encode(['evaluations' => [
+            ['rfc' => 'aaa010101aa1', 'periodo' => '02/07/2012 - 01/08/2012', 'tiempo_entrega' => 6, 'servicio_producto' => 6, 'cert_calidad_prod' => 6, 'comentarios' => 'OK', 'fecha_evaluacion' => '2012-08-01'],
+            ['rfc' => 'ZZZ010101ZZ9', 'periodo' => '02/07/2012 - 01/08/2012', 'tiempo_entrega' => 6, 'servicio_producto' => 6, 'cert_calidad_prod' => 0, 'comentarios' => '', 'fecha_evaluacion' => '2012-08-01'],
+            ['rfc' => 'AAA010101AA1', 'periodo' => '', 'tiempo_entrega' => 5, 'servicio_producto' => 6, 'cert_calidad_prod' => 0, 'comentarios' => '', 'fecha_evaluacion' => '2012-08-01'],
+        ]]));
+
+        $this->actingAs($admin)->post(route('suppliers.import-evaluations'), ['archivo_evaluaciones' => $file()])
+            ->assertSessionHas('evaluationImport.summary', ['cargada' => 1, 'ya estaba' => 0, 'proveedor no existe' => 1, 'dato inválido' => 1]);
+        $this->assertSame(1, $supplier->evaluations()->count());
+        $this->actingAs($admin)->post(route('suppliers.import-evaluations'), ['archivo_evaluaciones' => $file(), 'aplicar' => 1])->assertSessionHas('evaluationImport.applied', true);
+        $this->actingAs($admin)->post(route('suppliers.import-evaluations'), ['archivo_evaluaciones' => $file(), 'aplicar' => 1])->assertSessionHas('evaluationImport.summary.ya estaba', 1);
+        $this->assertDatabaseHas('supplier_evaluations', ['supplier_id' => $supplier->id, 'total_points' => 18, 'legacy_source' => 'sisad', 'comments' => 'OK']);
+        $this->assertSame(2, $supplier->evaluations()->count());
+        $this->assertSame('2012-07-02', $supplier->evaluations()->where('legacy_source', 'sisad')->first()->period_start->toDateString());
+        $this->actingAs($admin)->post(route('suppliers.import-evaluations'), ['archivo_evaluaciones' => UploadedFile::fake()->createWithContent('x.json', '[]')])->assertSessionHasErrors('archivo_evaluaciones');
+        $this->actingAs($viewer)->post(route('suppliers.import-evaluations'), ['archivo_evaluaciones' => $file()])->assertForbidden();
+        // La más reciente manda en el listado, aunque la de SISAD se cargó después.
+        $this->actingAs($viewer)->get(route('suppliers.index'))->assertSee('10 / 18');
+    }
+
     public function test_supplier_bank_details_account_for_bbva_and_clabe_for_other_banks(): void
     {
         $admin = $this->user('admin-compras', 'admin', 'compras');

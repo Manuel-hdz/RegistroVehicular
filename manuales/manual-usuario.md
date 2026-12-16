@@ -116,6 +116,8 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 - **Pedidos:** se elaboran desde requisiciones; el administrador los autoriza y se imprimen para el proveedor.
 - **Proveedores:** catálogo con RFC, contacto, domicilio y **datos bancarios**. Al editar, elige el banco: con **BBVA Bancomer** se captura el número de cuenta (10 dígitos); con cualquier otro banco, la **CLABE interbancaria** (18 dígitos; el sistema revisa que el dígito verificador sea correcto). La tabla muestra el banco con la cuenta o la CLABE según corresponda.
   - **Cargar datos bancarios desde archivo:** sube el archivo de bancos (.json). Sin marcar **Guardar** solo muestra cuántos se cargarían; marcado, los guarda. Solo llena proveedores sin banco. Borra el archivo de tu equipo al terminar.
+  - **Evaluación:** la columna **Evaluación** muestra los puntos de la evaluación más reciente; al darle clic se ve el historial. Quien puede editar proveedores registra una nueva: periodo evaluado, **tiempo de entrega** (6, 4 o 2 puntos), **producto/servicio** (6, 4 o 2) y **certificado de calidad** (enviado 6, no enviado 0), más comentarios. El total es la suma, de 18 como máximo.
+  - **Cargar evaluaciones exportadas de SISAD:** sube el archivo de evaluaciones (.json). Sin marcar **Guardar** solo simula; se puede cargar más de una vez sin duplicar.
 - **Pagos.**
 - **Caja chica:** solo efectivo. Arriba se ve el **efectivo en caja** (ingresos menos salidas) y lo que entró y salió en el mes.
   - **Ingreso de efectivo:** fecha, origen (por ejemplo retiro de banco o reposición) y monto.
