@@ -122,4 +122,26 @@ class ServiceOrderFeatureTest extends TestCase
         $this->actingAs($mtto)->delete(route('service-orders.destroy', $order))->assertRedirect();
         $this->assertSame(0, \App\Models\ServiceOrderActivity::where('service_order_id', $order->id)->count());
     }
+
+    public function test_compras_buyer_completes_external_service_without_creating_orders(): void
+    {
+        $order = ServiceOrder::create(['folio' => 'SEC1226009', 'created_on' => '2026-12-01', 'supplier_name' => 'TALLER NORTE', 'classification' => array_key_first(ServiceOrder::CLASSIFICATIONS),
+            'department' => array_key_first(ServiceOrder::DEPARTMENTS), 'currency' => 'MXN']);
+        $activity = $order->activities()->create(['line' => 1, 'description' => 'Rectificado de cabeza']);
+        $buyer = User::create(['name' => 'Comprador', 'username' => 'comprador', 'password' => 'secret', 'role' => 'user', 'department' => 'compras',
+            'active' => true, 'module_actions' => ['compras' => ['pedidos']]]);
+        $reader = User::create(['name' => 'Consulta', 'username' => 'consulta-compras', 'password' => 'secret', 'role' => 'user', 'department' => 'compras', 'active' => true]);
+
+        $this->actingAs($buyer)->get(route('service-orders.index'))->assertOk()->assertSee('SEC1226009');
+        $this->actingAs($buyer)->get(route('service-orders.show', $order))->assertOk()->assertSee('Complementar')->assertDontSee('Eliminar orden');
+        $this->actingAs($buyer)->get(route('service-orders.create'))->assertForbidden();
+        $this->actingAs($reader)->get(route('service-orders.show', $order))->assertOk()->assertDontSee('Complementar');
+        $this->actingAs($reader)->patch(route('service-orders.complete', $order), [])->assertForbidden();
+
+        $this->actingAs($buyer)->patch(route('service-orders.complete', $order), ['received_on' => '2026-12-10', 'invoice' => 'B-9', 'currency' => 'MXN',
+            'costs' => [$activity->id => 1800]])->assertRedirect();
+        $this->assertTrue($order->refresh()->completed);
+        $this->assertSame('1800.00', $order->total_cost);
+        $this->assertSame('B-9', $order->invoice);
+    }
 }

@@ -75,7 +75,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 | Checklist diario | El operador revisa el equipo al iniciar; las fallas pueden abrir una orden de trabajo. |
 | Preventivo | Lecturas de horómetro/odómetro, servicios por gama y órdenes de trabajo preventivas. |
 | Órdenes de trabajo | Reparaciones: mecánicos, refacciones usadas (desde Almacén) y cierre. |
-| Servicios externos | Trabajos hechos por talleres externos. |
+| Servicios externos | Trabajos hechos por talleres externos. Compras también entra (menú Compras → Servicios externos) para **complementar** costos, factura y fecha de recepción; registrarlas o editarlas es de Mantenimiento. |
 | Componentes mayores, Llantas | Montajes y vida de componentes. |
 | Combustible, Rendimiento | Despachos de combustible y lubricantes, y consumo por equipo. |
 | Indicadores, Costo por equipo | Disponibilidad, fallas y costo de mantenimiento (refacciones netas de devoluciones). |
@@ -96,6 +96,7 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 
 ### Entradas, recepción y traspasos
 - **Recepción de pedidos:** recibe lo que Compras pidió, total o parcial.
+- **Imprimir entrada:** al guardar una entrada o una recepción aparece el enlace **Imprimir entrada**. Es el formato "Entrada de material a almacén" (el REA de SISAD): folio, proveedor, pedido, requisición, factura, materiales con costo y firmas de quien entrega y de almacén. También se abre desde el folio en **Entradas por periodo**.
 - **Traspasos:** envía material a otro almacén; el otro almacén lo recibe para que entre a su inventario.
 
 ### Inventario
@@ -114,6 +115,7 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 
 - **Pendientes:** requisiciones por atender.
 - **Pedidos:** se elaboran desde requisiciones; el administrador los autoriza y se imprimen para el proveedor.
+  - **Modificar:** mientras no tenga entradas de almacén ni pagos, el botón **Modificar** del pedido cambia proveedor, condiciones, cantidades, precios, descuento e IVA, y permite quitar materiales (quedan libres en la requisición). Se conserva el folio y la fecha. Si lo modifica un auxiliar y el pedido ya estaba autorizado, vuelve a quedar **por autorizar**.
 - **Proveedores:** catálogo con RFC, contacto, domicilio y **datos bancarios**. Al editar, elige el banco: con **BBVA Bancomer** se captura el número de cuenta (10 dígitos); con cualquier otro banco, la **CLABE interbancaria** (18 dígitos; el sistema revisa que el dígito verificador sea correcto). La tabla muestra el banco con la cuenta o la CLABE según corresponda.
   - **Cargar datos bancarios desde archivo:** sube el archivo de bancos (.json). Sin marcar **Guardar** solo muestra cuántos se cargarían; marcado, los guarda. Solo llena proveedores sin banco. Borra el archivo de tu equipo al terminar.
   - **Evaluación:** la columna **Evaluación** muestra los puntos de la evaluación más reciente; al darle clic se ve el historial. Quien puede editar proveedores registra una nueva: periodo evaluado, **tiempo de entrega** (6, 4 o 2 puntos), **producto/servicio** (6, 4 o 2) y **certificado de calidad** (enviado 6, no enviado 0), más comentarios. El total es la suma, de 18 como máximo.

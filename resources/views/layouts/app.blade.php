@@ -550,7 +550,7 @@
 
     <main class="wrap">
         @if (session('status'))
-            <div class="status" role="status"><span>{{ session('status') }}</span><button type="button" class="flash-close" aria-label="Cerrar" onclick="this.parentElement.remove()">&times;</button></div>
+            <div class="status" role="status"><span>{{ session('status') }}@if(session('printEntryId')) <a href="{{ route('warehouse.entries.print', session('printEntryId')) }}" target="_blank" style="font-weight:700; margin-left:8px;"><i class="bi bi-printer"></i> Imprimir entrada</a>@endif</span><button type="button" class="flash-close" aria-label="Cerrar" onclick="this.parentElement.remove()">&times;</button></div>
         @endif
         @if($previewUser instanceof \App\Models\User && $originalUser instanceof \App\Models\User)
             <div class="preview-banner">

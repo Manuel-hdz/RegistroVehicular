@@ -68,32 +68,7 @@ class PurchaseOrderController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'requisition_id' => ['required', 'exists:requisitions,id'],
-            'supplier_id' => ['required', Rule::exists('suppliers', 'id')->where('active', true)],
-            'ordered_on' => ['required', 'date'],
-            'currency' => ['required', Rule::in(array_keys(PurchaseOrder::CURRENCIES))],
-            'tax_percent' => ['required', 'numeric', 'min:0', 'max:100'],
-            'discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'delivery_terms' => ['nullable', 'string', 'max:120'],
-            'payment_terms' => ['nullable', 'string', 'max:150'],
-            'delivery_time' => ['nullable', 'string', 'max:40'],
-            'payment_method' => ['nullable', 'string', 'max:40'],
-            'order_channel' => ['nullable', Rule::in(array_keys(PurchaseOrder::ORDER_CHANNELS))],
-            'expected_delivery_on' => ['nullable', 'date'],
-            'comments' => ['nullable', 'string', 'max:2000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.include' => ['nullable', 'boolean'],
-            'items.*.requisition_item_id' => ['nullable', 'integer'],
-            'items.*.description' => ['required_if_accepted:items.*.include', 'nullable', 'string', 'max:400'],
-            'items.*.unit' => ['nullable', 'string', 'max:20'],
-            'items.*.quantity' => ['required_if_accepted:items.*.include', 'nullable', 'numeric', 'gt:0'],
-            'items.*.unit_price' => ['required_if_accepted:items.*.include', 'nullable', 'numeric', 'min:0'],
-            'items.*.equipment' => ['nullable', 'string', 'max:30'],
-        ], [
-            'supplier_id.required' => 'Elige el proveedor.',
-            'supplier_id.exists' => 'El proveedor no existe o está inactivo.',
-        ]);
+        $data = $request->validate(['requisition_id' => ['required', 'exists:requisitions,id'], 'ordered_on' => ['required', 'date']] + self::orderRules(), self::orderMessages());
 
         $requisition = Requisition::with('items')->findOrFail($data['requisition_id']);
         if ($message = $this->requisitionBlocker($requisition)) {
@@ -228,6 +203,126 @@ class PurchaseOrderController extends Controller
         $this->audit('updated', 'Pedido '.$purchaseOrder->folio.' cancelado.', $purchaseOrder);
 
         return back()->with('status', 'Pedido '.$purchaseOrder->folio.' cancelado.');
+    }
+
+    public function edit(Request $request, PurchaseOrder $purchaseOrder): View
+    {
+        abort_unless($purchaseOrder->canBeEditedBy($request->user()), 403, 'Este pedido ya no se puede modificar: tiene entradas o pagos, o está cerrado.');
+        $purchaseOrder->load(['items', 'requisition', 'supplier']);
+        $suppliers = Supplier::where('active', true)->orWhere('id', $purchaseOrder->supplier_id)->orderBy('business_name')->get(['id', 'rfc', 'business_name']);
+
+        return view('purchase-orders.create', [
+            'order' => $purchaseOrder,
+            'requisition' => $purchaseOrder->requisition,
+            'items' => $purchaseOrder->items,
+            'suppliers' => $suppliers,
+            'needsAuthorization' => ! PurchaseOrder::userCanAuthorize($request->user()),
+            'defaultTaxRate' => round((float) $purchaseOrder->tax_rate * 100, 2),
+        ]);
+    }
+
+    public function update(Request $request, PurchaseOrder $purchaseOrder): RedirectResponse
+    {
+        abort_unless($purchaseOrder->canBeEditedBy($request->user()), 403, 'Este pedido ya no se puede modificar: tiene entradas o pagos, o está cerrado.');
+        $rules = self::orderRules();
+        // Se conserva el proveedor actual aunque después se haya desactivado.
+        $rules['supplier_id'] = ['required', Rule::exists('suppliers', 'id')->where(fn ($query) => $query->where('active', true)->orWhere('id', $purchaseOrder->supplier_id))];
+        $data = $request->validate($rules + ['items.*.id' => ['required', 'integer']], self::orderMessages());
+
+        $current = $purchaseOrder->items()->get()->keyBy('id');
+        $lines = collect($data['items'])->filter(fn ($item) => filter_var($item['include'] ?? false, FILTER_VALIDATE_BOOLEAN))->values();
+        if ($lines->isEmpty()) {
+            throw ValidationException::withMessages(['items' => 'El pedido debe quedar con al menos un material. Si ya no se necesita, cancélalo.']);
+        }
+        if ($lines->contains(fn ($line) => ! $current->has((int) $line['id']))) {
+            throw ValidationException::withMessages(['items' => 'Uno de los materiales ya no pertenece al pedido. Recarga la página.']);
+        }
+
+        $user = $request->user();
+        $authorizes = PurchaseOrder::userCanAuthorize($user);
+        $taxRate = round((float) $data['tax_percent'] / 100, 4);
+        $discount = (float) ($data['discount_percent'] ?? 0);
+        $before = (float) $purchaseOrder->total;
+        $reauthorize = ! $authorizes && $purchaseOrder->status === PurchaseOrder::STATUS_AUTHORIZED;
+
+        DB::transaction(function () use ($purchaseOrder, $data, $lines, $current, $taxRate, $discount, $reauthorize) {
+            $keep = $lines->map(fn ($line) => (int) $line['id']);
+            $purchaseOrder->items()->whereNotIn('id', $keep)->delete();
+            foreach ($lines as $index => $line) {
+                $quantity = round((float) $line['quantity'], 2);
+                $price = round((float) $line['unit_price'], 4);
+                $current[(int) $line['id']]->update([
+                    'line_number' => $index + 1,
+                    'description' => $line['description'],
+                    'unit' => $line['unit'] ?? null,
+                    'quantity' => $quantity,
+                    'unit_price' => $price,
+                    'amount' => round($quantity * $price, 2),
+                    'equipment' => $line['equipment'] ?? null,
+                ]);
+            }
+
+            $purchaseOrder->update([
+                'supplier_id' => $data['supplier_id'],
+                'currency' => $data['currency'],
+                'tax_rate' => $taxRate,
+                'discount_percent' => $discount,
+                'delivery_terms' => $data['delivery_terms'] ?? null,
+                'payment_terms' => $data['payment_terms'] ?? null,
+                'delivery_time' => $data['delivery_time'] ?? null,
+                'payment_method' => $data['payment_method'] ?? null,
+                'order_channel' => $data['order_channel'] ?? null,
+                'expected_delivery_on' => $data['expected_delivery_on'] ?? null,
+                'comments' => $data['comments'] ?? null,
+            ] + PurchaseOrder::computeTotals($lines->all(), $discount, $taxRate) + ($reauthorize ? [
+                'status' => PurchaseOrder::STATUS_AWAITING_AUTHORIZATION,
+                'authorized_by_user_id' => null,
+                'authorized_by_name' => null,
+                'authorized_at' => null,
+            ] : []));
+            // Los materiales que se quitaron (o el pedido que vuelve a autorización) se liberan en la requisición.
+            $purchaseOrder->syncRequisition();
+        });
+
+        $this->audit('updated', 'Pedido '.$purchaseOrder->folio.' modificado: total de $'.number_format($before, 2).' a $'.number_format((float) $purchaseOrder->total, 2)
+            .($reauthorize ? '; vuelve a autorización.' : '.'), $purchaseOrder);
+
+        return redirect()->route('purchase-orders.show', $purchaseOrder)
+            ->with('status', 'Pedido '.$purchaseOrder->folio.' modificado.'.($reauthorize ? ' Queda otra vez por autorizar por el administrador de Compras.' : ''));
+    }
+
+    /** Reglas comunes de alta y modificación de pedido. */
+    private static function orderRules(): array
+    {
+        return [
+            'supplier_id' => ['required', Rule::exists('suppliers', 'id')->where('active', true)],
+            'currency' => ['required', Rule::in(array_keys(PurchaseOrder::CURRENCIES))],
+            'tax_percent' => ['required', 'numeric', 'min:0', 'max:100'],
+            'discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'delivery_terms' => ['nullable', 'string', 'max:120'],
+            'payment_terms' => ['nullable', 'string', 'max:150'],
+            'delivery_time' => ['nullable', 'string', 'max:40'],
+            'payment_method' => ['nullable', 'string', 'max:40'],
+            'order_channel' => ['nullable', Rule::in(array_keys(PurchaseOrder::ORDER_CHANNELS))],
+            'expected_delivery_on' => ['nullable', 'date'],
+            'comments' => ['nullable', 'string', 'max:2000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.include' => ['nullable', 'boolean'],
+            'items.*.requisition_item_id' => ['nullable', 'integer'],
+            'items.*.description' => ['required_if_accepted:items.*.include', 'nullable', 'string', 'max:400'],
+            'items.*.unit' => ['nullable', 'string', 'max:20'],
+            'items.*.quantity' => ['required_if_accepted:items.*.include', 'nullable', 'numeric', 'gt:0'],
+            'items.*.unit_price' => ['required_if_accepted:items.*.include', 'nullable', 'numeric', 'min:0'],
+            'items.*.equipment' => ['nullable', 'string', 'max:30'],
+        ];
+    }
+
+    private static function orderMessages(): array
+    {
+        return [
+            'supplier_id.required' => 'Elige el proveedor.',
+            'supplier_id.exists' => 'El proveedor no existe o está inactivo.',
+        ];
     }
 
     private function requisitionBlocker(Requisition $requisition): ?string

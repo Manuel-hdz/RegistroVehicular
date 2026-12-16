@@ -29,6 +29,9 @@
         </div>
         <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap;">
             <a class="btn btn-secondary" href="{{ route('purchase-orders.print', $order) }}" target="_blank"><i class="bi bi-printer me-1"></i>Imprimir / PDF</a>
+            @if($order->canBeEditedBy(auth()->user()))
+                <a class="btn btn-outline-primary" href="{{ route('purchase-orders.edit', $order) }}"><i class="bi bi-pencil-square me-1"></i>Modificar</a>
+            @endif
             @if($order->isReceivable() && auth()->user()->canPerform('almacen', 'entradas'))
                 <a class="btn btn-primary" href="{{ route('warehouse.receipts.create', $order) }}"><i class="bi bi-box-arrow-in-down me-1"></i>Recibir en almacén</a>
             @endif

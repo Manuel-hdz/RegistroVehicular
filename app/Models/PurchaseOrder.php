@@ -185,6 +185,18 @@ class PurchaseOrder extends Model
         return $this->isAwaitingAuthorization() && self::userCanAuthorize($user);
     }
 
+    /**
+     * Se modifica (proveedor, condiciones, cantidades, precios) mientras no se haya recibido ni
+     * pagado nada; después ya hay entradas o pagos ligados a sus importes.
+     */
+    public function canBeEditedBy(?User $user): bool
+    {
+        return in_array($this->status, [self::STATUS_AWAITING_AUTHORIZATION, self::STATUS_AUTHORIZED], true)
+            && $user !== null && $user->active !== false && $user->canPerform('compras', 'pedidos')
+            && ! $this->warehouseEntries()->exists()
+            && ! $this->paymentAllocations()->whereHas('payment', fn ($query) => $query->where('status', SupplierPayment::STATUS_APPLIED))->exists();
+    }
+
     public function canBeCancelledBy(?User $user): bool
     {
         return in_array($this->status, [self::STATUS_AWAITING_AUTHORIZATION, self::STATUS_AUTHORIZED], true)

@@ -66,7 +66,7 @@
                     @forelse($rows as $row)
                         <tr>
                             <td>{{ \Illuminate\Support\Carbon::parse($row->entry_date)->format('d/m/Y') }}</td>
-                            <td>{{ $row->entry_key }}</td>
+                            <td><a href="{{ route('warehouse.entries.print', $row->entry_id) }}" target="_blank" title="Imprimir entrada">{{ $row->entry_key }}</a></td>
                             <td>{{ $row->entry_type }}</td>
                             <td>
                                 {{ $row->supplier }}

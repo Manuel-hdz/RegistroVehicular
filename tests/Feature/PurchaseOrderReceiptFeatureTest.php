@@ -159,4 +159,26 @@ class PurchaseOrderReceiptFeatureTest extends TestCase
         $this->receive($user, [1, 1])->assertStatus(422);
         $this->assertSame(0, WarehouseEntry::count());
     }
+
+    public function test_entry_prints_material_receipt_with_supplier_order_and_signatures(): void
+    {
+        $user = $this->warehouseUser();
+        $this->receive($user, [4, 0])->assertSessionHas('printEntryId');
+        $entry = WarehouseEntry::firstOrFail();
+
+        $this->actingAs($user)->get(route('warehouse.receipts.index'))->assertSee('Imprimir entrada');
+        $this->actingAs($user)->get(route('warehouse.entries.print', $entry))->assertOk()
+            ->assertSee('Entrada de material a almacén')->assertSee($entry->entry_key)->assertSee('Refacciones del Norte')
+            ->assertSee('PED-1226-0001')->assertSee('MAC-1226-0001')->assertSee('F-123')->assertSee('Filtro hidráulico')
+            ->assertSee('$400.00 MXN')->assertSee('Recibido por almacén');
+        $this->actingAs($user)->get(route('warehouse.entry-report', ['cost_center_id' => $this->costCenter->id, 'desde' => '2026-12-01', 'hasta' => '2026-12-31']))
+            ->assertSee(route('warehouse.entries.print', $entry), false);
+
+        // Otro almacén no lo ve.
+        $other = CostCenter::create(['code' => 'OTRO', 'name' => 'Otro almacén', 'active' => true]);
+        $outsider = User::create(['name' => 'Ajeno', 'username' => 'ajeno', 'password' => 'secret', 'role' => 'user', 'department' => 'almacen', 'active' => true,
+            'module_actions' => ['almacen' => ['ver']]]);
+        $outsider->costCenters()->sync([$other->id]);
+        $this->actingAs($outsider)->get(route('warehouse.entries.print', $entry))->assertForbidden();
+    }
 }

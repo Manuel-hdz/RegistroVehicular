@@ -83,10 +83,21 @@ class WarehouseEntryReportController extends Controller
         ]);
     }
 
+    /** Formato "Entrada de material a almacén" (el REA de SISAD) para imprimir y firmar. */
+    public function print(Request $request, \App\Models\WarehouseEntry $warehouseEntry): View
+    {
+        $this->authorizedCostCenter($request, (int) $warehouseEntry->cost_center_id);
+
+        return view('warehouse.entry-print', [
+            'entry' => $warehouseEntry->load(['materials.part', 'materials.location', 'costCenter', 'registeredBy', 'purchaseOrder.supplier', 'purchaseOrder.requisition']),
+            'company' => config('compras.company'),
+        ]);
+    }
+
     private function detail(Builder $query): Builder
     {
         return $query->orderBy('e.entry_date')->orderBy('m.id')
-            ->selectRaw("e.entry_date, e.entry_key, e.entry_type, e.invoice_number, o.id AS order_id, o.folio AS order_folio, s.business_name AS supplier,
+            ->selectRaw("e.id AS entry_id, e.entry_date, e.entry_key, e.entry_type, e.invoice_number, o.id AS order_id, o.folio AS order_folio, s.business_name AS supplier,
                 p.id AS part_id, p.clave, p.name, p.category, p.unit, m.quantity, m.unit_cost, COALESCE(m.currency, 'MXN') AS currency,
                 m.quantity * COALESCE(m.unit_cost, 0) AS amount");
     }

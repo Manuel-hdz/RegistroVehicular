@@ -153,7 +153,8 @@ class PurchaseOrderReceiptController extends Controller
 
         return redirect()->route('warehouse.receipts.index')
             ->with('status', 'Entrada '.$entry->entry_key.' registrada. Pedido '.$purchaseOrder->folio
-                .($purchaseOrder->status === PurchaseOrder::STATUS_RECEIVED ? ' recibido completo.' : ' con partidas pendientes.'));
+                .($purchaseOrder->status === PurchaseOrder::STATUS_RECEIVED ? ' recibido completo.' : ' con partidas pendientes.'))
+            ->with('printEntryId', $entry->id);
     }
 
     /** Centro de costos de la recepción: el elegido, o el de la requisición si el usuario lo tiene. */
