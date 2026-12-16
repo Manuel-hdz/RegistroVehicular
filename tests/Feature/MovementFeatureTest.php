@@ -258,6 +258,35 @@ class MovementFeatureTest extends TestCase
             ->assertSessionHasErrors('issues_out.0');
     }
 
+    public function test_movements_captured_after_the_real_time_are_flagged_and_photo_opens_camera(): void
+    {
+        $guard = User::create(['name' => 'Vigilante Seis', 'username' => 'vigilante6', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $late = Vehicle::create(['plate' => 'TAR-1', 'identifier' => 'Pickup Tarde', 'active' => true]);
+        $onTime = Vehicle::create(['plate' => 'TIE-1', 'identifier' => 'Pickup Tiempo', 'active' => true]);
+        $driverA = Driver::create(['name' => 'Conductor A', 'active' => true]);
+        $driverB = Driver::create(['name' => 'Conductor B', 'active' => true]);
+        $trip = fn ($vehicle, $driver, $at) => ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 100, 'fuel_out_base' => '1/2',
+            'fuel_out_dir' => 'exact', 'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => $at->format('Y-m-d H:i:s')];
+
+        // Desde PC, tres horas después de la salida real.
+        $this->actingAs($guard)->post(route('movements.store'), $trip($late, $driverA, now()->subHours(3)))
+            ->assertSessionHas('status', 'Salida registrada. Quedó marcada como capturada 3 h después de la hora de salida.');
+        // En la tablet, al momento.
+        $this->actingAs($guard)->post(route('movements.store'), $trip($onTime, $driverB, now()))->assertSessionHas('status', 'Salida registrada.');
+
+        $lateTrip = Movement::where('vehicle_id', $late->id)->firstOrFail();
+        $this->assertSame('3 h', $lateTrip->lateCapture('out'));
+        $this->assertNull(Movement::where('vehicle_id', $onTime->id)->firstOrFail()->lateCapture('out'));
+        $html = $this->actingAs($guard)->get(route('movements.index'))->assertOk()->assertSee('Capturada 3 h después')->getContent();
+        $this->assertSame(1, substr_count($html, 'después</span>'));
+
+        $this->actingAs($guard)->get(route('movements.checkin.form', $lateTrip))->assertOk()->assertSee('capture="environment"', false)->assertSee('Tomar foto');
+        $this->actingAs($guard)->put(route('movements.checkin', $lateTrip), ['odometer_in' => 150, 'fuel_in_base' => '1/4', 'fuel_in_dir' => 'exact',
+            'arrived_at' => now()->format('Y-m-d H:i:s')])->assertSessionHas('status', 'Entrada registrada.');
+        $this->assertNotNull($lateTrip->refresh()->in_recorded_at);
+        $this->assertNull($lateTrip->lateCapture('in'));
+    }
+
     public function test_departure_requires_purpose_and_off_hours_requires_who_authorized(): void
     {
         $guard = User::create(['name' => 'Vigilante Seis', 'username' => 'vigilante6', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);

@@ -55,6 +55,10 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 1. **Registrar salida:** elige la unidad y el conductor, anota el motivo y el kilometraje, y marca solo lo que esté mal en la revisión. La foto es opcional y sirve como evidencia de daños.
 2. **Registrar entrada:** busca el movimiento abierto, anota el kilometraje de regreso y la revisión.
 
+**Con tablet, al momento:** la fecha y hora ya vienen con la hora actual. El botón **Tomar foto** abre la cámara trasera de la tablet; después de tomarla se ve una vista previa y el botón cambia a **Cambiar foto**. Lo mismo en la entrada.
+
+**Desde PC, después:** también se puede registrar desde una computadora, anotando la fecha y hora reales (en PC, **Tomar foto** abre el explorador para elegir una foto guardada). Si se captura más de 30 minutos después de la hora real de salida o entrada, el movimiento queda marcado con la etiqueta amarilla **Capturada … después** (por ejemplo *Capturada 3 h después*) en la lista de movimientos y al registrar la entrada. Al pasar el cursor sobre la etiqueta se ve cuándo se capturó.
+
 **Salidas, Conductores y Vehículos:** reportes de salidas (exportables a Excel), alta de conductores con su licencia, y ficha de cada vehículo con sus documentos (tenencia, tarjeta de circulación, póliza).
 
 ## 5. Mantenimiento
