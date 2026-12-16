@@ -20,11 +20,12 @@ class Navigation
         $item = fn (string $route, string $label, string $icon, array $active = []) => ['route' => $route, 'label' => $label, 'icon' => $icon,
             'active' => $active ?: [$route]];
         if ($user->isGuard()) {
-            return [['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => [
+            return [['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => array_values(array_filter([
                 $item('movements.create', 'Registrar salida', 'bi-box-arrow-right', ['movements.create']),
                 $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.index', 'movements.checkin.form']),
                 $item('movements.shift-report', 'Reporte de turno', 'bi-printer'),
-            ]]];
+                $user->canUseChat() ? $item('chat.index', 'Chat', 'bi-chat-dots', ['chat.*']) : null,
+            ]))]];
         }
         $warehouse = $user->canAccessSection('almacen');
         $purchases = $user->canAccessModule('compras');
@@ -34,6 +35,7 @@ class Navigation
                 $user->canAccessSection('gerencia') ? $item('management.index', 'Panel de Gerencia', 'bi-bar-chart-line') : null,
                 $item('requisitions.index', 'Requisiciones', 'bi-clipboard-check', ['requisitions.index', 'requisitions.create', 'requisitions.show', 'requisitions.edit']),
                 $item('directory.index', 'Directorio', 'bi-person-rolodex'),
+                $user->canUseChat() ? $item('chat.index', 'Chat', 'bi-chat-dots', ['chat.*']) : null,
                 $user->managedTeamModules() ? $item('team.index', 'Mi equipo', 'bi-people', ['team.*']) : null,
             ]],
             ['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => [
@@ -137,6 +139,7 @@ class Navigation
             ]] : null,
             $user->canAccessSection('configuracion') ? ['key' => 'configuracion', 'label' => 'Configuración', 'icon' => 'bi-gear', 'items' => [
                 $user->role === 'superadmin' ? $item('users.index', 'Usuarios', 'bi-person-gear', ['users.*']) : null,
+                $user->role === 'superadmin' ? $item('chat-settings.index', 'Chat interno', 'bi-chat-square-text', ['chat-settings.*']) : null,
                 $item('cost-centers.index', 'Centros de costos', 'bi-diagram-3', ['cost-centers.*']),
                 $item('vacation-policies.index', 'Tabla de vacaciones', 'bi-calendar-heart', ['vacation-policies.*']),
                 $item('bulk-imports.index', 'Cargas masivas', 'bi-file-earmark-spreadsheet', ['bulk-imports.*']),

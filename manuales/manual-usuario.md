@@ -47,6 +47,11 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 - **Panel de Gerencia:** indicadores del mes de cada área y comparativo de 6 meses.
 - **Requisiciones:** pide material o servicios a Compras. Cada requisición pasa por *autorización → revisión → en proceso → comprada → entregada* y puedes seguir su estado.
 - **Directorio:** contactos de la empresa.
+- **Chat:** mensajes entre usuarios del sistema, pensado para quien no tiene Teams (auxiliares, vigilancia, almacén). Solo aparece si Sistemas lo encendió y tu cuenta lo tiene habilitado; el globo de arriba a la derecha muestra cuántos mensajes no has leído.
+  - *Nueva conversación:* eliges a una persona y se abre la plática con ella (si ya existía, se abre la misma).
+  - *Nuevo grupo:* le pones nombre y eliges a los integrantes (Ctrl + clic para varios). Cualquier integrante puede agregar a más personas o *Salir del grupo*.
+  - Enter envía y Mayús + Enter hace salto de línea. El clip adjunta una foto o un PDF (hasta 10 MB).
+  - Los mensajes nuevos llegan solos mientras la pantalla está abierta (cada pocos segundos). No se pueden borrar: quedan como registro.
 - **Mi equipo** (solo administradores): asigna las acciones de cada auxiliar.
 
 ## 4. Registro vehicular
@@ -212,7 +217,7 @@ Historiales clínicos, exámenes periódicos, empresas externas, médico designa
 
 ## 12. Configuración (Sistemas)
 
-Usuarios y permisos, centros de costos, tabla de vacaciones, cargas masivas, resguardo de equipos de cómputo (con firma digital por correo), Tailscale, Starlink, consumibles, bitácora del sistema y eliminación de registros.
+Usuarios y permisos, **chat interno** (encender o apagar para todos y elegir quién lo usa; solo superadministrador; arranca apagado), centros de costos, tabla de vacaciones, cargas masivas, resguardo de equipos de cómputo (con firma digital por correo), Tailscale, Starlink, consumibles, bitácora del sistema y eliminación de registros.
 
 ### Resguardo de equipos
 1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente.

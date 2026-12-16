@@ -60,6 +60,7 @@ class User extends Authenticatable
             'legacy_imported_at' => 'datetime',
             'module_permissions' => 'array',
             'module_actions' => 'array',
+            'chat_enabled' => 'boolean',
         ];
     }
 
@@ -97,6 +98,17 @@ class User extends Authenticatable
     }
 
     /** Vigilancia: solo registra salidas y entradas de vehículos. */
+    public function chatConversations(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(ChatConversation::class, 'chat_participants')->withPivot('last_read_message_id');
+    }
+
+    /** Puede usar el chat interno: el chat está encendido y su cuenta activa y con chat. */
+    public function canUseChat(): bool
+    {
+        return $this->active !== false && $this->chat_enabled !== false && \App\Models\AppSetting::chatEnabled();
+    }
+
     public function isGuard(): bool
     {
         return ! $this->isSystemsUser() && $this->normalizedDepartment() === 'vigilancia';

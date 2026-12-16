@@ -123,6 +123,20 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::post('/requisitar', [RequisitionController::class, 'store'])->name('requisitions.store');
     Route::get('/requisiciones', [RequisitionController::class, 'index'])->name('requisitions.index');
     Route::get('/directorio', [\App\Http\Controllers\DirectoryController::class, 'index'])->name('directory.index');
+
+    // Chat interno (lo enciende o apaga el superadministrador en Configuración → Chat interno).
+    Route::prefix('chat')->middleware('chat')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
+        Route::get('/no-leidos', [\App\Http\Controllers\ChatController::class, 'unread'])->name('chat.unread');
+        Route::post('/directa', [\App\Http\Controllers\ChatController::class, 'startDirect'])->name('chat.direct');
+        Route::post('/grupos', [\App\Http\Controllers\ChatController::class, 'storeGroup'])->name('chat.groups.store');
+        Route::get('/adjuntos/{message}', [\App\Http\Controllers\ChatController::class, 'attachment'])->name('chat.attachment');
+        Route::get('/{conversation}', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.show');
+        Route::get('/{conversation}/nuevos', [\App\Http\Controllers\ChatController::class, 'poll'])->name('chat.poll');
+        Route::post('/{conversation}/mensajes', [\App\Http\Controllers\ChatController::class, 'send'])->name('chat.send');
+        Route::post('/{conversation}/integrantes', [\App\Http\Controllers\ChatController::class, 'addMembers'])->name('chat.members');
+        Route::delete('/{conversation}/salir', [\App\Http\Controllers\ChatController::class, 'leave'])->name('chat.leave');
+    });
     Route::patch('/requisiciones/{requisition}/autorizar', [RequisitionController::class, 'authorizeRequisition'])->name('requisitions.authorize');
     Route::patch('/requisiciones/{requisition}/no-autorizar', [RequisitionController::class, 'reject'])->name('requisitions.reject');
 
@@ -364,6 +378,9 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/registros', [\App\Http\Controllers\RecordAdministrationController::class, 'index'])->name('records.index');
             Route::delete('/registros/{table}', [\App\Http\Controllers\RecordAdministrationController::class, 'destroy'])->name('records.destroy');
             Route::get('/bitacora', [\App\Http\Controllers\AuditLogController::class, 'index'])->name('audit-logs.index');
+            Route::get('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'index'])->name('chat-settings.index');
+            Route::put('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'toggle'])->name('chat-settings.toggle');
+            Route::patch('/chat/usuarios', [\App\Http\Controllers\ChatSettingsController::class, 'updateUsers'])->name('chat-settings.users');
             Route::resource('usuarios', UserController::class)
                 ->parameters(['usuarios' => 'user'])
                 ->names('users')

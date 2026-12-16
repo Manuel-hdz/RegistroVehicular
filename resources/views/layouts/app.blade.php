@@ -502,6 +502,23 @@
                 @endif
             </div>
             <div class="topbar-right">
+                @if(auth()->user()?->canUseChat())
+                    <a href="{{ route('chat.index') }}" class="user-menu-btn" title="Chat" aria-label="Chat" style="position:relative; text-decoration:none;">
+                        <i class="bi bi-chat-dots" style="font-size:1.15rem;"></i>
+                        <span id="chatUnread" hidden style="position:absolute; top:2px; right:2px; background:#b91c1c; color:#fff; border-radius:999px; font-size:.68rem; padding:0 5px; line-height:1.4;"></span>
+                    </a>
+                    <script>
+                        (() => {
+                            const badge = document.getElementById('chatUnread');
+                            const check = () => document.hidden || fetch(@json(route('chat.unread')), { headers: { 'Accept': 'application/json' } })
+                                .then((response) => response.ok ? response.json() : null)
+                                .then((data) => { if (data) { badge.hidden = !data.unread; badge.textContent = data.unread > 99 ? '99+' : data.unread; } })
+                                .catch(() => {});
+                            check();
+                            setInterval(check, 30000);
+                        })();
+                    </script>
+                @endif
                 <div class="dropdown">
                     <button type="button" class="user-menu-btn dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                         <span class="avatar">{{ $initials ?: '?' }}</span>
