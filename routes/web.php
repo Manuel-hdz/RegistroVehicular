@@ -128,6 +128,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::prefix('chat')->middleware('chat')->group(function () {
         Route::get('/', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
         Route::get('/no-leidos', [\App\Http\Controllers\ChatController::class, 'unread'])->name('chat.unread');
+        Route::get('/conversaciones', [\App\Http\Controllers\ChatController::class, 'conversations'])->name('chat.conversations');
         Route::post('/directa', [\App\Http\Controllers\ChatController::class, 'startDirect'])->name('chat.direct');
         Route::post('/grupos', [\App\Http\Controllers\ChatController::class, 'storeGroup'])->name('chat.groups.store');
         Route::get('/adjuntos/{message}', [\App\Http\Controllers\ChatController::class, 'attachment'])->name('chat.attachment');

@@ -47,7 +47,9 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 - **Panel de Gerencia:** indicadores del mes de cada área y comparativo de 6 meses.
 - **Requisiciones:** pide material o servicios a Compras. Cada requisición pasa por *autorización → revisión → en proceso → comprada → entregada* y puedes seguir su estado.
 - **Directorio:** contactos de la empresa.
-- **Chat:** mensajes entre usuarios del sistema, pensado para quien no tiene Teams (auxiliares, vigilancia, almacén). Solo aparece si Sistemas lo encendió y tu cuenta lo tiene habilitado; el globo de arriba a la derecha muestra cuántos mensajes no has leído.
+- **Chat:** mensajes entre usuarios del sistema, pensado para quien no tiene Teams (auxiliares, vigilancia, almacén). Solo aparece si Sistemas lo encendió y tu cuenta lo tiene habilitado.
+  - *Ventana flotante:* en cualquier pantalla hay un globo verde en la esquina inferior derecha con el número de mensajes sin leer. Al tocarlo se abre una ventanita con tus conversaciones; eliges una y contestas ahí mismo sin salir de lo que estabas haciendo. La flecha regresa a la lista, *+ Nueva conversación…* abre la plática con otra persona y el ícono de la esquina abre el chat en pantalla completa. Si la dejas abierta, sigue abierta al cambiar de pantalla. En el celular ocupa toda la pantalla.
+  - *Pantalla completa* (menú *Inicio › Chat*): además permite crear grupos y ver mensajes anteriores.
   - *Nueva conversación:* eliges a una persona y se abre la plática con ella (si ya existía, se abre la misma).
   - *Nuevo grupo:* le pones nombre y eliges a los integrantes (Ctrl + clic para varios). Cualquier integrante puede agregar a más personas o *Salir del grupo*.
   - Enter envía y Mayús + Enter hace salto de línea. El clip adjunta una foto o un PDF (hasta 10 MB).

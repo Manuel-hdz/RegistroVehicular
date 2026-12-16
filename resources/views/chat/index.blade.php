@@ -10,15 +10,7 @@
     .chat-list small { color: #6b7280; display: block; }
     .chat-badge { background: #b91c1c; color: #fff; border-radius: 999px; font-size: .75rem; padding: 1px 7px; align-self: center; }
     .chat-messages { height: 58vh; overflow-y: auto; padding: 10px; background: #f8faf9; border-radius: 10px; border: 1px solid #e5e7eb; }
-    .chat-msg { display: flex; margin: 6px 0; }
-    .chat-msg.mine { justify-content: flex-end; }
-    .chat-bubble { max-width: 75%; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 7px 10px; }
-    .chat-msg.mine .chat-bubble { background: #dcf3e5; border-color: #bfe3cc; }
-    .chat-author { font-weight: 700; font-size: .8rem; color: #173629; }
-    .chat-body { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .chat-time { font-size: .72rem; color: #6b7280; text-align: right; margin-top: 2px; }
-    .chat-image { max-width: 240px; max-height: 240px; border-radius: 8px; display: block; margin-top: 4px; }
-    .chat-file { display: inline-flex; gap: 6px; align-items: center; margin-top: 4px; }
+    /* Estilos de cada mensaje: chat/floating.blade.php */
     .chat-compose { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
     .chat-compose textarea { flex: 1 1 auto; width: auto; min-width: 0; resize: vertical; min-height: 44px; }
     .chat-compose .btn { flex: 0 0 auto; width: auto; }
