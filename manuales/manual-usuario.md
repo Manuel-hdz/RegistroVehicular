@@ -217,7 +217,12 @@ Historiales clínicos, exámenes periódicos, empresas externas, médico designa
 
 ## 12. Configuración (Sistemas)
 
-Usuarios y permisos, **chat interno** (encender o apagar para todos y elegir quién lo usa; solo superadministrador; arranca apagado), centros de costos, tabla de vacaciones, cargas masivas, resguardo de equipos de cómputo (con firma digital por correo), Tailscale, Starlink, consumibles, bitácora del sistema y eliminación de registros.
+**Usuarios y permisos.** En la lista de usuarios marca la casilla de cada persona (o la de arriba para toda la página; *Por página* deja ver 50 o 100) y aparece una barra con lo que puedes hacer con todos los seleccionados:
+- *Aplicar los mismos permisos…* abre una ventana con los accesos y acciones por módulo. Lo que marques **reemplaza** sus permisos; si activas *Conservar los permisos que ya tienen*, solo se **agregan**.
+- *Activar* o *Desactivar* las cuentas (tu propia cuenta nunca se modifica).
+- *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
+
+Además: **chat interno** (encender o apagar para todos y elegir quién lo usa; solo superadministrador; arranca apagado), centros de costos, tabla de vacaciones, cargas masivas, resguardo de equipos de cómputo (con firma digital por correo), Tailscale, Starlink, consumibles, bitácora del sistema y eliminación de registros.
 
 ### Resguardo de equipos
 1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente.

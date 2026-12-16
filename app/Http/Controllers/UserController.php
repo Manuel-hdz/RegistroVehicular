@@ -4,8 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\CostCenter;
 use App\Models\User;
+use App\Services\SystemAudit;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -24,7 +28,8 @@ class UserController extends Controller
             $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('username', 'like', "%{$search}%"));
         }
 
-        $users = $query->paginate(20)->appends($request->query());
+        $perPage = in_array($request->integer('por_pagina'), [20, 50, 100], true) ? $request->integer('por_pagina') : 20;
+        $users = $query->paginate($perPage)->appends($request->query());
         $selectedUser = null;
         $selectedUserId = (int) $request->input('selected_user');
         if ($selectedUserId > 0) {
@@ -169,6 +174,101 @@ class UserController extends Controller
             'department' => $request->input('department'),
             'selected_user' => $user->id,
         ]))->with('status', 'Permisos actualizados.');
+    }
+
+    /**
+     * Varios usuarios a la vez: misma configuración de permisos, activar, desactivar o eliminar.
+     * Nunca toca la cuenta propia en activar/desactivar/eliminar. Solo elimina cuentas sin registros capturados.
+     */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'user_ids' => ['required', 'array', 'min:1'],
+            'user_ids.*' => ['integer', Rule::exists('users', 'id')],
+            'bulk_action' => ['required', Rule::in(['permisos', 'activar', 'desactivar', 'eliminar'])],
+            'keep_current' => ['nullable', 'boolean'],
+            'module_permissions' => ['nullable', 'array'],
+            'module_permissions.*' => ['string', Rule::in(array_keys(User::modulePermissionLabels()))],
+            'module_actions' => ['nullable', 'array'],
+        ], ['user_ids.required' => 'Selecciona al menos un usuario.']);
+
+        $me = $request->user();
+        $users = User::whereIn('id', $data['user_ids'])->orderBy('name')->get();
+        $back = redirect()->to(url()->previous(route('users.index')));
+        $audit = app(SystemAudit::class);
+
+        if ($data['bulk_action'] === 'permisos') {
+            $permissions = collect($data['module_permissions'] ?? [])->map(fn ($p) => (string) $p)->unique()->values()->all();
+            $actions = self::sanitizeModuleActions($request->input('module_actions', []), array_keys(User::modules()));
+            $keep = $request->boolean('keep_current');
+            foreach ($users as $user) {
+                $newActions = $actions;
+                if ($keep) {
+                    foreach ((array) $user->module_actions as $module => $current) {
+                        $newActions[$module] = array_values(array_unique(array_merge((array) $current, $actions[$module] ?? [])));
+                    }
+                }
+                $user->update([
+                    'module_permissions' => $keep ? array_values(array_unique(array_merge((array) $user->module_permissions, $permissions))) : $permissions,
+                    'module_actions' => $newActions,
+                ]);
+            }
+            $audit->record('updated', 'Permisos '.($keep ? 'agregados' : 'reemplazados').' en '.$users->count().' usuarios: '.$users->pluck('username')->implode(', '), ['subject_type' => 'users']);
+
+            return $back->with('status', 'Permisos aplicados a '.$users->count().' usuarios.');
+        }
+
+        $others = $users->reject(fn (User $user) => $user->id === $me->id);
+        $skippedSelf = $users->count() !== $others->count() ? ' Tu propia cuenta no se modificó.' : '';
+
+        if ($data['bulk_action'] !== 'eliminar') {
+            $active = $data['bulk_action'] === 'activar';
+            User::whereIn('id', $others->pluck('id'))->update(['active' => $active]);
+            $audit->record('updated', ($active ? 'Activados' : 'Desactivados').' '.$others->count().' usuarios: '.$others->pluck('username')->implode(', '), ['subject_type' => 'users']);
+
+            return $back->with('status', $others->count().' usuarios '.($active ? 'activados.' : 'desactivados.').$skippedSelf);
+        }
+
+        $deleted = [];
+        $blocked = [];
+        foreach ($others as $user) {
+            $records = $this->capturedRecords($user);
+            if ($records > 0) {
+                $blocked[] = $user->name.' ('.$records.')';
+
+                continue;
+            }
+            try {
+                DB::transaction(function () use ($user, $audit) {
+                    DB::table('users')->where('id', $user->id)->delete();
+                    $audit->record('deleted', 'Usuario eliminado (selección múltiple): '.$user->username, [
+                        'subject_type' => 'users', 'subject_id' => $user->id,
+                        'before_values' => $user->only(['name', 'username', 'role', 'department', 'active']), 'after_values' => [],
+                    ]);
+                });
+                $deleted[] = $user->name;
+            } catch (QueryException) {
+                $blocked[] = $user->name;
+            }
+        }
+
+        $message = count($deleted).' usuarios eliminados.'.$skippedSelf;
+        if ($blocked) {
+            $message .= ' No se eliminaron '.count($blocked).' porque tienen registros capturados (entre paréntesis): '.implode(', ', $blocked).'. Desactívalos para que ya no entren.';
+        }
+
+        return $back->with('status', $message);
+    }
+
+    /** Registros que el usuario capturó o firmó en otras tablas (las relaciones que se borran en cascada no cuentan). */
+    private function capturedRecords(User $user): int
+    {
+        static $references = null;
+        $references ??= collect(Schema::getTables())->pluck('name')->flatMap(fn ($table) => collect(Schema::getForeignKeys($table))
+            ->filter(fn ($fk) => $fk['foreign_table'] === 'users' && $fk['on_delete'] !== 'cascade' && count($fk['columns']) === 1)
+            ->map(fn ($fk) => [$table, $fk['columns'][0]]))->values()->all();
+
+        return array_sum(array_map(fn ($ref) => DB::table($ref[0])->where($ref[1], $user->id)->count(), $references));
     }
 
     public function startPreview(Request $request): RedirectResponse
