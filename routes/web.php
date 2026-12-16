@@ -386,6 +386,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
                 ->names('users')
                 ->only(['index', 'create', 'store', 'edit', 'update']);
             Route::patch('/usuarios/{user}/permisos', [UserController::class, 'updatePermissions'])->name('users.permissions');
+            Route::patch('/usuarios-seleccionados', [UserController::class, 'bulk'])->name('users.bulk');
         });
     });
 

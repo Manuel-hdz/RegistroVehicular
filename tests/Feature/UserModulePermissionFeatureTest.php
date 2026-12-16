@@ -168,4 +168,44 @@ class UserModulePermissionFeatureTest extends TestCase
         $this->actingAs($admin)->get(route('users.index', ['buscar' => 'vigil']))->assertOk()->assertSee('<td>Juan Vigilante</td>', false)->assertDontSee('<td>Pedro Almacén</td>', false);
         $this->actingAs($admin)->get(route('users.index', ['buscar' => 'palm']))->assertOk()->assertSee('<td>Pedro Almacén</td>', false)->assertDontSee('<td>Juan Vigilante</td>', false);
     }
+
+    public function test_superadmin_applies_permissions_and_deletes_several_users_at_once(): void
+    {
+        $make = fn (string $username, string $role = 'user', array $extra = []) => \App\Models\User::create(['name' => ucfirst($username), 'username' => $username,
+            'password' => 'secret', 'role' => $role, 'department' => 'almacen', 'active' => true] + $extra);
+        $admin = $make('jefe', 'superadmin');
+        $ana = $make('ana', 'user', ['module_permissions' => ['rrhh'], 'module_actions' => ['mantenimiento' => ['servicios']]]);
+        $beto = $make('beto');
+
+        // Reemplazar: los dos quedan con exactamente lo marcado.
+        $this->actingAs($admin)->patch(route('users.bulk'), ['user_ids' => [$ana->id, $beto->id], 'bulk_action' => 'permisos',
+            'module_permissions' => ['compras'], 'module_actions' => ['compras' => ['pedidos']]])->assertRedirect();
+        $this->assertSame(['compras'], $ana->refresh()->module_permissions);
+        $this->assertSame(['compras' => ['pedidos']], $ana->module_actions);
+        $this->assertSame(['compras' => ['pedidos']], $beto->refresh()->module_actions);
+
+        // Agregar: conserva lo que ya tenía.
+        $this->actingAs($admin)->patch(route('users.bulk'), ['user_ids' => [$ana->id], 'bulk_action' => 'permisos', 'keep_current' => 1,
+            'module_permissions' => ['rrhh'], 'module_actions' => ['mantenimiento' => ['servicios']]]);
+        $this->assertEqualsCanonicalizing(['compras', 'rrhh'], $ana->refresh()->module_permissions);
+        $this->assertEquals(['compras' => ['pedidos'], 'mantenimiento' => ['servicios']], $ana->module_actions);
+
+        // Desactivar nunca toca la cuenta propia.
+        $this->actingAs($admin)->patch(route('users.bulk'), ['user_ids' => [$admin->id, $beto->id], 'bulk_action' => 'desactivar'])
+            ->assertSessionHas('status', fn ($status) => str_contains($status, 'Tu propia cuenta no se modificó'));
+        $this->assertFalse($beto->refresh()->active);
+        $this->assertTrue($admin->refresh()->active);
+
+        // Eliminar: Ana capturó un registro y se conserva; Beto no tiene registros y se borra.
+        $conversation = \App\Models\ChatConversation::create(['is_group' => false]);
+        $conversation->messages()->create(['user_id' => $ana->id, 'body' => 'hola']);
+        $this->actingAs($admin)->patch(route('users.bulk'), ['user_ids' => [$ana->id, $beto->id, $admin->id], 'bulk_action' => 'eliminar'])
+            ->assertSessionHas('status', fn ($status) => str_contains($status, '1 usuarios eliminados') && str_contains($status, 'Ana (1)'));
+        $this->assertDatabaseMissing('users', ['id' => $beto->id]);
+        $this->assertDatabaseHas('users', ['id' => $ana->id]);
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+
+        $this->actingAs($ana)->patch(route('users.bulk'), ['user_ids' => [$admin->id], 'bulk_action' => 'desactivar'])->assertForbidden();
+        $this->actingAs($admin)->get(route('users.index'))->assertOk()->assertSee('id="bulkForm"', false);
+    }
 }
