@@ -308,13 +308,13 @@ class MovementFeatureTest extends TestCase
         $this->actingAs($guard)->get(route('movements.index'))->assertSee('Reporte de turno');
         // Sin parámetros: el turno en curso (noche del 16).
         $this->actingAs($guard)->get(route('movements.shift-report'))->assertOk()
-            ->assertSee('Turno de noche')->assertSee('Del 16/12/2026 19:00 al 17/12/2026 07:00')
+            ->assertSee('Turno de noche')->assertSee('Del 16/12/2026 18:00 al 17/12/2026 06:00')
             ->assertSee('Unidad NOC-1')->assertSee('Unidad NOC-2')->assertSee('Unidad CRU-1')->assertDontSee('Unidad DIA-1')
             ->assertSee('Sigue fuera')->assertSee('Entrega: nombre y firma')->assertSee('Recibe: nombre y firma');
 
         $day = $this->actingAs($guard)->get(route('movements.shift-report', ['fecha' => '2026-12-16', 'turno' => 'dia']))->assertOk()
             ->assertSee('Unidad DIA-1')->assertSee('Unidad CRU-1')->assertDontSee('Unidad NOC-1');
-        // CRU-1 seguía fuera a las 19:00: se entrega al turno de noche.
+        // CRU-1 seguía fuera a las 18:00: se entrega al turno de noche.
         $this->assertSame(1, $day->viewData('stillOut')->count());
 
         $this->actingAs($guard)->get(route('movements.shift-report', ['mios' => 1]))->assertOk()
