@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 
 class Supplier extends Model
@@ -98,6 +99,16 @@ class Supplier extends Model
     public function purchaseOrders(): HasMany
     {
         return $this->hasMany(PurchaseOrder::class);
+    }
+
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(SupplierEvaluation::class)->latest('evaluated_on')->latest('id');
+    }
+
+    public function latestEvaluation(): HasOne
+    {
+        return $this->hasOne(SupplierEvaluation::class)->latestOfMany('evaluated_on');
     }
 
     public function getAddressAttribute(): string

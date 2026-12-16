@@ -534,6 +534,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::post('/proveedores/importar-bancos', [\App\Http\Controllers\SupplierController::class, 'importBanks'])->name('suppliers.import-banks');
             Route::get('/proveedores/{supplier}/editar', [\App\Http\Controllers\SupplierController::class, 'edit'])->name('suppliers.edit');
             Route::put('/proveedores/{supplier}', [\App\Http\Controllers\SupplierController::class, 'update'])->name('suppliers.update');
+            Route::post('/proveedores/{supplier}/evaluaciones', [\App\Http\Controllers\SupplierController::class, 'storeEvaluation'])->name('suppliers.evaluations.store');
+            Route::post('/proveedores/importar-evaluaciones', [\App\Http\Controllers\SupplierController::class, 'importEvaluations'])->name('suppliers.import-evaluations');
         });
 
         Route::middleware('module:compras,pedidos')->group(function () {
@@ -565,6 +567,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/caja-chica/fondos', [\App\Http\Controllers\PettyCashController::class, 'funds'])->name('petty-cash.funds');
             Route::get('/caja-chica/{pettyCashFund}', [\App\Http\Controllers\PettyCashController::class, 'show'])->name('petty-cash.show');
             Route::get('/proveedores', [\App\Http\Controllers\SupplierController::class, 'index'])->name('suppliers.index');
+            Route::get('/proveedores/{supplier}/evaluaciones', [\App\Http\Controllers\SupplierController::class, 'evaluations'])->name('suppliers.evaluations');
             Route::get('/pedidos', [\App\Http\Controllers\PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
             Route::get('/pedidos/{purchaseOrder}', [\App\Http\Controllers\PurchaseOrderController::class, 'show'])->name('purchase-orders.show');
             Route::get('/pedidos/{purchaseOrder}/imprimir', [\App\Http\Controllers\PurchaseOrderController::class, 'print'])->name('purchase-orders.print');

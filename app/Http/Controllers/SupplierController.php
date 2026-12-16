@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Supplier;
+use App\Models\SupplierEvaluation;
 use App\Services\SystemAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class SupplierController extends Controller
 
         $suppliers = Supplier::query()
             ->withCount('purchaseOrders')
+            ->with('latestEvaluation')
             ->when($activity !== 'todos', fn ($query) => $query->where('active', $activity === 'si'))
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->where('business_name', 'like', '%'.$search.'%')
@@ -129,6 +131,52 @@ class SupplierController extends Controller
         }
 
         return back()->with('bankImport', ['applied' => $apply, 'summary' => $summary]);
+    }
+
+    public function evaluations(Request $request, Supplier $supplier): View
+    {
+        return view('suppliers.evaluations', [
+            'supplier' => $supplier,
+            'evaluations' => $supplier->evaluations()->with('evaluatedBy')->get(),
+            'canManage' => $request->user()->canPerform('compras', 'proveedores'),
+        ]);
+    }
+
+    public function storeEvaluation(Request $request, Supplier $supplier): RedirectResponse
+    {
+        $rules = collect(SupplierEvaluation::CRITERIA)->map(fn ($criterion) => ['required', 'integer', Rule::in(array_keys($criterion[1]))])->all();
+        $data = $request->validate($rules + [
+            'period_start' => ['required', 'date'],
+            'period_end' => ['required', 'date', 'after_or_equal:period_start'],
+            'comments' => ['nullable', 'string', 'max:2000'],
+        ], ['period_end.after_or_equal' => 'El fin del periodo no puede ser antes del inicio.']);
+
+        $evaluation = $supplier->evaluations()->create($data + [
+            'total_points' => $data['delivery_points'] + $data['quality_points'] + $data['certificate_points'],
+            'evaluated_on' => now()->toDateString(),
+            'evaluated_by_user_id' => $request->user()->id,
+        ]);
+        $this->audit('created', 'Evaluación del proveedor '.$supplier->business_name.': '.$evaluation->total_points.' de '.SupplierEvaluation::MAX_POINTS.' puntos.', $supplier);
+
+        return redirect()->route('suppliers.evaluations', $supplier)->with('status', 'Evaluación guardada: '.$evaluation->total_points.' de '.SupplierEvaluation::MAX_POINTS.' puntos.');
+    }
+
+    public function importEvaluations(Request $request): RedirectResponse
+    {
+        $request->validate(['archivo_evaluaciones' => ['required', 'file', 'max:2048']], ['archivo_evaluaciones.required' => 'Elige el archivo de evaluaciones.']);
+        $data = json_decode((string) file_get_contents($request->file('archivo_evaluaciones')->getRealPath()), true);
+        $rows = $data['evaluations'] ?? null;
+        if (! is_array($rows) || ! array_is_list($rows)) {
+            return back()->withErrors(['archivo_evaluaciones' => 'El archivo no es una exportación de evaluaciones de SISAD válida (JSON).']);
+        }
+
+        $apply = $request->boolean('aplicar');
+        $summary = SupplierEvaluation::importSisad($rows, $apply);
+        if ($apply) {
+            app(SystemAudit::class)->record('created', 'Carga de evaluaciones de proveedores de SISAD: '.$summary['cargada'].' cargadas.', ['subject_type' => 'suppliers']);
+        }
+
+        return back()->with('evaluationImport', ['applied' => $apply, 'summary' => $summary]);
     }
 
     private function audit(string $action, string $description, Supplier $supplier): void
