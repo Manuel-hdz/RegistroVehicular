@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\AuditRequest::class);
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminOnly::class,
+            'chat' => \App\Http\Middleware\ChatAccessMiddleware::class,
             'department' => \App\Http\Middleware\DepartmentMiddleware::class,
             'impersonation-preview' => \App\Http\Middleware\ImpersonationPreviewMiddleware::class,
             'module' => \App\Http\Middleware\ModuleActionMiddleware::class,

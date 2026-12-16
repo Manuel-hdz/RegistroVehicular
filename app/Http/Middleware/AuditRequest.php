@@ -12,6 +12,9 @@ use Throwable;
 
 class AuditRequest
 {
+    /** Consultas automáticas que la pantalla repite cada pocos segundos: no se guardan en la bitácora. */
+    public const QUIET_ROUTES = ['chat.poll', 'chat.unread'];
+
     public function handle(Request $request, Closure $next)
     {
         $request->attributes->set('audit_request_id', (string) Str::uuid());
@@ -30,7 +33,9 @@ class AuditRequest
             throw $exception;
         } finally {
             app(SystemAudit::class)->flush();
-            app(SystemAudit::class)->record('request', $request->method().' '.($request->route()?->getName() ?? $request->path()), [
+            // Sin return aquí: un return en finally reemplazaría la respuesta.
+            $quiet = in_array($request->route()?->getName(), self::QUIET_ROUTES, true) && ($status ?? 500) < 400;
+            $quiet || app(SystemAudit::class)->record('request', $request->method().' '.($request->route()?->getName() ?? $request->path()), [
                 'status_code' => $status ?? 500,
                 'metadata' => [
                     'duration_ms' => (int) round((microtime(true) - $started) * 1000),
