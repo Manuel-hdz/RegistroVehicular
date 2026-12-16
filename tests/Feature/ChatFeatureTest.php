@@ -46,6 +46,10 @@ class ChatFeatureTest extends TestCase
         $this->actingAs($ana)->postJson(route('chat.send', $conversation), [])->assertUnprocessable();
 
         $this->actingAs($beto)->getJson(route('chat.unread'))->assertJson(['unread' => 2]);
+        $this->actingAs($beto)->getJson(route('chat.conversations', ['personas' => 1]))->assertOk()
+            ->assertJsonPath('unread', 2)->assertJsonPath('conversations.0.title', 'Ana')->assertJsonPath('conversations.0.unread', 2)
+            ->assertJsonPath('people.0.name', 'Ana');
+        $this->actingAs($beto)->get(route('directory.index'))->assertOk()->assertSee('id="chatfLauncher"', false);
         $this->actingAs($ana)->getJson(route('chat.unread'))->assertJson(['unread' => 0]);
         $this->actingAs($beto)->getJson(route('chat.poll', [$conversation, 'despues' => 0]))
             ->assertOk()->assertJsonPath('last_id', $conversation->messages()->max('id'));
@@ -73,5 +77,6 @@ class ChatFeatureTest extends TestCase
         $this->actingAs($ana)->post(route('chat.direct'), ['user_id' => $beto->id])->assertSessionHasErrors('user_id');
         $this->actingAs($admin)->put(route('chat-settings.toggle'), ['enabled' => 0]);
         $this->actingAs($ana)->get(route('chat.index'))->assertForbidden();
+        $this->actingAs($ana)->get(route('directory.index'))->assertOk()->assertDontSee('id="chatfLauncher"', false);
     }
 }

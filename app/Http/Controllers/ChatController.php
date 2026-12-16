@@ -54,13 +54,43 @@ class ChatController extends Controller
         ]);
     }
 
-    public function startDirect(Request $request): RedirectResponse
+    /** Lista de conversaciones para la ventana flotante (y personas para iniciar una, si se piden). */
+    public function conversations(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $unread = ChatConversation::unreadCounts($user);
+        $conversations = $user->chatConversations()->with('participants:id,name')
+            ->orderByDesc(DB::raw('COALESCE(chat_conversations.last_message_at, chat_conversations.created_at)'))->limit(50)->get()
+            ->map(fn (ChatConversation $conversation) => [
+                'id' => $conversation->id,
+                'title' => $conversation->titleFor($user),
+                'group' => $conversation->is_group,
+                'when' => $conversation->last_message_at?->format('d/m H:i'),
+                'unread' => $unread[$conversation->id] ?? 0,
+                'poll' => route('chat.poll', $conversation),
+                'send' => route('chat.send', $conversation),
+                'url' => route('chat.show', $conversation),
+            ]);
+
+        return response()->json([
+            'conversations' => $conversations,
+            'unread' => array_sum($unread),
+            'people' => $request->boolean('personas')
+                ? User::query()->where('active', true)->where('chat_enabled', true)->whereKeyNot($user->id)->orderBy('name')->get(['id', 'name'])
+                : null,
+        ]);
+    }
+
+    public function startDirect(Request $request): JsonResponse|RedirectResponse
     {
         $data = $request->validate(['user_id' => ['required', Rule::exists('users', 'id')->where('active', true)->where('chat_enabled', true)]],
             ['user_id.exists' => 'Esa persona no tiene el chat disponible.']);
         abort_if((int) $data['user_id'] === $request->user()->id, 422, 'Elige a otra persona.');
 
         $conversation = ChatConversation::directBetween($request->user(), User::findOrFail($data['user_id']));
+        if ($request->expectsJson()) {
+            return response()->json(['id' => $conversation->id]);
+        }
 
         return redirect()->route('chat.show', $conversation);
     }
@@ -138,8 +168,11 @@ class ChatController extends Controller
     {
         $user = $request->user();
         $this->authorizeParticipant($conversation, $user);
-        $messages = $conversation->messages()->with('user:id,name')->where('id', '>', $request->integer('despues'))
-            ->orderBy('id')->limit(100)->get();
+        $after = $request->integer('despues');
+        // despues=0 (ventana recién abierta): los últimos mensajes, no los primeros de la historia.
+        $messages = $after > 0
+            ? $conversation->messages()->with('user:id,name')->where('id', '>', $after)->orderBy('id')->limit(100)->get()
+            : $conversation->messages()->with('user:id,name')->orderByDesc('id')->limit(self::PAGE)->get()->reverse()->values();
         if ($messages->isNotEmpty()) {
             $this->markRead($conversation, $user, $messages->last()->id);
         }

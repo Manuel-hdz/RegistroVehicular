@@ -13,7 +13,7 @@ use Throwable;
 class AuditRequest
 {
     /** Consultas automáticas que la pantalla repite cada pocos segundos: no se guardan en la bitácora. */
-    public const QUIET_ROUTES = ['chat.poll', 'chat.unread'];
+    public const QUIET_ROUTES = ['chat.poll', 'chat.unread', 'chat.conversations'];
 
     public function handle(Request $request, Closure $next)
     {
