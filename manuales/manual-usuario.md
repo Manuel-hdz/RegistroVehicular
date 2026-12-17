@@ -117,7 +117,7 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 ### Reportes
 - **Inventario valorizado:** valor de las existencias a una fecha, con costo PEPS.
 - **Sin movimiento:** material con existencia que no ha salido en 6, 12 o 24 meses, del más valioso al menos. Sirve para preparar el inventario anual.
-- **Kárdex:** entradas y salidas de un material con su saldo.
+- **Kárdex:** entradas y salidas de un material con su saldo. Busca el material con una o varias palabras (por ejemplo *filtro aceite*), por clave, clave SISAD, código de barras, número de parte, marca o equivalencia; si solo hay un resultado se abre su kárdex directamente.
 - **Entradas por periodo, Costo de salidas, Reportes:** exportables a CSV o Excel.
 - **Historial de SISAD:** movimientos del sistema anterior (solo consulta).
 

@@ -26,10 +26,13 @@ class WarehouseKardexController extends Controller
         $part = $request->integer('part_id') ? Part::find($request->integer('part_id')) : null;
 
         $matches = ! $part && $search !== ''
-            ? Part::where(fn ($q) => $q->where('clave', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%")->orWhere('legacy_code', 'like', "%{$search}%")
-                ->orWhereHas('equivalences', fn ($e) => $e->where('code', 'like', "%{$search}%")))
-                ->orderBy('name')->limit(30)->get()
+            ? Part::matching($search)->orderBy('name')->limit(30)->get()
             : collect();
+        // Un solo resultado (por ejemplo al escanear el código de barras) abre su kárdex directamente.
+        if ($matches->count() === 1) {
+            $part = $matches->first();
+            $matches = collect();
+        }
 
         $movements = collect();
         $opening = 0.0;

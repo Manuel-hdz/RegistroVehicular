@@ -34,7 +34,7 @@
         <input type="hidden" name="hasta" value="{{ $to->format('Y-m-d') }}">
         <div class="filter-wide">
             <label>{{ $part ? 'Cambiar de material' : 'Material' }}</label>
-            <input name="buscar" value="{{ $search }}" placeholder="Clave, clave SISAD, equivalencia o nombre">
+            <input name="buscar" value="{{ $search }}" placeholder="Nombre, clave, código de barras, número de parte o marca (puedes poner varias palabras)">
         </div>
         <div class="filter-actions"><button class="btn btn-secondary" type="submit"><i class="bi bi-search"></i> Buscar</button></div>
     </form>
