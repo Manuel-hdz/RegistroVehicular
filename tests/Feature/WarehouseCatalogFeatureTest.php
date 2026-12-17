@@ -56,8 +56,11 @@ class WarehouseCatalogFeatureTest extends TestCase
             'name' => 'Balero 6205', 'characteristics' => "Sellado\n25 mm", 'clave' => 'BAL6205', 'unit' => 'PZA',
             'category' => 'Refacciones y Ptes Mecanica', 'line' => 'Rodamientos', 'barcode' => '7501234567890',
             'application' => 'Bomba de concreto', 'currency' => 'MXN', 'unit_cost' => 95.5, 'active' => 1,
+            'brand' => 'SKF', 'part_number' => '6205-2RS', 'compatible_models' => 'Putzmeister SPM 4210',
         ])->assertRedirect()->assertSessionHasNoErrors();
         $this->balero->refresh();
+        $this->assertSame('6205-2RS', $this->balero->part_number);
+        $this->actingAs($viewer)->get(route('warehouse.material-card', $this->balero))->assertSee('Putzmeister SPM 4210');
         $this->assertSame(['Sellado', '25 mm'], $this->balero->characteristics);
         $this->assertSame('Rodamientos', $this->balero->line);
         $this->assertSame('7501234567890', $this->balero->barcode);

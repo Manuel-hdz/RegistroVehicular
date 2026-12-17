@@ -17,6 +17,12 @@
                     @if($part->legacy_code && $part->legacy_code !== $part->clave) · SISAD {{ $part->legacy_code }} @endif
                     @if($part->barcode) · Código de barras {{ $part->barcode }} @endif
                 </p>
+                @if($part->brand || $part->part_number || $part->compatible_models)
+                    <p style="margin:4px 0 0; color:#4b5563;">
+                        {{ $part->brand ?: 'Marca sin capturar' }}@if($part->part_number) · No. de parte <strong>{{ $part->part_number }}</strong>@endif
+                        @if($part->compatible_models) · Para {{ $part->compatible_models }} @endif
+                    </p>
+                @endif
                 <p style="margin:4px 0 0; color:#4b5563;">
                     {{ $part->unit ?: 'Sin unidad' }} · {{ $part->category ?: 'Sin categoría' }} · {{ $part->line ?: 'Sin línea' }}
                     · Costo de referencia ${{ number_format((float) $part->unit_cost, 2) }} {{ $part->currency ?: 'MXN' }}
@@ -111,6 +117,9 @@
                 </select>
             </div>
             <div style="grid-column: span 2;"><label>Aplicación</label><input name="application" value="{{ old('application', $part->application) }}" maxlength="150" placeholder="Equipos o usos en que se aplica"></div>
+            <div><label>Marca / fabricante</label><input name="brand" value="{{ old('brand', $part->brand) }}" maxlength="80" placeholder="Ej. Caterpillar, Fleetguard"></div>
+            <div><label>Número de parte del fabricante</label><input name="part_number" value="{{ old('part_number', $part->part_number) }}" maxlength="60"></div>
+            <div style="grid-column: span 2;"><label>Modelos de equipo compatibles</label><input name="compatible_models" value="{{ old('compatible_models', $part->compatible_models) }}" maxlength="255" placeholder="Ej. 320D, 416F, Normet Spraymec"></div>
             <div><label>Características</label><textarea name="characteristics" rows="2" placeholder="Una por línea o separadas por coma">{{ old('characteristics', is_array($part->characteristics) ? implode("\n", $part->characteristics) : '') }}</textarea></div>
             <div style="display:flex; align-items:flex-end;"><label style="display:flex; gap:6px; align-items:center; margin:0;"><input type="checkbox" name="active" value="1" @checked(old('active', $part->active)) style="width:auto;"> Activo</label></div>
             <div style="display:flex; align-items:flex-end;"><button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Guardar cambios</button></div>

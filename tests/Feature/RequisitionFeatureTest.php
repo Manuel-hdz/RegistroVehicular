@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CostCenter;
+use App\Models\Part;
 use App\Models\Requisition;
 use App\Models\RequisitionItem;
 use App\Models\User;
@@ -19,6 +20,30 @@ class RequisitionFeatureTest extends TestCase
         $this->get(route('requisitions.create'))->assertRedirect(route('login'));
         $this->post(route('requisitions.store'), [])->assertRedirect(route('login'));
         $this->assertSame(0, Requisition::count());
+    }
+
+    public function test_requisition_form_finds_parts_by_number_brand_model_or_equivalence(): void
+    {
+        $user = User::create(['name' => 'Ana', 'username' => 'ana-aux', 'password' => 'secret', 'role' => 'user', 'active' => true]);
+        $filter = Part::create(['name' => 'Filtro de aceite', 'clave' => 'FIL-01', 'unit' => 'PZA', 'brand' => 'Fleetguard',
+            'part_number' => 'LF3349', 'compatible_models' => 'Cat 416F, Normet Spraymec', 'active' => true]);
+        $filter->equivalences()->create(['code' => '1R-0739', 'supplier' => 'Caterpillar']);
+        Part::create(['name' => 'Filtro de aire', 'clave' => 'FIL-02', 'brand' => 'Donaldson', 'active' => true]);
+        Part::create(['name' => 'Filtro viejo', 'clave' => 'FIL-03', 'brand' => 'Fleetguard', 'active' => false]);
+
+        $this->get(route('requisitions.parts', ['q' => 'filtro']))->assertRedirect(route('login'));
+        $this->actingAs($user)->get(route('requisitions.create'))->assertOk()->assertSee('Buscar pieza en el catálogo');
+
+        $names = fn (string $q) => $this->actingAs($user)->getJson(route('requisitions.parts', ['q' => $q]))->assertOk()->json('parts.*.name');
+        $this->assertSame(['Filtro de aceite', 'Filtro de aire'], $names('filtro'));
+        $this->assertSame(['Filtro de aceite'], $names('lf3349'));
+        $this->assertSame(['Filtro de aceite'], $names('fleetguard 416F'));
+        $this->assertSame(['Filtro de aceite'], $names('1R-0739'));
+        $this->assertSame([], $names('filtro komatsu'));
+        $this->assertSame([], $names('f'));
+
+        $this->actingAs($user)->getJson(route('requisitions.parts', ['q' => 'LF3349']))
+            ->assertJsonPath('parts.0.equivalences', ['1R-0739'])->assertJsonPath('parts.0.stock', 0)->assertJsonPath('parts.0.last_cost', null);
     }
 
     public function test_logged_user_can_submit_requisition_with_items(): void

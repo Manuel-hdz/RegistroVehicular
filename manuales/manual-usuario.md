@@ -46,6 +46,8 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 - **Panel de cada módulo:** la primera opción de cada área del menú (Registro vehicular, Mantenimiento, Recursos Humanos, Seguridad, Laboratorio, Producción, Desarrollo, Clínica, Almacén y Compras). Arriba tiene **accesos directos** a lo que más se usa en el área (por ejemplo *Nueva alta*, *Nuevo vale de salida*, *Nueva orden de trabajo*); solo aparecen los que tu permiso permite. Después muestra los indicadores del mes en curso y los pendientes al día de hoy (cada recuadro abre la pantalla con el detalle) y abajo **gráficas** de los últimos 6 meses y del mes. Los pendientes que requieren atención se marcan con una franja naranja. El panel de Registro vehicular es el antiguo *Panel principal*, con las gráficas de movimientos de vehículos.
 - **Panel de Gerencia:** indicadores del mes de cada área y comparativo de 6 meses.
 - **Requisiciones:** pide material o servicios a Compras. Cada requisición pasa por *autorización → revisión → en proceso → comprada → entregada* y puedes seguir su estado.
+  - **Buscar pieza en el catálogo:** al hacer la requisición, escribe en el buscador el nombre, número de parte, clave, marca o modelo del equipo (puedes combinar palabras, por ejemplo *fleetguard 416F*). Cada resultado muestra foto, números equivalentes, existencia en almacén y la última compra (precio, proveedor y fecha). **Usar en la requisición** llena el material y la unidad en un registro vacío.
+  - **Buscar en internet:** los botones Google, Imágenes, Mercado Libre y Amazon abren una búsqueda con lo que escribiste o con la marca y número de parte del resultado, para identificar piezas que todavía no están en el catálogo.
 - **Directorio:** contactos de la empresa.
 - **Chat:** mensajes entre usuarios del sistema, pensado para quien no tiene Teams (auxiliares, vigilancia, almacén). Solo aparece si Sistemas lo encendió y tu cuenta lo tiene habilitado.
   - *Ventana flotante:* en cualquier pantalla hay un globo verde en la esquina inferior derecha con el número de mensajes sin leer. Al tocarlo se abre una ventanita con tus conversaciones; eliges una y contestas ahí mismo sin salir de lo que estabas haciendo. La flecha regresa a la lista, *+ Nueva conversación…* abre la plática con otra persona y el ícono de la esquina abre el chat en pantalla completa. Si la dejas abierta, sigue abierta al cambiar de pantalla. En el celular ocupa toda la pantalla.
@@ -108,6 +110,7 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 
 ### Inventario
 - **Inventario:** existencias por almacén.
+- **Ficha del material:** además de clave, unidad y aplicación, captura **marca/fabricante**, **número de parte del fabricante** y **modelos de equipo compatibles**. Con esos datos los demás encuentran la pieza al requisitar; las **equivalencias** (otros números de parte) también se buscan.
 - **Inventario físico:** conteo, importación desde Excel y ajuste de diferencias.
 - **Mínimos y máximos:** alertas y requisición de lo que falta.
 
