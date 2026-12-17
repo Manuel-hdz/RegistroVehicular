@@ -108,6 +108,20 @@ class CardexFeatureTest extends TestCase
         );
     }
 
+    public function test_personnel_list_only_shows_active_staff_and_has_search(): void
+    {
+        $admin = $this->adminUser();
+        $active = Personnel::create(['employee_number' => 'RH-1', 'first_name' => 'Ana', 'last_name' => 'Activa', 'hire_date' => '2024-01-15', 'active' => true]);
+        $former = Personnel::create(['employee_number' => 'RH-2', 'first_name' => 'Beto', 'last_name' => 'Baja', 'hire_date' => '2020-01-15', 'active' => false]);
+
+        $this->actingAs($admin)->get(route('cardex.index'))->assertOk()
+            ->assertSee('Activa')->assertDontSee('Baja')->assertSee('Escribe nombre o número de empleado')->assertSee('makeSearchable', false);
+
+        // Un trabajador dado de baja aún se consulta si llega por su enlace.
+        $this->actingAs($admin)->get(route('cardex.index', ['personnel_id' => $former->id]))->assertOk()->assertSee('Beto')->assertSee('(baja)');
+        $this->assertTrue($active->active);
+    }
+
     private function adminUser(): User
     {
         return User::create([

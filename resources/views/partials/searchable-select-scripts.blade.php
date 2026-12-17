@@ -14,6 +14,10 @@
                 }
             }
 
+            function normalize(value) {
+                return (value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+            }
+
             function makeSearchable(select) {
                 if (!select || select.dataset.searchableReady === '1') {
                     return;
@@ -69,17 +73,21 @@
                     list.style.width = rect.width + 'px';
 
                     list.innerHTML = '';
-                    var term = (filter || '').toLowerCase().trim();
+                    // Cada palabra debe aparecer, en cualquier orden y sin importar acentos.
+                    var terms = normalize(filter).split(/\s+/).filter(Boolean);
+                    var shown = 0;
 
                     originalOptions.forEach(function (option, index) {
-                        if (index === 0) {
+                        if (index === 0 || shown >= 60) {
                             return;
                         }
 
                         var text = option.textContent.trim();
-                        if (term && !text.toLowerCase().includes(term)) {
+                        var haystack = normalize(text);
+                        if (!terms.every(function (term) { return haystack.indexOf(term) !== -1; })) {
                             return;
                         }
+                        shown++;
 
                         var item = document.createElement('li');
                         item.textContent = text;

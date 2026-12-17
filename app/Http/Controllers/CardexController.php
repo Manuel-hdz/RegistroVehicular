@@ -31,11 +31,13 @@ class CardexController extends Controller
 
     public function index(Request $request): View
     {
-        $personnelList = Personnel::orderBy('last_name')
+        $selectedPersonnelId = (int) $request->input('personnel_id');
+        // Solo personal activo en la lista; uno dado de baja se consulta si llega por su enlace.
+        $personnelList = Personnel::where(fn ($query) => $query->where('active', true)->orWhere('id', $selectedPersonnelId))
+            ->orderBy('last_name')
             ->orderBy('first_name')
             ->get();
 
-        $selectedPersonnelId = (int) $request->input('personnel_id');
         if ($selectedPersonnelId <= 0 && $personnelList->isNotEmpty()) {
             $selectedPersonnelId = (int) $personnelList->first()->id;
         }

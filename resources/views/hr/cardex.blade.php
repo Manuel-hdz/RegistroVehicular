@@ -542,10 +542,11 @@
             <form method="GET" action="{{ route('cardex.index') }}" class="cardex-query-grid">
                 <div>
                     <label>Personal</label>
-                    <select id="cardexPersonnelSelect" class="searchable-select" name="personnel_id" required {{ $personnelList->isEmpty() ? 'disabled' : '' }}>
+                    <select id="cardexPersonnelSelect" class="searchable-select" name="personnel_id" required onchange="this.form.submit()" data-placeholder="Escribe nombre o número de empleado" {{ $personnelList->isEmpty() ? 'disabled' : '' }}>
+                        <option value="">Selecciona</option>
                         @forelse($personnelList as $person)
                             <option value="{{ $person->id }}" {{ (int) $selectedPersonnelId === (int) $person->id ? 'selected' : '' }}>
-                                {{ $person->employee_number }} - {{ $person->full_name }}
+                                {{ $person->employee_number }} - {{ $person->full_name }}{{ $person->active ? '' : ' (baja)' }}
                             </option>
                         @empty
                             <option value="">Sin personal registrado</option>
@@ -884,6 +885,8 @@
     @endif
 @endif
 @endsection
+
+@include('partials.searchable-select-scripts')
 
 @push('scripts')
 <script>

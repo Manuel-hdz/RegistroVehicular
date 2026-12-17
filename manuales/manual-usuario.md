@@ -142,6 +142,9 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 
 Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj checador, turnos, kardex, capacitaciones (constancias DC-3), comedor y carga de documentos.
 
+### Kardex de asistencias
+En **Personal** de la consulta escribe parte del nombre o el número de empleado (varias palabras en cualquier orden, con o sin acentos) y elige de la lista; el kardex se abre al elegirlo. La lista solo muestra personal **activo**; el de baja se consulta desde su expediente o enlace y aparece marcado *(baja)*.
+
 ### Documentos del expediente
 En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del expediente** con la lista de la hoja de ingreso (solicitud, INE, IMSS, acta de nacimiento, cuenta BBVA, RFC, CURP, estudios, domicilio, no antecedentes, licencia, Infonavit/Fonacot, DC-3, carta de liberación, vacunas COVID y otros).
 - El círculo verde indica que ya se entregó. Si un documento no le corresponde al colaborador (por ejemplo licencia o Infonavit), pulsa **No aplica**; se marca N/A y cuenta como completo. **Quitar N/A** lo regresa a pendiente.
