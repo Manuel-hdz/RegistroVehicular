@@ -24,7 +24,7 @@ class Part extends Model
     protected $fillable = [
         'clave', 'name', 'characteristics', 'unit_cost', 'active', 'entry_type', 'entry_date', 'invoice_path',
         'legacy_code', 'unit', 'category', 'line', 'min_stock', 'max_stock', 'barcode', 'currency',
-        'photo_path', 'application',
+        'photo_path', 'application', 'brand', 'part_number', 'compatible_models',
     ];
 
     /** Categorías de almacén (catálogo de SISAD) que son equipo de protección personal. */

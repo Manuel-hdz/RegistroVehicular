@@ -121,6 +121,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     // Requisiciones: cualquier usuario con sesión elabora; el admin de su departamento autoriza.
     Route::get('/requisitar', [RequisitionController::class, 'create'])->name('requisitions.create');
     Route::post('/requisitar', [RequisitionController::class, 'store'])->name('requisitions.store');
+    Route::get('/requisitar/piezas', [RequisitionController::class, 'searchParts'])->name('requisitions.parts');
     Route::get('/requisiciones', [RequisitionController::class, 'index'])->name('requisitions.index');
     Route::get('/directorio', [\App\Http\Controllers\DirectoryController::class, 'index'])->name('directory.index');
 

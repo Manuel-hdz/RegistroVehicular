@@ -71,6 +71,16 @@
             <p style="margin:4px 0 0; color:#6b7280;">Agrega cada material o refaccion por separado.</p>
         </div>
 
+        <div id="partFinder" data-url="{{ route('requisitions.parts') }}" style="border:1px solid #d7e8de; border-radius:10px; padding:12px; margin-bottom:16px; background:#f8fbf9;">
+            <label for="partFinderInput"><i class="bi bi-search"></i> Buscar pieza en el catálogo</label>
+            <input id="partFinderInput" type="search" autocomplete="off" placeholder="Nombre, número de parte, clave, marca o modelo de equipo">
+            <div class="btn-row" style="margin-top:8px; gap:6px; flex-wrap:wrap;">
+                <small style="color:#6b7280; align-self:center;">Buscar en internet:</small>
+                <span id="partFinderWeb" style="display:flex; gap:6px; flex-wrap:wrap;"></span>
+            </div>
+            <div id="partFinderResults" style="display:grid; gap:8px; margin-top:10px;"></div>
+        </div>
+
         <datalist id="partSuggestions">
             @foreach($partSuggestions as $partName)
                 <option value="{{ $partName }}"></option>
@@ -259,6 +269,118 @@
             });
 
             refreshRows();
+
+            // Buscador del catálogo y búsqueda en internet del número de parte.
+            var finder = document.getElementById('partFinder');
+            var input = document.getElementById('partFinderInput');
+            var results = document.getElementById('partFinderResults');
+            var web = document.getElementById('partFinderWeb');
+            var sites = [
+                ['Google', function (q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q); }],
+                ['Imágenes', function (q) { return 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q); }],
+                ['Mercado Libre', function (q) { return 'https://listado.mercadolibre.com.mx/' + encodeURIComponent(q.trim().replace(/\s+/g, '-')); }],
+                ['Amazon', function (q) { return 'https://www.amazon.com.mx/s?k=' + encodeURIComponent(q); }]
+            ];
+            var timer = null;
+            var request = 0;
+
+            function el(tag, text, style) {
+                var node = document.createElement(tag);
+                if (text) { node.textContent = text; }
+                if (style) { node.style.cssText = style; }
+                return node;
+            }
+
+            function webLinks(query) {
+                var box = el('span', '', 'display:flex; gap:6px; flex-wrap:wrap;');
+                sites.forEach(function (site) {
+                    var link = el('a', site[0]);
+                    link.href = site[1](query);
+                    link.target = '_blank';
+                    link.rel = 'noopener';
+                    link.className = 'btn btn-secondary';
+                    link.style.cssText = 'width:auto; padding:3px 10px; font-size:.8rem;';
+                    box.appendChild(link);
+                });
+                return box;
+            }
+
+            function useMaterial(part) {
+                var rows = list.querySelectorAll('.requisition-item');
+                var row = Array.prototype.find.call(rows, function (item) {
+                    return item.querySelector('input[name$="[material_name]"]').value.trim() === '';
+                });
+                if (!row) {
+                    addButton.click();
+                    rows = list.querySelectorAll('.requisition-item');
+                    row = rows[rows.length - 1];
+                }
+                var name = part.name + (part.part_number ? ' (No. parte ' + part.part_number + (part.brand ? ' ' + part.brand : '') + ')' : '');
+                row.querySelector('input[name$="[material_name]"]').value = name.slice(0, 180);
+                if (part.unit) { row.querySelector('input[name$="[unit]"]').value = part.unit; }
+                row.querySelector('input[name$="[quantity]"]').focus();
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function render(parts, query) {
+                results.innerHTML = '';
+                if (!parts.length) {
+                    results.appendChild(el('small', 'No está en el catálogo. Puedes escribirlo a mano en el registro y buscarlo en internet con los botones de arriba.', 'color:#6b7280;'));
+                    return;
+                }
+                parts.forEach(function (part) {
+                    var card = el('div', '', 'display:flex; gap:10px; align-items:flex-start; border:1px solid #e5e7eb; border-radius:8px; padding:8px; background:#fff;');
+                    if (part.photo) {
+                        var img = el('img', '', 'width:56px; height:56px; object-fit:cover; border-radius:6px; flex:0 0 auto;');
+                        img.src = part.photo;
+                        img.alt = '';
+                        card.appendChild(img);
+                    }
+                    var info = el('div', '', 'flex:1 1 auto; min-width:0;');
+                    info.appendChild(el('strong', part.name));
+                    var codes = [part.clave ? 'Clave ' + part.clave : '', part.brand || '', part.part_number ? 'No. parte ' + part.part_number : '',
+                        part.equivalences.length ? 'Equivale a ' + part.equivalences.join(', ') : ''].filter(Boolean).join(' · ');
+                    if (codes) { info.appendChild(el('div', codes, 'font-size:.85rem; color:#374151;')); }
+                    var uses = [part.compatible_models ? 'Para ' + part.compatible_models : '', part.application || '', part.characteristics || ''].filter(Boolean).join(' · ');
+                    if (uses) { info.appendChild(el('div', uses, 'font-size:.8rem; color:#6b7280;')); }
+                    var stock = 'Existencia en almacén: ' + part.stock + ' ' + (part.unit || '');
+                    if (part.last_cost !== null) {
+                        stock += ' · Última compra $' + part.last_cost.toFixed(2) + ' ' + part.last_currency + (part.last_supplier ? ' con ' + part.last_supplier : '') + (part.last_date ? ' (' + part.last_date + ')' : '');
+                    }
+                    info.appendChild(el('div', stock, 'font-size:.8rem; color:' + (part.stock > 0 ? '#166534' : '#6b7280') + ';'));
+                    var actions = el('div', '', 'display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;');
+                    var use = el('button', 'Usar en la requisición');
+                    use.type = 'button';
+                    use.className = 'btn btn-primary';
+                    use.style.cssText = 'width:auto; padding:3px 10px; font-size:.8rem;';
+                    use.addEventListener('click', function () { useMaterial(part); });
+                    actions.appendChild(use);
+                    actions.appendChild(webLinks(part.part_number ? (part.brand ? part.brand + ' ' : '') + part.part_number : part.name));
+                    info.appendChild(actions);
+                    card.appendChild(info);
+                    results.appendChild(card);
+                });
+            }
+
+            function search() {
+                var query = input.value.trim();
+                web.innerHTML = '';
+                if (query.length < 2) { results.innerHTML = ''; return; }
+                web.appendChild(webLinks(query));
+                var current = ++request;
+                fetch(finder.dataset.url + '?q=' + encodeURIComponent(query), { headers: { 'Accept': 'application/json' } })
+                    .then(function (response) { return response.json(); })
+                    .then(function (data) { if (current === request) { render(data.parts, query); } })
+                    .catch(function () { results.innerHTML = ''; results.appendChild(el('small', 'No se pudo buscar. Intenta de nuevo.', 'color:#b91c1c;')); });
+            }
+
+            input.addEventListener('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(search, 300);
+            });
+            input.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') { event.preventDefault(); clearTimeout(timer); search(); }
+            });
         })();
     </script>
 @endpush

@@ -9,6 +9,7 @@ use App\Models\RequisitionItem;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Services\SystemAudit;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,70 @@ class RequisitionController extends Controller
             'departmentLabel' => $user->department ? ucwords($user->department) : 'Sin departamento',
             'needsAuthorization' => $this->needsAuthorization($user),
         ]);
+    }
+
+    /** Busca en el catálogo por nombre, claves, número de parte, equivalencias, marca o modelo; cada palabra debe coincidir. */
+    public function searchParts(Request $request): JsonResponse
+    {
+        $terms = collect(preg_split('/\s+/', trim($request->string('q')->toString())))
+            ->filter(fn ($term) => mb_strlen($term) >= 2)->take(6);
+        if ($terms->isEmpty()) {
+            return response()->json(['parts' => []]);
+        }
+
+        $parts = Part::where('active', true)
+            ->where(function ($query) use ($terms) {
+                foreach ($terms as $term) {
+                    $like = '%'.$term.'%';
+                    $query->where(fn ($match) => $match
+                        ->where('name', 'like', $like)->orWhere('clave', 'like', $like)->orWhere('legacy_code', 'like', $like)
+                        ->orWhere('barcode', 'like', $like)->orWhere('brand', 'like', $like)->orWhere('part_number', 'like', $like)
+                        ->orWhere('compatible_models', 'like', $like)->orWhere('application', 'like', $like)
+                        ->orWhere('characteristics', 'like', $like)
+                        ->orWhereHas('equivalences', fn ($equivalence) => $equivalence->where('code', 'like', $like)));
+                }
+            })
+            ->with('equivalences')
+            ->orderBy('name')
+            ->limit(15)
+            ->get();
+        $ids = $parts->pluck('id')->all();
+
+        $entered = DB::table('warehouse_entry_materials')->whereIn('part_id', $ids)->groupBy('part_id')
+            ->selectRaw('part_id, SUM(quantity) AS total')->pluck('total', 'part_id');
+        $issued = DB::table('warehouse_material_exits')->whereIn('part_id', $ids)->groupBy('part_id')
+            ->selectRaw('part_id, SUM(quantity) AS total')->pluck('total', 'part_id');
+        // Última entrada de cada material, con el proveedor de su orden de compra si la tuvo.
+        $lastEntries = DB::table('warehouse_entry_materials as m')
+            ->join('warehouse_entries as e', 'e.id', '=', 'm.warehouse_entry_id')
+            ->leftJoin('purchase_orders as o', 'o.id', '=', 'e.purchase_order_id')
+            ->leftJoin('suppliers as s', 's.id', '=', 'o.supplier_id')
+            ->whereIn('m.part_id', $ids)
+            ->orderByDesc('m.id')
+            ->get(['m.part_id', 'm.unit_cost', 'm.currency', 'e.entry_date', 's.business_name'])
+            ->unique('part_id')->keyBy('part_id');
+
+        return response()->json(['parts' => $parts->map(function (Part $part) use ($entered, $issued, $lastEntries) {
+            $last = $lastEntries->get($part->id);
+
+            return [
+                'name' => $part->name,
+                'clave' => $part->clave,
+                'unit' => $part->unit,
+                'brand' => $part->brand,
+                'part_number' => $part->part_number,
+                'compatible_models' => $part->compatible_models,
+                'application' => $part->application,
+                'characteristics' => implode(', ', (array) $part->characteristics),
+                'equivalences' => $part->equivalences->pluck('code')->all(),
+                'photo' => $part->photo_path ? asset('storage/'.$part->photo_path) : null,
+                'stock' => round((float) ($entered[$part->id] ?? 0) - (float) ($issued[$part->id] ?? 0), 2),
+                'last_cost' => $last ? (float) $last->unit_cost : null,
+                'last_currency' => $last?->currency ?: 'MXN',
+                'last_supplier' => $last?->business_name,
+                'last_date' => $last ? substr((string) $last->entry_date, 0, 10) : null,
+            ];
+        })->values()]);
     }
 
     public function store(Request $request): RedirectResponse
