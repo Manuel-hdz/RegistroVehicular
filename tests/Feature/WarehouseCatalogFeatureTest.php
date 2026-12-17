@@ -113,7 +113,11 @@ class WarehouseCatalogFeatureTest extends TestCase
         // 10 a $80 + 2 a $90 por PEPS.
         $this->assertEqualsWithDelta(980.0, $movements->last()['amount'], 0.01);
 
-        $this->actingAs($viewer)->get(route('warehouse.kardex', ['buscar' => '6205']))->assertOk()->assertSee('BAL6205');
+        $this->actingAs($viewer)->get(route('warehouse.kardex', ['buscar' => '6205']))->assertOk()->assertSee('BAL6205')->assertSee('Ficha del material');
+        // Varias palabras sueltas encuentran el material aunque no vayan juntas en el nombre.
+        Part::create(['name' => 'Balero de rodillo 30205', 'clave' => 'BAL30205', 'active' => true]);
+        $this->actingAs($viewer)->get(route('warehouse.kardex', ['buscar' => 'balero rodillo']))->assertOk()->assertSee('BAL30205')->assertSee('Ficha del material');
+        $this->actingAs($viewer)->get(route('warehouse.kardex', ['buscar' => 'balero']))->assertOk()->assertSee('BAL30205')->assertDontSee('Ficha del material');
         $csv = $this->actingAs($viewer)->get(route('warehouse.kardex', ['part_id' => $this->balero->id, 'exportar' => 1, 'desde' => now()->subMonth()->format('Y-m-d')]))
             ->assertOk()->streamedContent();
         $this->assertStringContainsString('K-1', $csv);

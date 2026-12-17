@@ -72,6 +72,27 @@ class Part extends Model
         return $this->hasOne(WarehouseMaterialExit::class)->latestOfMany();
     }
 
+    /** Cada palabra (mín. 2 letras) debe aparecer en nombre, claves, código de barras, marca, número de parte, modelos, aplicación, características o equivalencias. */
+    public function scopeMatching($query, string $text)
+    {
+        $terms = collect(preg_split('/\s+/', trim($text)))->filter(fn ($term) => mb_strlen($term) >= 2)->take(6);
+        if ($terms->isEmpty()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        foreach ($terms as $term) {
+            $like = '%'.$term.'%';
+            $query->where(fn ($match) => $match
+                ->where('name', 'like', $like)->orWhere('clave', 'like', $like)->orWhere('legacy_code', 'like', $like)
+                ->orWhere('barcode', 'like', $like)->orWhere('brand', 'like', $like)->orWhere('part_number', 'like', $like)
+                ->orWhere('compatible_models', 'like', $like)->orWhere('application', 'like', $like)
+                ->orWhere('characteristics', 'like', $like)
+                ->orWhereHas('equivalences', fn ($equivalence) => $equivalence->where('code', 'like', $like)));
+        }
+
+        return $query;
+    }
+
     public static function identityKey(string $name, mixed $characteristics = []): string
     {
         $normalizedName = self::normalizeBaseName($name);

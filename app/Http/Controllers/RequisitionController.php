@@ -45,24 +45,8 @@ class RequisitionController extends Controller
     /** Busca en el catálogo por nombre, claves, número de parte, equivalencias, marca o modelo; cada palabra debe coincidir. */
     public function searchParts(Request $request): JsonResponse
     {
-        $terms = collect(preg_split('/\s+/', trim($request->string('q')->toString())))
-            ->filter(fn ($term) => mb_strlen($term) >= 2)->take(6);
-        if ($terms->isEmpty()) {
-            return response()->json(['parts' => []]);
-        }
-
         $parts = Part::where('active', true)
-            ->where(function ($query) use ($terms) {
-                foreach ($terms as $term) {
-                    $like = '%'.$term.'%';
-                    $query->where(fn ($match) => $match
-                        ->where('name', 'like', $like)->orWhere('clave', 'like', $like)->orWhere('legacy_code', 'like', $like)
-                        ->orWhere('barcode', 'like', $like)->orWhere('brand', 'like', $like)->orWhere('part_number', 'like', $like)
-                        ->orWhere('compatible_models', 'like', $like)->orWhere('application', 'like', $like)
-                        ->orWhere('characteristics', 'like', $like)
-                        ->orWhereHas('equivalences', fn ($equivalence) => $equivalence->where('code', 'like', $like)));
-                }
-            })
+            ->matching($request->string('q')->toString())
             ->with('equivalences')
             ->orderBy('name')
             ->limit(15)
