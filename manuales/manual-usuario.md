@@ -25,6 +25,7 @@
 - **Buscar en el menú:** el cuadro de arriba del menú (atajo `Ctrl K`) encuentra cualquier opción escribiendo parte de su nombre.
 - **Ubicación:** arriba de cada pantalla se ve dónde estás, por ejemplo *Seguridad › Pendientes*.
 - **En el celular** el menú se abre con el botón ☰. Las tablas anchas se deslizan hacia un lado.
+- **Ayuda de la pantalla:** el botón **?** de la esquina inferior derecha (arriba del globo del chat) abre una guía breve de la pantalla en la que estás: para qué sirve y cómo se usa. Se cierra con la ✕, con Esc o tocando fuera.
 
 ### Permisos
 

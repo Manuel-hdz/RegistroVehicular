@@ -245,7 +245,7 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
 
         // Todo devuelto: ya no ofrece el formulario.
         $this->actingAs($user)->post($return, ['quantities' => [$exit->id => 1], 'reason' => 'Error'])->assertRedirect($voucher);
-        $this->actingAs($user)->get($voucher)->assertOk()->assertDontSee('Registrar devolución al almacén');
+        $this->actingAs($user)->get($voucher)->assertOk()->assertDontSee('</i> Registrar devolución al almacén', false);
 
         // Las salidas por ajuste de inventario o traspaso no se devuelven por aquí.
         $count = \App\Models\InventoryCount::create(['folio' => 'INV-1', 'cost_center_id' => $this->matriz->id]);
@@ -277,7 +277,7 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
 
         $this->actingAs($user)->patch($url, ['signing' => 1, 'received_by' => 'Ana Ruiz', 'signature' => $png])->assertRedirect(route('warehouse.exits.voucher', $folio));
         $this->assertSame(2, WarehouseMaterialExit::where('status', 'entregado')->where('received_by', 'Ana Ruiz')->whereNotNull('receiver_signed_at')->count());
-        $this->actingAs($user)->get(route('warehouse.exits.voucher', $folio))->assertOk()->assertSee('Ana Ruiz')->assertSee('Firma de quien recibe')->assertDontSee('Firmar de recibido');
+        $this->actingAs($user)->get(route('warehouse.exits.voucher', $folio))->assertOk()->assertSee('Ana Ruiz')->assertSee('Firma de quien recibe')->assertDontSee('</i> Firmar de recibido', false);
 
         // La firma no se reemplaza, y no queda un archivo suelto del intento.
         $this->actingAs($user)->patch($url, ['signing' => 1, 'received_by' => 'Otro', 'signature' => $png])->assertSessionHasErrors('signature');

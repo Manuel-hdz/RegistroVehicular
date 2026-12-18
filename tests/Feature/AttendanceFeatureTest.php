@@ -145,7 +145,7 @@ class AttendanceFeatureTest extends TestCase
         PersonnelCardexEntry::create(['personnel_id' => $other->id, 'entry_date' => '2026-12-07', 'code' => 'D']);
 
         $this->actingAs($viewer)->get(route('attendance.daily', ['fecha' => '2026-12-07']))->assertOk()
-            ->assertSee('Persona N10')->assertSee('Retardo')->assertSee('Falta')->assertDontSee('Pasar al cardex');
+            ->assertSee('Persona N10')->assertSee('Retardo')->assertSee('Falta')->assertDontSee('</i> Pasar al cardex', false);
         $this->actingAs($viewer)->get(route('attendance.period', ['desde' => '2026-12-01', 'hasta' => '2026-12-07']))->assertOk()->assertSee('Persona N11');
         $this->actingAs($viewer)->get(route('attendance.period', ['personnel_id' => $present->id, 'desde' => '2026-12-07', 'hasta' => '2026-12-07', 'exportar' => 1]))
             ->assertOk()->assertDownload();
