@@ -56,7 +56,7 @@ class WorkOrderFeatureTest extends TestCase
         $this->assertDatabaseHas('meter_readings', ['vehicle_id' => $vehicle->id, 'reading' => 1250]);
 
         $this->actingAs($viewer)->get(route('repairs.index'))->assertOk()->assertSee('ORT1226001')->assertDontSee('Nueva orden');
-        $this->actingAs($viewer)->get(route('repairs.show', $order))->assertOk()->assertSee('Cambio de aceite y filtros')->assertDontSee('Cerrar orden');
+        $this->actingAs($viewer)->get(route('repairs.show', $order))->assertOk()->assertSee('Cambio de aceite y filtros')->assertDontSee('</i> Cerrar orden', false);
         $this->actingAs($viewer)->get(route('repairs.print', $order))->assertOk()->assertSee('ORDEN DE TRABAJO PREVENTIVO');
     }
 

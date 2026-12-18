@@ -738,6 +738,9 @@
     })();
 </script>
 @stack('scripts')
+@auth
+    @include('partials.help')
+@endauth
 @if(auth()->user()?->canUseChat())
     @include('chat.floating')
 @endif
