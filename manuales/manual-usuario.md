@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 14/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 18/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -90,7 +90,14 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 | Indicadores, Costo por equipo | Disponibilidad, fallas y costo de mantenimiento (refacciones netas de devoluciones). |
 | Backlog, Códigos de falla, Mecánicos | Catálogos y trabajos pendientes. |
 
-**[Por completar]** Paso a paso de una orden de trabajo desde que se abre hasta que se cierra.
+### Orden de trabajo paso a paso
+1. **Abrir:** *Mantenimiento › Órdenes de trabajo › Nueva*. Elige el equipo, el tipo (**Correctivo** o **Preventivo**; el preventivo pide la gama de servicio), fecha y hora de inicio, turno, lectura de horómetro u odómetro, quién reportó y la falla reportada. También se abre desde el **Checklist diario** cuando el operador marca una falla, o desde **Preventivo** para los servicios que ya tocan.
+2. **Registrar el trabajo:** en **Editar** se capturan las **actividades** (sistema, aplicación y descripción), los **mecánicos** con sus horas y, si hace falta, refacciones de referencia.
+3. **Refacciones reales:** Almacén hace el **vale de salida** ligado a la orden. El costo de la orden usa esos vales (costo real, menos devoluciones); lo capturado en la orden solo es estimado.
+4. **Esperando refacción:** si el trabajo se detiene, cambia el estado a **Esperando refacción** y anota qué falta. Cuando llega, regrésala a **En proceso**. Cada cambio queda en el historial de la orden.
+5. **Cerrar:** pulsa **Cerrar orden**, anota la fecha y hora de término y las horas de trabajo. Debe tener al menos una actividad. En las correctivas también se eligen el **problema**, la **causa** y la **solución** (catálogo de *Códigos de falla*), que alimentan los indicadores.
+6. Al cerrar una **preventiva**, el servicio queda registrado en el plan del equipo con su lectura, y la lectura se agrega al equipo si es la más alta.
+7. **Imprimir** genera la hoja de la orden.
 
 ## 6. Almacén
 
@@ -136,14 +143,55 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
   - **Salida de efectivo:** fecha, monto, descripción, pedido relacionado (opcional), número de factura (si se deja vacío aparece como **Sin factura**), centro de costos, equipo al que se destinó (opcional) y a quién se le entregó. No deja sacar más de lo que hay en caja.
   - **Fondos anteriores:** consulta del esquema anterior de fondos y entregas por comprobar, incluido el historial de SISAD.
 
-**[Por completar]** Flujo de autorización de pedidos y registro de pagos.
+### De la requisición al pago
+1. **Pendientes:** lista las requisiciones autorizadas que siguen abiertas. Una requisición que aún espera la autorización de su departamento, o que ya está cerrada, no deja hacer pedido.
+2. **Generar pedido:** desde la requisición elige los materiales (solo aparecen los que no están en otro pedido vigente), el proveedor, precios, descuento, IVA y moneda.
+3. **Autorización:** si lo hace quien tiene **control total de Compras**, el pedido nace **Autorizado**; si lo hace un auxiliar, queda **Por autorizar** y el administrador pulsa **Autorizar**. Al autorizar, los materiales de la requisición quedan como pedidos y la requisición avanza de estado.
+4. **Imprimir** el pedido para enviarlo al proveedor.
+5. **Recepción:** Almacén lo recibe (total o parcial); al completarse pasa a **Recibido**.
+6. **Cancelar:** solo el administrador, con motivo, mientras esté por autorizar o autorizado. Los materiales quedan libres en la requisición.
+
+### Pagos a proveedores
+- **Por pagar:** pedidos autorizados o recibidos con saldo, con búsqueda por proveedor o RFC. Los de SISAD se ven marcando la opción correspondiente.
+- **Registrar pago:** *Pagos › Nuevo*. Elige proveedor, fecha, forma de pago (transferencia, cheque, efectivo o tarjeta), referencia y factura, y anota cuánto se abona a cada pedido. Un pago puede cubrir varios pedidos del mismo proveedor, pero no mezclar pesos y dólares, ni abonar más del saldo de un pedido.
+- Cada pedido muestra si está **No pagado**, con **Pago parcial** o **Pagado**.
+- **Cancelar un pago:** con motivo; los pedidos vuelven a quedar por pagar.
 
 ## 8. Recursos Humanos
 
 Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj checador, turnos, kardex, capacitaciones (constancias DC-3), comedor y carga de documentos.
 
+### Altas, bajas y reingresos
+- **Alta:** *Personal › Nuevo*. Datos personales, laborales (departamento, puesto, centro de costos, turno, fecha de ingreso, contrato) y oficiales (IMSS, RFC, CURP). La foto se sube en el mismo formulario.
+- **Baja:** en el expediente, **Dar de baja** con fecha (hoy si se deja vacía) y motivo. El trabajador deja de aparecer en listas, checador y kardex; si era conductor, su registro de conductor también se desactiva.
+- **Reingreso:** **Reactivar** con la fecha de reingreso.
+- Cada alta, baja y reingreso queda en el historial y en el reporte **Altas y bajas**.
+- **Beneficiarios** y **Nombramientos** (fecha, área, puesto y objetivo del puesto) se capturan en el expediente; cada nombramiento imprime su **carta**.
+
+### Asistencia y turnos
+- **Turnos:** cada turno tiene horario de entrada y salida, **tolerancia** en minutos y días de descanso. Abajo se asigna el turno a las personas, una por una o a todo un departamento. Sin turno, Asistencia solo muestra la primera y última checada.
+- **Asistencia del día:** cada colaborador con su entrada, salida y estado: *Asistencia*, *Retardo* (llegó después del inicio más la tolerancia), *Sin salida*, *Falta* (no checó en día laboral), *Justificada* (el kardex trae vacaciones, incapacidad o permiso), *Descanso*, *Checó (sin turno)* o *Sin checada*. Se filtra por departamento y estado.
+- **Pasar al cardex:** registra **A** a quien checó y **F** a quien faltó ese día, sin tocar los días que ya tienen clave en el kardex.
+- **Asistencia por periodo:** días trabajados, retardos, faltas y horas de cada colaborador entre dos fechas; al elegir a una persona se ve su detalle por día. Se exporta a CSV.
+
+### Vacaciones
+Los días de vacaciones se suman solos al cumplir cada año de antigüedad, según la **tabla de vacaciones** (*Configuración › Tabla de vacaciones*). Al capturar **V** en el kardex se descuenta un día pendiente; si se cambia la clave, el día regresa. No deja capturar vacaciones si no hay días disponibles.
+
 ### Kardex de asistencias
+Claves: **A** asistencia, **V** vacaciones, **F** falta, **I** incapacidad, **PSG** permiso sin goce, **PCG** permiso con goce, **G** guardia, **D** descanso, **S** sin asignar. En *Captura de clave* elige fecha inicial y final (un rango registra varios días) y la clave. La vista puede ser por semana, mes o año, con el resumen de cada clave.
+
 En **Personal** de la consulta escribe parte del nombre o el número de empleado (varias palabras en cualquier orden, con o sin acentos) y elige de la lista; el kardex se abre al elegirlo. La lista solo muestra personal **activo**; el de baja se consulta desde su expediente o enlace y aparece marcado *(baja)*.
+
+### Capacitaciones
+- **Nueva capacitación:** nombre del curso, norma, tema, horas, modalidad (presencial, en línea o mixta), objetivo, área temática, fechas de inicio y fin, e instructor (interno o externo, con su registro STPS si aplica).
+- En la ficha del curso se agregan los **asistentes** (varios a la vez) y se imprimen las **constancias DC-3** de todos o de cada uno.
+- La lista se filtra por año y se busca por curso, norma, tema o instructor.
+
+### Comedor
+La pantalla de registro (**https://clfmarca.com/comedor**) anota a cada persona que come con su nombre y la hora. En *Recursos Humanos › Comedor* se consultan los registros, con el total del día.
+
+### Cargar documentos (kardex)
+*Recursos Humanos › Cargar documentos* importa claves de kardex desde un archivo CSV con columnas **clave, fecha, nombre**. La pantalla muestra las claves permitidas y una plantilla para descargar.
 
 ### Documentos del expediente
 En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del expediente** con la lista de la hoja de ingreso (solicitud, INE, IMSS, acta de nacimiento, cuenta BBVA, RFC, CURP, estudios, domicilio, no antecedentes, licencia, Infonavit/Fonacot, DC-3, carta de liberación, vacunas COVID y otros).
@@ -189,8 +237,6 @@ El checador se abre en **https://clfmarca.com/checador**, pero solo funciona en 
 - **Sin internet:** la checada se guarda en el dispositivo con su hora ("GUARDADA SIN CONEXIÓN") y se envía sola al volver la señal. No cierres ni recargues la pantalla mientras no haya señal, y no borres los datos del navegador.
 - Las checadas aparecen en **Asistencia** junto con las del reloj anterior. La columna **Fotos** muestra cada checada del día que tiene foto (📷 y la hora); al pulsarla se abre la foto. En **Checador**, la columna **Con foto** dice cuántas checadas de hoy de cada dispositivo traen foto: si es 0, la cámara de ese dispositivo no está funcionando.
 
-**[Por completar]**
-
 ## 9. Seguridad
 
 ### Recorridos
@@ -211,17 +257,30 @@ Informe con fecha, turno, área, equipo, persona involucrada, lesión, causas y 
 
 ## 10. Laboratorio, Producción, Desarrollo
 
-- **Laboratorio:** muestras y pruebas de resistencia; el sistema avisa qué rupturas tocan hoy.
-- **Producción:** producción diaria, presupuesto y colados con su cobranza.
-- **Desarrollo:** avance de obra, voladuras y estimaciones de topografía.
+### Laboratorio
+1. **Nueva muestra:** obra o ubicación, fecha de colado, mezcla, tipo de obra, **f'c de proyecto** (kg/cm²), diámetro de la muestra, revenimiento y observaciones. Recibe un folio.
+2. **Rupturas:** en la ficha de la muestra se captura cada ruptura con su edad en días, fecha y **carga de ruptura** (kg). El sistema calcula la resistencia (kg/cm²) y el **% de f'c**.
+3. Las edades de prueba son **3, 7, 14 y 28 días**. Arriba de la lista, el cuadro **Rupturas por hacer** muestra qué muestras tienen ruptura pendiente, con la fecha en que toca y la edad.
 
-**[Por completar]**
+### Producción
+- **Producción diaria:** por fecha, los metros cúbicos de cada destino (y otro destino si hace falta). La tabla del periodo suma por destino.
+- **Presupuestos:** por destino y periodo (del, al, volumen); la pantalla compara lo producido contra lo presupuestado.
+- **Colados:** concreto vendido a clientes: fecha, cliente, domicilio de la obra, concreto, tipo, si lleva factura, volumen, remisiones e importe. **Pagado** registra la cobranza; el filtro *Pendiente de cobro* muestra lo que falta cobrar.
+
+### Desarrollo
+- **Avance de obra:** un registro por obra y turno: fecha, turno, cliente, área o unidad, bloque, obra o frente, **avance en metros**, machote, disparos, longitud de barreno, barrenos dados, anclas, productos usados y observaciones. La lista suma metros y disparos por obra en el periodo.
+- **Estimaciones de topografía:** histórico de SISAD de 2012 a 2014, solo consulta.
 
 ## 11. Clínica (confidencial)
 
-Historiales clínicos, exámenes periódicos, empresas externas, médico designado y reportes. Los datos médicos se guardan cifrados.
+Historiales clínicos, exámenes periódicos, empresas externas, médico designado y reportes. Los datos médicos se guardan cifrados y **cada consulta queda registrada**.
 
-**[Por completar]**
+- **Nuevo historial:** tipo de examen (**Ingreso**, **Periódico** o **Empresa externa**). Para personal propio se elige al trabajador y se llenan solos su nombre, número y puesto. El formulario sigue el formato de historial: ficha de identificación, antecedentes, no patológicos, somatometría y signos vitales, exploración, laboratorio y gabinete, prueba de esfuerzo, diagnóstico y dictamen, resultado e historial laboral. Ahí se anota la fecha del **próximo examen periódico**.
+- **Imprimir** el historial; la hoja lleva el nombre y la cédula del médico.
+- **Periódicos:** exámenes programados del personal activo, agrupados por unidad, con el último y el próximo. El panel cuenta los vencidos y los que tocan en 30 días.
+- **Empresas externas:** catálogo de empresas a las que se da servicio; aparecen como sugerencia en el campo Empresa.
+- **Médico designado:** quien firma los exámenes del año. Al cambiarlo, los exámenes del año en curso pasan a su nombre.
+- **Reportes:** *Exámenes médicos por empresa*, *Actividad diaria* y *Resultados de exámenes periódicos*, entre dos fechas, para imprimir.
 
 ## 12. Configuración (Sistemas)
 
