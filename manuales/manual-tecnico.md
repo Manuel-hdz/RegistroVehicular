@@ -1,6 +1,6 @@
 # Manual técnico — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 14/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 18/12/2026
 
 > Se actualiza en el mismo commit que el cambio que describe: módulo nuevo, migración, variable de `.env`,
 > comando, tarea programada o cambio de despliegue. **No escribas aquí contraseñas, llaves, IP ni usuarios
@@ -148,16 +148,33 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 
 ## 10. Respaldo y recuperación
 
-- La base se respalda antes de cada migración en `~/respaldos-bd` del servidor.
-- En cada despliegue, `app:backup-files` copia a `~/respaldos-archivos` los archivos privados nuevos o cambiados (fotos, firmas, documentos). Nunca borra: lo eliminado en el sistema sigue en el respaldo. Ocupa el mismo espacio que `storage/app/private`; sigue en el mismo servidor, así que conviene bajar una copia de vez en cuando.
-- **Los archivos de `storage/app` (fotos, firmas, documentos, fotos del checador) no entran en ese respaldo.** Las fotos del checador crecen unos 3 MB por día con 100 checadas; no se borran solas. **[Por completar]** Procedimiento de respaldo de archivos.
-- Restaurar la base: **[Por completar]**.
+**Base de datos** (`app:backup-database`):
+- El despliegue la respalda **solo cuando hay migraciones pendientes**, justo antes de migrar; si el respaldo falla, no migra.
+- Archivo `~/respaldos-bd/<base>-AAAAMMDD-HHMMSS.sql.gz` (mysqldump con `--single-transaction`, comprimido). Se conservan los **15 más recientes** (`--keep`).
+- Respaldo a mano en cualquier momento (por SSH, desde la carpeta del sitio): `php artisan app:backup-database --dir="$HOME/respaldos-bd"`. Hazlo antes de cargas masivas o importaciones de SISAD.
+
+**Archivos** (`app:backup-files`):
+- En **cada** despliegue copia a `~/respaldos-archivos` los archivos nuevos o cambiados de `storage/app/private` (documentos del expediente, fotos del checador, firmas, adjuntos del chat), con las mismas carpetas. Nunca borra: lo eliminado en el sistema sigue en el respaldo.
+- **No respalda el disco `public`** (`storage/app/public`): fotos de materiales y facturas de entradas y salidas de almacén (`facturas-compras`, `facturas-salidas`).
+- Ambos respaldos están en el mismo servidor. Baja una copia fuera (por ejemplo cada mes, con el administrador de archivos de Hostinger o `scp`) para protegerte de una falla del servidor.
+
+**Restaurar la base** (por SSH, desde la carpeta del sitio):
+1. `php artisan down` para que nadie capture mientras tanto.
+2. Respalda el estado actual: `php artisan app:backup-database --dir="$HOME/respaldos-bd"`.
+3. Restaura el respaldo elegido (pide la contraseña de la base; no la escribas en la línea de comando):
+   `gunzip -c ~/respaldos-bd/<base>-AAAAMMDD-HHMMSS.sql.gz | mysql -h <host> -u <usuario> -p <base>`
+4. `php artisan migrate:status` para revisar que coincida con el código desplegado; si el respaldo es anterior a una migración, `php artisan migrate --force`.
+5. `php artisan optimize:clear` y `php artisan up`.
+
+Todo lo capturado después del respaldo se pierde; avisa a las áreas antes.
+
+**Restaurar archivos:** `cp -an ~/respaldos-archivos/. storage/app/private/` devuelve los que falten sin pisar los actuales (quita la `n` para reemplazarlos).
 
 ## 11. Pendientes conocidos
 
 - Corte con SISAD: inicio de uso el 1 de enero de 2027, carga final el 31 de diciembre después del inventario anual. Pasos y orden de importación en `manuales/migracion-2027/sistemas.md`; guías por área en la misma carpeta.
 - Facturas CFDI de proveedores (pendiente de revisar con Contabilidad).
-- Respaldo de archivos privados.
+- Respaldo del disco `public` (fotos de materiales y facturas de almacén) y copia de los respaldos fuera del servidor.
 
 ---
 
