@@ -23,6 +23,12 @@ return [
         'tailnet' => env('TAILSCALE_TAILNET', '-'),
     ],
 
+    // Asistente de ayuda del botón "?" (API de Claude).
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+    ],
+
     'microsoft_graph' => [
         'tenant_id' => env('MS_GRAPH_TENANT_ID'),
         'client_id' => env('MS_GRAPH_CLIENT_ID'),

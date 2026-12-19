@@ -619,6 +619,14 @@ return [
             'que' => 'Enciende o apaga el chat y elige quién lo usa.',
             'pasos' => ['El botón enciende o apaga para todos.', 'En la tabla marca a las personas que lo usan y guarda.'],
         ],
+        'assistant-settings.*' => [
+            'titulo' => 'Asistente de ayuda',
+            'que' => 'Enciende o apaga el asistente con IA del botón ? y muestra lo que preguntan los usuarios.',
+            'pasos' => [
+                'El botón lo enciende o apaga para todos; necesita la clave de la API en el servidor.',
+                'Revisa las preguntas sin respuesta para completar los manuales.',
+            ],
+        ],
         'cost-centers.*' => [
             'titulo' => 'Centros de costos',
             'que' => 'Almacenes y áreas a los que se asignan usuarios, equipos y movimientos.',

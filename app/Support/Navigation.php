@@ -140,6 +140,7 @@ class Navigation
             $user->canAccessSection('configuracion') ? ['key' => 'configuracion', 'label' => 'Configuración', 'icon' => 'bi-gear', 'items' => [
                 $user->role === 'superadmin' ? $item('users.index', 'Usuarios', 'bi-person-gear', ['users.*']) : null,
                 $user->role === 'superadmin' ? $item('chat-settings.index', 'Chat interno', 'bi-chat-square-text', ['chat-settings.*']) : null,
+                $user->role === 'superadmin' ? $item('assistant-settings.index', 'Asistente de ayuda', 'bi-robot', ['assistant-settings.*']) : null,
                 $item('cost-centers.index', 'Centros de costos', 'bi-diagram-3', ['cost-centers.*']),
                 $item('vacation-policies.index', 'Tabla de vacaciones', 'bi-calendar-heart', ['vacation-policies.*']),
                 $item('bulk-imports.index', 'Cargas masivas', 'bi-file-earmark-spreadsheet', ['bulk-imports.*']),
