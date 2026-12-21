@@ -125,6 +125,9 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::get('/requisiciones', [RequisitionController::class, 'index'])->name('requisitions.index');
     Route::get('/directorio', [\App\Http\Controllers\DirectoryController::class, 'index'])->name('directory.index');
 
+    // Asistente de ayuda con IA del botón "?" (lo enciende el superadministrador).
+    Route::post('/asistente', [\App\Http\Controllers\AssistantController::class, 'ask'])->middleware('throttle:6,1')->name('assistant.ask');
+
     // Chat interno (lo enciende o apaga el superadministrador en Configuración → Chat interno).
     Route::prefix('chat')->middleware('chat')->group(function () {
         Route::get('/', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
@@ -383,6 +386,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::get('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'index'])->name('chat-settings.index');
             Route::put('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'toggle'])->name('chat-settings.toggle');
             Route::patch('/chat/usuarios', [\App\Http\Controllers\ChatSettingsController::class, 'updateUsers'])->name('chat-settings.users');
+            Route::get('/asistente', [\App\Http\Controllers\AssistantController::class, 'settings'])->name('assistant-settings.index');
+            Route::put('/asistente', [\App\Http\Controllers\AssistantController::class, 'toggle'])->name('assistant-settings.toggle');
             Route::resource('usuarios', UserController::class)
                 ->parameters(['usuarios' => 'user'])
                 ->names('users')

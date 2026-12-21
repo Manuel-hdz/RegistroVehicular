@@ -10,6 +10,8 @@ class AppSetting extends Model
 {
     public const CHAT_ENABLED = 'chat_enabled';
 
+    public const ASSISTANT_ENABLED = 'assistant_enabled';
+
     protected $primaryKey = 'key';
 
     public $incrementing = false;
@@ -33,5 +35,11 @@ class AppSetting extends Model
     public static function chatEnabled(): bool
     {
         return self::get(self::CHAT_ENABLED, '0') === '1';
+    }
+
+    /** El asistente con IA también arranca apagado y necesita la clave de la API en el .env. */
+    public static function assistantEnabled(): bool
+    {
+        return filled(config('services.gemini.key')) && self::get(self::ASSISTANT_ENABLED, '0') === '1';
     }
 }

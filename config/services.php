@@ -23,6 +23,12 @@ return [
         'tailnet' => env('TAILSCALE_TAILNET', '-'),
     ],
 
+    // Asistente de ayuda del botón "?" (API de Gemini, nivel gratuito).
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+    ],
+
     'microsoft_graph' => [
         'tenant_id' => env('MS_GRAPH_TENANT_ID'),
         'client_id' => env('MS_GRAPH_CLIENT_ID'),

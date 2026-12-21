@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 18/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 21/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -26,6 +26,10 @@
 - **Ubicación:** arriba de cada pantalla se ve dónde estás, por ejemplo *Seguridad › Pendientes*.
 - **En el celular** el menú se abre con el botón ☰. Las tablas anchas se deslizan hacia un lado.
 - **Ayuda de la pantalla:** el botón **?** de la esquina inferior derecha (arriba del globo del chat) abre una guía breve de la pantalla en la que estás: para qué sirve y cómo se usa. Se cierra con la ✕, con Esc o tocando fuera.
+- **Asistente de ayuda:** si Sistemas lo encendió, la misma ventana del botón **?** trae un cuadro para escribir tu duda (por ejemplo, «¿cómo cierro una orden de trabajo?») y una inteligencia artificial contesta con base en este manual.
+  - Solo orienta: no ve ni cambia datos del sistema. Puede equivocarse; si algo no coincide con tu pantalla, pregunta a Sistemas.
+  - Escribe la duda completa en cada pregunta: no recuerda la anterior. Hay un límite de 20 preguntas al día por persona.
+  - No escribas datos personales ni médicos: la pregunta sale a un servicio externo gratuito (Gemini, de Google), que puede usarla para mejorar sus productos, y Sistemas también puede verla. Tampoco escribas datos confidenciales de la empresa.
 
 ### Permisos
 
@@ -290,7 +294,7 @@ Historiales clínicos, exámenes periódicos, empresas externas, médico designa
 - *Activar* o *Desactivar* las cuentas (tu propia cuenta nunca se modifica).
 - *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
 
-Además: **chat interno** (encender o apagar para todos y elegir quién lo usa; solo superadministrador; arranca apagado), centros de costos, tabla de vacaciones, cargas masivas, resguardo de equipos de cómputo (con firma digital por correo), Tailscale, Starlink, consumibles, bitácora del sistema y eliminación de registros.
+Además: **chat interno** (encender o apagar para todos y elegir quién lo usa; solo superadministrador; arranca apagado), **asistente de ayuda** (encender o apagar la IA del botón ? y ver las preguntas recibidas; solo superadministrador; arranca apagado), centros de costos, tabla de vacaciones, cargas masivas, resguardo de equipos de cómputo (con firma digital por correo), Tailscale, Starlink, consumibles, bitácora del sistema y eliminación de registros.
 
 ### Resguardo de equipos
 1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente.
