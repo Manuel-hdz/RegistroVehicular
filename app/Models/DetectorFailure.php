@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Falla de un detector de gas, por número de serie. */
 class DetectorFailure extends Model
 {
+    use HasProgressNotes;
+
     public const COST_CENTERS = ['San Martín', 'Charcas', 'Asientos', 'Matriz'];
 
     public const FAILURES = ['Batería / alimentación', 'Sensor', 'Calibración', 'Alarma', 'Pantalla', 'Daño físico', 'Comunicación', 'Otra'];
@@ -15,6 +17,10 @@ class DetectorFailure extends Model
     public const REPAIRED = 'Reparado';
 
     public const UNREPAIRABLE = 'No reparable';
+
+    public const COMPLETED = self::REPAIRED;
+
+    public const CLOSED = [self::REPAIRED, self::UNREPAIRABLE];
 
     public const STATUSES = [self::REPAIRED, self::UNREPAIRABLE, 'En reparación', 'Pendiente'];
 

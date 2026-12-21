@@ -38,18 +38,17 @@
 
     <div class="table-responsive">
         <table class="table table-sm align-middle" style="width:100%">
-            <thead><tr><th>Fecha</th><th>Serie</th><th>Falla</th><th>Reparación</th><th>Centro</th><th>Estado</th><th>Cierre</th><th>Reincidencia</th><th></th></tr></thead>
+            <thead><tr><th>Fecha</th><th>Serie</th><th>Falla</th><th>Reparación</th><th>Centro</th><th>Estado y cierre</th><th>Reincidencia</th><th></th></tr></thead>
             <tbody>
                 @forelse($failures as $f)
                     <tr>
-                        <td>{{ $f->failed_on->format('d/m/Y') }}</td><td>{{ $f->serial }}</td><td>{{ $f->failure }}</td><td>{{ $f->repair ?? '—' }}</td><td>{{ $f->cost_center }}</td>
-                        <td><span class="pill {{ ['Reparado' => 'pill-ok', 'En reparación' => 'pill-info', 'Pendiente' => 'pill-warn'][$f->status] ?? 'pill-danger' }}">{{ $f->status }}</span></td>
-                        <td>{{ $f->closed_on?->format('d/m/Y') ?? '—' }}</td>
+                        <td>{{ $f->failed_on->format('d/m/Y') }}</td><td>{{ $f->serial }}</td><td>{{ $f->failure }}</td><td>{{ $f->repair ?? '—' }}@if($f->progressNotes->isNotEmpty())<br><small class="text-muted">Último avance {{ $f->progressNotes->first()->noted_on->format('d/m/Y') }}: {{ Str::limit($f->progressNotes->first()->note, 80) }}</small>@endif</td><td>{{ $f->cost_center }}</td>
+                        <td><span class="pill {{ ['Reparado' => 'pill-ok', 'En reparación' => 'pill-info', 'Pendiente' => 'pill-warn'][$f->status] ?? 'pill-danger' }}">{{ $f->status }}</span>@if($f->closed_on)<br><small class="text-muted">{{ $f->closed_on->format('d/m/Y') }}</small>@endif</td>
                         <td>@if(in_array($f->id, $recurrent))<span class="pill pill-warn">Sí</span>@else No @endif</td>
-                        <td class="table-actions"><a href="{{ route('detector-failures.edit', $f) }}">Editar</a></td>
+                        <td>@include('systems-progress.actions', ['report' => $f, 'edit' => route('detector-failures.edit', $f), 'action' => route('detector-failures.progress', $f), 'label' => 'la falla'])</td>
                     </tr>
                 @empty
-                    <tr><td colspan="9" class="empty-row">Sin fallas registradas.</td></tr>
+                    <tr><td colspan="8" class="empty-row">Sin fallas registradas.</td></tr>
                 @endforelse
             </tbody>
         </table>

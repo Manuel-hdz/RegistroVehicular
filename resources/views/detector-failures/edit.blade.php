@@ -1,8 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
+@include('systems-progress.panel', ['title' => 'detector '.$failure->serial.': '.$failure->failure, 'report' => $failure, 'action' => route('detector-failures.progress', $failure), 'startedOn' => $failure->failed_on])
 <div class="card">
-    <div class="page-head"><div><h2>Falla del detector {{ $failure->serial }}</h2></div></div>
+    <div class="page-head"><div><h2>Editar falla del detector {{ $failure->serial }}</h2></div></div>
     <form method="POST" action="{{ route('detector-failures.update', $failure) }}">
         @csrf @method('PUT')
         @include('detector-failures.form')

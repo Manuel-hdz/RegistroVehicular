@@ -298,6 +298,7 @@ El menú tiene dos grupos:
 
 **Usuarios y permisos.** En la lista de usuarios marca la casilla de cada persona (o la de arriba para toda la página; *Por página* deja ver 50 o 100) y aparece una barra con lo que puedes hacer con todos los seleccionados:
 - *Aplicar los mismos permisos…* abre una ventana con los accesos y acciones por módulo. Lo que marques **reemplaza** sus permisos; si activas *Conservar los permisos que ya tienen*, solo se **agregan**.
+- *Marcar todos los permisos de un departamento*: al asignar permisos (a una persona o a varias), marca un departamento para darle todas las acciones de sus módulos, o la casilla *Todos* de un solo módulo. Después puedes quitar las que no correspondan; por ejemplo, Recursos Humanos incluye ver y editar el sueldo diario. No se guarda nada hasta pulsar el botón de guardar.
 - *Activar* o *Desactivar* las cuentas (tu propia cuenta nunca se modifica).
 - *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
 
@@ -307,6 +308,8 @@ Además: **chat interno** (encender o apagar para todos y elegir quién lo usa; 
 - **Panel:** reúne lo que llevaba el Excel *Dashboard Sistemas*: casos por estado, por categoría y por centro de costo, soporte remoto o presencial, fallas de detectores y reincidencias. Se filtra por periodo, centro de costo, estado, tipo y modalidad, y se guarda en PDF. A los detectores solo les aplican el periodo y el centro de costo.
 - **Servicios:** un caso por fila, con folio REG. Un servicio *Resuelto* necesita fecha de cierre. Si no indicas la modalidad, instalaciones queda *Presencial*, soporte *Por confirmar* y lo demás *No aplica*.
 - **Detectores:** una fila por falla. Es **reincidencia** cuando la misma serie repite el mismo tipo de falla después de un registro *Reparado* (y, si ese registro tiene fecha de cierre, después del cierre). El *% de reparación* es reparados entre reparados más no reparables.
+- **Avances:** en un reporte abierto (servicio o falla de detector), *Avance* abre su historia y permite anotar qué se hizo, la fecha y en qué estado queda. La lista muestra el último avance.
+- **Completar:** desde la lista marca el servicio *Resuelto*, o la falla *Reparado*, con fecha de hoy. Para otra fecha o para dejar una nota, usa *Avance* y luego *Marcar resuelto* o *Marcar reparado*. Un detector *No reparable* se cierra en *Editar*, y ahí mismo se reabre un reporte cerrado.
 - **Carga del Excel:** mientras no haya servicios ni detectores capturados, *Servicios* muestra la opción para subir el archivo .xlsx. Se hace una sola vez, conserva los folios y crea el proyecto *Documentación de procesos*. Los folios vacíos no se cargan; si a un servicio le falta la fecha, avisa cuáles son y no carga nada.
 
 ### Proyectos (menú Proyectos)

@@ -17,7 +17,7 @@ class ItServiceController extends Controller
     public function index(Request $request): View
     {
         return view('it-services.index', [
-            'services' => ItService::query()
+            'services' => ItService::with('progressNotes')
                 ->when($request->filled('centro'), fn ($q) => $q->where('cost_center', $request->string('centro')))
                 ->when($request->filled('categoria'), fn ($q) => $q->where('category', $request->string('categoria')))
                 ->when($request->filled('estado'), fn ($q) => $q->where('status', $request->string('estado')))
