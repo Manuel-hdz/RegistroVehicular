@@ -10,7 +10,7 @@
  * - Auxiliar ("user"): solo las acciones marcadas en users.module_actions[modulo].
  *   Cualquier acción concedida incluye poder consultar el módulo.
  * - Gerencia: consulta todos los módulos excepto Sistemas y Configuración, sin modificar.
- * - Módulos "confidential" (Clínica): ni Sistemas ni Gerencia entran por su departamento; SuperAdmin sí.
+ * - Módulos "confidential" (Clínica, Compromisos): Sistemas no entra por su departamento, y Gerencia solo si es el suyo; SuperAdmin sí.
  *
  * "departments" usa los valores normalizados de users.department.
  */
@@ -133,6 +133,18 @@ return [
             'departments' => ['gerencia'],
             'actions' => [
                 'ver' => 'Consultar los indicadores de todas las áreas',
+            ],
+        ],
+        // Cada área ve lo suyo sin permiso (App\Models\Commitment); estas acciones son para todas las áreas.
+        // Confidencial: trae datos de salud, así que Sistemas no lo ve todo por su departamento.
+        'compromisos' => [
+            'label' => 'Compromisos y minutas',
+            'departments' => ['gerencia'],
+            'confidential' => true,
+            'actions' => [
+                'ver' => 'Consultar los compromisos de todas las áreas y las minutas',
+                'capturar' => 'Registrar avances en compromisos de cualquier área',
+                'administrar' => 'Cargar y descargar el concentrado de la minuta',
             ],
         ],
         'proyectos' => [

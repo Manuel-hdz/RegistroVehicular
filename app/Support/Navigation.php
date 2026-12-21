@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Commitment;
 use App\Models\User;
 
 /**
@@ -136,6 +137,12 @@ class Navigation
                 $purchases ? $item('suppliers.index', 'Proveedores', 'bi-shop', ['suppliers.*']) : null,
                 $purchases ? $item('supplier-payments.payables', 'Pagos', 'bi-cash-stack', ['supplier-payments.*']) : null,
                 $purchases ? $item('petty-cash.index', 'Caja chica', 'bi-wallet2', ['petty-cash.*']) : null,
+            ]] : null,
+            Commitment::hasAccess($user) ? ['key' => 'compromisos', 'label' => 'Compromisos', 'icon' => 'bi-check2-square', 'items' => [
+                $item('panels.compromisos', 'Panel', 'bi-speedometer2'),
+                $item('commitments.index', 'Compromisos', 'bi-list-check', ['commitments.index', 'commitments.show']),
+                $user->canAccessSection('compromisos') ? $item('commitments.minutes', 'Minutas', 'bi-journal-text', ['commitments.minutes', 'commitments.minute']) : null,
+                $user->canPerform('compromisos', 'administrar') ? $item('commitments.import', 'Cargar concentrado', 'bi-upload', ['commitments.import', 'commitments.preview']) : null,
             ]] : null,
             $user->canAccessSection('proyectos') ? ['key' => 'proyectos', 'label' => 'Proyectos', 'icon' => 'bi-kanban', 'items' => [
                 $item('projects.index', 'Proyectos', 'bi-list-task', ['projects.*']),

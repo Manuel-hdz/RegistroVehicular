@@ -27,6 +27,16 @@ return [
                 'Para el PDF: Generar PDF, desmarca lo que no quieras, Imprimir o guardar PDF y elige Guardar como PDF como impresora.',
             ],
         ],
+        'panels.compromisos' => [
+            'titulo' => 'Panel de Compromisos',
+            'que' => 'Semáforo de los compromisos de la reunión diaria por área y unidad.',
+            'pasos' => [
+                'Elige el periodo, el área o la unidad y pulsa Ver. El periodo solo aplica a los nuevos y cerrados.',
+                'Un compromiso de varias unidades se cuenta en cada una.',
+                'Cada recuadro abre la lista con el detalle.',
+                'Para el PDF: Generar PDF, desmarca lo que no quieras, Imprimir o guardar PDF y elige Guardar como PDF como impresora.',
+            ],
+        ],
         'home|panels.*' => [
             'titulo' => 'Panel del módulo',
             'que' => 'Resumen del área: accesos directos, indicadores del periodo, pendientes de hoy y gráficas.',
@@ -672,6 +682,38 @@ return [
                 'Captura una fila por falla, con la serie exacta y el mismo tipo de falla en cada visita.',
                 'Con «Avance» anotas el seguimiento; «Completar» la marca Reparada con fecha de hoy.',
                 'La reincidencia se marca sola: misma serie y misma falla después de haberse reparado.',
+            ],
+        ],
+        'commitments.index' => [
+            'titulo' => 'Compromisos',
+            'que' => 'Compromisos de la reunión diaria. Ves los de tu área y los que tienes asignados.',
+            'pasos' => [
+                'Los recuadros de arriba filtran los rojos, los vencidos y los que no tienen fecha límite.',
+                'Abre uno para leer su historia, anotar un avance o ponerle fecha límite.',
+                'Completar lo pasa a verde con fecha de hoy.',
+            ],
+        ],
+        'commitments.show' => [
+            'titulo' => 'Compromiso',
+            'que' => 'Avances capturados en el sistema y lo que dice la minuta.',
+            'pasos' => [
+                'Escribe el avance, cambia el semáforo si hace falta y pulsa Guardar.',
+                'El administrador del área pone la fecha límite y a quién le toca; esa persona ya puede verlo y anotar avances.',
+                'Los textos de la minuta no se editan aquí: llegan con el Excel de cada día.',
+            ],
+        ],
+        'commitments.minutes|commitments.minute' => [
+            'titulo' => 'Minutas',
+            'que' => 'Resumen de cada reunión y los compromisos que se agregaron.',
+            'pasos' => ['Abre una fecha para leerla.', 'El folio lleva al compromiso, con su semáforo de hoy.'],
+        ],
+        'commitments.import|commitments.preview' => [
+            'titulo' => 'Cargar concentrado',
+            'que' => 'Sube el Excel del día y descarga el que lleva los avances capturados aquí.',
+            'pasos' => [
+                'Elige el Excel más reciente y pulsa Revisar cambios: todavía no se guarda nada.',
+                'Revisa los que cambiaron en los dos lados (se conserva el semáforo del sistema) y pulsa Cargar.',
+                'Antes de hacer la siguiente minuta, descarga el Excel y úsalo como última minuta en ChatGPT.',
             ],
         ],
         'projects.*' => [
