@@ -116,7 +116,11 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::get('/inicio', [\App\Http\Controllers\ModulePanelController::class, 'home'])->name('home');
     foreach (array_keys(\App\Http\Controllers\ModulePanelController::MODULES) as $panel) {
         Route::get('/panel/'.$panel, [\App\Http\Controllers\ModulePanelController::class, $panel])
-            ->middleware($panel === 'sistemas' ? ['section:configuracion', \App\Http\Middleware\SystemsOnly::class] : 'section:'.$panel)->name('panels.'.$panel);
+            ->middleware(match ($panel) {
+                'sistemas' => ['section:configuracion', \App\Http\Middleware\SystemsOnly::class],
+                'compromisos' => [], // cada área ve el suyo; lo valida el controlador
+                default => 'section:'.$panel,
+            })->name('panels.'.$panel);
     }
 
     // Requisiciones: cualquier usuario con sesión elabora; el admin de su departamento autoriza.
@@ -362,6 +366,23 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             ->names('detector-failures')->only(['index', 'store', 'edit', 'update']);
         Route::post('/servicios/{service}/avances', [\App\Http\Controllers\SystemsProgressController::class, 'service'])->name('it-services.progress');
         Route::post('/detectores/{failure}/avances', [\App\Http\Controllers\SystemsProgressController::class, 'detector'])->name('detector-failures.progress');
+    });
+
+    // Compromisos de la reunión diaria: el controlador limita a los del área o asignados; las minutas completas piden permiso.
+    Route::prefix('compromisos')->controller(\App\Http\Controllers\CommitmentController::class)->name('commitments.')->group(function () {
+        Route::middleware('module:compromisos,administrar')->group(function () {
+            Route::get('/cargar', 'import')->name('import');
+            Route::post('/cargar', 'preview')->name('preview');
+            Route::post('/cargar/confirmar', 'store')->name('store');
+            Route::get('/descargar', 'download')->name('download');
+        });
+        Route::middleware('section:compromisos')->group(function () {
+            Route::get('/minutas', 'minutes')->name('minutes');
+            Route::get('/minutas/{minute}', 'minute')->name('minute');
+        });
+        Route::get('/', 'index')->name('index');
+        Route::get('/{commitment}', 'show')->whereNumber('commitment')->name('show');
+        Route::patch('/{commitment}', 'update')->whereNumber('commitment')->name('update');
     });
 
     Route::prefix('proyectos')->middleware('section:proyectos')->group(function () {

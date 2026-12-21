@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AttendancePunch;
 use App\Models\ComedorRecord;
+use App\Models\Commitment;
 use App\Models\ConcretePour;
 use App\Models\DetectorFailure;
 use App\Models\EquipmentChecklist;
@@ -53,6 +54,7 @@ class ModulePanelController extends Controller
         'almacen' => 'Almacén',
         'compras' => 'Compras',
         'sistemas' => 'Sistemas',
+        'compromisos' => 'Compromisos',
     ];
 
     private Carbon $from;
@@ -120,7 +122,7 @@ class ModulePanelController extends Controller
         if ($user->isGuard()) {
             return redirect()->route('movements.index');
         }
-        $module = collect($user->homeModules())->first(fn ($m) => isset(self::MODULES[$m]) && $user->canAccessSection($m));
+        $module = collect($user->homeModules())->first(fn ($m) => $m !== 'compromisos' && isset(self::MODULES[$m]) && $user->canAccessSection($m));
 
         return redirect()->route($module ? 'panels.'.$module : 'public.dashboard');
     }
@@ -255,6 +257,53 @@ class ModulePanelController extends Controller
 
         return $this->chart($title, $type, $shown->map(fn ($option) => $option.': '.$counts[$option].' ('.round($counts[$option] / $counts->sum() * 100).'%)')->values()->all(),
             ['Casos' => $shown->map(fn ($option) => (int) $counts[$option])->values()->all()]) + ['colors' => $shown->keys()->all()];
+    }
+
+    /** Colores del semáforo de compromisos, en el orden de Commitment::STATUSES. */
+    private const TRAFFIC_LIGHT = ['#dc2626', '#eab308', '#0d8a5f'];
+
+    public function compromisos(): View
+    {
+        $user = request()->user();
+        abort_unless(Commitment::hasAccess($user), 403);
+
+        $filters = [
+            'area' => ['Área', Commitment::visibleTo($user)->distinct()->orderBy('department')->pluck('department')->all()],
+            'unidad' => ['Unidad', Commitment::UNITS],
+        ];
+        foreach ($filters as $name => [, $options]) {
+            $filters[$name][] = in_array(request($name), $options, true) ? request($name) : null;
+        }
+        $query = fn () => Commitment::visibleTo($user)->when($filters['area'][2], fn ($q, $v) => $q->where('department', $v))->when($filters['unidad'][2], fn ($q, $v) => $q->inUnit($v));
+
+        $all = $query()->get(['department', 'unit', 'status']);
+        $open = $all->where('status', '<>', Commitment::DONE);
+        $params = array_filter(['area' => $filters['area'][2], 'unidad' => $filters['unidad'][2]]);
+        $tile = fn (string $label, $value, string $status = '', ?string $tone = null) => self::tile($label, $value, 'commitments.index', $params + array_filter(['estado' => $status]), $tone);
+        $areas = $open->countBy('department')->sortDesc()->keys()->all();
+        // Un compromiso de varias unidades cuenta en cada una.
+        $units = array_values(array_filter(Commitment::UNITS, fn ($unit) => $open->contains(fn ($c) => str_contains($c->unit, $unit))));
+        $byStatus = fn (array $labels, callable $match) => collect(Commitment::STATUSES)->take(2)
+            ->mapWithKeys(fn ($status) => [$status => array_map(fn ($label) => $open->where('status', $status)->filter(fn ($c) => $match($c, $label))->count(), $labels)])->all();
+
+        return $this->render('compromisos', [
+            ['Compromisos (al día de hoy)', 'bi-check2-square', [
+                $tile('Abiertos', $open->count()),
+                $tile('Rojos', $open->where('status', Commitment::RED)->count(), Commitment::RED, 'warn'),
+                $tile('Vencidos', $query()->overdue()->count(), 'vencidos', 'warn'),
+                $tile('Sin fecha límite', $query()->open()->whereNull('due_on')->count(), 'sin_fecha', 'warn'),
+                $tile('% completado', $all->count() ? number_format(($all->count() - $open->count()) / $all->count() * 100, 1).'%' : '—', 'todos'),
+            ]],
+            ['Movimiento del mes', 'bi-arrow-left-right', [
+                $tile('Nuevos', $this->inMonth($query(), 'opened_on')->count(), 'todos'),
+                $tile('Cerrados', $this->inMonth($query(), 'closed_on')->count(), Commitment::DONE),
+            ]],
+        ], [
+            $this->chart('Abiertos por área', 'bar', $areas, $byStatus($areas, fn ($c, $area) => $c->department === $area)) + ['tones' => self::TRAFFIC_LIGHT],
+            $this->chart('Abiertos por unidad', 'bar', $units, $byStatus($units, fn ($c, $unit) => str_contains($c->unit, $unit))) + ['tones' => self::TRAFFIC_LIGHT],
+            $this->chart('Nuevos y cerrados por mes', 'bar', $this->monthLabels(), ['Nuevos' => $this->monthly($query, 'opened_on', fn ($q) => $q->count()), 'Cerrados' => $this->monthly($query, 'closed_on', fn ($q) => $q->count())]),
+            $this->shareChart('Semáforo', 'doughnut', Commitment::STATUSES, $all->countBy('status')) + ['tones' => self::TRAFFIC_LIGHT],
+        ], $filters);
     }
 
     private static function tile(string $label, $value, ?string $route = null, array $params = [], ?string $tone = null): array

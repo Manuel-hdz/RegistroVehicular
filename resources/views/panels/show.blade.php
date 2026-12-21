@@ -130,7 +130,7 @@
 <script>
     document.querySelectorAll('canvas[data-chart]').forEach(function (el) {
         var c = JSON.parse(el.dataset.chart);
-        var colors = ['#0d8a5f', '#d97706', '#2563eb', '#7c3aed', '#64748b', '#be185d'];
+        var colors = c.tones || ['#0d8a5f', '#d97706', '#2563eb', '#7c3aed', '#64748b', '#be185d'];
         var round = c.type === 'pie' || c.type === 'doughnut';
         var series = Object.keys(c.series);
         new Chart(el, {
@@ -143,7 +143,7 @@
                         fill: c.type === 'line', tension: .25, borderRadius: 8 };
                 })
             },
-            options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: round || series.length > 1, position: round ? 'bottom' : 'top', labels: { boxWidth: 14 } } } }
+            options: { responsive: true, maintainAspectRatio: false, animation: false, scales: c.tones && !round ? { x: { ticks: { autoSkip: false } } } : {}, plugins: { legend: { display: round || series.length > 1, position: round ? 'bottom' : 'top', labels: { boxWidth: 14 } } } }
         });
     });
 

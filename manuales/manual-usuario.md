@@ -42,7 +42,7 @@
 | **Superadministrador** | Todo, más **Configuración** (usuarios, chat, asistente, centros de costos, tabla de vacaciones, cargas masivas, bitácora y eliminar registros). |
 | **Vigilancia** | Solo registra salidas y entradas de vehículos. |
 
-**Clínica es confidencial:** ni Sistemas ni Gerencia la ven por su departamento.
+**Clínica es confidencial:** ni Sistemas ni Gerencia la ven por su departamento. En **Compromisos**, Sistemas solo ve los de su área, porque hay datos de salud de trabajadores.
 
 Si te falta una opción que necesitas, pide el permiso al administrador de tu área.
 
@@ -324,6 +324,37 @@ Lo usa el departamento de Sistemas; a otras personas se les da permiso de *ver* 
 1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente.
 2. El sistema le envía un enlace para firmar desde el celular.
 3. Al firmar, queda guardado el formato firmado y Sistemas recibe un aviso por correo.
+
+## 13. Compromisos y minutas
+
+Da seguimiento a los compromisos de la reunión diaria, los del Excel *Concentrado de compromisos*.
+
+| Quién | Qué ve y qué hace |
+|---|---|
+| **Administrador de área** | Los compromisos de su área: anota avances, cambia el semáforo, pone fecha límite y asigna a una persona. |
+| **Persona asignada** | Solo los que le asignaron: anota avances y cambia el semáforo. |
+| **Gerencia** | Todas las áreas y las minutas. El administrador además captura y carga el Excel. |
+| **Otras personas** | Lo que les dé el permiso *Compromisos y minutas*: consultar todas las áreas, registrar avances en cualquiera o cargar el concentrado. |
+
+Los del Excel llegan así a cada área: *Operación* a Producción y Desarrollo; *Premezclado* a Producción; *Calidad* a Calidad y Laboratorio; *Mantenimiento* también a Lampistería y Pailería; *Salud Ocupacional* a Clínica; *Seguridad* a Seguridad Industrial; *Gerencia Administrativa* y *Dirección General* a Gerencia.
+
+### Dar seguimiento
+- **Semáforo:** rojo es atraso o urgencia, amarillo en proceso y verde completado. La lista abre con los que no están en verde.
+- **Avance:** abre el compromiso, escribe qué se hizo y pulsa *Guardar*. Cada cambio de semáforo, fecha o asignado queda en la historia con tu nombre.
+- **Fecha límite:** en el Excel la fecha es un texto libre (por ejemplo, «al llegar la refacción»). Para que el sistema marque **Vencido** hay que ponerle una fecha; el recuadro *Sin fecha límite* muestra los que faltan.
+- **Completar:** en la lista lo pasa a verde con fecha de hoy. Para reabrirlo, cambia el semáforo dentro del compromiso.
+- **Panel:** abiertos por área y por unidad, nuevos y cerrados por periodo, y PDF.
+
+### Cargar la minuta del día
+1. En *Cargar concentrado*, **descarga el Excel**: trae el semáforo y los avances capturados en el sistema.
+2. Úsalo como última minuta en ChatGPT junto con la transcripción. Pídele que conserve las marcas como *(S123)*: con ellas el sistema reconoce los avances que ya están en el Excel y no los repite.
+3. Sube el Excel nuevo y pulsa **Revisar cambios**. Verás los nuevos, los actualizados, los que se cierran y los que cambiaron en los dos lados. Todavía no se guarda nada.
+4. Pulsa **Cargar**.
+
+- El Excel manda en los textos. El semáforo que un área cambió en el sistema se conserva, aunque el Excel diga otra cosa.
+- Un compromiso que no venga en el Excel no se borra.
+- No se acepta un Excel anterior al último cargado, con folios repetidos o con un semáforo distinto de Rojo, Amarillo o Verde: avisa y no carga nada.
+- Los compromisos nuevos solo entran con el Excel, para que los folios no se repitan.
 
 ---
 

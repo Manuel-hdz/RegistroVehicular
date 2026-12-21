@@ -5,32 +5,21 @@ namespace App\Services;
 use App\Models\DetectorFailure;
 use App\Models\ItService;
 use App\Models\Project;
+use App\Support\XlsxFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
-use ZipArchive;
 
 /** Carga inicial del Excel "Dashboard Sistemas": hojas Registro, Detectores y Avance de procesos. */
 class SystemsWorkbookImport
 {
-    private ZipArchive $zip;
-
-    private array $strings = [];
+    private XlsxFile $file;
 
     /** @return array{servicios: int, detectores: int, procesos: int} */
     public function import(string $path, int $userId): array
     {
-        if (! class_exists(ZipArchive::class)) {
-            throw new RuntimeException('El servidor no tiene activa la extensión zip de PHP.');
-        }
-        $this->zip = new ZipArchive;
-        if ($this->zip->open($path, ZipArchive::RDONLY) !== true) {
-            throw new RuntimeException('El archivo no es un Excel .xlsx válido.');
-        }
-        foreach ($this->xml('xl/sharedStrings.xml')->si as $si) {
-            $this->strings[] = implode('', array_map('strval', $si->xpath('.//*[local-name()="t"]')));
-        }
+        $this->file = new XlsxFile($path);
 
         return DB::transaction(fn () => [
             'servicios' => $this->services($userId),
@@ -42,7 +31,7 @@ class SystemsWorkbookImport
     private function services(int $userId): int
     {
         // Los folios apartados sin nada capturado no se cargan.
-        $rows = array_filter($this->rows('Registro', 'ID'), fn ($row) => preg_match('/^REG-\d+$/', $row['ID'])
+        $rows = array_filter($this->file->table('Registro', 'ID'), fn ($row) => preg_match('/^REG-\d+$/', $row['ID'])
             && (filled($row['Falla / solicitud'] ?? '') || filled($row['Categoria'] ?? '')));
         $undated = array_column(array_filter($rows, fn ($row) => $this->date($row['Fecha'] ?? null) === null), 'ID');
         if ($undated !== []) {
@@ -79,7 +68,7 @@ class SystemsWorkbookImport
     private function detectors(int $userId): int
     {
         $count = 0;
-        foreach ($this->rows('Detectores', 'Serie') as $n => $row) {
+        foreach ($this->file->table('Detectores', 'Serie') as $n => $row) {
             if (blank($row['Serie'] ?? '') || blank($row['Falla'] ?? '')) {
                 continue;
             }
@@ -109,7 +98,7 @@ class SystemsWorkbookImport
         }
 
         $count = 0;
-        foreach ($this->rows('Avance de procesos', 'Departamento') as $row) {
+        foreach ($this->file->table('Avance de procesos', 'Departamento') as $row) {
             if (blank($row['Departamento'] ?? '') || ! is_numeric($row['Universo estimado'] ?? null)) {
                 break; // termina la tabla: siguen las notas
             }
@@ -122,64 +111,6 @@ class SystemsWorkbookImport
         }
 
         return $count;
-    }
-
-    /** Filas de la hoja como [número de fila => [encabezado => valor]]; el encabezado es la fila que contiene $key. */
-    private function rows(string $sheet, string $key): array
-    {
-        $headers = null;
-        $rows = [];
-        foreach ($this->xml($this->sheetPath($sheet))->sheetData->row as $row) {
-            $cells = [];
-            foreach ($row->c as $c) {
-                $value = match ((string) $c['t']) {
-                    's' => $this->strings[(int) $c->v] ?? '',
-                    'inlineStr' => (string) $c->is->t,
-                    default => (string) $c->v,
-                };
-                $cells[preg_replace('/\d/', '', (string) $c['r'])] = trim($value);
-            }
-            if ($headers === null) {
-                $headers = in_array($key, $cells, true) ? $cells : null;
-
-                continue;
-            }
-            $values = [];
-            foreach ($headers as $column => $header) {
-                // Detectores tiene al lado un resumen con encabezados repetidos: gana la primera columna.
-                $values[$header] ??= $cells[$column] ?? '';
-            }
-            $rows[(int) $row['r']] = $values;
-        }
-
-        return $headers === null ? throw new RuntimeException("La hoja {$sheet} no tiene la columna {$key}.") : $rows;
-    }
-
-    private function sheetPath(string $name): string
-    {
-        foreach ($this->xml('xl/workbook.xml')->sheets->sheet as $sheet) {
-            if ((string) $sheet['name'] !== $name) {
-                continue;
-            }
-            $id = (string) $sheet->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships')['id'];
-            foreach ($this->xml('xl/_rels/workbook.xml.rels')->Relationship as $relation) {
-                if ((string) $relation['Id'] === $id) {
-                    return 'xl/'.preg_replace('#^/?(xl/)?#', '', (string) $relation['Target']);
-                }
-            }
-        }
-        throw new RuntimeException("El archivo no tiene la hoja {$name}.");
-    }
-
-    private function xml(string $entry): \SimpleXMLElement
-    {
-        $stat = $this->zip->statName($entry);
-        if ($stat === false || $stat['size'] > 20 * 1024 * 1024) {
-            throw new RuntimeException('El archivo no tiene el formato esperado.');
-        }
-        $xml = simplexml_load_string($this->zip->getFromName($entry), options: LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
-
-        return $xml ?: throw new RuntimeException('El archivo no tiene el formato esperado.');
     }
 
     /** La opción del catálogo que corresponde, sin importar acentos ni mayúsculas ("San Martin" es "San Martín"). */
