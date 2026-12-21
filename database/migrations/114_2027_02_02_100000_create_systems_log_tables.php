@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** Registro de Sistemas (antes Dashboard_Sistemas_Final.xlsx): servicios, fallas de detectores y avance de documentación. */
+/** Registro de Sistemas (antes Dashboard_Sistemas_Final.xlsx): servicios, fallas de detectores y proyectos. */
 return new class extends Migration
 {
     public function up(): void
@@ -41,18 +41,34 @@ return new class extends Migration
             $table->index(['serial', 'failure']);
         });
 
-        Schema::create('process_documentations', function (Blueprint $table) {
+        // Proyectos con avance por conceptos; la documentación de procesos del Excel es uno de ellos.
+        Schema::create('projects', function (Blueprint $table) {
             $table->id();
-            $table->string('department', 60)->unique();
-            $table->unsignedSmallInteger('documented')->default(0);
-            $table->unsignedSmallInteger('total')->default(10);
+            $table->string('name', 120)->unique();
+            $table->text('description')->nullable();
+            $table->string('responsible', 120)->nullable();
+            $table->string('unit', 30)->nullable();
+            $table->string('status', 20);
+            $table->date('due_on')->nullable();
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
+        });
+
+        Schema::create('project_items', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('name', 120);
+            $table->unsignedSmallInteger('done')->default(0);
+            $table->unsignedSmallInteger('total');
+            $table->timestamps();
+            $table->unique(['project_id', 'name']);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('process_documentations');
+        Schema::dropIfExists('project_items');
+        Schema::dropIfExists('projects');
         Schema::dropIfExists('detector_failures');
         Schema::dropIfExists('it_services');
     }

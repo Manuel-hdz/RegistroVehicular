@@ -137,12 +137,14 @@ class Navigation
                 $purchases ? $item('supplier-payments.payables', 'Pagos', 'bi-cash-stack', ['supplier-payments.*']) : null,
                 $purchases ? $item('petty-cash.index', 'Caja chica', 'bi-wallet2', ['petty-cash.*']) : null,
             ]] : null,
+            $user->canAccessSection('proyectos') ? ['key' => 'proyectos', 'label' => 'Proyectos', 'icon' => 'bi-kanban', 'items' => [
+                $item('projects.index', 'Proyectos', 'bi-list-task', ['projects.*']),
+            ]] : null,
             // Herramientas del departamento de Sistemas.
             $user->isSystemsUser() && $user->canAccessSection('configuracion') ? ['key' => 'sistemas', 'label' => 'Sistemas', 'icon' => 'bi-pc-display', 'items' => [
                 $item('panels.sistemas', 'Panel', 'bi-speedometer2'),
                 $item('it-services.index', 'Servicios', 'bi-headset', ['it-services.*']),
                 $item('detector-failures.index', 'Detectores', 'bi-activity', ['detector-failures.*']),
-                $item('process-documentations.index', 'Documentación de procesos', 'bi-journal-check', ['process-documentations.*']),
                 $item('equipment-custodies.index', 'Resguardo de equipos', 'bi-laptop', ['equipment-custodies.*']),
                 $item('it-consumables.index', 'Consumibles', 'bi-printer', ['it-consumables.*']),
                 $item('tailscale.index', 'Tailscale', 'bi-diagram-3', ['tailscale.*']),

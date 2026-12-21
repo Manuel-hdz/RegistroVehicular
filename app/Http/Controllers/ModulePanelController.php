@@ -17,7 +17,6 @@ use App\Models\MineAdvance;
 use App\Models\Personnel;
 use App\Models\PersonnelCardexEntry;
 use App\Models\PersonnelMovement;
-use App\Models\ProcessDocumentation;
 use App\Models\ProductionLog;
 use App\Models\PurchaseOrder;
 use App\Models\Repair;
@@ -185,7 +184,6 @@ class ModulePanelController extends Controller
         'sistemas' => [
             ['Servicios', 'bi-headset', 'it-services.index', 'configuracion', 'ver'],
             ['Detectores', 'bi-activity', 'detector-failures.index', 'configuracion', 'ver'],
-            ['Documentación de procesos', 'bi-journal-check', 'process-documentations.index', 'configuracion', 'ver'],
             ['Resguardo de equipos', 'bi-laptop', 'equipment-custodies.index', 'configuracion', 'ver'],
             ['Consumibles', 'bi-printer', 'it-consumables.index', 'configuracion', 'ver'],
             ['Starlink', 'bi-broadcast-pin', 'starlink.index', 'configuracion', 'ver'],
@@ -534,7 +532,6 @@ class ModulePanelController extends Controller
         $repaired = (int) ($results[DetectorFailure::REPAIRED] ?? 0);
         $finished = $repaired + (int) ($results[DetectorFailure::UNREPAIRABLE] ?? 0);
 
-        $processes = ProcessDocumentation::orderBy('department')->get();
         $statusTile = fn (string $status, string $label, ?string $tone = null) => self::tile($label, (int) ($byStatus[$status] ?? 0), 'it-services.index', ['estado' => $status], $tone);
 
         return $this->render('sistemas', [
@@ -551,10 +548,6 @@ class ModulePanelController extends Controller
                 self::tile('% de reparación', $finished ? number_format($repaired / $finished * 100, 1).'%' : '—', 'detector-failures.index'),
                 self::tile('Reincidencias', $detectors()->recurrent()->count(), 'detector-failures.index', ['reincidencias' => 1], 'warn'),
             ]],
-            ['Documentación de procesos (a la fecha)', 'bi-journal-check', [
-                self::tile('Avance general', $processes->sum('total') ? number_format($processes->sum('documented') / $processes->sum('total') * 100, 1).'%' : '—', 'process-documentations.index'),
-                self::tile('Procesos documentados', $processes->sum('documented').' de '.$processes->sum('total'), 'process-documentations.index'),
-            ]],
         ], [
             $this->chart('Servicios por mes', 'bar', $this->monthLabels(), ['Casos' => $this->monthly($query, 'reported_on', fn ($q) => $q->count())]),
             $this->chart('Servicios por categoría y estado', 'bar', ItService::CATEGORIES, collect(ItService::STATUSES)->mapWithKeys(fn ($status) => [$status => collect(ItService::CATEGORIES)
@@ -563,8 +556,6 @@ class ModulePanelController extends Controller
             $this->shareChart('Soporte por modalidad', 'pie', ItService::MODALITIES, $services->where('category', ItService::SUPPORT)->whereIn('modality', ['Remota', 'Presencial'])->countBy('modality')),
             $this->chart('Fallas de detectores por tipo', 'bar', DetectorFailure::FAILURES, ['Casos' => collect(DetectorFailure::FAILURES)->map(fn ($f) => (int) ($failures[$f] ?? 0))->all()]),
             $this->shareChart('Resultado de atención de detectores', 'doughnut', DetectorFailure::STATUSES, $results),
-            $this->chart('Procesos documentados por departamento (%)', 'bar', $processes->pluck('department')->all(),
-                ['Avance' => $processes->map(fn ($p) => round($p->documented / $p->total * 100, 1))->all()]),
         ], $filters);
     }
 }

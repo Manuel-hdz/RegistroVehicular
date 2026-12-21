@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\DetectorFailure;
 use App\Models\ItService;
-use App\Models\ProcessDocumentation;
 use App\Services\SystemsWorkbookImport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,7 +52,7 @@ class ItServiceController extends Controller
         return redirect()->route('it-services.index')->with('status', 'Servicio '.$service->folio.' actualizado.');
     }
 
-    /** Carga única del Excel que llevaba Sistemas; solo con los tres registros vacíos, para no duplicar. */
+    /** Carga única del Excel que llevaba Sistemas; solo con servicios y detectores vacíos, para no duplicar. */
     public function import(Request $request, SystemsWorkbookImport $import): RedirectResponse
     {
         $request->validate(['file' => ['required', 'file', 'extensions:xlsx', 'max:5120']]);
@@ -70,12 +69,12 @@ class ItServiceController extends Controller
         }
 
         return redirect()->route('it-services.index')->with('status',
-            "Excel cargado: {$done['servicios']} servicios, {$done['detectores']} fallas de detectores y {$done['procesos']} departamentos con avance de procesos.");
+            "Excel cargado: {$done['servicios']} servicios, {$done['detectores']} fallas de detectores".($done['procesos'] ? " y el proyecto Documentación de procesos con {$done['procesos']} departamentos." : '.'));
     }
 
     private function canImport(): bool
     {
-        return ! ItService::exists() && ! DetectorFailure::exists() && ! ProcessDocumentation::exists();
+        return ! ItService::exists() && ! DetectorFailure::exists();
     }
 
     private function types(): \Illuminate\Support\Collection

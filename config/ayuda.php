@@ -20,11 +20,10 @@ return [
         // Inicio
         'panels.sistemas' => [
             'titulo' => 'Panel de Sistemas',
-            'que' => 'Servicios atendidos, fallas de detectores y avance de la documentación de procesos.',
+            'que' => 'Servicios atendidos y fallas de detectores.',
             'pasos' => [
                 'Elige el periodo y, si quieres, centro de costo, estado, tipo o modalidad; pulsa Ver.',
                 'El periodo y el centro de costo aplican también a los detectores; los demás filtros, solo a los servicios.',
-                'La documentación de procesos siempre es a la fecha.',
                 'Para el PDF: Generar PDF, desmarca lo que no quieras, Imprimir o guardar PDF y elige Guardar como PDF como impresora.',
             ],
         ],
@@ -671,10 +670,14 @@ return [
                 'La reincidencia se marca sola: misma serie y misma falla después de haberse reparado.',
             ],
         ],
-        'process-documentations.*' => [
-            'titulo' => 'Documentación de procesos',
-            'que' => 'Avance de cada departamento.',
-            'pasos' => ['Cambia los documentados o el total estimado y pulsa Guardar.'],
+        'projects.*' => [
+            'titulo' => 'Proyectos',
+            'que' => 'Avance de cada proyecto según sus conceptos (departamentos, etapas, equipos…).',
+            'pasos' => [
+                'Crea el proyecto con «Nuevo proyecto» y ábrelo.',
+                'Agrega sus conceptos con lo hecho y el total; el avance se calcula solo.',
+                'Para actualizar, cambia lo hecho o el total y pulsa Guardar.',
+            ],
         ],
         'equipment-custodies.*' => [
             'titulo' => 'Resguardo de equipos',

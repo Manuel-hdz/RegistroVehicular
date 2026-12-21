@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\DetectorFailure;
 use App\Models\ItService;
-use App\Models\ProcessDocumentation;
+use App\Models\Project;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -35,7 +35,7 @@ class SystemsWorkbookImport
         return DB::transaction(fn () => [
             'servicios' => $this->services($userId),
             'detectores' => $this->detectors($userId),
-            'procesos' => $this->processes(),
+            'procesos' => $this->processes($userId),
         ]);
     }
 
@@ -99,8 +99,15 @@ class SystemsWorkbookImport
         return $count;
     }
 
-    private function processes(): int
+    /** El avance de procesos entra como un proyecto más; si ya existe, no se toca. */
+    private function processes(int $userId): int
     {
+        $project = Project::firstOrCreate(['name' => 'Documentación de procesos'], ['unit' => 'procesos', 'status' => Project::ACTIVE,
+            'description' => 'Procesos documentados contra los que se estima que tiene cada departamento.', 'user_id' => $userId]);
+        if (! $project->wasRecentlyCreated) {
+            return 0;
+        }
+
         $count = 0;
         foreach ($this->rows('Avance de procesos', 'Departamento') as $row) {
             if (blank($row['Departamento'] ?? '') || ! is_numeric($row['Universo estimado'] ?? null)) {
@@ -109,8 +116,8 @@ class SystemsWorkbookImport
             if ($row['Departamento'] === 'Avance general') {
                 break;
             }
-            ProcessDocumentation::create(['department' => $this->text($row['Departamento'], 60),
-                'documented' => (int) ($row['Documentados'] ?? 0), 'total' => (int) $row['Universo estimado']]);
+            $project->items()->create(['name' => $this->text($row['Departamento'], 120),
+                'done' => (int) ($row['Documentados'] ?? 0), 'total' => (int) $row['Universo estimado']]);
             $count++;
         }
 

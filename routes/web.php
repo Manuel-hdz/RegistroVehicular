@@ -353,15 +353,25 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         });
     });
 
-    // Registro de Sistemas: servicios, detectores y documentación de procesos. Las gráficas están en panels.sistemas.
+    // Registro de Sistemas: servicios y detectores. Las gráficas están en panels.sistemas.
     Route::prefix('sistemas')->middleware(['section:configuracion', \App\Http\Middleware\SystemsOnly::class])->group(function () {
         Route::post('/servicios/importar', [\App\Http\Controllers\ItServiceController::class, 'import'])->name('it-services.import');
         Route::resource('servicios', \App\Http\Controllers\ItServiceController::class)->parameters(['servicios' => 'service'])
             ->names('it-services')->only(['index', 'store', 'edit', 'update']);
         Route::resource('detectores', \App\Http\Controllers\DetectorFailureController::class)->parameters(['detectores' => 'failure'])
             ->names('detector-failures')->only(['index', 'store', 'edit', 'update']);
-        Route::resource('procesos', \App\Http\Controllers\ProcessDocumentationController::class)->parameters(['procesos' => 'process'])
-            ->names('process-documentations')->only(['index', 'store', 'update']);
+    });
+
+    Route::prefix('proyectos')->middleware('section:proyectos')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ProjectController::class, 'index'])->name('projects.index');
+        Route::get('/{project}', [\App\Http\Controllers\ProjectController::class, 'show'])->name('projects.show');
+        Route::middleware('module:proyectos,capturar')->group(function () {
+            Route::post('/', [\App\Http\Controllers\ProjectController::class, 'store'])->name('projects.store');
+            Route::put('/{project}', [\App\Http\Controllers\ProjectController::class, 'update'])->name('projects.update');
+            Route::post('/{project}/conceptos', [\App\Http\Controllers\ProjectController::class, 'storeItem'])->name('projects.items.store');
+            Route::put('/{project}/conceptos/{item}', [\App\Http\Controllers\ProjectController::class, 'updateItem'])->scopeBindings()->name('projects.items.update');
+            Route::delete('/{project}/conceptos/{item}', [\App\Http\Controllers\ProjectController::class, 'destroyItem'])->scopeBindings()->name('projects.items.destroy');
+        });
     });
 
     // Herramientas del departamento de Sistemas (departamento Sistemas o superadmin). Mismas URL: hay enlaces en correos ya enviados.

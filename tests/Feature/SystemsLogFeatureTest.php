@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\DetectorFailure;
 use App\Models\ItService;
-use App\Models\ProcessDocumentation;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -37,7 +37,7 @@ class SystemsLogFeatureTest extends TestCase
     public function test_only_systems_can_use_it(): void
     {
         $other = $this->user('compras1', 'compras');
-        foreach (['panels.sistemas', 'it-services.index', 'detector-failures.index', 'process-documentations.index'] as $route) {
+        foreach (['panels.sistemas', 'it-services.index', 'detector-failures.index'] as $route) {
             $this->actingAs($other)->get(route($route))->assertForbidden();
             $this->actingAs($this->it)->get(route($route))->assertOk();
         }
@@ -85,9 +85,8 @@ class SystemsLogFeatureTest extends TestCase
         ItService::create(['reported_on' => '2026-11-10'] + $base + ['cost_center' => 'Charcas', 'modality' => 'Remota']);
         $this->failure('2026-12-02');
         $this->failure('2026-12-03', ['status' => 'No reparable', 'serial' => 'B-2']);
-        ProcessDocumentation::create(['department' => 'RRHH', 'documented' => 7, 'total' => 10]);
 
-        $view = $this->actingAs($this->it)->get(route('panels.sistemas'))->assertOk()->assertSee('50.0%')->assertSee('70.0%');
+        $view = $this->actingAs($this->it)->get(route('panels.sistemas'))->assertOk()->assertSee('50.0%');
         $charts = collect($view->viewData('charts'))->keyBy('title');
         $this->assertSame(['Charcas: 1 (33%)', 'Matriz: 2 (67%)'], $charts['Solicitudes de soporte por centro de costo']['labels']);
         $this->assertSame([1, 3], $charts['Solicitudes de soporte por centro de costo']['colors']);
@@ -95,15 +94,6 @@ class SystemsLogFeatureTest extends TestCase
 
         $view = $this->actingAs($this->it)->get(route('panels.sistemas', ['centro' => 'Matriz', 'modalidad' => 'Remota', 'tipo' => 'no existe']))->assertOk();
         $this->assertSame([1, 0], [$view->viewData('sections')[0][2][0]['value'], $view->viewData('sections')[1][2][0]['value']]);
-    }
-
-    public function test_process_progress_cannot_exceed_the_total(): void
-    {
-        $this->actingAs($this->it)->post(route('process-documentations.store'), ['department' => 'USO', 'documented' => 0, 'total' => 10])->assertSessionHasNoErrors();
-        $process = ProcessDocumentation::firstOrFail();
-        $this->actingAs($this->it)->put(route('process-documentations.update', $process), ['documented' => 11, 'total' => 10])->assertSessionHasErrors('documented');
-        $this->actingAs($this->it)->put(route('process-documentations.update', $process), ['documented' => 4, 'total' => 8])->assertSessionHasNoErrors();
-        $this->actingAs($this->it)->get(route('process-documentations.index'))->assertSee('50%');
     }
 
     /** @param array<string, array<int, array<int, string|int>>> $sheets */
@@ -157,14 +147,15 @@ class SystemsLogFeatureTest extends TestCase
         $this->actingAs($this->it)->post(route('it-services.import'), ['file' => $this->workbook($this->sheets('Raro'))])->assertSessionHasErrors('file');
         $this->actingAs($this->it)->post(route('it-services.import'), ['file' => $this->workbook($this->sheets(undated: true))])
             ->assertSessionHasErrors(['file' => 'No se cargó nada. Falta la fecha en la hoja Registro: REG-006. Complétala en el Excel y vuelve a cargarlo.']);
-        $this->assertSame([0, 0], [ItService::count(), DetectorFailure::count()], 'Un error no deja nada a medias.');
+        $this->assertSame([0, 0, 0], [ItService::count(), DetectorFailure::count(), Project::count()], 'Un error no deja nada a medias.');
 
         $this->actingAs($this->it)->post(route('it-services.import'), ['file' => $this->workbook($this->sheets())])->assertSessionHasNoErrors();
         $service = ItService::firstOrFail();
         $this->assertSame(['REG-004', 'San Martín', 'Atención de detectores', 'No aplica', '2026-10-26'],
             [$service->folio, $service->cost_center, $service->category, $service->modality, $service->reported_on->toDateString()]);
         $this->assertSame('ARUF-1', DetectorFailure::sole()->serial);
-        $this->assertSame('RRHH', ProcessDocumentation::sole()->department);
+        $project = Project::sole();
+        $this->assertSame(['Documentación de procesos', 70.0, 'RRHH'], [$project->name, $project->progress(), $project->items->sole()->name]);
 
         $this->actingAs($this->it)->post(route('it-services.import'), ['file' => $this->workbook($this->sheets())])->assertSessionHasErrors('file');
         $this->assertSame(1, ItService::count());

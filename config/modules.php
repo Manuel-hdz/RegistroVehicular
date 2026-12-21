@@ -135,6 +135,14 @@ return [
                 'ver' => 'Consultar los indicadores de todas las áreas',
             ],
         ],
+        'proyectos' => [
+            'label' => 'Proyectos',
+            'departments' => ['sistemas'],
+            'actions' => [
+                'ver' => 'Consultar los proyectos y su avance',
+                'capturar' => 'Crear proyectos y actualizar su avance',
+            ],
+        ],
         // Herramientas del departamento de Sistemas (resguardos, consumibles, Tailscale, Starlink).
         // La clave se conserva por los permisos guardados; la Configuración del sistema es solo del superadmin.
         'configuracion' => [

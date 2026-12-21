@@ -13,7 +13,7 @@
         <form method="POST" action="{{ route('it-services.import') }}" enctype="multipart/form-data" class="panel-soft" style="margin-bottom:16px;">
             @csrf
             <h3 class="section-title"><i class="bi bi-file-earmark-spreadsheet"></i> Cargar el Excel de Sistemas</h3>
-            <p style="margin:0 0 8px;">Trae los servicios, los detectores y el avance de procesos de <em>Dashboard_Sistemas_Final.xlsx</em>. Se hace una sola vez, antes de capturar.</p>
+            <p style="margin:0 0 8px;">Trae los servicios y los detectores, y crea el proyecto <em>Documentación de procesos</em>, a partir de <em>Dashboard_Sistemas_Final.xlsx</em>. Se hace una sola vez, antes de capturar.</p>
             <label for="file">Archivo .xlsx *</label>
             <input type="file" id="file" name="file" accept=".xlsx" required>
             <div class="form-actions" style="border-top:0; padding-top:0; margin-top:12px;"><button class="btn btn-secondary" type="submit"><i class="bi bi-upload"></i> Cargar</button></div>
