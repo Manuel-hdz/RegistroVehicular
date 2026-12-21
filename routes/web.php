@@ -352,7 +352,25 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         });
     });
 
-    Route::prefix('configuracion')->middleware('section:configuracion')->group(function () {
+    // Herramientas del departamento de Sistemas (departamento Sistemas o superadmin). Mismas URL: hay enlaces en correos ya enviados.
+    Route::prefix('configuracion')->middleware(['section:configuracion', \App\Http\Middleware\SystemsOnly::class])->group(function () {
+        Route::get('/tailscale', [\App\Http\Controllers\TailscaleController::class, 'index'])->name('tailscale.index');
+        Route::get('/starlink', [\App\Http\Controllers\StarlinkMonitorController::class, 'index'])->name('starlink.index');
+        Route::post('/starlink', [\App\Http\Controllers\StarlinkMonitorController::class, 'store'])->name('starlink.store');
+        Route::post('/starlink/{terminal}/clave', [\App\Http\Controllers\StarlinkMonitorController::class, 'regenerate'])->name('starlink.regenerate');
+        Route::get('/consumibles', [\App\Http\Controllers\ItConsumableController::class, 'index'])->name('it-consumables.index');
+        Route::post('/consumibles', [\App\Http\Controllers\ItConsumableController::class, 'store'])->name('it-consumables.store');
+        Route::post('/consumibles/movimientos', [\App\Http\Controllers\ItConsumableController::class, 'move'])->name('it-consumables.move');
+        Route::get('/equipos', [EquipmentCustodyController::class, 'index'])->name('equipment-custodies.index');
+        Route::post('/equipos', [EquipmentCustodyController::class, 'store'])->name('equipment-custodies.store');
+        Route::patch('/equipos/{equipmentCustody}/cancelar', [EquipmentCustodyController::class, 'cancel'])->name('equipment-custodies.cancel');
+        Route::get('/equipos/{equipmentCustody}/documento', [EquipmentCustodyController::class, 'document'])->name('equipment-custodies.document');
+        Route::get('/equipos/{equipmentCustody}/resguardo', [EquipmentCustodyController::class, 'physicalRecord'])->name('equipment-custodies.physical-record');
+        Route::get('/equipos/exportar-excel/{type}', [EquipmentCustodyController::class, 'exportExcel'])->name('equipment-custodies.export.excel');
+    });
+
+    // Configuración del sistema: solo superadmin.
+    Route::prefix('configuracion')->middleware('role:superadmin')->group(function () {
         Route::resource('centros-costos', CostCenterController::class)
             ->parameters(['centros-costos' => 'costCenter'])
             ->names('cost-centers')
@@ -362,39 +380,22 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::post('/cargas-masivas/bajas-personal/sisad', [BulkImportController::class, 'storeSisadTerminations'])->name('bulk-imports.terminations.sisad.store');
         Route::post('/cargas-masivas/personal/sisad', [BulkImportController::class, 'storeSisad'])->name('bulk-imports.sisad.store');
         Route::post('/cargas-masivas/{type}', [BulkImportController::class, 'store'])->name('bulk-imports.store');
-        Route::middleware(\App\Http\Middleware\SystemsOnly::class)->group(function () {
-            Route::get('/tailscale', [\App\Http\Controllers\TailscaleController::class, 'index'])->name('tailscale.index');
-            Route::get('/starlink', [\App\Http\Controllers\StarlinkMonitorController::class, 'index'])->name('starlink.index');
-            Route::post('/starlink', [\App\Http\Controllers\StarlinkMonitorController::class, 'store'])->name('starlink.store');
-            Route::post('/starlink/{terminal}/clave', [\App\Http\Controllers\StarlinkMonitorController::class, 'regenerate'])->name('starlink.regenerate');
-            Route::get('/consumibles', [\App\Http\Controllers\ItConsumableController::class, 'index'])->name('it-consumables.index');
-            Route::post('/consumibles', [\App\Http\Controllers\ItConsumableController::class, 'store'])->name('it-consumables.store');
-            Route::post('/consumibles/movimientos', [\App\Http\Controllers\ItConsumableController::class, 'move'])->name('it-consumables.move');
-            Route::get('/equipos', [EquipmentCustodyController::class, 'index'])->name('equipment-custodies.index');
-            Route::post('/equipos', [EquipmentCustodyController::class, 'store'])->name('equipment-custodies.store');
-            Route::patch('/equipos/{equipmentCustody}/cancelar', [EquipmentCustodyController::class, 'cancel'])->name('equipment-custodies.cancel');
-            Route::get('/equipos/{equipmentCustody}/documento', [EquipmentCustodyController::class, 'document'])->name('equipment-custodies.document');
-            Route::get('/equipos/{equipmentCustody}/resguardo', [EquipmentCustodyController::class, 'physicalRecord'])->name('equipment-custodies.physical-record');
-            Route::get('/equipos/exportar-excel/{type}', [EquipmentCustodyController::class, 'exportExcel'])->name('equipment-custodies.export.excel');
-        });
         Route::get('/tabla-vacaciones', [VacationPolicyController::class, 'index'])->name('vacation-policies.index');
         Route::put('/tabla-vacaciones', [VacationPolicyController::class, 'updateTable'])->name('vacation-policies.update-table');
-        Route::middleware('role:superadmin')->group(function () {
-            Route::get('/registros', [\App\Http\Controllers\RecordAdministrationController::class, 'index'])->name('records.index');
-            Route::delete('/registros/{table}', [\App\Http\Controllers\RecordAdministrationController::class, 'destroy'])->name('records.destroy');
-            Route::get('/bitacora', [\App\Http\Controllers\AuditLogController::class, 'index'])->name('audit-logs.index');
-            Route::get('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'index'])->name('chat-settings.index');
-            Route::put('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'toggle'])->name('chat-settings.toggle');
-            Route::patch('/chat/usuarios', [\App\Http\Controllers\ChatSettingsController::class, 'updateUsers'])->name('chat-settings.users');
-            Route::get('/asistente', [\App\Http\Controllers\AssistantController::class, 'settings'])->name('assistant-settings.index');
-            Route::put('/asistente', [\App\Http\Controllers\AssistantController::class, 'toggle'])->name('assistant-settings.toggle');
-            Route::resource('usuarios', UserController::class)
-                ->parameters(['usuarios' => 'user'])
-                ->names('users')
-                ->only(['index', 'create', 'store', 'edit', 'update']);
-            Route::patch('/usuarios/{user}/permisos', [UserController::class, 'updatePermissions'])->name('users.permissions');
-            Route::patch('/usuarios-seleccionados', [UserController::class, 'bulk'])->name('users.bulk');
-        });
+        Route::get('/registros', [\App\Http\Controllers\RecordAdministrationController::class, 'index'])->name('records.index');
+        Route::delete('/registros/{table}', [\App\Http\Controllers\RecordAdministrationController::class, 'destroy'])->name('records.destroy');
+        Route::get('/bitacora', [\App\Http\Controllers\AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'index'])->name('chat-settings.index');
+        Route::put('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'toggle'])->name('chat-settings.toggle');
+        Route::patch('/chat/usuarios', [\App\Http\Controllers\ChatSettingsController::class, 'updateUsers'])->name('chat-settings.users');
+        Route::get('/asistente', [\App\Http\Controllers\AssistantController::class, 'settings'])->name('assistant-settings.index');
+        Route::put('/asistente', [\App\Http\Controllers\AssistantController::class, 'toggle'])->name('assistant-settings.toggle');
+        Route::resource('usuarios', UserController::class)
+            ->parameters(['usuarios' => 'user'])
+            ->names('users')
+            ->only(['index', 'create', 'store', 'edit', 'update']);
+        Route::patch('/usuarios/{user}/permisos', [UserController::class, 'updatePermissions'])->name('users.permissions');
+        Route::patch('/usuarios-seleccionados', [UserController::class, 'bulk'])->name('users.bulk');
     });
 
     Route::prefix('rrhh')->group(function () {

@@ -67,7 +67,7 @@ return [
             'titulo' => 'Mi equipo',
             'que' => 'El administrador de área asigna qué acciones puede hacer cada auxiliar.',
             'pasos' => ['Marca o desmarca las acciones de cada persona y guarda.'],
-            'tip' => 'Las cuentas nuevas las da de alta Sistemas en Configuración › Usuarios.',
+            'tip' => 'Las cuentas nuevas las da de alta el superadministrador en Configuración › Usuarios.',
         ],
         'chat.*' => [
             'titulo' => 'Chat',

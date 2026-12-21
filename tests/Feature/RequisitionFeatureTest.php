@@ -110,7 +110,7 @@ class RequisitionFeatureTest extends TestCase
             'name' => 'Admin Sistemas',
             'username' => 'admin-sistemas-cost-centers',
             'password' => 'secret',
-            'role' => 'admin',
+            'role' => 'superadmin',
             'department' => 'sistemas',
             'active' => true,
         ]);

@@ -123,7 +123,7 @@ class DepartmentAccessFeatureTest extends TestCase
         $this->actingAs($user)->get(route('vacation-policies.index'))->assertForbidden();
     }
 
-    public function test_systems_user_can_access_configuration_and_operational_sections(): void
+    public function test_systems_user_can_access_systems_tools_and_operational_sections_but_not_configuration(): void
     {
         $user = User::create([
             'name' => 'Sistemas',
@@ -134,7 +134,8 @@ class DepartmentAccessFeatureTest extends TestCase
             'active' => true,
         ]);
 
-        $this->actingAs($user)->get(route('vacation-policies.index'))->assertOk();
+        $this->actingAs($user)->get(route('vacation-policies.index'))->assertForbidden();
+        $this->actingAs($user)->get(route('equipment-custodies.index'))->assertOk();
         $this->actingAs($user)->get(route('vehicles.index'))->assertOk();
         $this->actingAs($user)->get(route('maintenance.index'))->assertOk();
         $this->actingAs($user)->get(route('personnel.index'))->assertOk();

@@ -9,7 +9,7 @@
  *   módulos solo si tiene acceso especial (users.module_permissions).
  * - Auxiliar ("user"): solo las acciones marcadas en users.module_actions[modulo].
  *   Cualquier acción concedida incluye poder consultar el módulo.
- * - Gerencia: consulta todos los módulos excepto Configuración, sin modificar.
+ * - Gerencia: consulta todos los módulos excepto Sistemas y Configuración, sin modificar.
  * - Módulos "confidential" (Clínica): ni Sistemas ni Gerencia entran por su departamento; SuperAdmin sí.
  *
  * "departments" usa los valores normalizados de users.department.
@@ -135,10 +135,12 @@ return [
                 'ver' => 'Consultar los indicadores de todas las áreas',
             ],
         ],
+        // Herramientas del departamento de Sistemas (resguardos, consumibles, Tailscale, Starlink).
+        // La clave se conserva por los permisos guardados; la Configuración del sistema es solo del superadmin.
         'configuracion' => [
-            'label' => 'Configuración',
+            'label' => 'Sistemas',
             'departments' => ['sistemas'],
-            // Sin acciones parciales: solo acceso completo (Sistemas o acceso especial).
+            // Sin acciones parciales: solo acceso completo.
             'actions' => [],
         ],
     ],
@@ -151,6 +153,6 @@ return [
         'servicios_externos' => ['mantenimiento', 'compras'],
     ],
 
-    // Departamentos con acceso de consulta a todo (menos Configuración).
+    // Departamentos con acceso de consulta a todo (menos Sistemas y Configuración).
     'read_all_departments' => ['gerencia'],
 ];

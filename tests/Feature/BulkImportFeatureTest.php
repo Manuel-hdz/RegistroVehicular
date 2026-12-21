@@ -289,7 +289,7 @@ class BulkImportFeatureTest extends TestCase
             'name' => 'Administrador',
             'username' => 'admin-imports',
             'password' => 'secret',
-            'role' => 'admin',
+            'role' => 'superadmin',
             'department' => 'sistemas',
             'active' => true,
         ]);

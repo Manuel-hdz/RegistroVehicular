@@ -96,7 +96,7 @@ class VacationPolicyFeatureTest extends TestCase
             'name' => 'Administrador',
             'username' => 'admin-vacaciones',
             'password' => 'secret',
-            'role' => 'admin',
+            'role' => 'superadmin',
             'department' => 'sistemas',
             'active' => true,
         ]);
