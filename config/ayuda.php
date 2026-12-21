@@ -20,11 +20,13 @@ return [
         // Inicio
         'home|panels.*' => [
             'titulo' => 'Panel del módulo',
-            'que' => 'Resumen del área: accesos directos, indicadores del mes, pendientes de hoy y gráficas.',
+            'que' => 'Resumen del área: accesos directos, indicadores del periodo, pendientes de hoy y gráficas.',
             'pasos' => [
                 'Los botones de arriba abren lo que más se usa en el área.',
+                'En Periodo elige Esta semana, Semana pasada, Este mes, Mes pasado u Otras fechas (hasta un año).',
                 'Cada recuadro abre la pantalla con el detalle; la franja naranja marca lo que requiere atención.',
-                'Las gráficas comparan los últimos 6 meses.',
+                'Las gráficas comparan 8 semanas si el periodo es de hasta dos semanas, y 6 meses si es más largo.',
+                'Para el PDF: Generar PDF, desmarca lo que no quieras, Imprimir o guardar PDF y elige Guardar como PDF como impresora.',
             ],
         ],
         'management.index' => [

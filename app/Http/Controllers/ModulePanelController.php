@@ -34,7 +34,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 /**
- * Pantalla principal de cada módulo: indicadores del mes en curso y pendientes al día de hoy.
+ * Pantalla principal de cada módulo: indicadores del periodo elegido (por omisión el mes en curso) y pendientes al día de hoy.
  * Cada método arma secciones de mosaicos [etiqueta, valor, ruta]; la vista es la misma para todos.
  */
 class ModulePanelController extends Controller
@@ -56,10 +56,58 @@ class ModulePanelController extends Controller
 
     private Carbon $to;
 
-    public function __construct()
+    /** Periodos rápidos del filtro => nombre. */
+    public const PERIODS = ['semana' => 'Esta semana', 'semana_pasada' => 'Semana pasada', 'mes' => 'Este mes', 'mes_pasado' => 'Mes pasado', 'rango' => 'Otras fechas'];
+
+    private string $period;
+
+    /** El periodo se toma en cada petición: Laravel reutiliza la instancia del controlador de una ruta. */
+    public function callAction($method, $parameters)
     {
-        $this->from = now()->startOfMonth();
-        $this->to = now()->endOfMonth();
+        $this->period = array_key_exists(request('periodo'), self::PERIODS) ? request('periodo') : 'mes';
+        [$this->from, $this->to] = match ($this->period) {
+            'semana' => [now()->startOfWeek(), now()->endOfWeek()],
+            'semana_pasada' => [now()->subWeek()->startOfWeek(), now()->subWeek()->endOfWeek()],
+            'mes_pasado' => [now()->subMonthNoOverflow()->startOfMonth(), now()->subMonthNoOverflow()->endOfMonth()],
+            'rango' => $this->range(),
+            default => [now()->startOfMonth(), now()->endOfMonth()],
+        };
+
+        return $this->{$method}(...array_values($parameters));
+    }
+
+    /** Fechas libres del filtro; si faltan o no son válidas, el mes en curso. Máximo un año. */
+    private function range(): array
+    {
+        try {
+            $from = Carbon::createFromFormat('!Y-m-d', (string) request('desde'));
+            $to = Carbon::createFromFormat('!Y-m-d', (string) request('hasta'))->endOfDay();
+        } catch (\Throwable) {
+            $from = $to = null;
+        }
+        if (! $from || ! $to || $from > $to || $from->diffInDays($to) > 366) {
+            $this->period = 'mes';
+
+            return [now()->startOfMonth(), now()->endOfMonth()];
+        }
+
+        return [$from, $to];
+    }
+
+    /** Hasta dos semanas: las gráficas van por semana; si no, por mes. */
+    private function weekly(): bool
+    {
+        return $this->from->diffInDays($this->to) < 14;
+    }
+
+    private function periodLabel(): string
+    {
+        $d = fn (Carbon $date) => $date->locale('es')->isoFormat('D MMM YYYY');
+
+        return match (true) {
+            $this->from->isSameDay($this->from->copy()->startOfMonth()) && $this->to->isSameDay($this->from->copy()->endOfMonth()) => ucfirst($this->from->locale('es')->isoFormat('MMMM YYYY')),
+            default => 'del '.$d($this->from).' al '.$d($this->to),
+        };
     }
 
     /** Al entrar: el panel del módulo del departamento del usuario; si no tiene, el de control vehicular. */
@@ -136,29 +184,37 @@ class ModulePanelController extends Controller
     {
         $user = request()->user();
 
+        // Los textos "del mes" se refieren al periodo elegido.
+        $periodic = fn (string $text) => str_replace(['del mes', '(mes)', '(mes /', ' por mes'], ['del periodo', '(periodo)', '(periodo /', $this->weekly() ? ' por semana' : ' por mes'], $text);
+        $sections = array_map(fn ($s) => [$periodic($s[0]), $s[1], array_map(fn ($t) => ['label' => $periodic($t['label'])] + $t, $s[2])], $sections);
+        $charts = array_map(fn ($c) => ['title' => $periodic($c['title'])] + $c, $charts);
+
         return view('panels.show', [
-            'title' => self::MODULES[$module], 'month' => $this->from, 'sections' => $sections, 'charts' => $charts,
+            'title' => self::MODULES[$module], 'periodLabel' => $this->periodLabel(), 'period' => $this->period, 'periods' => self::PERIODS,
+            'from' => $this->from, 'to' => $this->to, 'sections' => $sections, 'charts' => $charts,
             'shortcuts' => array_filter(self::SHORTCUTS[$module] ?? [], fn (array $s) => $user->canPerform($s[3], $s[4])),
         ]);
     }
 
-    /** Filtro del mes en curso que sirve para columnas de fecha y de fecha y hora. */
+    /** Filtro del periodo que sirve para columnas de fecha y de fecha y hora. */
     private function inMonth($query, string $column)
     {
         return $query->where($column, '>=', $this->from->toDateString())->where($column, '<', $this->to->copy()->addDay()->toDateString());
     }
 
-    /** Los últimos 6 meses, terminando en el actual. */
-    private function months(): \Illuminate\Support\Collection
+    /** Tramos de las gráficas [inicio, fin exclusivo]: 8 semanas o 6 meses que terminan con el periodo. */
+    private function buckets(): \Illuminate\Support\Collection
     {
-        return collect(range(5, 0))->map(fn (int $back) => $this->from->copy()->subMonthsNoOverflow($back));
+        return $this->weekly()
+            ? collect(range(7, 0))->map(fn (int $back) => [$a = $this->to->copy()->startOfWeek()->subWeeks($back), $a->copy()->addWeek()])
+            : collect(range(5, 0))->map(fn (int $back) => [$a = $this->to->copy()->startOfMonth()->subMonthsNoOverflow($back), $a->copy()->addMonthNoOverflow()]);
     }
 
-    /** Un valor por cada uno de los últimos 6 meses: $value(consulta filtrada al mes). */
+    /** Un valor por tramo de la gráfica: $value(consulta filtrada al tramo). */
     private function monthly(callable $query, string $column, callable $value): array
     {
-        return $this->months()->map(fn (Carbon $a) => round((float) $value($query()->where($column, '>=', $a->toDateString())
-            ->where($column, '<', $a->copy()->addMonthNoOverflow()->toDateString())), 1))->all();
+        return $this->buckets()->map(fn (array $b) => round((float) $value($query()->where($column, '>=', $b[0]->toDateString())
+            ->where($column, '<', $b[1]->toDateString())), 1))->all();
     }
 
     /** Gráfica: tipo line o bar, etiquetas y series [nombre => valores]. */
@@ -169,7 +225,7 @@ class ModulePanelController extends Controller
 
     private function monthLabels(): array
     {
-        return $this->months()->map(fn (Carbon $m) => ucfirst($m->locale('es')->isoFormat('MMM YY')))->all();
+        return $this->buckets()->map(fn (array $b) => $this->weekly() ? 'Sem '.$b[0]->locale('es')->isoFormat('D MMM') : ucfirst($b[0]->locale('es')->isoFormat('MMM YY')))->all();
     }
 
     /** Top N de una consulta agrupada: [etiquetas, [serie => valores]] para chart(). */
@@ -251,7 +307,7 @@ class ModulePanelController extends Controller
             ]],
             ['Capacitación y cumpleaños', 'bi-mortarboard', [
                 self::tile('Capacitaciones del mes', $this->inMonth(Training::query(), 'starts_on')->count(), 'trainings.index'),
-                self::tile('Cumpleaños del mes', Personnel::where('active', true)->whereMonth('birth_date', $this->from->month)->count(), 'hr-reports.birthdays'),
+                self::tile('Cumpleaños de este mes', Personnel::where('active', true)->whereMonth('birth_date', now()->month)->count(), 'hr-reports.birthdays'),
             ]],
         ], [
             $this->chart('Altas y bajas por mes', 'bar', $this->monthLabels(), [
@@ -266,9 +322,9 @@ class ModulePanelController extends Controller
     public function seguridad(): View
     {
         $lastAccident = SafetyIncident::where('type', 'accidente')->max('occurred_at');
-        $incidents = fn (Carbon $from) => SafetyIncident::where('occurred_at', '>=', $from->toDateString())->selectRaw('type, COUNT(*) AS total')->groupBy('type')->pluck('total', 'type');
-        $month = $incidents($this->from);
-        $year = $incidents(now()->startOfYear());
+        $incidents = fn ($query) => $query->selectRaw('type, COUNT(*) AS total')->groupBy('type')->pluck('total', 'type');
+        $month = $incidents($this->inMonth(SafetyIncident::query(), 'occurred_at'));
+        $year = $incidents(SafetyIncident::where('occurred_at', '>=', now()->startOfYear()->toDateString()));
 
         return $this->render('seguridad', [
             ['Accidentabilidad', 'bi-exclamation-octagon', [
