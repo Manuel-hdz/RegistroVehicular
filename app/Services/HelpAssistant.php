@@ -2,8 +2,7 @@
 
 namespace App\Services;
 
-use Anthropic\Client;
-use GuzzleHttp\Client as GuzzleClient;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /** Contesta dudas de uso con los manuales y las guías del botón "?". No consulta datos del sistema. */
@@ -21,39 +20,30 @@ class HelpAssistant
         - Escribe texto simple, sin Markdown: sin asteriscos, almohadillas ni tablas.
         TXT;
 
-    public function __construct(private readonly ?GuzzleClient $http = null) {}
-
     /** @return array{answer: string, input_tokens: int, output_tokens: int} */
     public function answer(string $question, ?string $screen): array
     {
-        $client = new Client(
-            apiKey: config('services.anthropic.key'),
-            requestOptions: ['transporter' => $this->http ?? new GuzzleClient(['timeout' => 25]), 'maxRetries' => 1],
-        );
+        // API Interactions de Gemini, nivel gratuito. store=false: Google no guarda la conversación para seguirla.
+        $response = Http::withHeaders(['x-goog-api-key' => config('services.gemini.key')])
+            ->timeout(25)->retry(2, 1000, throw: false)
+            ->post('https://generativelanguage.googleapis.com/v1beta/interactions', [
+                'model' => config('services.gemini.model'),
+                'system_instruction' => $this->knowledge(),
+                'input' => ($screen ? "Pantalla donde está el usuario: {$screen}\n\n" : '').$question,
+                'generation_config' => ['thinking_level' => 'minimal', 'max_output_tokens' => 4000],
+                'store' => false,
+            ])->throw();
 
-        $message = $client->messages->create(
-            model: config('services.anthropic.model'),
-            maxTokens: 4000,
-            outputConfig: ['effort' => 'low'],
-            // El manual va en caché: las preguntas seguidas cuestan mucho menos.
-            system: [['type' => 'text', 'text' => $this->knowledge(), 'cacheControl' => ['type' => 'ephemeral']]],
-            messages: [['role' => 'user', 'content' => ($screen ? "Pantalla donde está el usuario: {$screen}\n\n" : '').$question]],
-        );
-
-        $answer = '';
-        foreach ($message->content as $block) {
-            $answer .= $block->type === 'text' ? $block->text : '';
+        $answer = collect($response->json('steps', []))->where('type', 'model_output')
+            ->flatMap(fn ($step) => $step['content'] ?? [])->where('type', 'text')->pluck('text')->implode('');
+        if ($response->json('status') !== 'completed' || trim($answer) === '') {
+            throw new RuntimeException('El asistente no terminó la respuesta: '.$response->json('status'));
         }
-        if ($message->stopReason !== 'end_turn' || trim($answer) === '') {
-            throw new RuntimeException('El asistente no terminó la respuesta: '.$message->stopReason);
-        }
-
-        $usage = $message->usage;
 
         return [
             'answer' => trim($answer),
-            'input_tokens' => $usage->inputTokens + ($usage->cacheCreationInputTokens ?? 0) + ($usage->cacheReadInputTokens ?? 0),
-            'output_tokens' => $usage->outputTokens,
+            'input_tokens' => (int) $response->json('usage.total_input_tokens', 0),
+            'output_tokens' => (int) $response->json('usage.total_output_tokens', 0) + (int) $response->json('usage.total_thought_tokens', 0),
         ];
     }
 

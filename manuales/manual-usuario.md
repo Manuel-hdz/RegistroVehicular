@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 19/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 21/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -29,7 +29,7 @@
 - **Asistente de ayuda:** si Sistemas lo encendió, la misma ventana del botón **?** trae un cuadro para escribir tu duda (por ejemplo, «¿cómo cierro una orden de trabajo?») y una inteligencia artificial contesta con base en este manual.
   - Solo orienta: no ve ni cambia datos del sistema. Puede equivocarse; si algo no coincide con tu pantalla, pregunta a Sistemas.
   - Escribe la duda completa en cada pregunta: no recuerda la anterior. Hay un límite de 20 preguntas al día por persona.
-  - No escribas datos personales ni médicos: la pregunta sale a un servicio externo (Claude, de Anthropic) y Sistemas puede verla.
+  - No escribas datos personales ni médicos: la pregunta sale a un servicio externo gratuito (Gemini, de Google), que puede usarla para mejorar sus productos, y Sistemas también puede verla. Tampoco escribas datos confidenciales de la empresa.
 
 ### Permisos
 

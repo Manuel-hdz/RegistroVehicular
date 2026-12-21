@@ -40,6 +40,6 @@ class AppSetting extends Model
     /** El asistente con IA también arranca apagado y necesita la clave de la API en el .env. */
     public static function assistantEnabled(): bool
     {
-        return filled(config('services.anthropic.key')) && self::get(self::ASSISTANT_ENABLED, '0') === '1';
+        return filled(config('services.gemini.key')) && self::get(self::ASSISTANT_ENABLED, '0') === '1';
     }
 }

@@ -46,7 +46,7 @@ class AssistantController extends Controller
 
         return view('assistant.settings', [
             'enabled' => AppSetting::assistantEnabled(),
-            'hasKey' => filled(config('services.anthropic.key')),
+            'hasKey' => filled(config('services.gemini.key')),
             'monthCount' => (clone $month)->count(),
             'monthInput' => (int) (clone $month)->sum('input_tokens'),
             'monthOutput' => (int) (clone $month)->sum('output_tokens'),
@@ -57,8 +57,8 @@ class AssistantController extends Controller
     public function toggle(Request $request): RedirectResponse
     {
         $enabled = $request->boolean('enabled');
-        if ($enabled && blank(config('services.anthropic.key'))) {
-            return back()->withErrors(['enabled' => 'Falta ANTHROPIC_API_KEY en el .env del servidor.']);
+        if ($enabled && blank(config('services.gemini.key'))) {
+            return back()->withErrors(['enabled' => 'Falta GEMINI_API_KEY en el .env del servidor.']);
         }
         AppSetting::set(AppSetting::ASSISTANT_ENABLED, $enabled ? '1' : '0');
         app(SystemAudit::class)->record('updated', 'Asistente de ayuda '.($enabled ? 'encendido' : 'apagado').'.', ['subject_type' => 'app_settings']);

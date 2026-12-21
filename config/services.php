@@ -23,10 +23,10 @@ return [
         'tailnet' => env('TAILSCALE_TAILNET', '-'),
     ],
 
-    // Asistente de ayuda del botón "?" (API de Claude).
-    'anthropic' => [
-        'key' => env('ANTHROPIC_API_KEY'),
-        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+    // Asistente de ayuda del botón "?" (API de Gemini, nivel gratuito).
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
     ],
 
     'microsoft_graph' => [
