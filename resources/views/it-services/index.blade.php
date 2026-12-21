@@ -45,22 +45,20 @@
 
     <div class="table-responsive">
         <table class="table table-sm align-middle" style="width:100%">
-            <thead><tr><th>Folio</th><th>Fecha</th><th>Centro</th><th>Categoría</th><th>Falla o solicitud</th><th>Modalidad</th><th>Estado</th><th>Cierre</th><th></th></tr></thead>
+            <thead><tr><th>Folio</th><th>Fecha</th><th>Centro</th><th>Categoría</th><th>Falla o solicitud</th><th>Estado y cierre</th><th></th></tr></thead>
             <tbody>
                 @forelse($services as $s)
                     <tr>
                         <td>{{ $s->folio }}</td>
                         <td>{{ $s->reported_on->format('d/m/Y') }}</td>
                         <td>{{ $s->cost_center }}</td>
-                        <td>{{ $s->category }}@if($s->type)<br><small class="text-muted">{{ $s->type }}</small>@endif</td>
-                        <td>{{ $s->request }}@if($s->responsible)<br><small class="text-muted">{{ $s->responsible }}</small>@endif</td>
-                        <td>{{ $s->modality }}</td>
-                        <td><span class="pill {{ ['Resuelto' => 'pill-ok', 'En proceso' => 'pill-info', 'En espera' => 'pill-warn'][$s->status] ?? 'pill-danger' }}">{{ $s->status }}</span></td>
-                        <td>{{ $s->closed_on?->format('d/m/Y') ?? '—' }}</td>
-                        <td class="table-actions"><a href="{{ route('it-services.edit', $s) }}">Editar</a></td>
+                        <td>{{ $s->category }}<br><small class="text-muted">{{ $s->type ? $s->type.' · ' : '' }}{{ $s->modality }}</small></td>
+                        <td>{{ $s->request }}@if($s->responsible)<br><small class="text-muted">{{ $s->responsible }}</small>@endif @if($s->progressNotes->isNotEmpty())<br><small class="text-muted">Último avance {{ $s->progressNotes->first()->noted_on->format('d/m/Y') }}: {{ Str::limit($s->progressNotes->first()->note, 80) }}</small>@endif</td>
+                        <td><span class="pill {{ ['Resuelto' => 'pill-ok', 'En proceso' => 'pill-info', 'En espera' => 'pill-warn'][$s->status] ?? 'pill-danger' }}">{{ $s->status }}</span>@if($s->closed_on)<br><small class="text-muted">{{ $s->closed_on->format('d/m/Y') }}</small>@endif</td>
+                        <td>@include('systems-progress.actions', ['report' => $s, 'edit' => route('it-services.edit', $s), 'action' => route('it-services.progress', $s), 'label' => $s->folio])</td>
                     </tr>
                 @empty
-                    <tr><td colspan="9" class="empty-row">Sin servicios.</td></tr>
+                    <tr><td colspan="7" class="empty-row">Sin servicios.</td></tr>
                 @endforelse
             </tbody>
         </table>

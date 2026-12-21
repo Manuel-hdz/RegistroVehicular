@@ -1,8 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
+@include('systems-progress.panel', ['title' => $service->folio.': '.$service->request, 'report' => $service, 'action' => route('it-services.progress', $service), 'startedOn' => $service->reported_on])
 <div class="card">
-    <div class="page-head"><div><h2>Servicio {{ $service->folio }}</h2></div></div>
+    <div class="page-head"><div><h2>Editar servicio {{ $service->folio }}</h2></div></div>
     <form method="POST" action="{{ route('it-services.update', $service) }}">
         @csrf @method('PUT')
         @include('it-services.form')

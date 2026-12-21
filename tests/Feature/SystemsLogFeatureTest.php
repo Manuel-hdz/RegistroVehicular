@@ -58,6 +58,31 @@ class SystemsLogFeatureTest extends TestCase
         $this->actingAs($this->it)->get(route('it-services.index', ['estado' => 'Pendiente']))->assertDontSee('REG-001');
     }
 
+    public function test_reports_get_progress_notes_and_can_be_completed(): void
+    {
+        $service = ItService::create(['reported_on' => today()->subDays(3), 'cost_center' => 'Matriz', 'category' => 'Fallas de internet', 'request' => 'Sin red', 'modality' => 'No aplica', 'status' => 'Pendiente']);
+        $url = route('it-services.progress', $service);
+        $this->actingAs($this->it)->post($url, ['new_status' => 'En proceso'])->assertSessionHasErrors('note');
+        $this->actingAs($this->it)->post($url, ['note' => 'x', 'new_status' => 'Resuelto'])->assertSessionHasErrors('new_status');
+        $this->actingAs($this->it)->post($url, ['note' => 'x', 'new_status' => 'En proceso', 'noted_on' => today()->subDays(4)->toDateString()])->assertSessionHasErrors('noted_on');
+        $this->actingAs($this->it)->post($url, ['note' => 'Se pidió antena', 'new_status' => 'En espera', 'noted_on' => today()->subDay()->toDateString()])->assertSessionHasNoErrors();
+        $this->assertSame(['En espera', null], [$service->fresh()->status, $service->fresh()->closed_on]);
+        $this->actingAs($this->it)->get(route('it-services.index'))->assertSee('Se pidió antena')->assertSee('Completar');
+        $this->actingAs($this->it)->get(route('it-services.edit', $service))->assertSee('Se pidió antena')->assertSee('Marcar resuelto');
+
+        $this->actingAs($this->it)->post($url, ['complete' => 1])->assertSessionHasNoErrors();
+        $this->assertSame(['Resuelto', today()->toDateString(), 2], [$service->fresh()->status, $service->fresh()->closed_on->toDateString(), $service->progressNotes()->count()]);
+        $this->actingAs($this->it)->post($url, ['complete' => 1])->assertSessionHas('status', 'Servicio REG-001 ya estaba cerrado: para reabrirlo, cambia su estado en Editar.');
+        $this->assertSame(2, $service->progressNotes()->count());
+
+        $failure = $this->failure(today()->subDay()->toDateString(), ['status' => 'Pendiente']);
+        $this->actingAs($this->it)->post(route('detector-failures.progress', $failure), ['complete' => 1])->assertSessionHasNoErrors();
+        $this->assertSame('Reparado', $failure->fresh()->status);
+        $this->actingAs($this->it)->get(route('detector-failures.index'))->assertOk()->assertSee('Marcado como completo.');
+        $this->actingAs($this->it)->get(route('detector-failures.edit', $failure))->assertOk()->assertSee('Este reporte está cerrado');
+        $this->actingAs($this->user('compras2', 'compras'))->post($url, ['complete' => 1])->assertForbidden();
+    }
+
     public function test_recurrence_needs_an_earlier_repaired_failure_already_closed(): void
     {
         $this->failure('2026-11-01', ['closed_on' => '2026-11-20']);

@@ -353,13 +353,15 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         });
     });
 
-    // Registro de Sistemas: servicios y detectores. Las gráficas están en panels.sistemas.
+    // Registro de Sistemas: servicios y detectores, con sus avances. Las gráficas están en panels.sistemas.
     Route::prefix('sistemas')->middleware(['section:configuracion', \App\Http\Middleware\SystemsOnly::class])->group(function () {
         Route::post('/servicios/importar', [\App\Http\Controllers\ItServiceController::class, 'import'])->name('it-services.import');
         Route::resource('servicios', \App\Http\Controllers\ItServiceController::class)->parameters(['servicios' => 'service'])
             ->names('it-services')->only(['index', 'store', 'edit', 'update']);
         Route::resource('detectores', \App\Http\Controllers\DetectorFailureController::class)->parameters(['detectores' => 'failure'])
             ->names('detector-failures')->only(['index', 'store', 'edit', 'update']);
+        Route::post('/servicios/{service}/avances', [\App\Http\Controllers\SystemsProgressController::class, 'service'])->name('it-services.progress');
+        Route::post('/detectores/{failure}/avances', [\App\Http\Controllers\SystemsProgressController::class, 'detector'])->name('detector-failures.progress');
     });
 
     Route::prefix('proyectos')->middleware('section:proyectos')->group(function () {

@@ -75,7 +75,7 @@ return [
         'team.index' => [
             'titulo' => 'Mi equipo',
             'que' => 'El administrador de área asigna qué acciones puede hacer cada auxiliar.',
-            'pasos' => ['Marca o desmarca las acciones de cada persona y guarda.'],
+            'pasos' => ['Marca o desmarca las acciones de cada persona, o «Todos» para marcarlas juntas, y guarda.'],
             'tip' => 'Las cuentas nuevas las da de alta el superadministrador en Configuración › Usuarios.',
         ],
         'chat.*' => [
@@ -622,6 +622,7 @@ return [
             'que' => 'Cuentas de acceso, centros de costos y permisos por módulo.',
             'pasos' => [
                 'Marca varias personas para aplicar los mismos permisos, activar, desactivar o eliminar.',
+                'En los permisos, marca un departamento para darle todas sus acciones, o «Todos» en un solo módulo.',
                 'Solo se eliminan cuentas sin registros; las demás se desactivan.',
             ],
         ],
@@ -659,7 +660,9 @@ return [
             'pasos' => [
                 'Abre «Registrar servicio» y captura un caso por fila.',
                 'Si dejas la modalidad vacía: instalaciones queda Presencial, soporte Por confirmar y lo demás No aplica.',
-                'Con «Editar» actualizas el estado; un servicio Resuelto necesita fecha de cierre.',
+                'Con «Avance» anotas lo que se hizo y en qué estado queda; se guarda la historia con fecha y persona.',
+                '«Completar» lo marca Resuelto con fecha de hoy. Para otra fecha, usa «Avance» y «Marcar resuelto».',
+                'Para corregir datos o reabrirlo, usa «Editar».',
             ],
         ],
         'detector-failures.*' => [
@@ -667,6 +670,7 @@ return [
             'que' => 'Fallas y reparaciones de los detectores de gas por número de serie.',
             'pasos' => [
                 'Captura una fila por falla, con la serie exacta y el mismo tipo de falla en cada visita.',
+                'Con «Avance» anotas el seguimiento; «Completar» la marca Reparada con fecha de hoy.',
                 'La reincidencia se marca sola: misma serie y misma falla después de haberse reparado.',
             ],
         ],

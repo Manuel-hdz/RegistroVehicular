@@ -208,4 +208,15 @@ class UserModulePermissionFeatureTest extends TestCase
         $this->actingAs($ana)->patch(route('users.bulk'), ['user_ids' => [$admin->id], 'bulk_action' => 'desactivar'])->assertForbidden();
         $this->actingAs($admin)->get(route('users.index'))->assertOk()->assertSee('id="bulkForm"', false);
     }
+
+    public function test_permissions_can_be_marked_by_department(): void
+    {
+        $admin = User::create(['name' => 'Super', 'username' => 'super9', 'password' => 'secret', 'role' => 'superadmin', 'department' => 'sistemas', 'active' => true]);
+
+        // Recursos Humanos abarca dos módulos; Sistemas toma su nombre aunque su módulo no tenga acciones.
+        $this->actingAs($admin)->get(route('users.index', ['selected_user' => $admin->id]))->assertOk()
+            ->assertSee('data-all="rrhh conductores"><span>Recursos Humanos</span>', false)
+            ->assertSee('data-all="proyectos"><span>Sistemas</span>', false)
+            ->assertSee('data-all="almacen"><span>Almacén</span>', false);
+    }
 }

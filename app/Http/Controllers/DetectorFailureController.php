@@ -13,7 +13,7 @@ class DetectorFailureController extends Controller
 {
     public function index(Request $request): View
     {
-        $failures = DetectorFailure::query()
+        $failures = DetectorFailure::with('progressNotes')
             ->when($request->filled('serie'), fn ($q) => $q->where('serial', 'like', '%'.mb_strtoupper($request->string('serie')->trim()).'%'))
             ->when($request->filled('centro'), fn ($q) => $q->where('cost_center', $request->string('centro')))
             ->when($request->filled('estado'), fn ($q) => $q->where('status', $request->string('estado')))

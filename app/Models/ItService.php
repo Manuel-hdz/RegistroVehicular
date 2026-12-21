@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Servicio o solicitud que atiende Sistemas. */
 class ItService extends Model
 {
+    use HasProgressNotes;
+
     public const COST_CENTERS = ['San Martín', 'Charcas', 'Asientos', 'Matriz', 'Varias unidades', 'Por confirmar'];
 
     public const SUPPORT = 'Solicitudes de soporte';
@@ -18,6 +20,10 @@ class ItService extends Model
     public const MODALITIES = ['Remota', 'Presencial', 'Por confirmar', 'No aplica'];
 
     public const RESOLVED = 'Resuelto';
+
+    public const COMPLETED = self::RESOLVED;
+
+    public const CLOSED = [self::RESOLVED];
 
     public const STATUSES = ['Pendiente', 'En proceso', 'En espera', self::RESOLVED];
 
