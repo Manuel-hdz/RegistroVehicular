@@ -115,7 +115,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     // Pantalla principal de cada módulo; /inicio lleva a la del departamento del usuario.
     Route::get('/inicio', [\App\Http\Controllers\ModulePanelController::class, 'home'])->name('home');
     foreach (array_keys(\App\Http\Controllers\ModulePanelController::MODULES) as $panel) {
-        Route::get('/panel/'.$panel, [\App\Http\Controllers\ModulePanelController::class, $panel])->middleware('section:'.$panel)->name('panels.'.$panel);
+        Route::get('/panel/'.$panel, [\App\Http\Controllers\ModulePanelController::class, $panel])
+            ->middleware($panel === 'sistemas' ? ['section:configuracion', \App\Http\Middleware\SystemsOnly::class] : 'section:'.$panel)->name('panels.'.$panel);
     }
 
     // Requisiciones: cualquier usuario con sesión elabora; el admin de su departamento autoriza.
@@ -350,6 +351,17 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::middleware(['role:superadmin', 'section:administracion'])->group(function () {
             Route::delete('/vehiculos/{vehicle}', VehicleDestroyController::class)->name('vehicles.destroy');
         });
+    });
+
+    // Registro de Sistemas: servicios, detectores y documentación de procesos. Las gráficas están en panels.sistemas.
+    Route::prefix('sistemas')->middleware(['section:configuracion', \App\Http\Middleware\SystemsOnly::class])->group(function () {
+        Route::post('/servicios/importar', [\App\Http\Controllers\ItServiceController::class, 'import'])->name('it-services.import');
+        Route::resource('servicios', \App\Http\Controllers\ItServiceController::class)->parameters(['servicios' => 'service'])
+            ->names('it-services')->only(['index', 'store', 'edit', 'update']);
+        Route::resource('detectores', \App\Http\Controllers\DetectorFailureController::class)->parameters(['detectores' => 'failure'])
+            ->names('detector-failures')->only(['index', 'store', 'edit', 'update']);
+        Route::resource('procesos', \App\Http\Controllers\ProcessDocumentationController::class)->parameters(['procesos' => 'process'])
+            ->names('process-documentations')->only(['index', 'store', 'update']);
     });
 
     // Herramientas del departamento de Sistemas (departamento Sistemas o superadmin). Mismas URL: hay enlaces en correos ya enviados.

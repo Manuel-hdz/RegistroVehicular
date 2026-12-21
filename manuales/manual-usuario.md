@@ -38,7 +38,7 @@
 | **Administrador de área** | Todo en el módulo de su departamento. Asigna acciones a su equipo en **Inicio › Mi equipo**. |
 | **Auxiliar** | Solo las acciones que le asignaron (por ejemplo, en Almacén: registrar salidas pero no entradas). |
 | **Gerencia** | Consulta todos los módulos sin modificar, más el **Panel de Gerencia**. |
-| **Sistemas** | Todo, más el menú **Sistemas** (resguardo de equipos, consumibles, Tailscale y Starlink). |
+| **Sistemas** | Todo, más el menú **Sistemas** (panel, servicios, detectores, documentación de procesos, resguardo de equipos, consumibles, Tailscale y Starlink). |
 | **Superadministrador** | Todo, más **Configuración** (usuarios, chat, asistente, centros de costos, tabla de vacaciones, cargas masivas, bitácora y eliminar registros). |
 | **Vigilancia** | Solo registra salidas y entradas de vehículos. |
 
@@ -293,7 +293,7 @@ Historiales clínicos, exámenes periódicos, empresas externas, médico designa
 ## 12. Sistemas y Configuración
 
 El menú tiene dos grupos:
-- **Sistemas** (departamento de Sistemas y superadministrador): resguardo de equipos de cómputo (con firma digital por correo), consumibles de impresión, Tailscale y Starlink.
+- **Sistemas** (departamento de Sistemas y superadministrador): panel, servicios, detectores, documentación de procesos, resguardo de equipos de cómputo (con firma digital por correo), consumibles de impresión, Tailscale y Starlink.
 - **Configuración** (solo superadministrador): usuarios y permisos, chat interno, asistente de ayuda, centros de costos, tabla de vacaciones, cargas masivas, bitácora del sistema y eliminación de registros.
 
 **Usuarios y permisos.** En la lista de usuarios marca la casilla de cada persona (o la de arriba para toda la página; *Por página* deja ver 50 o 100) y aparece una barra con lo que puedes hacer con todos los seleccionados:
@@ -302,6 +302,13 @@ El menú tiene dos grupos:
 - *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
 
 Además: **chat interno** (encender o apagar para todos y elegir quién lo usa; arranca apagado) y **asistente de ayuda** (encender o apagar la IA del botón ? y ver las preguntas recibidas; arranca apagado).
+
+### Servicios, detectores y procesos (menú Sistemas)
+- **Panel:** reúne lo que llevaba el Excel *Dashboard Sistemas*: casos por estado, por categoría y por centro de costo, soporte remoto o presencial, fallas de detectores, reincidencias y avance de documentación. Se filtra por periodo, centro de costo, estado, tipo y modalidad, y se guarda en PDF. A los detectores solo les aplican el periodo y el centro de costo.
+- **Servicios:** un caso por fila, con folio REG. Un servicio *Resuelto* necesita fecha de cierre. Si no indicas la modalidad, instalaciones queda *Presencial*, soporte *Por confirmar* y lo demás *No aplica*.
+- **Detectores:** una fila por falla. Es **reincidencia** cuando la misma serie repite el mismo tipo de falla después de un registro *Reparado* (y, si ese registro tiene fecha de cierre, después del cierre). El *% de reparación* es reparados entre reparados más no reparables.
+- **Documentación de procesos:** documentados y total estimado por departamento.
+- **Carga del Excel:** mientras no haya nada capturado, *Servicios* muestra la opción para subir el archivo .xlsx. Se hace una sola vez y conserva los folios. Los folios vacíos no se cargan; si a un servicio le falta la fecha, avisa cuáles son y no carga nada.
 
 ### Resguardo de equipos (menú Sistemas)
 1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente.

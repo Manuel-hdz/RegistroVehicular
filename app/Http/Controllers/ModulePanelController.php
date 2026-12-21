@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\AttendancePunch;
 use App\Models\ComedorRecord;
 use App\Models\ConcretePour;
+use App\Models\DetectorFailure;
 use App\Models\EquipmentChecklist;
 use App\Models\FluidDispense;
+use App\Models\ItService;
 use App\Models\LabBreak;
 use App\Models\LabSample;
 use App\Models\MaintenanceBacklogItem;
@@ -15,6 +17,7 @@ use App\Models\MineAdvance;
 use App\Models\Personnel;
 use App\Models\PersonnelCardexEntry;
 use App\Models\PersonnelMovement;
+use App\Models\ProcessDocumentation;
 use App\Models\ProductionLog;
 use App\Models\PurchaseOrder;
 use App\Models\Repair;
@@ -50,6 +53,7 @@ class ModulePanelController extends Controller
         'clinica' => 'Clínica',
         'almacen' => 'Almacén',
         'compras' => 'Compras',
+        'sistemas' => 'Sistemas',
     ];
 
     private Carbon $from;
@@ -178,9 +182,18 @@ class ModulePanelController extends Controller
             ['Registrar pago', 'bi-credit-card', 'supplier-payments.create', 'compras', 'pagos'],
             ['Caja chica', 'bi-wallet2', 'petty-cash.index', 'compras', 'ver'],
         ],
+        'sistemas' => [
+            ['Servicios', 'bi-headset', 'it-services.index', 'configuracion', 'ver'],
+            ['Detectores', 'bi-activity', 'detector-failures.index', 'configuracion', 'ver'],
+            ['Documentación de procesos', 'bi-journal-check', 'process-documentations.index', 'configuracion', 'ver'],
+            ['Resguardo de equipos', 'bi-laptop', 'equipment-custodies.index', 'configuracion', 'ver'],
+            ['Consumibles', 'bi-printer', 'it-consumables.index', 'configuracion', 'ver'],
+            ['Starlink', 'bi-broadcast-pin', 'starlink.index', 'configuracion', 'ver'],
+        ],
     ];
 
-    private function render(string $module, array $sections, array $charts = []): View
+    /** $filters: filtros propios del panel [parámetro => [etiqueta, opciones, elegida]]. */
+    private function render(string $module, array $sections, array $charts = [], array $filters = []): View
     {
         $user = request()->user();
 
@@ -191,7 +204,7 @@ class ModulePanelController extends Controller
 
         return view('panels.show', [
             'title' => self::MODULES[$module], 'periodLabel' => $this->periodLabel(), 'period' => $this->period, 'periods' => self::PERIODS,
-            'from' => $this->from, 'to' => $this->to, 'sections' => $sections, 'charts' => $charts,
+            'from' => $this->from, 'to' => $this->to, 'sections' => $sections, 'charts' => $charts, 'filters' => $filters,
             'shortcuts' => array_filter(self::SHORTCUTS[$module] ?? [], fn (array $s) => $user->canPerform($s[3], $s[4])),
         ]);
     }
@@ -217,7 +230,7 @@ class ModulePanelController extends Controller
             ->where($column, '<', $b[1]->toDateString())), 1))->all();
     }
 
-    /** Gráfica: tipo line o bar, etiquetas y series [nombre => valores]. */
+    /** Gráfica: tipo line, bar, pie o doughnut, etiquetas y series [nombre => valores]. */
     private function chart(string $title, string $type, array $labels, array $series): array
     {
         return compact('title', 'type', 'labels', 'series');
@@ -232,6 +245,18 @@ class ModulePanelController extends Controller
     private static function top($rows, string $label, string $value): array
     {
         return [$rows->pluck($label)->map(fn ($l) => (string) ($l ?: 'Sin dato'))->all(), ['Total' => $rows->pluck($value)->map(fn ($v) => round((float) $v, 1))->all()]];
+    }
+
+    /**
+     * Pastel o dona: [opción => casos] con el número y el porcentaje en la etiqueta, para que también se lean en el PDF.
+     * El color va por el lugar de la opción en $options, para que sea el mismo en todas las gráficas.
+     */
+    private function shareChart(string $title, string $type, array $options, \Illuminate\Support\Collection $counts): array
+    {
+        $shown = collect($options)->filter(fn ($option) => ($counts[$option] ?? 0) > 0);
+
+        return $this->chart($title, $type, $shown->map(fn ($option) => $option.': '.$counts[$option].' ('.round($counts[$option] / $counts->sum() * 100).'%)')->values()->all(),
+            ['Casos' => $shown->map(fn ($option) => (int) $counts[$option])->values()->all()]) + ['colors' => $shown->keys()->all()];
     }
 
     private static function tile(string $label, $value, ?string $route = null, array $params = [], ?string $tone = null): array
@@ -482,5 +507,64 @@ class ModulePanelController extends Controller
             $this->chart('Requisiciones abiertas por departamento', 'bar', ...self::top(Requisition::whereNotIn('status', $closed)->selectRaw('department, COUNT(*) AS total')
                 ->groupBy('department')->orderByDesc('total')->limit(8)->get(), 'department', 'total')),
         ]);
+    }
+
+    /** Tablero de Sistemas (antes Dashboard_Sistemas_Final.xlsx). */
+    public function sistemas(): View
+    {
+        $filters = [
+            'centro' => ['Centro de costo', ItService::COST_CENTERS],
+            'estado' => ['Estado del servicio', ItService::STATUSES],
+            'tipo' => ['Tipo de servicio', ItService::whereNotNull('type')->distinct()->orderBy('type')->pluck('type')->all()],
+            'modalidad' => ['Modalidad', ItService::MODALITIES],
+        ];
+        foreach ($filters as $name => [, $options]) {
+            $filters[$name][] = in_array(request($name), $options, true) ? request($name) : null;
+        }
+
+        $query = fn () => ItService::query()->when($filters['centro'][2], fn ($q, $v) => $q->where('cost_center', $v))->when($filters['estado'][2], fn ($q, $v) => $q->where('status', $v))
+            ->when($filters['tipo'][2], fn ($q, $v) => $q->where('type', $v))->when($filters['modalidad'][2], fn ($q, $v) => $q->where('modality', $v));
+        $services = $this->inMonth($query(), 'reported_on')->get(['category', 'cost_center', 'modality', 'status']);
+        $byStatus = $services->countBy('status');
+
+        // A los detectores solo les aplican el periodo y el centro de costo.
+        $detectors = fn () => $this->inMonth(DetectorFailure::query(), 'failed_on')->when($filters['centro'][2], fn ($q, $v) => $q->where('cost_center', $v));
+        $results = $detectors()->selectRaw('status, COUNT(*) AS total')->groupBy('status')->pluck('total', 'status');
+        $failures = $detectors()->selectRaw('failure, COUNT(*) AS total')->groupBy('failure')->pluck('total', 'failure');
+        $repaired = (int) ($results[DetectorFailure::REPAIRED] ?? 0);
+        $finished = $repaired + (int) ($results[DetectorFailure::UNREPAIRABLE] ?? 0);
+
+        $processes = ProcessDocumentation::orderBy('department')->get();
+        $statusTile = fn (string $status, string $label, ?string $tone = null) => self::tile($label, (int) ($byStatus[$status] ?? 0), 'it-services.index', ['estado' => $status], $tone);
+
+        return $this->render('sistemas', [
+            ['Servicios del mes', 'bi-headset', [
+                self::tile('Casos', $services->count(), 'it-services.index'),
+                $statusTile(ItService::RESOLVED, 'Resueltos'),
+                $statusTile('En proceso', 'En proceso'),
+                $statusTile('En espera', 'En espera', 'warn'),
+                $statusTile('Pendiente', 'Pendientes', 'warn'),
+            ]],
+            ['Detectores del mes', 'bi-activity', [
+                self::tile('Fallas registradas', (int) $results->sum(), 'detector-failures.index'),
+                self::tile('Reparados', $repaired, 'detector-failures.index', ['estado' => DetectorFailure::REPAIRED]),
+                self::tile('% de reparación', $finished ? number_format($repaired / $finished * 100, 1).'%' : '—', 'detector-failures.index'),
+                self::tile('Reincidencias', $detectors()->recurrent()->count(), 'detector-failures.index', ['reincidencias' => 1], 'warn'),
+            ]],
+            ['Documentación de procesos (a la fecha)', 'bi-journal-check', [
+                self::tile('Avance general', $processes->sum('total') ? number_format($processes->sum('documented') / $processes->sum('total') * 100, 1).'%' : '—', 'process-documentations.index'),
+                self::tile('Procesos documentados', $processes->sum('documented').' de '.$processes->sum('total'), 'process-documentations.index'),
+            ]],
+        ], [
+            $this->chart('Servicios por mes', 'bar', $this->monthLabels(), ['Casos' => $this->monthly($query, 'reported_on', fn ($q) => $q->count())]),
+            $this->chart('Servicios por categoría y estado', 'bar', ItService::CATEGORIES, collect(ItService::STATUSES)->mapWithKeys(fn ($status) => [$status => collect(ItService::CATEGORIES)
+                ->map(fn ($category) => $services->where('category', $category)->where('status', $status)->count())->all()])->all()),
+            ...collect(ItService::CATEGORIES)->map(fn ($category) => $this->shareChart($category.' por centro de costo', 'pie', ItService::COST_CENTERS, $services->where('category', $category)->countBy('cost_center')))->all(),
+            $this->shareChart('Soporte por modalidad', 'pie', ItService::MODALITIES, $services->where('category', ItService::SUPPORT)->whereIn('modality', ['Remota', 'Presencial'])->countBy('modality')),
+            $this->chart('Fallas de detectores por tipo', 'bar', DetectorFailure::FAILURES, ['Casos' => collect(DetectorFailure::FAILURES)->map(fn ($f) => (int) ($failures[$f] ?? 0))->all()]),
+            $this->shareChart('Resultado de atención de detectores', 'doughnut', DetectorFailure::STATUSES, $results),
+            $this->chart('Procesos documentados por departamento (%)', 'bar', $processes->pluck('department')->all(),
+                ['Avance' => $processes->map(fn ($p) => round($p->documented / $p->total * 100, 1))->all()]),
+        ], $filters);
     }
 }

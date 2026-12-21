@@ -36,14 +36,14 @@
 <div class="page-head" style="margin-bottom:12px;">
     <div>
         <h2>Panel de {{ $title }}</h2>
-        <p>Indicadores {{ str_starts_with($periodLabel, 'del ') ? $periodLabel : 'de '.$periodLabel }}. Los pendientes son al día de hoy.</p>
+        <p>Indicadores {{ str_starts_with($periodLabel, 'del ') ? $periodLabel : 'de '.$periodLabel }}. {{ $filters ? '' : 'Los pendientes son al día de hoy.' }}</p>
     </div>
     <button type="button" class="btn btn-secondary" id="pickStart" style="width:auto;"><i class="bi bi-file-earmark-pdf"></i> Generar PDF</button>
 </div>
 
 <div class="print-head">
     <strong>Concreto Lanzado de Fresnillo MARCA · Panel de {{ $title }}</strong><br>
-    <small>Periodo: {{ $periodLabel }} · Pendientes al {{ now()->locale('es')->isoFormat('D MMM YYYY, HH:mm') }} · Generado por {{ auth()->user()->name }}</small>
+    <small>Periodo: {{ $periodLabel }} @foreach($filters as [$label, , $chosen]) @if($chosen)· {{ $label }}: {{ $chosen }} @endif @endforeach· {{ $filters ? 'Fecha:' : 'Pendientes al' }} {{ now()->locale('es')->isoFormat('D MMM YYYY, HH:mm') }} · Generado por {{ auth()->user()->name }}</small>
 </div>
 
 <form method="GET" class="panel-filter" id="panelFilter">
@@ -56,6 +56,14 @@
     </label>
     <label class="range-field" @if($period !== 'rango') hidden @endif>Desde <input type="date" name="desde" value="{{ $from->toDateString() }}"></label>
     <label class="range-field" @if($period !== 'rango') hidden @endif>Hasta <input type="date" name="hasta" value="{{ $to->toDateString() }}"></label>
+    @foreach($filters as $name => [$label, $options, $chosen])
+        <label>{{ $label }}
+            <select name="{{ $name }}">
+                <option value="">Todos</option>
+                @foreach($options as $option)<option @selected($chosen === $option)>{{ $option }}</option>@endforeach
+            </select>
+        </label>
+    @endforeach
     <button type="submit" class="btn btn-primary" style="width:auto;">Ver</button>
 </form>
 
@@ -122,18 +130,20 @@
 <script>
     document.querySelectorAll('canvas[data-chart]').forEach(function (el) {
         var c = JSON.parse(el.dataset.chart);
-        var colors = ['#0d8a5f', '#d97706', '#2563eb', '#7c3aed'];
+        var colors = ['#0d8a5f', '#d97706', '#2563eb', '#7c3aed', '#64748b', '#be185d'];
+        var round = c.type === 'pie' || c.type === 'doughnut';
         var series = Object.keys(c.series);
         new Chart(el, {
             type: c.type,
             data: {
                 labels: c.labels,
                 datasets: series.map(function (name, i) {
+                    if (round) { return { label: name, data: c.series[name], backgroundColor: c.colors.map(function (n) { return colors[n]; }) }; }
                     return { label: name, data: c.series[name], borderColor: colors[i], backgroundColor: c.type === 'line' ? colors[i] + '24' : colors[i],
                         fill: c.type === 'line', tension: .25, borderRadius: 8 };
                 })
             },
-            options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: series.length > 1 } } }
+            options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: round || series.length > 1, position: round ? 'bottom' : 'top', labels: { boxWidth: 14 } } } }
         });
     });
 

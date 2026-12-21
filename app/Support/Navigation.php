@@ -139,6 +139,10 @@ class Navigation
             ]] : null,
             // Herramientas del departamento de Sistemas.
             $user->isSystemsUser() && $user->canAccessSection('configuracion') ? ['key' => 'sistemas', 'label' => 'Sistemas', 'icon' => 'bi-pc-display', 'items' => [
+                $item('panels.sistemas', 'Panel', 'bi-speedometer2'),
+                $item('it-services.index', 'Servicios', 'bi-headset', ['it-services.*']),
+                $item('detector-failures.index', 'Detectores', 'bi-activity', ['detector-failures.*']),
+                $item('process-documentations.index', 'Documentación de procesos', 'bi-journal-check', ['process-documentations.*']),
                 $item('equipment-custodies.index', 'Resguardo de equipos', 'bi-laptop', ['equipment-custodies.*']),
                 $item('it-consumables.index', 'Consumibles', 'bi-printer', ['it-consumables.*']),
                 $item('tailscale.index', 'Tailscale', 'bi-diagram-3', ['tailscale.*']),
