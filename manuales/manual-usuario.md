@@ -38,7 +38,8 @@
 | **Administrador de área** | Todo en el módulo de su departamento. Asigna acciones a su equipo en **Inicio › Mi equipo**. |
 | **Auxiliar** | Solo las acciones que le asignaron (por ejemplo, en Almacén: registrar salidas pero no entradas). |
 | **Gerencia** | Consulta todos los módulos sin modificar, más el **Panel de Gerencia**. |
-| **Sistemas** | Todo, más **Configuración**. |
+| **Sistemas** | Todo, más el menú **Sistemas** (resguardo de equipos, consumibles, Tailscale y Starlink). |
+| **Superadministrador** | Todo, más **Configuración** (usuarios, chat, asistente, centros de costos, tabla de vacaciones, cargas masivas, bitácora y eliminar registros). |
 | **Vigilancia** | Solo registra salidas y entradas de vehículos. |
 
 **Clínica es confidencial:** ni Sistemas ni Gerencia la ven por su departamento.
@@ -289,16 +290,20 @@ Historiales clínicos, exámenes periódicos, empresas externas, médico designa
 - **Médico designado:** quien firma los exámenes del año. Al cambiarlo, los exámenes del año en curso pasan a su nombre.
 - **Reportes:** *Exámenes médicos por empresa*, *Actividad diaria* y *Resultados de exámenes periódicos*, entre dos fechas, para imprimir.
 
-## 12. Configuración (Sistemas)
+## 12. Sistemas y Configuración
+
+El menú tiene dos grupos:
+- **Sistemas** (departamento de Sistemas y superadministrador): resguardo de equipos de cómputo (con firma digital por correo), consumibles de impresión, Tailscale y Starlink.
+- **Configuración** (solo superadministrador): usuarios y permisos, chat interno, asistente de ayuda, centros de costos, tabla de vacaciones, cargas masivas, bitácora del sistema y eliminación de registros.
 
 **Usuarios y permisos.** En la lista de usuarios marca la casilla de cada persona (o la de arriba para toda la página; *Por página* deja ver 50 o 100) y aparece una barra con lo que puedes hacer con todos los seleccionados:
 - *Aplicar los mismos permisos…* abre una ventana con los accesos y acciones por módulo. Lo que marques **reemplaza** sus permisos; si activas *Conservar los permisos que ya tienen*, solo se **agregan**.
 - *Activar* o *Desactivar* las cuentas (tu propia cuenta nunca se modifica).
 - *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
 
-Además: **chat interno** (encender o apagar para todos y elegir quién lo usa; solo superadministrador; arranca apagado), **asistente de ayuda** (encender o apagar la IA del botón ? y ver las preguntas recibidas; solo superadministrador; arranca apagado), centros de costos, tabla de vacaciones, cargas masivas, resguardo de equipos de cómputo (con firma digital por correo), Tailscale, Starlink, consumibles, bitácora del sistema y eliminación de registros.
+Además: **chat interno** (encender o apagar para todos y elegir quién lo usa; arranca apagado) y **asistente de ayuda** (encender o apagar la IA del botón ? y ver las preguntas recibidas; arranca apagado).
 
-### Resguardo de equipos
+### Resguardo de equipos (menú Sistemas)
 1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente.
 2. El sistema le envía un enlace para firmar desde el celular.
 3. Al firmar, queda guardado el formato firmado y Sistemas recibe un aviso por correo.

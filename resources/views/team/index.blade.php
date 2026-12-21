@@ -9,7 +9,7 @@
     </p>
 
     @if($members->isEmpty())
-        <p class="text-muted">No hay auxiliares en tu departamento. Sistemas los da de alta en Configuración → Usuarios.</p>
+        <p class="text-muted">No hay auxiliares en tu departamento. El superadministrador los da de alta en Configuración → Usuarios.</p>
     @else
         <div class="table-responsive">
             <table class="table table-striped align-middle" style="width:100%">

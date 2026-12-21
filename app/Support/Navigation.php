@@ -137,19 +137,23 @@ class Navigation
                 $purchases ? $item('supplier-payments.payables', 'Pagos', 'bi-cash-stack', ['supplier-payments.*']) : null,
                 $purchases ? $item('petty-cash.index', 'Caja chica', 'bi-wallet2', ['petty-cash.*']) : null,
             ]] : null,
-            $user->canAccessSection('configuracion') ? ['key' => 'configuracion', 'label' => 'Configuración', 'icon' => 'bi-gear', 'items' => [
-                $user->role === 'superadmin' ? $item('users.index', 'Usuarios', 'bi-person-gear', ['users.*']) : null,
-                $user->role === 'superadmin' ? $item('chat-settings.index', 'Chat interno', 'bi-chat-square-text', ['chat-settings.*']) : null,
-                $user->role === 'superadmin' ? $item('assistant-settings.index', 'Asistente de ayuda', 'bi-robot', ['assistant-settings.*']) : null,
+            // Herramientas del departamento de Sistemas.
+            $user->isSystemsUser() && $user->canAccessSection('configuracion') ? ['key' => 'sistemas', 'label' => 'Sistemas', 'icon' => 'bi-pc-display', 'items' => [
+                $item('equipment-custodies.index', 'Resguardo de equipos', 'bi-laptop', ['equipment-custodies.*']),
+                $item('it-consumables.index', 'Consumibles', 'bi-printer', ['it-consumables.*']),
+                $item('tailscale.index', 'Tailscale', 'bi-diagram-3', ['tailscale.*']),
+                $item('starlink.index', 'Starlink', 'bi-broadcast-pin', ['starlink.*']),
+            ]] : null,
+            // Configuración del sistema: solo superadmin.
+            $user->role === 'superadmin' ? ['key' => 'configuracion', 'label' => 'Configuración', 'icon' => 'bi-gear', 'items' => [
+                $item('users.index', 'Usuarios', 'bi-person-gear', ['users.*']),
+                $item('chat-settings.index', 'Chat interno', 'bi-chat-square-text', ['chat-settings.*']),
+                $item('assistant-settings.index', 'Asistente de ayuda', 'bi-robot', ['assistant-settings.*']),
                 $item('cost-centers.index', 'Centros de costos', 'bi-diagram-3', ['cost-centers.*']),
                 $item('vacation-policies.index', 'Tabla de vacaciones', 'bi-calendar-heart', ['vacation-policies.*']),
                 $item('bulk-imports.index', 'Cargas masivas', 'bi-file-earmark-spreadsheet', ['bulk-imports.*']),
-                $user->isSystemsUser() ? $item('equipment-custodies.index', 'Resguardo de equipos', 'bi-laptop', ['equipment-custodies.*']) : null,
-                $user->isSystemsUser() ? $item('tailscale.index', 'Tailscale', 'bi-diagram-3', ['tailscale.*']) : null,
-                $user->isSystemsUser() ? $item('starlink.index', 'Starlink', 'bi-broadcast-pin', ['starlink.*']) : null,
-                $user->isSystemsUser() ? $item('it-consumables.index', 'Consumibles', 'bi-printer', ['it-consumables.*']) : null,
-                $user->role === 'superadmin' ? $item('audit-logs.index', 'Bitácora del sistema', 'bi-journal-text', ['audit-logs.*']) : null,
-                $user->role === 'superadmin' ? $item('records.index', 'Eliminar registros', 'bi-trash', ['records.*']) : null,
+                $item('audit-logs.index', 'Bitácora del sistema', 'bi-journal-text', ['audit-logs.*']),
+                $item('records.index', 'Eliminar registros', 'bi-trash', ['records.*']),
             ]] : null,
         ];
 
