@@ -35,7 +35,7 @@ return [
             'actions' => [
                 'ver' => 'Consultar requisiciones, pedidos y proveedores',
                 'estatus' => 'Cambiar estatus de requisiciones',
-                'pedidos' => 'Elaborar pedidos (los autoriza el administrador)',
+                'pedidos' => 'Capturar cotizaciones y elaborar pedidos (los autoriza el administrador)',
                 'proveedores' => 'Dar de alta y editar proveedores',
                 'pagos' => 'Registrar pagos a proveedores',
                 'caja_chica' => 'Manejar caja chica',
@@ -90,17 +90,20 @@ return [
             // Datos médicos: Sistemas y Gerencia no entran por su departamento; solo SuperAdmin, la clínica o quien reciba el permiso.
             'confidential' => true,
             'actions' => [
-                'ver' => 'Consultar expedientes médicos',
-                'capturar' => 'Registrar y editar exámenes médicos',
+                'ver' => 'Consultar expedientes médicos, consultas y medicamentos',
+                'capturar' => 'Registrar y editar exámenes médicos y consultas',
+                'medicamentos' => 'Dar de alta medicamentos, sus entradas y ajustes',
             ],
         ],
         'seguridad' => [
             'label' => 'Seguridad industrial',
             'departments' => ['seguridad industrial', 'seguridad'],
             'actions' => [
-                'ver' => 'Consultar recorridos, accidentes e incidentes',
+                'ver' => 'Consultar recorridos, accidentes y permisos de trabajo',
                 'recorridos' => 'Registrar recorridos y cerrar anomalías',
                 'accidentes' => 'Registrar accidentes e incidentes y sus acciones',
+                'permisos' => 'Elaborar, cerrar y cancelar permisos de trabajo',
+                'autorizar_permisos' => 'Autorizar permisos de trabajo',
             ],
         ],
         'laboratorio' => [

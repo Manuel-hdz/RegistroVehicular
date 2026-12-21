@@ -1,0 +1,4 @@
+<div class="span-2"><label for="name">Nombre y concentración *</label><input id="name" name="name" value="{{ old('name', $medicine?->name) }}" maxlength="150" placeholder="Ej. Paracetamol 500 mg" required></div>
+<div><label for="kind">Tipo *</label><select id="kind" name="kind">@foreach(\App\Models\Medicine::KINDS as $key => $label)<option value="{{ $key }}" @selected(old('kind', $medicine?->kind) === $key)>{{ $label }}</option>@endforeach</select></div>
+<div><label for="unit">Se entrega por *</label><input id="unit" name="unit" value="{{ old('unit', $medicine?->unit) }}" maxlength="30" placeholder="Ej. tabletas" required></div>
+<div><label for="min_stock">Mínimo *</label><input type="number" min="0" id="min_stock" name="min_stock" value="{{ old('min_stock', $medicine?->min_stock ?? 0) }}" required></div>

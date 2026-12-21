@@ -138,7 +138,7 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 
 ## 7. Compras
 
-- **Pendientes:** requisiciones por atender.
+- **Pendientes:** requisiciones por atender, con el botón **Cotizaciones** para comparar proveedores.
 - **Pedidos:** se elaboran desde requisiciones; el administrador los autoriza y se imprimen para el proveedor.
   - **Modificar:** mientras no tenga entradas de almacén ni pagos, el botón **Modificar** del pedido cambia proveedor, condiciones, cantidades, precios, descuento e IVA, y permite quitar materiales (quedan libres en la requisición). Se conserva el folio y la fecha. Si lo modifica un auxiliar y el pedido ya estaba autorizado, vuelve a quedar **por autorizar**.
 - **Proveedores:** catálogo con RFC, contacto, domicilio y **datos bancarios**. Al editar, elige el banco: con **BBVA Bancomer** se captura el número de cuenta (10 dígitos); con cualquier otro banco, la **CLABE interbancaria** (18 dígitos; el sistema revisa que el dígito verificador sea correcto). La tabla muestra el banco con la cuenta o la CLABE según corresponda.
@@ -158,6 +158,12 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 4. **Imprimir** el pedido para enviarlo al proveedor.
 5. **Recepción:** Almacén lo recibe (total o parcial); al completarse pasa a **Recibido**.
 6. **Cancelar:** solo el administrador, con motivo, mientras esté por autorizar o autorizado. Los materiales quedan libres en la requisición.
+
+### Cotizaciones comparativas
+1. En **Pendientes**, pulsa **Cotizaciones** en la requisición.
+2. Captura una cotización por proveedor: fecha, vigencia, moneda (con tipo de cambio si es en dólares), días de entrega, condiciones, el PDF o foto y el **precio unitario sin IVA** de cada material. Deja vacío lo que no cotizó. Si el proveedor ya tenía una, se reemplaza.
+3. El cuadro muestra a cada proveedor en una columna, todo en pesos. En verde: el precio más bajo de cada material y el total más bajo entre quienes cotizaron **todo**. También se ven la última compra del material y la evaluación del proveedor. Las cotizaciones vencidas no compiten.
+4. **Pedir todo** abre el pedido ya lleno con ese proveedor. **Solo lo más bajo** marca únicamente los materiales en que ganó, para repartir la compra entre varios. El pedido guarda de qué cotización salió, y esa cotización ya no se puede eliminar.
 
 ### Pagos a proveedores
 - **Por pagar:** pedidos autorizados o recibidos con saldo, con búsqueda por proveedor o RFC. Los de SISAD se ven marcando la opción correspondiente.
@@ -260,6 +266,16 @@ El checador se abre en **https://clfmarca.com/checador**, pero solo funciona en 
 
 **Aviso por correo:** cada lunes se envía un resumen de los pendientes vencidos a los correos configurados por Sistemas. Si no hay vencidos, no se envía.
 
+### Permisos de trabajo
+Para trabajos de riesgo: alturas, corte y soldadura, espacio confinado, eléctrico, maniobras u otro.
+1. **Seguridad › Permisos de trabajo › Nuevo permiso.** Elige uno o varios tipos: aparece la lista de verificación de cada uno.
+2. Anota el trabajo y sus riesgos, lugar, horario, supervisor, contratista (si es externo) y el personal. Contesta cada punto: **Sí**, **No** o **No aplica**. Se puede guardar incompleto como borrador.
+3. **Autorizar:** quien tenga el permiso *Autorizar permisos de trabajo* revisa en el lugar y firma en pantalla. No se puede si falta un punto, si alguno está en «No» o si ya pasó el horario. Algunos trabajos piden al menos dos personas.
+4. **Imprimir** para que lo firme el personal. La hoja de un permiso sin autorizar, vencido, cerrado o cancelado dice **NO VÁLIDO PARA TRABAJAR**.
+5. **Cerrar** al terminar, confirmando que el área quedó segura; se puede agregar foto. Los que pasan de su horario aparecen como **Vencido sin cerrar**.
+
+Un permiso autorizado no se modifica: si cambian las condiciones, usa **Suspender el trabajo** (con motivo) y elabora otro.
+
 ### Accidentes e incidentes
 Informe con fecha, turno, área, equipo, persona involucrada, lesión, causas y acciones preventivas o correctivas con responsable y fecha.
 
@@ -283,6 +299,10 @@ Informe con fecha, turno, área, equipo, persona involucrada, lesión, causas y 
 
 Historiales clínicos, exámenes periódicos, empresas externas, médico designado y reportes. Los datos médicos se guardan cifrados y **cada consulta queda registrada**.
 
+- **Consultas:** atención diaria. Elige al empleado (o escribe el nombre si es externo), tipo de consulta, signos vitales, **alergias**, motivo, diagnóstico, tratamiento y resultado (regresa a trabajar, con restricciones, reposo o traslado). La ficha muestra las consultas e historiales anteriores de la persona, y **Dar seguimiento** abre otra con sus datos y alergias.
+  - **Medicamentos entregados:** se capturan en la misma consulta y se descuentan de la existencia. Si no alcanza, avisa y no guarda. Al editar la consulta no cambian; se corrigen con un ajuste.
+- **Medicamentos:** existencia por lote y caducidad, con avisos de lo que está en el mínimo, por caducar en 60 días o caducado. Al surtir sale primero lo que caduca antes; lo caducado no se surte.
+  - **Alta, entradas y ajustes:** piden el permiso *Dar de alta medicamentos, sus entradas y ajustes*. Para dar de baja un lote caducado, ajústalo a 0 con el motivo.
 - **Nuevo historial:** tipo de examen (**Ingreso**, **Periódico** o **Empresa externa**). Para personal propio se elige al trabajador y se llenan solos su nombre, número y puesto. El formulario sigue el formato de historial: ficha de identificación, antecedentes, no patológicos, somatometría y signos vitales, exploración, laboratorio y gabinete, prueba de esfuerzo, diagnóstico y dictamen, resultado e historial laboral. Ahí se anota la fecha del **próximo examen periódico**.
 - **Imprimir** el historial; la hoja lleva el nombre y la cédula del médico.
 - **Periódicos:** exámenes programados del personal activo, agrupados por unidad, con el último y el próximo. El panel cuenta los vencidos y los que tocan en 30 días.

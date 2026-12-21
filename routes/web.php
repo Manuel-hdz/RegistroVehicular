@@ -170,6 +170,21 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::put('/accidentes/{incident}', [\App\Http\Controllers\SafetyIncidentController::class, 'update'])->name('safety.incidents.update');
             Route::patch('/acciones/{action}/cumplida', [\App\Http\Controllers\SafetyIncidentController::class, 'completeAction'])->name('safety.actions.complete');
         });
+        Route::prefix('permisos')->controller(\App\Http\Controllers\WorkPermitController::class)->name('safety.permits.')->group(function () {
+            Route::middleware('module:seguridad,permisos')->group(function () {
+                Route::get('/nuevo', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{permit}/editar', 'edit')->name('edit');
+                Route::put('/{permit}', 'update')->name('update');
+                Route::patch('/{permit}/cerrar', 'close')->name('close');
+                Route::patch('/{permit}/cancelar', 'cancel')->name('cancel');
+            });
+            Route::patch('/{permit}/autorizar', 'authorizePermit')->middleware('module:seguridad,autorizar_permisos')->name('authorize');
+            Route::get('/', 'index')->name('index');
+            Route::get('/{permit}', 'show')->name('show');
+            Route::get('/{permit}/imprimir', 'print')->name('print');
+            Route::get('/{permit}/foto', 'photo')->name('photo');
+        });
         Route::get('/anomalias/{finding}/foto/{side}', [\App\Http\Controllers\SafetyInspectionController::class, 'photo'])->whereIn('side', ['anomalia', 'correccion'])->name('safety.findings.photo');
         Route::get('/pendientes', [\App\Http\Controllers\SafetyPendingController::class, 'index'])->name('safety.pending');
         Route::get('/recorridos', [\App\Http\Controllers\SafetyInspectionController::class, 'index'])->name('safety.inspections.index');
@@ -230,6 +245,26 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             Route::post('/medicos/{doctor}/designar', [\App\Http\Controllers\ClinicDoctorController::class, 'designate'])->name('clinic.doctors.designate');
             Route::post('/empresas', [\App\Http\Controllers\ClinicCompanyController::class, 'store'])->name('clinic.companies.store');
             Route::put('/empresas/{company}', [\App\Http\Controllers\ClinicCompanyController::class, 'update'])->name('clinic.companies.update');
+        });
+        Route::prefix('consultas')->controller(\App\Http\Controllers\MedicalConsultationController::class)->name('clinic.consultations.')->group(function () {
+            Route::middleware('module:clinica,capturar')->group(function () {
+                Route::get('/nueva', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{consultation}/editar', 'edit')->name('edit');
+                Route::put('/{consultation}', 'update')->name('update');
+            });
+            Route::get('/', 'index')->name('index');
+            Route::get('/{consultation}', 'show')->name('show');
+        });
+        Route::prefix('medicamentos')->controller(\App\Http\Controllers\MedicineController::class)->name('clinic.medicines.')->group(function () {
+            Route::middleware('module:clinica,medicamentos')->group(function () {
+                Route::post('/', 'store')->name('store');
+                Route::put('/{medicine}', 'update')->name('update');
+                Route::post('/{medicine}/entradas', 'entry')->name('entry');
+                Route::patch('/lotes/{batch}', 'adjust')->name('adjust');
+            });
+            Route::get('/', 'index')->name('index');
+            Route::get('/{medicine}', 'show')->name('show');
         });
         Route::get('/', [\App\Http\Controllers\MedicalExamController::class, 'index'])->name('clinic.index');
         Route::get('/periodicos', [\App\Http\Controllers\MedicalExamController::class, 'periodic'])->name('clinic.periodic');
@@ -615,6 +650,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         });
 
         Route::middleware('module:compras,pedidos')->group(function () {
+            Route::post('/requisiciones/{requisition}/cotizaciones', [\App\Http\Controllers\QuotationController::class, 'store'])->name('quotations.store');
+            Route::delete('/cotizaciones/{quotation}', [\App\Http\Controllers\QuotationController::class, 'destroy'])->name('quotations.destroy');
             Route::get('/pedidos/nuevo', [\App\Http\Controllers\PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
             Route::post('/pedidos', [\App\Http\Controllers\PurchaseOrderController::class, 'store'])->name('purchase-orders.store');
             Route::get('/pedidos/{purchaseOrder}/modificar', [\App\Http\Controllers\PurchaseOrderController::class, 'edit'])->name('purchase-orders.edit');
@@ -638,6 +675,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         });
 
         Route::middleware('module:compras')->group(function () {
+            Route::get('/requisiciones/{requisition}/cotizaciones', [\App\Http\Controllers\QuotationController::class, 'index'])->name('quotations.index');
+            Route::get('/cotizaciones/{quotation}/archivo', [\App\Http\Controllers\QuotationController::class, 'file'])->name('quotations.file');
             Route::get('/pagos', [\App\Http\Controllers\SupplierPaymentController::class, 'index'])->name('supplier-payments.index');
             Route::get('/por-pagar', [\App\Http\Controllers\SupplierPaymentController::class, 'payables'])->name('supplier-payments.payables');
             Route::get('/pagos/{supplierPayment}', [\App\Http\Controllers\SupplierPaymentController::class, 'show'])->name('supplier-payments.show');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
+use App\Models\Quotation;
 use App\Models\Requisition;
 use App\Models\Supplier;
 use App\Services\SystemAudit;
@@ -57,8 +58,14 @@ class PurchaseOrderController extends Controller
             return redirect()->route('requisitions.pending')->with('status', $message);
         }
 
+        // Desde el cuadro comparativo: proveedor, condiciones y precios de la cotización; "materiales" limita a los elegidos.
+        $quotation = Quotation::with('items')->where('requisition_id', $requisition->id)->find($request->integer('cotizacion'));
+
         return view('purchase-orders.create', [
             'requisition' => $requisition,
+            'quotation' => $quotation,
+            'quotedPrices' => $quotation?->items->pluck('unit_price', 'requisition_item_id')
+                ->when($request->filled('materiales'), fn ($prices) => $prices->only(explode(',', (string) $request->query('materiales')))) ?? collect(),
             'items' => $this->orderableItems($requisition),
             'suppliers' => Supplier::where('active', true)->orderBy('business_name')->get(['id', 'rfc', 'business_name']),
             'needsAuthorization' => ! PurchaseOrder::userCanAuthorize($request->user()),
@@ -68,7 +75,8 @@ class PurchaseOrderController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate(['requisition_id' => ['required', 'exists:requisitions,id'], 'ordered_on' => ['required', 'date']] + self::orderRules(), self::orderMessages());
+        $data = $request->validate(['requisition_id' => ['required', 'exists:requisitions,id'],
+            'quotation_id' => ['nullable', Rule::exists('quotations', 'id')->where('requisition_id', $request->input('requisition_id'))->where('supplier_id', $request->input('supplier_id'))], 'ordered_on' => ['required', 'date']] + self::orderRules(), self::orderMessages());
 
         $requisition = Requisition::with('items')->findOrFail($data['requisition_id']);
         if ($message = $this->requisitionBlocker($requisition)) {
@@ -99,6 +107,7 @@ class PurchaseOrderController extends Controller
                 'folio' => PurchaseOrder::nextFolio($orderedOn),
                 'supplier_id' => $data['supplier_id'],
                 'requisition_id' => $requisition->id,
+                'quotation_id' => $data['quotation_id'] ?? null,
                 'department' => $requisition->department,
                 'requesting_area' => $requisition->department ? ucwords($requisition->department) : null,
                 'ordered_on' => $orderedOn->toDateString(),
@@ -321,6 +330,7 @@ class PurchaseOrderController extends Controller
     {
         return [
             'supplier_id.required' => 'Elige el proveedor.',
+            'quotation_id.exists' => 'La cotización es de otro proveedor. Genera el pedido desde el comparativo o desde la requisición.',
             'supplier_id.exists' => 'El proveedor no existe o está inactivo.',
         ];
     }

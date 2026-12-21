@@ -77,6 +77,11 @@ class Requisition extends Model
         return $this->hasMany(PurchaseOrder::class)->orderBy('id');
     }
 
+    public function quotations(): HasMany
+    {
+        return $this->hasMany(Quotation::class);
+    }
+
     public function costCenter(): BelongsTo
     {
         return $this->belongsTo(CostCenter::class);

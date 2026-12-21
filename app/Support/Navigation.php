@@ -85,6 +85,7 @@ class Navigation
                 $item('panels.seguridad', 'Panel', 'bi-speedometer2'),
                 $item('safety.pending', 'Pendientes', 'bi-list-check'),
                 $item('safety.inspections.index', 'Recorridos', 'bi-signpost-2', ['safety.inspections.*']),
+                $item('safety.permits.index', 'Permisos de trabajo', 'bi-clipboard-check', ['safety.permits.*']),
                 $item('safety.incidents.index', 'Accidentes e incidentes', 'bi-exclamation-octagon', ['safety.incidents.*']),
             ]] : null,
             $user->canAccessSection('laboratorio') ? ['key' => 'laboratorio', 'label' => 'Laboratorio', 'icon' => 'bi-eyedropper', 'items' => [
@@ -103,6 +104,8 @@ class Navigation
             ]] : null,
             $user->canAccessSection('clinica') ? ['key' => 'clinica', 'label' => 'Clínica', 'icon' => 'bi-heart-pulse', 'items' => [
                 $item('panels.clinica', 'Panel', 'bi-speedometer2'),
+                $item('clinic.consultations.index', 'Consultas', 'bi-clipboard2-pulse', ['clinic.consultations.*']),
+                $item('clinic.medicines.index', 'Medicamentos', 'bi-capsule', ['clinic.medicines.*']),
                 $item('clinic.index', 'Historiales clínicos', 'bi-file-medical', ['clinic.index', 'clinic.create', 'clinic.show', 'clinic.edit']),
                 $item('clinic.periodic', 'Periódicos', 'bi-calendar-check', ['clinic.periodic']),
                 $item('clinic.companies.index', 'Empresas externas', 'bi-building', ['clinic.companies.*']),
@@ -131,7 +134,7 @@ class Navigation
             ]] : null,
             $user->canAccessSection('compras') ? ['key' => 'compras', 'label' => 'Compras', 'icon' => 'bi-bag-check', 'items' => [
                 $item('panels.compras', 'Panel', 'bi-speedometer2'),
-                $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split'),
+                $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split', ['requisitions.pending', 'quotations.*']),
                 $purchases ? $item('purchase-orders.index', 'Pedidos', 'bi-receipt', ['purchase-orders.*']) : null,
                 $purchases && ! $user->canAccessSection('mantenimiento') ? $item('service-orders.index', 'Servicios externos', 'bi-building-gear', ['service-orders.*']) : null,
                 $purchases ? $item('suppliers.index', 'Proveedores', 'bi-shop', ['suppliers.*']) : null,

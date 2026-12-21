@@ -226,7 +226,7 @@ class RequisitionController extends Controller
         $selectedStatus = request()->string('status')->toString();
         $statuses = Requisition::statuses();
 
-        $requisitions = Requisition::with(['costCenter', 'vehicle', 'items.equipmentVehicle', 'authorizedBy', 'purchaseOrders'])
+        $requisitions = Requisition::with(['costCenter', 'vehicle', 'items.equipmentVehicle', 'authorizedBy', 'purchaseOrders'])->withCount('quotations')
             ->whereNotIn('status', [Requisition::STATUS_AWAITING_AUTHORIZATION, Requisition::STATUS_REJECTED])
             ->when(
                 $selectedStatus !== '' && array_key_exists($selectedStatus, $statuses),

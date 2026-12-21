@@ -51,6 +51,7 @@
     <div class="card">
         <h3 style="margin-top:0;">Proveedor</h3>
         <strong>{{ $order->supplier?->business_name }}</strong>
+        @if($order->quotation_id)<div><a href="{{ route('quotations.index', $order->requisition_id) }}">Ver cuadro comparativo</a></div>@endif
         <div>RFC: {{ $order->supplier?->rfc }}</div>
         @if($order->supplier?->address)<div>{{ $order->supplier->address }}</div>@endif
         <div>{{ $order->supplier?->contact_name }} {{ $order->supplier?->phone ? '· '.$order->supplier->phone : '' }}</div>

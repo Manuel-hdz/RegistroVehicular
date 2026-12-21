@@ -35,6 +35,7 @@ class PurchaseOrder extends Model
         'folio',
         'supplier_id',
         'requisition_id',
+        'quotation_id',
         'department',
         'requesting_area',
         'ordered_on',
@@ -89,6 +90,11 @@ class PurchaseOrder extends Model
     public function requisition(): BelongsTo
     {
         return $this->belongsTo(Requisition::class);
+    }
+
+    public function quotation(): BelongsTo
+    {
+        return $this->belongsTo(Quotation::class);
     }
 
     public function items(): HasMany

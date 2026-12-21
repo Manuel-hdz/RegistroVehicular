@@ -74,6 +74,7 @@ return [
             'que' => 'Requisiciones autorizadas que Compras debe atender.',
             'pasos' => [
                 'Revisa los materiales y cambia el estado conforme avanza.',
+                '«Cotizaciones» compara los precios de varios proveedores.',
                 'Genera el pedido desde la requisición; solo salen los materiales que no están en otro pedido.',
             ],
         ],
@@ -386,6 +387,16 @@ return [
         ],
 
         // Compras
+        'quotations.index' => [
+            'titulo' => 'Cotizaciones de la requisición',
+            'que' => 'Compara lo que cotizó cada proveedor para la misma requisición.',
+            'pasos' => [
+                'Captura una cotización por proveedor: precios sin IVA, vigencia, entrega y archivo. Deja vacío lo que no cotizó.',
+                'En verde está el precio más bajo; los dólares se comparan en pesos con su tipo de cambio.',
+                '«Pedir todo» o «Solo lo más bajo» abre el pedido ya lleno; revísalo y guárdalo.',
+            ],
+            'tip' => 'Las vencidas se ven, pero no compiten por el precio más bajo.',
+        ],
         'purchase-orders.create|purchase-orders.edit' => [
             'titulo' => 'Pedido',
             'que' => 'Pedido al proveedor a partir de una requisición.',
@@ -535,6 +546,17 @@ return [
         ],
 
         // Seguridad
+        'safety.permits.*' => [
+            'titulo' => 'Permisos de trabajo',
+            'que' => 'Autorización previa para trabajos de riesgo: alturas, corte y soldadura, espacio confinado y otros.',
+            'pasos' => [
+                'Elige los tipos de trabajo; aparece la lista de verificación de cada uno.',
+                'Anota lugar, horario, supervisor y personal, y contesta todos los puntos.',
+                'Seguridad revisa en el lugar, firma y autoriza. Con un punto en «No» o sin contestar no se puede.',
+                'Al terminar, ciérralo confirmando que el área quedó segura.',
+            ],
+            'tip' => 'Un permiso autorizado no se modifica: si cambian las condiciones, suspéndelo y haz otro.',
+        ],
         'safety.pending' => [
             'titulo' => 'Pendientes de seguridad',
             'que' => 'Anomalías sin corregir y acciones de accidentes sin cumplir; primero lo que vence antes.',
@@ -591,6 +613,25 @@ return [
         ],
 
         // Clínica
+        'clinic.consultations.*' => [
+            'titulo' => 'Consultas',
+            'que' => 'Atención diaria de la clínica. Lo médico se guarda cifrado.',
+            'pasos' => [
+                '«Nueva consulta»: elige al empleado o escribe el nombre si es externo.',
+                'Anota alergias, motivo y diagnóstico, y los medicamentos entregados; se descuentan solos.',
+                '«Dar seguimiento» abre otra consulta de la misma persona.',
+            ],
+            'tip' => 'Al editar no se cambia lo entregado; eso se corrige con un ajuste en Medicamentos.',
+        ],
+        'clinic.medicines.*' => [
+            'titulo' => 'Medicamentos',
+            'que' => 'Existencia de medicamentos y material de curación por lote y caducidad.',
+            'pasos' => [
+                'Da de alta el medicamento con su mínimo y registra sus entradas con lote y caducidad.',
+                'Las consultas surten primero el lote que caduca antes; lo caducado no se surte.',
+                'Para corregir o dar de baja, escribe lo que contaste en el lote (0 si se retira) y el motivo.',
+            ],
+        ],
         'clinic.create|clinic.edit' => [
             'titulo' => 'Historial clínico',
             'que' => 'Examen de ingreso, periódico o de empresa externa. Todo se guarda cifrado.',
