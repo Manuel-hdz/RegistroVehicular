@@ -18,6 +18,15 @@ return [
 
     'pantallas' => [
         // Inicio
+        'panels.sistemas' => [
+            'titulo' => 'Panel de Sistemas',
+            'que' => 'Servicios atendidos y fallas de detectores.',
+            'pasos' => [
+                'Elige el periodo y, si quieres, centro de costo, estado, tipo o modalidad; pulsa Ver.',
+                'El periodo y el centro de costo aplican también a los detectores; los demás filtros, solo a los servicios.',
+                'Para el PDF: Generar PDF, desmarca lo que no quieras, Imprimir o guardar PDF y elige Guardar como PDF como impresora.',
+            ],
+        ],
         'home|panels.*' => [
             'titulo' => 'Panel del módulo',
             'que' => 'Resumen del área: accesos directos, indicadores del periodo, pendientes de hoy y gráficas.',
@@ -643,6 +652,32 @@ return [
             'titulo' => 'Cargas masivas',
             'que' => 'Importa catálogos desde archivo.',
             'pasos' => ['Descarga la plantilla de la carga.', 'Llénala y súbela.'],
+        ],
+        'it-services.*' => [
+            'titulo' => 'Servicios de Sistemas',
+            'que' => 'Registro de soporte, equipos, internet, detectores, instalaciones y diseño.',
+            'pasos' => [
+                'Abre «Registrar servicio» y captura un caso por fila.',
+                'Si dejas la modalidad vacía: instalaciones queda Presencial, soporte Por confirmar y lo demás No aplica.',
+                'Con «Editar» actualizas el estado; un servicio Resuelto necesita fecha de cierre.',
+            ],
+        ],
+        'detector-failures.*' => [
+            'titulo' => 'Atención de detectores',
+            'que' => 'Fallas y reparaciones de los detectores de gas por número de serie.',
+            'pasos' => [
+                'Captura una fila por falla, con la serie exacta y el mismo tipo de falla en cada visita.',
+                'La reincidencia se marca sola: misma serie y misma falla después de haberse reparado.',
+            ],
+        ],
+        'projects.*' => [
+            'titulo' => 'Proyectos',
+            'que' => 'Avance de cada proyecto según sus conceptos (departamentos, etapas, equipos…).',
+            'pasos' => [
+                'Crea el proyecto con «Nuevo proyecto» y ábrelo.',
+                'Agrega sus conceptos con lo hecho y el total; el avance se calcula solo.',
+                'Para actualizar, cambia lo hecho o el total y pulsa Guardar.',
+            ],
         ],
         'equipment-custodies.*' => [
             'titulo' => 'Resguardo de equipos',

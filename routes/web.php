@@ -115,7 +115,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     // Pantalla principal de cada módulo; /inicio lleva a la del departamento del usuario.
     Route::get('/inicio', [\App\Http\Controllers\ModulePanelController::class, 'home'])->name('home');
     foreach (array_keys(\App\Http\Controllers\ModulePanelController::MODULES) as $panel) {
-        Route::get('/panel/'.$panel, [\App\Http\Controllers\ModulePanelController::class, $panel])->middleware('section:'.$panel)->name('panels.'.$panel);
+        Route::get('/panel/'.$panel, [\App\Http\Controllers\ModulePanelController::class, $panel])
+            ->middleware($panel === 'sistemas' ? ['section:configuracion', \App\Http\Middleware\SystemsOnly::class] : 'section:'.$panel)->name('panels.'.$panel);
     }
 
     // Requisiciones: cualquier usuario con sesión elabora; el admin de su departamento autoriza.
@@ -349,6 +350,27 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
 
         Route::middleware(['role:superadmin', 'section:administracion'])->group(function () {
             Route::delete('/vehiculos/{vehicle}', VehicleDestroyController::class)->name('vehicles.destroy');
+        });
+    });
+
+    // Registro de Sistemas: servicios y detectores. Las gráficas están en panels.sistemas.
+    Route::prefix('sistemas')->middleware(['section:configuracion', \App\Http\Middleware\SystemsOnly::class])->group(function () {
+        Route::post('/servicios/importar', [\App\Http\Controllers\ItServiceController::class, 'import'])->name('it-services.import');
+        Route::resource('servicios', \App\Http\Controllers\ItServiceController::class)->parameters(['servicios' => 'service'])
+            ->names('it-services')->only(['index', 'store', 'edit', 'update']);
+        Route::resource('detectores', \App\Http\Controllers\DetectorFailureController::class)->parameters(['detectores' => 'failure'])
+            ->names('detector-failures')->only(['index', 'store', 'edit', 'update']);
+    });
+
+    Route::prefix('proyectos')->middleware('section:proyectos')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ProjectController::class, 'index'])->name('projects.index');
+        Route::get('/{project}', [\App\Http\Controllers\ProjectController::class, 'show'])->name('projects.show');
+        Route::middleware('module:proyectos,capturar')->group(function () {
+            Route::post('/', [\App\Http\Controllers\ProjectController::class, 'store'])->name('projects.store');
+            Route::put('/{project}', [\App\Http\Controllers\ProjectController::class, 'update'])->name('projects.update');
+            Route::post('/{project}/conceptos', [\App\Http\Controllers\ProjectController::class, 'storeItem'])->name('projects.items.store');
+            Route::put('/{project}/conceptos/{item}', [\App\Http\Controllers\ProjectController::class, 'updateItem'])->scopeBindings()->name('projects.items.update');
+            Route::delete('/{project}/conceptos/{item}', [\App\Http\Controllers\ProjectController::class, 'destroyItem'])->scopeBindings()->name('projects.items.destroy');
         });
     });
 
