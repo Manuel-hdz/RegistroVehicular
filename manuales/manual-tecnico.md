@@ -1,6 +1,6 @@
 # Manual técnico — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 21/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 22/12/2026
 
 > Se actualiza en el mismo commit que el cambio que describe: módulo nuevo, migración, variable de `.env`,
 > comando, tarea programada o cambio de despliegue. **No escribas aquí contraseñas, llaves, IP ni usuarios
@@ -158,7 +158,8 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
   `curl -s -o /dev/null -w "%{http_code}" https://clfmarca.com/storage/logs/laravel.log`
 - Nunca subas al repositorio `.env`, respaldos, zips del proyecto ni exportaciones de SISAD.
 - **Cambio de `APP_KEY`** (si se expuso): genera la nueva con `php artisan key:generate --show`, pon la anterior en `APP_PREVIOUS_KEYS` y la nueva en `APP_KEY`, y corre `config:clear`. Así se siguen leyendo los exámenes médicos cifrados con la anterior. Todas las sesiones se cierran.
-- Bitácora del sistema: **Configuración › Bitácora del sistema** (`SystemAudit`).
+- Bitácora del sistema: **Configuración › Bitácora del sistema** (`SystemAudit`). Guarda cada acceso rechazado con usuario, IP y hora.
+- **Límite de intentos de acceso** (`AuthController::LOGIN_LIMITS`): 5 fallos por minuto y 20 por hora para cada usuario desde una misma IP; después responde 429 y se libera solo. Entrar bien borra la cuenta.
 
 ## 10. Respaldo y recuperación
 
