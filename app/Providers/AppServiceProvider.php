@@ -79,7 +79,7 @@ class AppServiceProvider extends ServiceProvider
             app(SystemAudit::class)->record('logout', 'Cierre de sesión.', [], $event->user instanceof User ? $event->user : null);
         });
         Event::listen(Failed::class, function (Failed $event): void {
-            app(SystemAudit::class)->record('login_failed', 'Credenciales rechazadas.', [
+            app(SystemAudit::class)->record('login_failed', $event->user?->active === false ? 'Acceso rechazado: usuario inactivo.' : 'Credenciales rechazadas.', [
                 'metadata' => ['attempted_username' => $event->credentials['username'] ?? null],
             ], $event->user instanceof User ? $event->user : null);
         });

@@ -1,6 +1,6 @@
 # Manual técnico — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 21/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 22/12/2026
 
 > Se actualiza en el mismo commit que el cambio que describe: módulo nuevo, migración, variable de `.env`,
 > comando, tarea programada o cambio de despliegue. **No escribas aquí contraseñas, llaves, IP ni usuarios
@@ -133,6 +133,10 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 - Si falla con "Connection timed out", vuelve a lanzarlo: `gh run rerun <id>`. El código pudo quedar publicado sin su migración.
 - Flujo recomendado: commit en `desarrollo` → `php artisan test` → merge a `main` → push → revisar el flujo de Actions.
 
+### Cachés de rendimiento (opcional)
+
+`php artisan config:cache && php artisan route:cache && php artisan view:cache` aceleran cada petición. **Hoy el despliegue no los corre:** si se activan a mano, hay que repetirlos **después de cada despliegue y de cada cambio del `.env`**; si no, el sitio sigue con la configuración y las rutas anteriores (las pantallas nuevas dan 404). Para quitarlos: `php artisan optimize:clear`.
+
 ### Tareas programadas
 
 | Tarea | Cuándo | Dónde |
@@ -158,7 +162,10 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
   `curl -s -o /dev/null -w "%{http_code}" https://clfmarca.com/storage/logs/laravel.log`
 - Nunca subas al repositorio `.env`, respaldos, zips del proyecto ni exportaciones de SISAD.
 - **Cambio de `APP_KEY`** (si se expuso): genera la nueva con `php artisan key:generate --show`, pon la anterior en `APP_PREVIOUS_KEYS` y la nueva en `APP_KEY`, y corre `config:clear`. Así se siguen leyendo los exámenes médicos cifrados con la anterior. Todas las sesiones se cierran.
-- Bitácora del sistema: **Configuración › Bitácora del sistema** (`SystemAudit`).
+- Bitácora del sistema: **Configuración › Bitácora del sistema** (`SystemAudit`). Guarda cada acceso rechazado con usuario, IP y hora.
+- **Cabeceras de seguridad** (`SecurityHeaders`, en todas las respuestas de Laravel): HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy (cámara solo para el propio sitio: checador y QR) y CSP. **Si una pantalla carga algo de otro dominio, agrégalo a `SecurityHeaders::CSP`** o el navegador lo bloqueará. HSTS incluye subdominios: cualquiera que se use debe tener HTTPS.
+- **Versión de PHP:** no se anuncia (`X-Powered-By` se quita en `SecurityHeaders`). La rama 8.3 recibe parches de seguridad hasta el 31 de diciembre de 2027; planear antes el cambio a 8.4 o 8.5 en hPanel › Avanzado › Configuración de PHP, probando primero la suite completa con esa versión.
+- **Límite de intentos de acceso** (`AuthController::LOGIN_LIMITS`): 5 fallos por minuto y 20 por hora para cada usuario desde una misma IP; después responde 429 y se libera solo. Entrar bien borra la cuenta.
 
 ## 10. Respaldo y recuperación
 

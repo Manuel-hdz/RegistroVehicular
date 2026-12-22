@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 21/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 22/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -16,6 +16,8 @@
 3. La primera vez el sistema te pide **cambiar la contraseña** (también si Sistemas te asignó una temporal).
 
 **Una sola sesión por usuario.** Si entras desde otro equipo, la sesión anterior se cierra.
+
+**Demasiados intentos.** Con 5 contraseñas equivocadas en un minuto (o 20 en una hora) hay que esperar el tiempo que indica la pantalla; tu cuenta no se bloquea.
 
 **¿Olvidaste tu contraseña?** Pide a Sistemas una contraseña temporal; al entrar tendrás que cambiarla.
 
