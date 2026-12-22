@@ -24,9 +24,12 @@ class SecurityHeaders
     {
         $response = $next($request);
         header_remove('X-Powered-By'); // lo agrega PHP, no Laravel; expose_php no se puede cambiar en Hostinger
+        // upgrade-insecure-requests no va aquí: Hostinger ya lo agrega en su propia cabecera.
         $csp = self::CSP;
+        if (str_starts_with((string) $response->headers->get('Content-Type'), 'text/html')) {
+            $csp[] = "object-src 'none'"; // solo en páginas: en un PDF podría bloquear el visor del navegador
+        }
         if ($request->isSecure()) {
-            $csp[] = 'upgrade-insecure-requests';
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
         $response->headers->set('Content-Security-Policy', implode('; ', $csp));
