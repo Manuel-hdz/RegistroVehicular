@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Services\SystemAudit;
+use Illuminate\Auth\Events\CurrentDeviceLogout;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -75,7 +76,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, function (Login $event): void {
             app(SystemAudit::class)->record('login', 'Inicio de sesión.', [], $event->user instanceof User ? $event->user : null);
         });
-        Event::listen(Logout::class, function (Logout $event): void {
+        Event::listen([Logout::class, CurrentDeviceLogout::class], function (Logout|CurrentDeviceLogout $event): void {
             app(SystemAudit::class)->record('logout', 'Cierre de sesión.', [], $event->user instanceof User ? $event->user : null);
         });
         Event::listen(Failed::class, function (Failed $event): void {

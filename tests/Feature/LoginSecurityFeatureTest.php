@@ -70,6 +70,64 @@ class LoginSecurityFeatureTest extends TestCase
         $this->assertNotSame($token, csrf_token());
     }
 
+    /** Simula un equipo: sesión nueva y solo las cookies indicadas. */
+    private function device(array $cookies = []): static
+    {
+        auth()->forgetGuards();
+        session()->flush();
+        session()->setId(null);
+        $this->defaultCookies = $cookies;
+
+        return $this;
+    }
+
+    private function remembered(string $password = 'password'): array
+    {
+        $name = auth()->guard()->getRecallerName();
+        $cookie = $this->device()->login('zz-recordar', $password, ['remember' => '1'])->getCookie($name);
+        $this->assertEqualsWithDelta(now()->addDays(30)->timestamp, $cookie->getExpiresTime(), 60);
+
+        return [$name => $cookie->getValue()];
+    }
+
+    public function test_remember_me_resumes_after_the_session_expires(): void
+    {
+        $user = User::factory()->create(['username' => 'zz-recordar', 'active' => true]);
+        $cookie = $this->remembered();
+        // Dos pestañas que vuelven a la vez, cada una con sesión nueva: ninguna queda fuera.
+        foreach ([1, 2] as $tab) {
+            $this->device($cookie)->get(route('password.change'))->assertOk()->assertSessionMissing('session_conflict');
+            $this->assertSame(session()->getId(), $user->fresh()->current_session_id);
+        }
+        $this->device()->get(route('password.change'))->assertRedirect(route('login'));
+    }
+
+    public function test_remember_me_ends_with_another_login_a_new_password_or_deactivation(): void
+    {
+        $user = User::factory()->create(['username' => 'zz-recordar', 'active' => true]);
+        $old = $this->remembered();
+        $new = $this->remembered();
+        $this->device($old)->get(route('password.change'))->assertRedirect(route('login'));
+        $this->device($new)->get(route('password.change'))->assertOk();
+
+        User::whereKey($user->id)->update(['active' => false]);
+        $this->device($new)->get(route('password.change'))->assertRedirect('/');
+        User::whereKey($user->id)->update(['active' => true]);
+        $this->device($new)->get(route('password.change'))->assertOk();
+
+        $user->fresh()->update(['password' => 'otra-clave-1']);
+        $this->device($new)->get(route('password.change'))->assertRedirect(route('login'));
+    }
+
+    public function test_a_replaced_session_closes_without_cancelling_the_active_device(): void
+    {
+        $user = User::factory()->create(['username' => 'zz-recordar', 'active' => true]);
+        $active = $this->remembered();
+        $this->device();
+        $this->actingAs($user->fresh())->get(route('password.change'))->assertRedirect('/')->assertSessionHas('session_conflict');
+        $this->device($active)->get(route('password.change'))->assertOk();
+    }
+
     public function test_every_response_has_security_headers(): void
     {
         foreach ([route('login'), '/no-existe-zz'] as $url) {

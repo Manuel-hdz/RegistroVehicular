@@ -167,6 +167,7 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 - Bitácora del sistema: **Configuración › Bitácora del sistema** (`SystemAudit`). Guarda cada acceso rechazado con usuario, IP y hora.
 - **Cabeceras de seguridad** (`SecurityHeaders`, en todas las respuestas de Laravel): HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy (cámara solo para el propio sitio: checador y QR) y CSP. **Si una pantalla carga algo de otro dominio, agrégalo a `SecurityHeaders::CSP`** o el navegador lo bloqueará. HSTS incluye subdominios: cualquiera que se use debe tener HTTPS.
 - **Versión de PHP:** no se anuncia (`X-Powered-By` se quita en `SecurityHeaders`). La rama 8.3 recibe parches de seguridad hasta el 31 de diciembre de 2027; planear antes el cambio a 8.4 o 8.5 en hPanel › Avanzado › Configuración de PHP, probando primero la suite completa con esa versión.
+- **Sesión única y "Recordarme"** (`SingleSession`, `AuthController`): cada acceso guarda `current_session_id` y cambia `remember_token`. Si la sesión caducó pero la cookie "Recordarme" sigue vigente (30 días, `config/auth.php`), se adopta la sesión nueva. Cambiar la contraseña también cambia el token; un usuario inactivo no puede reanudar.
 - **Límite de intentos de acceso** (`AuthController::LOGIN_LIMITS`): 5 fallos por minuto y 20 por hora para cada usuario desde una misma IP; después responde 429 y se libera solo. Entrar bien borra la cuenta.
 
 ## 10. Respaldo y recuperación
