@@ -94,6 +94,7 @@
             border-top-left-radius: 0; border-bottom-left-radius: 0;
         }
         .nav-group li a .bi { font-size: .9rem; opacity: .8; }
+        .nav-badge { margin-left: auto; padding: 0 7px; border-radius: 999px; background: var(--yellow); color: #173629; font-size: .72rem; font-weight: 700; }
         .nav-group li a:hover { background: rgba(255,255,255,.07); color: #fff; }
         .nav-group li a.active { background: rgba(255,205,17,.14); color: #fff; font-weight: 700; border-left-color: var(--yellow); }
         .nav-group li a.active .bi { color: var(--yellow); opacity: 1; }
@@ -475,6 +476,7 @@
                                 <a href="{{ route($item['route']) }}" class="{{ $isCurrentGroup && ($navCurrent['item']['route'] ?? null) === $item['route'] ? 'active' : '' }}"
                                    @if($isCurrentGroup && ($navCurrent['item']['route'] ?? null) === $item['route']) aria-current="page" @endif>
                                     <i class="bi {{ $item['icon'] }}"></i><span>{{ $item['label'] }}</span>
+                                    @if($item['badge'] ?? 0)<span class="nav-badge">{{ $item['badge'] }}<span class="visually-hidden"> con novedades</span></span>@endif
                                 </a>
                             </li>
                         @endforeach

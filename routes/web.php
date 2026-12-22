@@ -130,6 +130,15 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::get('/requisiciones', [RequisitionController::class, 'index'])->name('requisitions.index');
     Route::get('/directorio', [\App\Http\Controllers\DirectoryController::class, 'index'])->name('directory.index');
 
+    // Tickets de soporte: cualquier usuario con sesión; cada quien ve solo los suyos (lo valida el controlador).
+    Route::prefix('soporte')->controller(\App\Http\Controllers\TicketController::class)->name('tickets.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{ticket}', 'show')->name('show');
+        Route::post('/{ticket}/comentarios', 'comment')->name('comment');
+        Route::get('/{ticket}/adjunto', 'attachment')->name('attachment');
+    });
+
     // Asistente de ayuda con IA del botón "?" (lo enciende el superadministrador).
     Route::post('/asistente', [\App\Http\Controllers\AssistantController::class, 'ask'])->middleware('throttle:6,1')->name('assistant.ask');
 

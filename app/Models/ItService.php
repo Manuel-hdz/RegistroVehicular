@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Servicio o solicitud que atiende Sistemas. */
 class ItService extends Model
@@ -27,10 +28,27 @@ class ItService extends Model
 
     public const STATUSES = ['Pendiente', 'En proceso', 'En espera', self::RESOLVED];
 
-    protected $fillable = ['reported_on', 'cost_center', 'category', 'type', 'asset', 'request', 'modality', 'action', 'status', 'closed_on',
-        'responsible', 'evidence', 'user_id'];
+    /** Las categorías como las entiende quien levanta un ticket. */
+    public const TICKET_CATEGORIES = [
+        self::SUPPORT => 'Algo no funciona (computadora, impresora, programa, contraseña)',
+        'Fallas de internet' => 'No hay internet o está lento',
+        'Solicitudes de equipos' => 'Pedir equipo, accesorio o tóner',
+        'Atención de detectores' => 'Falla de un detector',
+        self::INSTALLATIONS => 'Instalar o mover algo',
+        'Diseño' => 'Un diseño',
+    ];
 
-    protected $casts = ['reported_on' => 'date', 'closed_on' => 'date'];
+    public const TICKET_CENTERS = ['San Martín', 'Charcas', 'Asientos', 'Matriz'];
+
+    protected $fillable = ['reported_on', 'cost_center', 'category', 'type', 'asset', 'request', 'description', 'modality', 'action', 'status', 'closed_on',
+        'responsible', 'evidence', 'user_id', 'requester_id', 'urgent', 'attachment_path', 'attachment_name', 'it_unread', 'requester_unread'];
+
+    protected $casts = ['reported_on' => 'date', 'closed_on' => 'date', 'urgent' => 'boolean', 'it_unread' => 'boolean', 'requester_unread' => 'boolean'];
+
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'requester_id');
+    }
 
     /** Folio del Excel original: REG-001 es el registro 1. */
     public function getFolioAttribute(): string

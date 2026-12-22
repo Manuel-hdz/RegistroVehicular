@@ -78,6 +78,18 @@ return [
                 'Genera el pedido desde la requisición; solo salen los materiales que no están en otro pedido.',
             ],
         ],
+        'tickets.*' => [
+            'titulo' => 'Soporte de Sistemas',
+            'que' => 'Reporta una falla o pide algo a Sistemas y sigue su atención.',
+            'pasos' => [
+                'En «Nuevo ticket» elige qué necesitas y tu unidad, y escribe qué pasa.',
+                'Agrega una foto del mensaje o de la falla si puedes; ayuda a resolver más rápido.',
+                'Marca «Es urgente» solo si no puedes trabajar.',
+                'Un número en el menú «Soporte de Sistemas» avisa que hay respuesta; abre el folio para leerla o comentar.',
+                'Si quedó resuelto pero sigue fallando, abre el ticket, escribe qué pasa y pulsa «Reabrir ticket».',
+            ],
+            'tip' => 'No escribas contraseñas en el ticket.',
+        ],
         'directory.index' => [
             'titulo' => 'Directorio',
             'que' => 'Correos y teléfonos de las cuentas activas de la empresa.',
@@ -706,9 +718,11 @@ return [
             'pasos' => ['Descarga la plantilla de la carga.', 'Llénala y súbela.'],
         ],
         'it-services.*' => [
-            'titulo' => 'Servicios de Sistemas',
-            'que' => 'Registro de soporte, equipos, internet, detectores, instalaciones y diseño.',
+            'titulo' => 'Servicios y tickets de Sistemas',
+            'que' => 'Tickets que envían los usuarios y registro de soporte, equipos, internet, detectores, instalaciones y diseño.',
             'pasos' => [
+                'Los tickets con novedades salen primero y se cuentan en el menú; ábrelos con «Editar». «Solo tickets de usuarios» filtra la lista.',
+                'En un ticket, el solicitante ve el estado y los avances; no ve «Reparación o acción» ni «Evidencia o bloqueo».',
                 'Abre «Registrar servicio» y captura un caso por fila.',
                 'Si dejas la modalidad vacía: instalaciones queda Presencial, soporte Por confirmar y lo demás No aplica.',
                 'Con «Avance» anotas lo que se hizo y en qué estado queda; se guarda la historia con fecha y persona.',
