@@ -23,6 +23,7 @@ class SecurityHeaders
     public function handle(Request $request, Closure $next)
     {
         $response = $next($request);
+        header_remove('X-Powered-By'); // lo agrega PHP, no Laravel; expose_php no se puede cambiar en Hostinger
         $csp = self::CSP;
         if ($request->isSecure()) {
             $csp[] = 'upgrade-insecure-requests';
