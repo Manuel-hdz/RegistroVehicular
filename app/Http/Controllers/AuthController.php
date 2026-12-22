@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
@@ -37,18 +38,14 @@ class AuthController extends Controller
             RateLimiter::hit($throttleKey.'|'.$seconds, $seconds);
         }
 
-        // Verifica si el usuario está activo antes de autenticar
-        $user = \App\Models\User::where('username', $credentials['username'])->first();
-        if ($user && $user->active === false) {
-            app(\App\Services\SystemAudit::class)->record('login_failed', 'Acceso rechazado: usuario inactivo.', [], $user);
-            return back()->withErrors(['username' => 'Usuario bloqueado. Contacte a sistemas.'])->onlyInput('username');
-        }
+        // "Usuario bloqueado" solo se dice a quien acertó la contraseña; si no, revelaría qué usuarios existen.
+        $blocked = false;
+        $isActive = function (User $user) use (&$blocked): bool {
+            $blocked = $user->active === false;
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            if (Auth::user()->active === false) {
-                Auth::logout();
-                return back()->withErrors(['username' => 'Usuario bloqueado. Contacte a sistemas.'])->onlyInput('username');
-            }
+            return ! $blocked;
+        };
+        if (Auth::attemptWhen($credentials, $isActive, $request->boolean('remember'))) {
             $request->session()->regenerate();
             foreach (array_keys(self::LOGIN_LIMITS) as $seconds) {
                 RateLimiter::clear($throttleKey.'|'.$seconds);
@@ -61,7 +58,7 @@ class AuthController extends Controller
         }
         
         return back()->withErrors([
-            'username' => 'Credenciales inválidas.',
+            'username' => $blocked ? 'Usuario bloqueado. Contacte a sistemas.' : 'Credenciales inválidas.',
         ])->onlyInput('username');
     }
 

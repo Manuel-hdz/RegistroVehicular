@@ -112,4 +112,7 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    // Todo acceso fallido tarda lo mismo (microsegundos), exista o no el usuario; debe superar lo que tarda bcrypt.
+    'timebox_duration' => 500000,
+
 ];
