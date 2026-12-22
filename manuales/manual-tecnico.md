@@ -133,6 +133,10 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 - Si falla con "Connection timed out", vuelve a lanzarlo: `gh run rerun <id>`. El código pudo quedar publicado sin su migración.
 - Flujo recomendado: commit en `desarrollo` → `php artisan test` → merge a `main` → push → revisar el flujo de Actions.
 
+### Cachés de rendimiento (opcional)
+
+`php artisan config:cache && php artisan route:cache && php artisan view:cache` aceleran cada petición. **Hoy el despliegue no los corre:** si se activan a mano, hay que repetirlos **después de cada despliegue y de cada cambio del `.env`**; si no, el sitio sigue con la configuración y las rutas anteriores (las pantallas nuevas dan 404). Para quitarlos: `php artisan optimize:clear`.
+
 ### Tareas programadas
 
 | Tarea | Cuándo | Dónde |
