@@ -17,6 +17,8 @@
 
 **Una sola sesión por usuario.** Si entras desde otro equipo, la sesión anterior se cierra.
 
+**Recordarme en este equipo.** Si marcas la casilla, no tendrás que volver a entrar en ese equipo durante 30 días. Deja de servir si sales con *Cerrar sesión*, entras desde otro equipo o cambias tu contraseña. No la uses en equipos compartidos.
+
 **Demasiados intentos.** Con 5 contraseñas equivocadas en un minuto (o 20 en una hora) hay que esperar el tiempo que indica la pantalla; tu cuenta no se bloquea.
 
 **¿Olvidaste tu contraseña?** Pide a Sistemas una contraseña temporal; al entrar tendrás que cambiarla.

@@ -42,6 +42,7 @@ class AuthController extends Controller
         $blocked = false;
         $isActive = function (User $user) use (&$blocked): bool {
             $blocked = $user->active === false;
+            $user->setRememberToken(Str::random(60)); // el "Recordarme" de otros equipos deja de servir
 
             return ! $blocked;
         };

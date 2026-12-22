@@ -64,6 +64,16 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Una contraseña nueva anula el "Recordarme" de todos los equipos.
+        static::updating(function (User $user): void {
+            if ($user->isDirty('password')) {
+                $user->setRememberToken(Str::random(60));
+            }
+        });
+    }
+
     /** Módulos del catálogo (config/modules.php). */
     public static function modules(): array
     {
