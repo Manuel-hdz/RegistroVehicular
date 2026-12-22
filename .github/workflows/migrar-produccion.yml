@@ -62,6 +62,19 @@ jobs:
           done
           [ "$(git rev-parse HEAD)" = "$SHA" ] || { echo "Hostinger no desplegó $SHA en 15 min; no se migra."; exit 1; }
           echo "Desplegado: $SHA"
+
+          # Hostinger instala las dependencias después de traer el código: esperamos hasta 5 min a que vendor coincida con composer.lock.
+          faltan() {
+            php -r '$v = fn ($f) => array_column(json_decode(file_get_contents($f), true)["packages"], "version", "name");
+              foreach (array_diff_assoc($v("composer.lock"), $v("vendor/composer/installed.json")) as $p => $x) echo "$p $x\n";'
+          }
+          for i in $(seq 1 30); do
+            pendientes_vendor=$(faltan) || pendientes_vendor="(vendor aún no se puede leer)"
+            [ -z "$pendientes_vendor" ] && break
+            sleep 10
+          done
+          [ -z "$pendientes_vendor" ] || { echo "Dependencias sin actualizar en el servidor; no se migra. Correr composer install --no-dev. Faltan:"; echo "$pendientes_vendor"; exit 1; }
+          php artisan --version --no-ansi
           php artisan app:backup-files --dir="$HOME/respaldos-archivos" || echo "Aviso: falló el respaldo de archivos."
 
           pendientes=$(php artisan migrate:status --no-ansi | grep -c 'Pending' || true)

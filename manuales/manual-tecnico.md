@@ -129,6 +129,8 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 
 - **Cada push a `main` se publica solo:** Hostinger despliega desde GitHub.
 - `.github/workflows/migrar-produccion.yml` espera a que Hostinger tenga el commit, **respalda la base** (`app:backup-database`, carpeta `~/respaldos-bd`) y corre `migrate --force`. Si el respaldo falla, no migra.
+- Antes de migrar, el flujo comprueba que las dependencias instaladas en el servidor (`vendor`) coincidan con `composer.lock`. Si falla con "Dependencias sin actualizar", entra por SSH a la carpeta del sitio, corre `composer install --no-dev` y relanza el flujo.
+- **Actualizar Laravel** (al menos una vez al mes): en `desarrollo`, `composer audit` para ver avisos, `composer update laravel/framework --with-dependencies`, suite completa y revisión en navegador. Subir siempre `composer.lock`.
 - Secretos del flujo (en GitHub → Settings → Secrets): `HOSTINGER_SSH_KEY`, `HOSTINGER_KNOWN_HOSTS`, `HOSTINGER_HOST`, `HOSTINGER_PORT`, `HOSTINGER_USER`, `HOSTINGER_APP_PATH`.
 - Si falla con "Connection timed out", vuelve a lanzarlo: `gh run rerun <id>`. El código pudo quedar publicado sin su migración.
 - Flujo recomendado: commit en `desarrollo` → `php artisan test` → merge a `main` → push → revisar el flujo de Actions.
