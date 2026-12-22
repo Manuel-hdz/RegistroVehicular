@@ -159,6 +159,7 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 - Nunca subas al repositorio `.env`, respaldos, zips del proyecto ni exportaciones de SISAD.
 - **Cambio de `APP_KEY`** (si se expuso): genera la nueva con `php artisan key:generate --show`, pon la anterior en `APP_PREVIOUS_KEYS` y la nueva en `APP_KEY`, y corre `config:clear`. Así se siguen leyendo los exámenes médicos cifrados con la anterior. Todas las sesiones se cierran.
 - Bitácora del sistema: **Configuración › Bitácora del sistema** (`SystemAudit`). Guarda cada acceso rechazado con usuario, IP y hora.
+- **Cabeceras de seguridad** (`SecurityHeaders`, en todas las respuestas de Laravel): HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy (cámara solo para el propio sitio: checador y QR) y CSP. **Si una pantalla carga algo de otro dominio, agrégalo a `SecurityHeaders::CSP`** o el navegador lo bloqueará. HSTS incluye subdominios: cualquiera que se use debe tener HTTPS.
 - **Límite de intentos de acceso** (`AuthController::LOGIN_LIMITS`): 5 fallos por minuto y 20 por hora para cada usuario desde una misma IP; después responde 429 y se libera solo. Entrar bien borra la cuenta.
 
 ## 10. Respaldo y recuperación
