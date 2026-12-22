@@ -4,8 +4,8 @@
 <div class="card">
     <div class="page-head">
         <div>
-            <h2>Servicios de Sistemas</h2>
-            <p>Soporte, equipos, internet, detectores, instalaciones y diseño. Las gráficas están en el <a href="{{ route('panels.sistemas') }}">Panel</a>.</p>
+            <h2>Servicios y tickets de Sistemas</h2>
+            <p>Los tickets de los usuarios llegan aquí; los que tienen novedades salen primero. Soporte, equipos, internet, detectores, instalaciones y diseño. Las gráficas están en el <a href="{{ route('panels.sistemas') }}">Panel</a>.</p>
         </div>
     </div>
 
@@ -40,6 +40,7 @@
                 </select>
             </div>
         @endforeach
+        <div style="align-self:end;"><label class="check-inline"><input type="checkbox" name="tickets" value="1" @checked(request('tickets'))> <span>Solo tickets de usuarios</span></label></div>
         <div style="align-self:end;"><button class="btn btn-secondary" type="submit">Filtrar</button></div>
     </form>
 
@@ -53,7 +54,7 @@
                         <td>{{ $s->reported_on->format('d/m/Y') }}</td>
                         <td>{{ $s->cost_center }}</td>
                         <td>{{ $s->category }}<br><small class="text-muted">{{ $s->type ? $s->type.' · ' : '' }}{{ $s->modality }}</small></td>
-                        <td>{{ $s->request }}@if($s->responsible)<br><small class="text-muted">{{ $s->responsible }}</small>@endif @if($s->progressNotes->isNotEmpty())<br><small class="text-muted">Último avance {{ $s->progressNotes->first()->noted_on->format('d/m/Y') }}: {{ Str::limit($s->progressNotes->first()->note, 80) }}</small>@endif</td>
+                        <td>{{ $s->request }} @if($s->it_unread)<span class="pill pill-info">Novedad</span>@endif @if($s->urgent && ! $s->isClosed())<span class="pill pill-danger">Urgente</span>@endif @if($s->requester)<br><small class="text-muted"><i class="bi bi-life-preserver"></i> Ticket de {{ $s->requester->name }}</small>@endif @if($s->responsible)<br><small class="text-muted">{{ $s->responsible }}</small>@endif @if($s->progressNotes->isNotEmpty())<br><small class="text-muted">Último avance {{ $s->progressNotes->first()->noted_on->format('d/m/Y') }}: {{ Str::limit($s->progressNotes->first()->note, 80) }}</small>@endif</td>
                         <td><span class="pill {{ ['Resuelto' => 'pill-ok', 'En proceso' => 'pill-info', 'En espera' => 'pill-warn'][$s->status] ?? 'pill-danger' }}">{{ $s->status }}</span>@if($s->closed_on)<br><small class="text-muted">{{ $s->closed_on->format('d/m/Y') }}</small>@endif</td>
                         <td>@include('systems-progress.actions', ['report' => $s, 'edit' => route('it-services.edit', $s), 'action' => route('it-services.progress', $s), 'label' => $s->folio])</td>
                     </tr>

@@ -7,6 +7,7 @@ use App\Models\ItService;
 use App\Services\SystemsWorkbookImport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
@@ -17,7 +18,8 @@ class ItServiceController extends Controller
     public function index(Request $request): View
     {
         return view('it-services.index', [
-            'services' => ItService::with('progressNotes')
+            'services' => ItService::with(['progressNotes', 'requester:id,name'])
+                ->when($request->boolean('tickets'), fn ($q) => $q->whereNotNull('requester_id'))
                 ->when($request->filled('centro'), fn ($q) => $q->where('cost_center', $request->string('centro')))
                 ->when($request->filled('categoria'), fn ($q) => $q->where('category', $request->string('categoria')))
                 ->when($request->filled('estado'), fn ($q) => $q->where('status', $request->string('estado')))
@@ -26,7 +28,7 @@ class ItServiceController extends Controller
                     $q->where(fn ($w) => $w->where('request', 'like', $like)->orWhere('asset', 'like', $like)
                         ->orWhere('type', 'like', $like)->orWhere('responsible', 'like', $like));
                 })
-                ->orderByDesc('reported_on')->orderByDesc('id')->paginate(25)->withQueryString(),
+                ->orderByDesc('it_unread')->orderByDesc('reported_on')->orderByDesc('id')->paginate(25)->withQueryString(),
             'service' => new ItService(['reported_on' => today(), 'status' => 'Pendiente']),
             'types' => $this->types(),
             'canImport' => $this->canImport(),
@@ -40,14 +42,22 @@ class ItServiceController extends Controller
         return redirect()->route('it-services.index')->with('status', 'Servicio '.$service->folio.' registrado.');
     }
 
-    public function edit(ItService $service): View
+    public function edit(Request $request, ItService $service): View
     {
+        if ($service->it_unread && ! $request->attributes->get('preview_user')) {
+            ItService::whereKey($service->id)->toBase()->update(['it_unread' => false]);
+        }
+
         return view('it-services.edit', ['service' => $service, 'types' => $this->types()]);
     }
 
     public function update(Request $request, ItService $service): RedirectResponse
     {
-        $service->update($this->validated($request));
+        $service->fill($this->validated($request));
+        if ($service->requester_id && $service->isDirty('status')) {
+            $service->requester_unread = true;
+        }
+        $service->save();
 
         return redirect()->route('it-services.index')->with('status', 'Servicio '.$service->folio.' actualizado.');
     }
@@ -74,10 +84,10 @@ class ItServiceController extends Controller
 
     private function canImport(): bool
     {
-        return ! ItService::exists() && ! DetectorFailure::exists();
+        return ! ItService::whereNull('requester_id')->exists() && ! DetectorFailure::exists();
     }
 
-    private function types(): \Illuminate\Support\Collection
+    private function types(): Collection
     {
         return ItService::whereNotNull('type')->distinct()->orderBy('type')->pluck('type');
     }

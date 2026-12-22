@@ -40,7 +40,8 @@ class SystemsProgressController extends Controller
                 return false;
             }
             $report->progressNotes()->create(['noted_on' => $date, 'note' => $data['note'] ?? 'Marcado como completo.', 'status' => $status, 'user_id' => $request->user()->id]);
-            $report->update(['status' => $status, 'closed_on' => $complete ? $date : null]);
+            $report->update(['status' => $status, 'closed_on' => $complete ? $date : null]
+                + ($report instanceof ItService && $report->requester_id ? ['it_unread' => false, 'requester_unread' => true] : []));
 
             return true;
         });

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Commitment;
+use App\Models\ItService;
 use App\Models\User;
 
 /**
@@ -12,7 +13,7 @@ use App\Models\User;
  */
 class Navigation
 {
-    /** @return array<int, array{key: string, label: string, icon: string, items: array<int, array{route: string, label: string, icon: string, active: array}>}> */
+    /** @return array<int, array{key: string, label: string, icon: string, items: array<int, array{route: string, label: string, icon: string, active: array, badge?: int}>}> */
     public static function for(?User $user): array
     {
         if (! $user) {
@@ -20,11 +21,16 @@ class Navigation
         }
         $item = fn (string $route, string $label, string $icon, array $active = []) => ['route' => $route, 'label' => $label, 'icon' => $icon,
             'active' => $active ?: [$route]];
+        // Sin la migración 118 (minutos entre desplegar y migrar) el contador queda en 0 en vez de tirar todas las pantallas.
+        $count = fn (array $where) => rescue(fn () => ItService::where($where)->count(), 0, false);
+        $tickets = ['badge' => $count(['requester_id' => $user->id, 'requester_unread' => true])]
+            + $item('tickets.index', 'Soporte de Sistemas', 'bi-life-preserver', ['tickets.*']);
         if ($user->isGuard()) {
             return [['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => array_values(array_filter([
                 $item('movements.create', 'Registrar salida', 'bi-box-arrow-right', ['movements.create']),
                 $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.index', 'movements.checkin.form']),
                 $item('movements.shift-report', 'Reporte de turno', 'bi-printer'),
+                $tickets,
                 $user->canUseChat() ? $item('chat.index', 'Chat', 'bi-chat-dots', ['chat.*']) : null,
             ]))]];
         }
@@ -35,6 +41,7 @@ class Navigation
             ['key' => 'inicio', 'label' => 'Inicio', 'icon' => 'bi-house-door', 'items' => [
                 $user->canAccessSection('gerencia') ? $item('management.index', 'Panel de Gerencia', 'bi-bar-chart-line') : null,
                 $item('requisitions.index', 'Requisiciones', 'bi-clipboard-check', ['requisitions.index', 'requisitions.create', 'requisitions.show', 'requisitions.edit']),
+                $tickets,
                 $item('directory.index', 'Directorio', 'bi-person-rolodex'),
                 $user->canUseChat() ? $item('chat.index', 'Chat', 'bi-chat-dots', ['chat.*']) : null,
                 $user->managedTeamModules() ? $item('team.index', 'Mi equipo', 'bi-people', ['team.*']) : null,
@@ -153,7 +160,7 @@ class Navigation
             // Herramientas del departamento de Sistemas.
             $user->isSystemsUser() && $user->canAccessSection('configuracion') ? ['key' => 'sistemas', 'label' => 'Sistemas', 'icon' => 'bi-pc-display', 'items' => [
                 $item('panels.sistemas', 'Panel', 'bi-speedometer2'),
-                $item('it-services.index', 'Servicios', 'bi-headset', ['it-services.*']),
+                ['badge' => $count(['it_unread' => true])] + $item('it-services.index', 'Servicios y tickets', 'bi-headset', ['it-services.*']),
                 $item('detector-failures.index', 'Detectores', 'bi-activity', ['detector-failures.*']),
                 $item('equipment-custodies.index', 'Resguardo de equipos', 'bi-laptop', ['equipment-custodies.*']),
                 $item('it-consumables.index', 'Consumibles', 'bi-printer', ['it-consumables.*']),
