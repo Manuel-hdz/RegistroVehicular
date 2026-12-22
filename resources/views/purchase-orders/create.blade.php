@@ -2,6 +2,8 @@
 
 @section('content')
 @php($order ??= null)
+@php($quotation ??= null)
+@php($quotedPrices ??= collect())
 <div class="card" style="background:linear-gradient(135deg, #f5fff9, #ffffff 55%, #eefbf4); border-color:#cfe8d8;">
     <h2 style="margin:0 0 6px;">{{ $order ? 'Modificar pedido '.$order->folio : 'Nuevo pedido' }} · requisición {{ $requisition?->folio ?? '—' }}</h2>
     @if($requisition)
@@ -36,6 +38,7 @@
         @method('PUT')
     @else
         <input type="hidden" name="requisition_id" value="{{ $requisition->id }}">
+        @if($quotation)<input type="hidden" name="quotation_id" value="{{ $quotation->id }}">@endif
     @endif
 
     <div class="card">
@@ -46,7 +49,7 @@
                 <select id="supplier_id" name="supplier_id" required>
                     <option value="">Elige un proveedor…</option>
                     @foreach($suppliers as $supplier)
-                        <option value="{{ $supplier->id }}" @selected((int) old('supplier_id', $order?->supplier_id) === $supplier->id)>{{ $supplier->business_name }} — {{ $supplier->rfc }}</option>
+                        <option value="{{ $supplier->id }}" @selected((int) old('supplier_id', $order?->supplier_id ?? $quotation?->supplier_id) === $supplier->id)>{{ $supplier->business_name }} — {{ $supplier->rfc }}</option>
                     @endforeach
                 </select>
                 @if(auth()->user()->canPerform('compras', 'proveedores'))
@@ -65,7 +68,7 @@
                 <label for="currency">Moneda</label>
                 <select id="currency" name="currency">
                     @foreach(\App\Models\PurchaseOrder::CURRENCIES as $key => $label)
-                        <option value="{{ $key }}" @selected(old('currency', $order?->currency ?? 'MXN') === $key)>{{ $label }}</option>
+                        <option value="{{ $key }}" @selected(old('currency', $order?->currency ?? $quotation?->currency ?? 'MXN') === $key)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
@@ -83,11 +86,11 @@
             </div>
             <div>
                 <label for="payment_terms">Condiciones de pago</label>
-                <input id="payment_terms" name="payment_terms" value="{{ old('payment_terms', $order?->payment_terms) }}" maxlength="150" placeholder="Ej. Crédito 30 días">
+                <input id="payment_terms" name="payment_terms" value="{{ old('payment_terms', $order?->payment_terms ?? $quotation?->payment_terms) }}" maxlength="150" placeholder="Ej. Crédito 30 días">
             </div>
             <div>
                 <label for="delivery_time">Plazo de entrega</label>
-                <input id="delivery_time" name="delivery_time" value="{{ old('delivery_time', $order?->delivery_time) }}" maxlength="40" placeholder="Ej. 5 días">
+                <input id="delivery_time" name="delivery_time" value="{{ old('delivery_time', $order?->delivery_time ?? ($quotation?->delivery_days !== null ? $quotation->delivery_days.' días' : null)) }}" maxlength="40" placeholder="Ej. 5 días">
             </div>
             <div>
                 <label for="expected_delivery_on">Fecha estimada de entrega</label>
@@ -130,12 +133,12 @@
                             @php($old = old('items.'.$i, []))
                             @php($line = $order
                                 ? ['description' => $item->description, 'info' => $item->equipment ? 'Equipo '.$item->equipment : '', 'equipment' => $item->equipment, 'quantity' => (float) $item->quantity, 'unit' => $item->unit, 'unit_price' => (float) $item->unit_price]
-                                : ['description' => $item->material_name, 'info' => $item->application.($item->legacy_equipment ? ' · Equipo '.$item->legacy_equipment : ''), 'equipment' => $item->legacy_equipment, 'quantity' => (float) $item->quantity, 'unit' => $item->unit, 'unit_price' => (float) $item->unit_price ?: ''])
+                                : ['description' => $item->material_name, 'info' => $item->application.($item->legacy_equipment ? ' · Equipo '.$item->legacy_equipment : ''), 'equipment' => $item->legacy_equipment, 'quantity' => (float) $item->quantity, 'unit' => $item->unit, 'unit_price' => $quotedPrices[$item->id] ?? ((float) $item->unit_price ?: '')])
                             <tr class="po-line">
                                 <td>
                                     <input type="hidden" name="items[{{ $i }}][{{ $order ? 'id' : 'requisition_item_id' }}]" value="{{ $item->id }}">
                                     <input type="hidden" name="items[{{ $i }}][include]" value="0">
-                                    <input type="checkbox" class="po-include" name="items[{{ $i }}][include]" value="1" @checked(old('items') ? ($old['include'] ?? false) : true)>
+                                    <input type="checkbox" class="po-include" name="items[{{ $i }}][include]" value="1" @checked(old('items') ? ($old['include'] ?? false) : (! $quotation || $quotedPrices->has($item->id)))>
                                 </td>
                                 <td>
                                     <input name="items[{{ $i }}][description]" value="{{ $old['description'] ?? $line['description'] }}" maxlength="400">

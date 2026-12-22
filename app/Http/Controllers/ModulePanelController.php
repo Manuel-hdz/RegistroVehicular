@@ -13,7 +13,10 @@ use App\Models\ItService;
 use App\Models\LabBreak;
 use App\Models\LabSample;
 use App\Models\MaintenanceBacklogItem;
+use App\Models\MedicalConsultation;
 use App\Models\MedicalExam;
+use App\Models\Medicine;
+use App\Models\MedicineBatch;
 use App\Models\MineAdvance;
 use App\Models\Personnel;
 use App\Models\PersonnelCardexEntry;
@@ -33,6 +36,7 @@ use App\Models\Vehicle;
 use App\Models\WarehouseEntry;
 use App\Models\WarehouseMaterialExit;
 use App\Models\WarehouseTransfer;
+use App\Models\WorkPermit;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
@@ -148,6 +152,7 @@ class ModulePanelController extends Controller
         'seguridad' => [
             ['Nuevo recorrido', 'bi-signpost-2', 'safety.inspections.create', 'seguridad', 'recorridos'],
             ['Reportar accidente', 'bi-exclamation-octagon', 'safety.incidents.create', 'seguridad', 'accidentes'],
+            ['Nuevo permiso de trabajo', 'bi-clipboard-check', 'safety.permits.create', 'seguridad', 'permisos'],
             ['Pendientes', 'bi-list-check', 'safety.pending', 'seguridad', 'ver'],
         ],
         'laboratorio' => [
@@ -164,6 +169,7 @@ class ModulePanelController extends Controller
             ['Estimaciones', 'bi-rulers', 'mine.estimates', 'desarrollo', 'ver'],
         ],
         'clinica' => [
+            ['Nueva consulta', 'bi-clipboard2-pulse', 'clinic.consultations.create', 'clinica', 'capturar'],
             ['Nuevo historial', 'bi-file-earmark-medical', 'clinic.create', 'clinica', 'capturar'],
             ['Periódicos', 'bi-calendar-check', 'clinic.periodic', 'clinica', 'ver'],
             ['Reportes', 'bi-bar-chart', 'clinic.reports', 'clinica', 'ver'],
@@ -404,6 +410,11 @@ class ModulePanelController extends Controller
                 self::tile('Accidentes (mes / año)', (int) ($month['accidente'] ?? 0).' / '.(int) ($year['accidente'] ?? 0), 'safety.incidents.index', [], 'warn'),
                 self::tile('Incidentes (mes / año)', (int) ($month['incidente'] ?? 0).' / '.(int) ($year['incidente'] ?? 0), 'safety.incidents.index'),
             ]],
+            ['Permisos de trabajo', 'bi-clipboard-check', [
+                self::tile('Vigentes', WorkPermit::active()->count(), 'safety.permits.index', ['estado' => 'vigente']),
+                self::tile('Por autorizar', WorkPermit::where('status', WorkPermit::DRAFT)->count(), 'safety.permits.index', ['estado' => WorkPermit::DRAFT]),
+                self::tile('Vencidos sin cerrar', WorkPermit::expired()->count(), 'safety.permits.index', ['estado' => 'vencido'], 'warn'),
+            ]],
             ['Recorridos y anomalías', 'bi-signpost-2', [
                 self::tile('Recorridos del mes', $this->inMonth(SafetyInspection::query(), 'inspected_on')->count(), 'safety.inspections.index'),
                 self::tile('Anomalías abiertas', SafetyFinding::whereNull('closed_on')->count(), 'safety.pending'),
@@ -488,12 +499,20 @@ class ModulePanelController extends Controller
             ->groupBy('personnel_id')->selectRaw('personnel_id, MAX(next_exam_on) AS next_on')->pluck('next_on')->filter();
 
         return $this->render('clinica', [
+            ['Consultas y medicamentos', 'bi-clipboard2-pulse', [
+                self::tile('Consultas del mes', $this->inMonth(MedicalConsultation::query(), 'consulted_at')->count(), 'clinic.consultations.index'),
+                self::tile('Por accidente', $this->inMonth(MedicalConsultation::where('kind', 'accidente'), 'consulted_at')->count(), 'clinic.consultations.index', ['tipo' => 'accidente'], 'warn'),
+                self::tile('Medicamentos en el mínimo', Medicine::low()->count(), 'clinic.medicines.index', ['ver' => 'minimo'], 'warn'),
+                self::tile('Lotes por caducar (60 días)', MedicineBatch::expiring()->count(), 'clinic.medicines.index', ['ver' => 'por_caducar'], 'warn'),
+                self::tile('Lotes caducados', MedicineBatch::expired()->count(), 'clinic.medicines.index', ['ver' => 'caducado'], 'warn'),
+            ]],
             ['Exámenes médicos', 'bi-file-medical', [
                 self::tile('Exámenes del mes', $this->inMonth(MedicalExam::query(), 'examined_on')->count(), 'clinic.index'),
                 self::tile('Periódicos vencidos', $nextByPerson->filter(fn ($date) => $date < today()->toDateString())->count(), 'clinic.periodic', [], 'warn'),
                 self::tile('Periódicos por vencer (30 días)', $nextByPerson->filter(fn ($date) => $date >= today()->toDateString() && $date <= today()->addDays(30)->toDateString())->count(), 'clinic.periodic'),
             ]],
         ], [
+            $this->chart('Consultas por mes', 'bar', $this->monthLabels(), collect(MedicalConsultation::KINDS)->mapWithKeys(fn ($label, $kind) => [$label => $this->monthly(fn () => MedicalConsultation::where('kind', $kind), 'consulted_at', fn ($q) => $q->count())])->all()),
             $this->chart('Exámenes por mes', 'bar', $this->monthLabels(), [
                 'Exámenes' => $this->monthly(fn () => MedicalExam::query(), 'examined_on', fn ($q) => $q->count()),
             ]),

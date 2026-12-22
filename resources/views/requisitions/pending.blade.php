@@ -79,6 +79,9 @@
                         @endforeach
                     </div>
                 @endif
+                @if(auth()->user()->canPerform('compras'))
+                    <a class="btn btn-sm btn-secondary" style="margin-top:8px;" href="{{ route('quotations.index', $requisition) }}"><i class="bi bi-columns-gap me-1"></i>Cotizaciones{{ $requisition->quotations_count ? ' ('.$requisition->quotations_count.')' : '' }}</a>
+                @endif
                 @if($canCreatePurchaseOrders && ! $requisition->isFinalStatus())
                     <a class="btn btn-sm btn-primary" style="margin-top:8px;" href="{{ route('purchase-orders.create', ['requisicion' => $requisition->id]) }}">
                         <i class="bi bi-receipt me-1"></i>Generar pedido
