@@ -136,6 +136,10 @@ class LoginSecurityFeatureTest extends TestCase
                 ->assertHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=(self)');
             $this->assertStringContainsString("default-src 'self'", $response->headers->get('Content-Security-Policy'));
         }
-        $this->get('https://localhost/registroVehicular/login')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        $response = $this->get('https://localhost/registroVehicular/login')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+            ->assertSee('name="_token"', false);
+        $this->assertStringContainsString("object-src 'none'", $response->headers->get('Content-Security-Policy'));
+        $this->assertStringNotContainsString('upgrade-insecure-requests', $response->headers->get('Content-Security-Policy'));
+        $this->assertStringNotContainsString('object-src', $this->get(route('equipment-qr.manifest'))->headers->get('Content-Security-Policy'));
     }
 }
