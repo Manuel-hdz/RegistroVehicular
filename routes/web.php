@@ -436,6 +436,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/{project}', [\App\Http\Controllers\ProjectController::class, 'show'])->name('projects.show');
         Route::get('/{project}/autorizaciones/{authorization}/documento', [\App\Http\Controllers\ProjectAuthorizationController::class, 'document'])->scopeBindings()->name('projects.authorizations.document');
         Route::get('/{project}/autorizaciones/{authorization}/formato', [\App\Http\Controllers\ProjectAuthorizationController::class, 'format'])->scopeBindings()->name('projects.authorizations.format');
+        Route::get('/{project}/autorizaciones/{authorization}/justificacion', [\App\Http\Controllers\ProjectAuthorizationController::class, 'justification'])->scopeBindings()->name('projects.authorizations.justification');
         Route::middleware('module:proyectos,capturar')->group(function () {
             Route::post('/', [\App\Http\Controllers\ProjectController::class, 'store'])->name('projects.store');
             Route::post('/formato', [\App\Http\Controllers\ProjectAuthorizationController::class, 'store'])->name('projects.format.store');

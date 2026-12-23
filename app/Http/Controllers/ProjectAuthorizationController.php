@@ -22,14 +22,25 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Origen de un proyecto a partir del formato de autorización, que se firma por correo. */
 class ProjectAuthorizationController extends Controller
 {
+    // Microsoft Graph rechaza correos de más de 4 MB y el adjunto se codifica dos veces: entre los dos archivos caben 2 MB.
+    private const JUSTIFICATION_RULES = ['nullable', 'file', 'extensions:docx,pdf', 'max:1536'];
+
+    private const FILE_MESSAGES = [
+        'format.extensions' => 'El formato debe ser un documento de Word (.docx).',
+        'format.max' => 'El formato pesa demasiado para enviarse por correo (máximo 512 KB).',
+        'justification.extensions' => 'La justificación debe ser Word (.docx) o PDF.',
+        'justification.max' => 'La justificación pesa demasiado para enviarse por correo (máximo 1.5 MB).',
+    ];
+
     /** Crea el proyecto con el formato; en uno no autorizado carga el formato corregido. */
     public function store(Request $request, ?Project $project = null): RedirectResponse
     {
         abort_if($project && $project->status !== Project::REJECTED, 404);
         $data = $request->validate([
-            'format' => ['required', 'file', 'extensions:docx', 'max:10240'],
+            'format' => ['required', 'file', 'extensions:docx', 'max:512'],
+            'justification' => self::JUSTIFICATION_RULES,
             'approver_email' => ['required', 'email', 'max:190'],
-        ], ['format.extensions' => 'El formato debe ser un documento de Word (.docx).']);
+        ], self::FILE_MESSAGES);
 
         try {
             $fields = AuthorizationForm::read($request->file('format')->getRealPath());
@@ -57,18 +68,26 @@ class ProjectAuthorizationController extends Controller
                 'approver_email' => $data['approver_email'],
                 'sign_token' => Str::random(48),
                 'user_id' => $request->user()->id,
-            ]);
+            ] + $this->justificationValues($request));
         });
 
         return redirect()->route('projects.show', $authorization->project)->with('status', 'Proyecto registrado. '.$this->send($authorization));
     }
 
-    /** Corrige el correo o repite el envío; el enlace anterior deja de servir. */
+    /** Corrige el correo, agrega o cambia la justificación, o repite el envío; el enlace anterior deja de servir. */
     public function resend(Request $request, Project $project, ProjectAuthorization $authorization): RedirectResponse
     {
-        $data = $request->validate(['approver_email' => ['required', 'email', 'max:190']]);
+        $data = $request->validate([
+            'approver_email' => ['required', 'email', 'max:190'],
+            'justification' => self::JUSTIFICATION_RULES,
+        ], self::FILE_MESSAGES);
+        $file = $this->justificationValues($request);
         $updated = $project->authorizations()->whereKey($authorization->id)->whereNull('signed_at')
-            ->update(['approver_email' => $data['approver_email'], 'sign_token' => Str::random(48), 'sent_at' => null]);
+            ->update(['approver_email' => $data['approver_email'], 'sign_token' => Str::random(48), 'sent_at' => null] + $file);
+        if ($file) {
+            // Sobra el archivo anterior o, si ya se había firmado, el recién subido.
+            Storage::disk('local')->delete(array_filter([$updated ? $authorization->justification_path : $file['justification_path']]));
+        }
 
         return back()->with('status', $updated ? $this->send($authorization->refresh()) : 'Esta solicitud ya fue resuelta.');
     }
@@ -76,6 +95,13 @@ class ProjectAuthorizationController extends Controller
     public function format(Project $project, ProjectAuthorization $authorization): StreamedResponse
     {
         return Storage::disk('local')->download($authorization->document_path, 'formato-'.Str::slug($authorization->folio()).'.docx');
+    }
+
+    public function justification(Project $project, ProjectAuthorization $authorization): StreamedResponse
+    {
+        abort_unless($authorization->justification_path, 404);
+
+        return Storage::disk('local')->download($authorization->justification_path, $authorization->justificationName());
     }
 
     public function document(Project $project, ProjectAuthorization $authorization): View|Response
@@ -147,6 +173,13 @@ class ProjectAuthorizationController extends Controller
         }
 
         return view('projects.authorization', ['authorization' => $authorization, 'signing' => $public && ! $authorization->signed_at]);
+    }
+
+    private function justificationValues(Request $request): array
+    {
+        $file = $request->file('justification');
+
+        return $file ? ['justification_path' => $file->storeAs('projects/justifications', Str::uuid().'.'.strtolower($file->getClientOriginalExtension()), 'local')] : [];
     }
 
     private function send(ProjectAuthorization $authorization): string

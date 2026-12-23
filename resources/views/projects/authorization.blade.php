@@ -33,6 +33,11 @@
             </table>
         @endforeach
 
+        @if($a->justification_path)
+            <h2>ANEXO</h2>
+            <table class="data"><tr><th scope="row">Justificación</th><td>{{ $a->justificationName() }}{{ $signing ? ' (va adjunta en el correo que recibiste)' : '' }}</td></tr></table>
+        @endif
+
         @unless($signing)
             <h2>RESOLUCIÓN</h2>
             <table class="data">
