@@ -11,7 +11,7 @@
     </div>
 
     @if($canEdit)
-        @php($formatError = $errors->hasAny(['format', 'approver_email']))
+        @php($formatError = $errors->hasAny(['format', 'justification', 'approver_email']))
         <details class="panel-soft" style="margin-bottom:16px;" @if($formatError) open @endif>
             <summary style="cursor:pointer; font-weight:600;"><i class="bi bi-file-earmark-word"></i> Nuevo proyecto desde el formato de autorización</summary>
             @include('projects.format-form', ['action' => route('projects.format.store')])

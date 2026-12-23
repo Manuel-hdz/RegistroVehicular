@@ -11,7 +11,7 @@
                 <p style="margin:0 0 12px;"><strong>{{ $a->signer_name }}</strong> resolvió la solicitud «{{ $a->field('Concepto') }}» el {{ $a->signed_at->format('d/m/Y H:i') }}. El formato firmado va adjunto.</p>
                 @if($a->observations)<p style="margin:0 0 12px; white-space:pre-line;"><strong>Observaciones:</strong> {{ $a->observations }}</p>@endif
             @else
-                <p style="margin:0 0 12px;"><strong>{{ $a->field('Nombre') }}</strong> solicita tu autorización. Revisa la solicitud y firma en línea si la autorizas o la rechazas; el formato original va adjunto.</p>
+                <p style="margin:0 0 12px;"><strong>{{ $a->field('Nombre') }}</strong> solicita tu autorización. Revisa la solicitud y firma en línea si la autorizas o la rechazas; {{ $a->justification_path ? 'el formato original y la justificación completa van adjuntos' : 'el formato original va adjunto' }}.</p>
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin-bottom:16px;">
                     @foreach(['Concepto', 'Proveedor', 'Periodo', 'Costo total', 'Justificación'] as $label)
                         @if($value = $a->field($label))

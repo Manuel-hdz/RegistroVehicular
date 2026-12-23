@@ -105,6 +105,35 @@ class ProjectAuthorizationFeatureTest extends TestCase
         $this->assertSame([1, 2], [Project::count(), ProjectAuthorization::count()]);
     }
 
+    public function test_justification_travels_in_the_email_and_can_be_added_when_resending(): void
+    {
+        $a = $this->upload();
+        $this->get(route('projects.authorizations.justification', [$a->project, $a]))->assertNotFound();
+        Mail::assertSent(ProjectAuthorizationMail::class, fn ($m) => count($m->attachments()) === 1);
+
+        $resend = fn (UploadedFile $file) => $this->actingAs($this->it)->post(route('projects.authorizations.resend', [$a->project, $a]), ['approver_email' => 'direccion@example.com', 'justification' => $file]);
+        $resend(UploadedFile::fake()->create('j.exe', 5))->assertSessionHasErrors('justification');
+        $resend(UploadedFile::fake()->create('j.pdf', 1600))->assertSessionHasErrors('justification');
+        $resend(UploadedFile::fake()->createWithContent('Mi justificación.DOCX', 'uno'))->assertSessionHasNoErrors();
+        $resend(UploadedFile::fake()->createWithContent('j.pdf', 'dos'))->assertSessionHasNoErrors();
+        $this->assertCount(1, Storage::disk('local')->files('projects/justifications'));
+        Mail::assertSent(ProjectAuthorizationMail::class, fn ($m) => collect($m->attachments())->pluck('as')->all() === ['formato-sis-aut-0001.docx', 'justificacion-sis-aut-0001.pdf'] && str_contains($m->render(), 'justificación completa'));
+        $this->assertSame('dos', $this->get(route('projects.authorizations.justification', [$a->project, $a]))->assertOk()->streamedContent());
+
+        $a->refresh();
+        $this->get(route('projects.authorize', $a->sign_token))->assertSee('justificacion-sis-aut-0001.pdf');
+        $this->post(route('projects.authorize.store', $a->sign_token), ['decision' => 'Autorizado', 'signer_name' => 'Luis', 'signature' => self::PNG])->assertSessionHasNoErrors();
+        $this->get(route('projects.authorizations.document', [$a->project, $a]))->assertSee('justificacion-sis-aut-0001.pdf');
+
+        // Ya firmada, no se cambia lo que se autorizó ni queda el archivo suelto.
+        $resend(UploadedFile::fake()->createWithContent('j.pdf', 'tres'));
+        $this->assertSame($a->justification_path, $a->fresh()->justification_path);
+        $this->assertCount(1, Storage::disk('local')->files('projects/justifications'));
+
+        $this->post(route('projects.format.store'), ['format' => $this->form(['Concepto:' => 'Otro']), 'justification' => UploadedFile::fake()->create('j.docx', 5), 'approver_email' => 'a@example.com'])->assertSessionHasNoErrors();
+        $this->assertNotNull(ProjectAuthorization::latest('id')->first()->justification_path);
+    }
+
     public function test_bad_files_and_people_without_permission_create_nothing(): void
     {
         $viewer = User::create(['name' => 'V', 'username' => 'v1', 'password' => 'secret', 'role' => 'user', 'department' => 'compras', 'active' => true, 'module_actions' => ['proyectos' => ['ver']]]);

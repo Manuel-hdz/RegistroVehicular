@@ -351,11 +351,11 @@ Lleva los proyectos que necesites; la documentación de procesos es uno de ellos
 
 **Proyecto desde el formato de autorización**
 1. Llena el *Formato de autorización* en Word (.docx). *Nombre*, *Concepto* y *Justificación* son obligatorios, y no cambies los títulos de los campos.
-2. En *Nuevo proyecto desde el formato de autorización* sube el archivo y escribe el correo de quien autoriza. El concepto será el nombre del proyecto. Si el folio va sin llenar (*SIS-AUT-____*), el sistema le pone número.
-3. El proyecto queda *Por autorizar* y a esa persona le llega un correo con el resumen, el Word adjunto y un enlace para firmar. No necesita cuenta. **Quien tenga el enlace puede firmar**: revisa bien el correo antes de enviar.
+2. En *Nuevo proyecto desde el formato de autorización* sube el archivo (hasta 512 KB) y escribe el correo de quien autoriza. En **Justificación** puedes anexar el documento completo con el problema, costos, alternativas y plan (Word o PDF, hasta 1.5 MB). El concepto será el nombre del proyecto. Si el folio va sin llenar (*SIS-AUT-____*), el sistema le pone número.
+3. El proyecto queda *Por autorizar* y a esa persona le llega un correo con el resumen, el Word y la justificación adjuntos y un enlace para firmar. No necesita cuenta. **Quien tenga el enlace puede firmar**: revisa bien el correo antes de enviar.
 4. Elige *Autorizado*, *Autorizado con cambios* o *No autorizado*, escribe sus observaciones (obligatorias en los dos últimos), su nombre y firma.
 5. Si autoriza, el proyecto pasa a *En curso*; si no, a *No autorizado*. El resultado llega con el formato firmado al *Correo* del solicitante que viene en el formato, y queda en la pantalla del proyecto.
-6. Mientras no se firme, *Reenviar* corrige el correo o repite el envío, y el enlace anterior deja de servir. En un proyecto *No autorizado* puedes *Cargar formato corregido*; se conserva el historial.
+6. Mientras no se firme, *Reenviar* corrige el correo, agrega o cambia la justificación, o repite el envío, y el enlace anterior deja de servir. En un proyecto *No autorizado* puedes *Cargar formato corregido*; se conserva el historial.
 
 Lo usa el departamento de Sistemas; a otras personas se les da permiso de *ver* o *capturar* en su usuario. Gerencia lo consulta.
 

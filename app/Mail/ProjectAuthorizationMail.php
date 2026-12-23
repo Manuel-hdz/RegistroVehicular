@@ -28,8 +28,13 @@ class ProjectAuthorizationMail extends Mailable
     {
         $a = $this->authorization;
 
-        return [$a->signed_at
-            ? Attachment::fromStorageDisk('local', $a->signed_document_path)->as('autorizacion-'.Str::slug($a->folio()).'-firmada.html')->withMime('text/html')
-            : Attachment::fromStorageDisk('local', $a->document_path)->as('formato-'.Str::slug($a->folio()).'.docx')];
+        if ($a->signed_at) {
+            return [Attachment::fromStorageDisk('local', $a->signed_document_path)->as('autorizacion-'.Str::slug($a->folio()).'-firmada.html')->withMime('text/html')];
+        }
+
+        return array_filter([
+            Attachment::fromStorageDisk('local', $a->document_path)->as('formato-'.Str::slug($a->folio()).'.docx'),
+            $a->justification_path ? Attachment::fromStorageDisk('local', $a->justification_path)->as($a->justificationName()) : null,
+        ]);
     }
 }
