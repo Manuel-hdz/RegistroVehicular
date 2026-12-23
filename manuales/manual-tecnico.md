@@ -206,7 +206,7 @@ Todo lo capturado después del respaldo se pierde; avisa a las áreas antes.
 
 ## Trabajo en equipo
 
-Las reglas de ramas, migraciones y publicación están en `CLAUDE.md`, en la raíz del proyecto; Claude Code las lee al iniciar.
+Las reglas de ramas, migraciones y publicación están en `CLAUDE.md`, en la raíz del proyecto; Claude Code las lee al iniciar. En GitHub, `main` está protegida: requiere pull request con una aprobación; solo el administrador del repositorio puede publicar directo.
 
 ## Cómo mantener estos manuales
 
