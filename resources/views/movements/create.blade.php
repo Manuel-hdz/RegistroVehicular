@@ -76,6 +76,8 @@
             <textarea id="notes_out" name="notes_out">{{ old('notes_out') }}</textarea>
         </div>
         @include('movements.partials.inspection', ['side' => 'out'])
+        @include('movements.partials.photo-picker', ['field' => 'photos_pass', 'kind' => \App\Models\MovementPhoto::PASS, 'camera' => true,
+            'title' => 'Pase de salida (opcional)', 'hint' => 'Foto de la nota escrita por Almacén y autorizada por Vigilancia. Si aún no la tienes, pide a Sistemas que la agregue después.'])
         <div class="form-actions actions-stick" style="grid-column:1/-1; margin-top:4px;">
             <a class="btn btn-secondary" href="{{ route('movements.index') }}">Cancelar</a>
             <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Guardar salida</button>

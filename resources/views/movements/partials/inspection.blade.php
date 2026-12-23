@@ -7,14 +7,19 @@
         @endforeach
     </div>
 </div>
+@if($side === 'out')
+    @include('movements.partials.photo-picker', ['field' => 'photos_out', 'kind' => \App\Models\MovementPhoto::DEPARTURE, 'camera' => true,
+        'title' => 'Fotografías de salida (opcional)', 'hint' => 'Quedan como evidencia de cómo salió la unidad. Desde PC puedes elegir fotos guardadas.'])
+@else
 <div style="grid-column: 1/-1;">
-    <label>Fotografía de {{ $side === 'out' ? 'salida' : 'entrada' }} (opcional)</label>
+    <label>Fotografía de entrada (opcional)</label>
     {{-- capture: en tablet o celular abre la cámara trasera; en PC abre el explorador de archivos. --}}
     <input id="photo_{{ $side }}" name="photo_{{ $side }}" type="file" accept="image/*" capture="environment" class="js-photo-resize photo-capture-input">
     <label for="photo_{{ $side }}" class="btn btn-secondary photo-capture-btn"><i class="bi bi-camera"></i> <span>Tomar foto</span></label>
     <img class="photo-capture-preview" alt="Vista previa de la foto" hidden>
-    <div class="form-hint">Queda como evidencia de cómo {{ $side === 'out' ? 'salió' : 'regresó' }} la unidad. Desde PC puedes elegir una foto guardada.</div>
+    <div class="form-hint">Queda como evidencia de cómo regresó la unidad. Desde PC puedes elegir una foto guardada.</div>
 </div>
+@endif
 @once
     @push('scripts')
     <style>

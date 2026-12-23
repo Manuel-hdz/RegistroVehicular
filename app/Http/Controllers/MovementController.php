@@ -5,13 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Driver;
 use App\Models\MeterReading;
 use App\Models\Movement;
+use App\Models\MovementPhoto;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class MovementController extends Controller
@@ -23,7 +26,7 @@ class MovementController extends Controller
             ->orderByDesc('departed_at')
             ->get();
 
-        $recentClosed = Movement::with(['vehicle', 'driver', 'repair:id,folio'])
+        $recentClosed = Movement::with(['vehicle', 'driver', 'repair:id,folio', 'photos'])
             ->where('status', 'closed')
             ->orderByDesc('arrived_at')
             ->limit(50)
@@ -58,8 +61,7 @@ class MovementController extends Controller
             'notes_out' => ['nullable', 'string'],
             'issues_out' => ['nullable', 'array'],
             'issues_out.*' => [\Illuminate\Validation\Rule::in(array_keys(Movement::INSPECTION_ITEMS))],
-            'photo_out' => ['nullable', 'image', 'max:8192'],
-        ], ['photo_out.max' => 'La foto pesa más de 8 MB.', 'purpose.required' => 'Anota el motivo del viaje.',
+        ] + $this->photoRules(), $this->photoMessages() + ['purpose.required' => 'Anota el motivo del viaje.',
             'authorized_by.required' => 'Fuera del horario ('.Movement::WORK_HOURS[0].':00 a '.Movement::WORK_HOURS[1].':00) anota quién autorizó la salida.']);
         // Solo salidas nuevas: corregir un movimiento viejo (edit) no se bloquea si la licencia venció después.
         $driver = Driver::find($data['driver_id']);
@@ -94,14 +96,15 @@ class MovementController extends Controller
         unset($data['fuel_out_base'], $data['fuel_out_dir']);
 
         $data['issues_out'] = array_values($data['issues_out'] ?? []);
-        $data['photo_out_path'] = $request->file('photo_out')?->store('movements/photos', 'local');
-        unset($data['photo_out']);
+        unset($data['photos_out'], $data['photos_pass']);
         $data['guard_out_id'] = $this->resolveGuardUserId();
         $data['status'] = 'open';
         $data['out_recorded_at'] = now();
 
         try {
-            $movement = Movement::create($data);
+            $movement = $this->savePhotos($request, function () use ($data) {
+                return Movement::create($data);
+            });
         } catch (QueryException $exception) {
             if (($exception->errorInfo[1] ?? null) === 1452) {
                 return back()
@@ -227,10 +230,73 @@ class MovementController extends Controller
 
     public function photo(Movement $movement, string $side)
     {
-        $path = $side === 'salida' ? $movement->photo_out_path : ($side === 'entrada' ? $movement->photo_in_path : null);
-        abort_unless($path && \Illuminate\Support\Facades\Storage::disk('local')->exists($path), 404);
+        return $this->photoResponse($side === 'salida' ? $movement->photosOf(MovementPhoto::DEPARTURE)->first()?->path : $movement->photo_in_path);
+    }
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->response($path);
+    /** Una foto en particular: evidencia de la salida o pase. */
+    public function showPhoto(Movement $movement, MovementPhoto $photo)
+    {
+        abort_unless((int) $photo->movement_id === (int) $movement->id, 404);
+
+        return $this->photoResponse($photo->path);
+    }
+
+    private function photoResponse(?string $path)
+    {
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path);
+    }
+
+    /** Campos de fotos del formulario => tipo con que se guardan. */
+    private const PHOTO_FIELDS = ['photos_out' => MovementPhoto::DEPARTURE, 'photos_pass' => MovementPhoto::PASS];
+
+    private function photoRules(): array
+    {
+        $rules = [];
+        foreach (self::PHOTO_FIELDS as $field => $kind) {
+            $rules[$field] = ['nullable', 'array', 'max:'.MovementPhoto::LIMITS[$kind]];
+            $rules[$field.'.*'] = ['image', 'max:8192'];
+        }
+
+        return $rules;
+    }
+
+    private function photoMessages(): array
+    {
+        return ['photos_out.max' => 'Se permiten hasta '.MovementPhoto::LIMITS[MovementPhoto::DEPARTURE].' fotos de salida.',
+            'photos_pass.max' => 'Se permiten hasta '.MovementPhoto::LIMITS[MovementPhoto::PASS].' fotos del pase.',
+            'photos_out.*.max' => 'Cada foto de salida debe pesar menos de 8 MB.', 'photos_pass.*.max' => 'Cada foto del pase debe pesar menos de 8 MB.',
+            'photos_out.*.image' => 'Las fotos de salida deben ser imágenes.', 'photos_pass.*.image' => 'Las fotos del pase deben ser imágenes.',
+            'photos_out.*.uploaded' => 'No se pudo subir una foto de salida; puede ser demasiado pesada.', 'photos_pass.*.uploaded' => 'No se pudo subir una foto del pase; puede ser demasiado pesada.'];
+    }
+
+    /** Guarda el movimiento ($save lo devuelve) junto con sus fotos nuevas; si algo falla, no deja archivos sueltos. */
+    private function savePhotos(Request $request, \Closure $save): Movement
+    {
+        $stored = [];
+        try {
+            return DB::transaction(function () use ($request, $save, &$stored) {
+                $movement = $save();
+                foreach (self::PHOTO_FIELDS as $field => $kind) {
+                    foreach ($request->file($field) ?? [] as $file) {
+                        $stored[] = $path = $this->storePhoto($file);
+                        $movement->photos()->create(['kind' => $kind, 'path' => $path, 'user_id' => Auth::id()]);
+                    }
+                }
+
+                return $movement;
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk('local')->delete($stored);
+
+            throw $exception;
+        }
+    }
+
+    private function storePhoto(UploadedFile $file): string
+    {
+        return $file->store('movements/photos', 'local') ?: throw new \RuntimeException('No se pudo guardar la foto del movimiento.');
     }
 
     // Solo SuperAdmin
@@ -266,7 +332,17 @@ class MovementController extends Controller
             'arrived_at' => ['nullable','date'],
             'notes_in' => ['nullable','string'],
             'status' => ['required','string'],
-        ]);
+            'remove_photos' => ['nullable', 'array'],
+            'remove_photos.*' => ['integer', \Illuminate\Validation\Rule::exists('movement_photos', 'id')->where('movement_id', $movement->id)],
+        ] + $this->photoRules(), $this->photoMessages() + ['remove_photos.*.exists' => 'Una de las fotos por quitar ya no existe; recarga la página.']);
+        $removed = $movement->photos->whereIn('id', $data['remove_photos'] ?? []);
+        foreach (self::PHOTO_FIELDS as $field => $kind) {
+            $new = count($data[$field] ?? []);
+            if ($new && $movement->photosOf($kind)->count() - $removed->where('kind', $kind)->count() + $new > MovementPhoto::LIMITS[$kind]) {
+                return back()->withInput()->withErrors([$field => $this->photoMessages()[$field.'.max'].' Quita alguna antes de agregar más.']);
+            }
+        }
+        unset($data['remove_photos'], $data['photos_out'], $data['photos_pass']);
         if (!empty($data['fuel_out_base']) && (!empty($data['fuel_out_dir']) || $data['fuel_out_base'] === 'reserve')) {
             $data['fuel_out'] = $this->fuelToPercent($data['fuel_out_base'], $data['fuel_out_dir'] ?? 'exact');
         }
@@ -278,7 +354,12 @@ class MovementController extends Controller
         unset($data['fuel_in_base'], $data['fuel_in_dir']);
 
         try {
-            $movement->update($data);
+            $this->savePhotos($request, function () use ($movement, $data, $removed) {
+                $movement->update($data);
+                $movement->photos()->whereKey($removed->modelKeys())->delete();
+
+                return $movement;
+            });
         } catch (QueryException $exception) {
             if (($exception->errorInfo[1] ?? null) === 1452) {
                 return back()
@@ -290,6 +371,9 @@ class MovementController extends Controller
 
             throw $exception;
         }
+
+        // Los archivos se borran hasta que el cambio quedó guardado.
+        Storage::disk('local')->delete($removed->pluck('path')->all());
 
         return redirect()->route('movements.index')->with('status', 'Movimiento actualizado.');
     }

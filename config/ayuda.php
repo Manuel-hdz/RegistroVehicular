@@ -123,7 +123,8 @@ return [
             'pasos' => [
                 'Elige la unidad y el conductor; anota motivo, destino, kilometraje y combustible.',
                 'En la revisión marca solo lo que esté mal.',
-                '«Tomar foto» abre la cámara de la tablet (opcional, como evidencia).',
+                '«Agregar foto» abre la cámara de la tablet; púlsalo de nuevo para sumar más fotos de evidencia (opcional).',
+                'En «Pase de salida» agrega la foto de la nota de Almacén; si aún no la tienes, pide a Sistemas que la agregue después.',
                 'Desde PC puedes capturar después con la hora real; si pasan más de 30 min queda marcada como captura tardía.',
             ],
         ],

@@ -235,7 +235,7 @@ class MovementFeatureTest extends TestCase
 
         $this->actingAs($guard)->post(route('movements.store'), ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 100,
             'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact', 'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => now()->format('Y-m-d H:i:s'), 'issues_out' => ['limpieza'],
-            'photo_out' => \Illuminate\Http\UploadedFile::fake()->image('salida.jpg')])->assertRedirect(route('movements.index'));
+            'photos_out' => [\Illuminate\Http\UploadedFile::fake()->image('salida.jpg')]])->assertRedirect(route('movements.index'));
         $movement = Movement::firstOrFail();
         $this->assertSame(['limpieza'], $movement->issues_out);
         $this->actingAs($guard)->get(route('movements.checkin.form', $movement))->assertOk()->assertSee('Así salió:')->assertSee('Unidad sucia');
@@ -338,5 +338,95 @@ class MovementFeatureTest extends TestCase
             ->assertRedirect(route('movements.index'));
         $this->assertSame(['Traslado de personal', 'Ing. Pérez'], [Movement::first()->purpose, Movement::first()->authorized_by]);
         $this->actingAs($guard)->get(route('movements.index'))->assertSee('Traslado de personal · Autorizó: Ing. Pérez');
+    }
+
+    public function test_the_single_departure_photo_is_copied_and_the_old_column_stays(): void
+    {
+        $guard = User::create(['name' => 'Vigilante Copia', 'username' => 'vigilantecopia', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $this->actingAs($guard)->post(route('movements.store'), $this->departurePayload())->assertSessionHasNoErrors();
+        \Illuminate\Support\Facades\DB::table('movements')->update(['photo_out_path' => 'movements/photos/vieja.jpg']);
+
+        (require database_path('migrations/122_2027_02_14_110000_copy_departure_photos_to_movement_photos.php'))->up();
+
+        $this->assertSame([['salida', 'movements/photos/vieja.jpg']], Movement::first()->photos->map(fn ($p) => [$p->kind, $p->path])->all());
+        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasColumn('movements', 'photo_out_path'));
+    }
+
+    private function departurePayload(array $extra = []): array
+    {
+        $vehicle = Vehicle::create(['plate' => 'FOT-'.(Vehicle::count() + 1), 'identifier' => 'Pickup Fotos '.(Vehicle::count() + 1), 'active' => true]);
+        $driver = Driver::create(['name' => 'Conductor Fotos '.(Driver::count() + 1), 'active' => true]);
+
+        return $extra + ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 100, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact',
+            'purpose' => 'Prueba', 'authorized_by' => 'Jefe de turno', 'departed_at' => now()->format('Y-m-d H:i:s')];
+    }
+
+    private function fakeImages(int $count): array
+    {
+        return array_map(fn ($i) => \Illuminate\Http\UploadedFile::fake()->image("foto{$i}.jpg"), range(1, $count));
+    }
+
+    public function test_departure_keeps_several_photos_and_the_pass_without_showing_them_in_the_shift_report(): void
+    {
+        $disk = \Illuminate\Support\Facades\Storage::fake('local');
+        $guard = User::create(['name' => 'Vigilante Fotos', 'username' => 'vigilantefotos', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $this->actingAs($guard)->get(route('movements.create'))->assertOk()
+            ->assertSee('name="photos_out[]"', false)->assertSee('name="photos_pass[]"', false)->assertSee('Pase de salida');
+
+        $this->post(route('movements.store'), $this->departurePayload(['photos_out' => $this->fakeImages(3), 'photos_pass' => $this->fakeImages(1)]))
+            ->assertRedirect(route('movements.index'));
+        $movement = Movement::firstOrFail();
+        $this->assertSame(['salida', 'salida', 'salida', 'pase'], $movement->photos->pluck('kind')->all());
+        $disk->assertExists($movement->photos->pluck('path')->all());
+
+        $this->get(route('movements.photos.show', [$movement, $movement->photos->last()]))->assertOk();
+        $this->get(route('movements.photo', [$movement, 'salida']))->assertOk();
+        $this->get(route('movements.checkin.form', $movement))->assertOk()->assertSee('Ver foto de salida 3')->assertDontSee('Ver foto de salida 4')
+            ->assertSee('Ver pase de salida')->assertSee(route('movements.photos.show', [$movement, $movement->photos->last()]), false);
+        $movement->update(['status' => 'closed', 'arrived_at' => now()]);
+        $this->get(route('movements.index'))->assertOk()->assertSee('title="Pase de salida"', false);
+        $this->get(route('movements.shift-report'))->assertOk()->assertDontSee('/fotos/', false)->assertDontSee('/foto/', false);
+
+        // Sin fotos ni pase también se registra; una foto no se abre desde otro movimiento.
+        $this->post(route('movements.store'), $this->departurePayload())->assertSessionHasNoErrors();
+        $other = Movement::orderByDesc('id')->first();
+        $this->assertCount(0, $other->photos);
+        $this->get(route('movements.photos.show', [$other, $movement->photos->first()]))->assertNotFound();
+
+        $this->post(route('movements.store'), $this->departurePayload(['photos_out' => $this->fakeImages(11)]))->assertSessionHasErrors('photos_out');
+        $this->post(route('movements.store'), $this->departurePayload(['photos_pass' => [\Illuminate\Http\UploadedFile::fake()->create('pase.pdf', 10, 'application/pdf')]]))
+            ->assertSessionHasErrors('photos_pass.0');
+        $this->assertSame(2, Movement::count());
+    }
+
+    public function test_superadmin_adds_and_removes_photos_and_pass_when_editing(): void
+    {
+        $disk = \Illuminate\Support\Facades\Storage::fake('local');
+        $admin = User::create(['name' => 'Super Fotos', 'username' => 'superfotos', 'password' => 'secret', 'role' => 'superadmin', 'active' => true]);
+        $this->actingAs($admin)->post(route('movements.store'), $this->departurePayload(['photos_out' => $this->fakeImages(2)]))->assertSessionHasNoErrors();
+        $this->post(route('movements.store'), $this->departurePayload(['photos_out' => $this->fakeImages(1)]))->assertSessionHasNoErrors();
+        [$movement, $other] = Movement::orderBy('id')->get()->all();
+        [$drop, $keep] = $movement->photos->all();
+        $data = $movement->only(['vehicle_id', 'driver_id', 'odometer_out', 'status']) + ['departed_at' => $movement->departed_at->format('Y-m-d H:i:s')];
+
+        $this->get(route('movements.edit', $movement))->assertOk()->assertSee(route('movements.photos.show', [$movement, $drop]), false)->assertSee('name="photos_pass[]"', false);
+
+        $this->put(route('movements.update', $movement), $data + ['remove_photos' => [$drop->id], 'photos_out' => $this->fakeImages(1), 'photos_pass' => $this->fakeImages(1)])
+            ->assertSessionHas('status', 'Movimiento actualizado.');
+        $movement->refresh();
+        $this->assertSame(['salida', 'salida', 'pase'], $movement->photos->pluck('kind')->all());
+        $this->assertTrue($movement->photos->contains($keep));
+        $disk->assertMissing($drop->path);
+        $disk->assertExists($movement->photos->pluck('path')->all());
+
+        // El tope cuenta las guardadas, y no se pueden quitar fotos de otro movimiento.
+        $this->put(route('movements.update', $movement), $data + ['photos_pass' => $this->fakeImages(3)])->assertSessionHasErrors('photos_pass');
+        $this->put(route('movements.update', $movement), $data + ['remove_photos' => [$other->photos->first()->id]])->assertSessionHasErrors('remove_photos.0');
+        $this->assertSame(3, $movement->photos()->count());
+        $disk->assertExists($other->photos->first()->path);
+
+        // Guardar sin tocar fotos las conserva.
+        $this->put(route('movements.update', $movement), $data)->assertSessionHasNoErrors();
+        $this->assertSame(3, $movement->photos()->count());
     }
 }
