@@ -32,6 +32,8 @@ Route::middleware('impersonation-preview')->group(function () {
 Route::view('/', 'landing');
 Route::get('/resguardo/firmar/{token}', [EquipmentCustodyController::class, 'signForm'])->middleware('throttle:30,1')->name('equipment-custodies.sign');
 Route::post('/resguardo/firmar/{token}', [EquipmentCustodyController::class, 'sign'])->middleware('throttle:10,1')->name('equipment-custodies.sign.store');
+Route::get('/proyecto/autorizar/{token}', [\App\Http\Controllers\ProjectAuthorizationController::class, 'signForm'])->middleware('throttle:30,1')->name('projects.authorize');
+Route::post('/proyecto/autorizar/{token}', [\App\Http\Controllers\ProjectAuthorizationController::class, 'sign'])->middleware('throttle:10,1')->name('projects.authorize.store');
 // Checadas que manda la PC de la red interna (php artisan checador:enviar). Se autentica con ATTENDANCE_SYNC_TOKEN.
 Route::prefix('checador')->middleware('throttle:60,1')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->group(function () {
     Route::get('/ultima', [\App\Http\Controllers\AttendanceSyncController::class, 'last'])->name('attendance.sync.last');
@@ -432,8 +434,13 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::prefix('proyectos')->middleware('section:proyectos')->group(function () {
         Route::get('/', [\App\Http\Controllers\ProjectController::class, 'index'])->name('projects.index');
         Route::get('/{project}', [\App\Http\Controllers\ProjectController::class, 'show'])->name('projects.show');
+        Route::get('/{project}/autorizaciones/{authorization}/documento', [\App\Http\Controllers\ProjectAuthorizationController::class, 'document'])->scopeBindings()->name('projects.authorizations.document');
+        Route::get('/{project}/autorizaciones/{authorization}/formato', [\App\Http\Controllers\ProjectAuthorizationController::class, 'format'])->scopeBindings()->name('projects.authorizations.format');
         Route::middleware('module:proyectos,capturar')->group(function () {
             Route::post('/', [\App\Http\Controllers\ProjectController::class, 'store'])->name('projects.store');
+            Route::post('/formato', [\App\Http\Controllers\ProjectAuthorizationController::class, 'store'])->name('projects.format.store');
+            Route::post('/{project}/formato', [\App\Http\Controllers\ProjectAuthorizationController::class, 'store'])->name('projects.format.update');
+            Route::post('/{project}/autorizaciones/{authorization}/reenviar', [\App\Http\Controllers\ProjectAuthorizationController::class, 'resend'])->scopeBindings()->name('projects.authorizations.resend');
             Route::put('/{project}', [\App\Http\Controllers\ProjectController::class, 'update'])->name('projects.update');
             Route::post('/{project}/conceptos', [\App\Http\Controllers\ProjectController::class, 'storeItem'])->name('projects.items.store');
             Route::put('/{project}/conceptos/{item}', [\App\Http\Controllers\ProjectController::class, 'updateItem'])->scopeBindings()->name('projects.items.update');
