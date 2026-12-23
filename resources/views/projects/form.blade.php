@@ -6,7 +6,7 @@
     <div>
         <label for="status">Estado *</label>
         <select id="status" name="status" required>
-            @foreach(\App\Models\Project::STATUSES as $o)<option @selected(old('status', $project->status) === $o)>{{ $o }}</option>@endforeach
+            @foreach($project->editableStatuses() as $o)<option @selected(old('status', $project->status) === $o)>{{ $o }}</option>@endforeach
         </select>
     </div>
     <div><label for="due_on">Fecha compromiso</label><input type="date" id="due_on" name="due_on" value="{{ old('due_on', $project->due_on?->toDateString()) }}"></div>

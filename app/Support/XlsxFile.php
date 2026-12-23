@@ -22,13 +22,7 @@ class XlsxFile
 
     public function __construct(string $path, int $flags = 16 /* ZipArchive::RDONLY */)
     {
-        if (! class_exists(ZipArchive::class)) {
-            throw new RuntimeException('El servidor no tiene activa la extensión zip de PHP.');
-        }
-        $this->zip = new ZipArchive;
-        if ($this->zip->open($path, $flags) !== true) {
-            throw new RuntimeException('El archivo no es un Excel .xlsx válido.');
-        }
+        $this->zip = self::open($path, 'El archivo no es un Excel .xlsx válido.', $flags);
 
         $targets = [];
         foreach ($this->xml('xl/_rels/workbook.xml.rels')->getElementsByTagName('Relationship') as $relation) {
@@ -37,6 +31,17 @@ class XlsxFile
         foreach ($this->xml('xl/workbook.xml')->getElementsByTagNameNS(self::NS, 'sheet') as $sheet) {
             $this->paths[$sheet->getAttribute('name')] = $targets[$sheet->getAttributeNS(self::REL, 'id')] ?? '';
         }
+    }
+
+    /** Abre un archivo de Office (.xlsx, .docx), que por dentro es un zip. */
+    public static function open(string $path, string $error, int $flags = 16): ZipArchive
+    {
+        if (! class_exists(ZipArchive::class)) {
+            throw new RuntimeException('El servidor no tiene activa la extensión zip de PHP.');
+        }
+        $zip = new ZipArchive;
+
+        return $zip->open($path, $flags) === true ? $zip : throw new RuntimeException($error);
     }
 
     /** Nombres de las hojas, en su orden. */
@@ -98,8 +103,13 @@ class XlsxFile
 
     public function xml(string $entry): DOMDocument
     {
-        $stat = $this->zip->statName($entry);
-        $content = $stat === false || $stat['size'] > 20 * 1024 * 1024 ? false : $this->zip->getFromName($entry);
+        return self::entry($this->zip, $entry);
+    }
+
+    public static function entry(ZipArchive $zip, string $entry): DOMDocument
+    {
+        $stat = $zip->statName($entry);
+        $content = $stat === false || $stat['size'] > 20 * 1024 * 1024 ? false : $zip->getFromName($entry);
         $document = new DOMDocument;
         if ($content === false || str_contains($content, '<!DOCTYPE') || ! $document->loadXML($content, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_PARSEHUGE)) {
             throw new RuntimeException('El archivo no tiene el formato esperado.');

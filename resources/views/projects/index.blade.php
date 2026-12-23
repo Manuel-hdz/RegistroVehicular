@@ -11,7 +11,12 @@
     </div>
 
     @if($canEdit)
-        <details class="panel-soft" style="margin-bottom:16px;" @if($errors->any()) open @endif>
+        @php($formatError = $errors->hasAny(['format', 'approver_email']))
+        <details class="panel-soft" style="margin-bottom:16px;" @if($formatError) open @endif>
+            <summary style="cursor:pointer; font-weight:600;"><i class="bi bi-file-earmark-word"></i> Nuevo proyecto desde el formato de autorización</summary>
+            @include('projects.format-form', ['action' => route('projects.format.store')])
+        </details>
+        <details class="panel-soft" style="margin-bottom:16px;" @if($errors->any() && ! $formatError) open @endif>
             <summary style="cursor:pointer; font-weight:600;"><i class="bi bi-plus-square"></i> Nuevo proyecto</summary>
             <form method="POST" action="{{ route('projects.store') }}" style="margin-top:12px;">
                 @csrf
@@ -26,7 +31,7 @@
             <label for="f_estado">Estado</label>
             <select id="f_estado" name="estado" onchange="this.form.requestSubmit()">
                 <option value="">Todos</option>
-                @foreach(\App\Models\Project::STATUSES as $o)<option @selected(request('estado') === $o)>{{ $o }}</option>@endforeach
+                @foreach([\App\Models\Project::PENDING, ...\App\Models\Project::STATUSES, \App\Models\Project::REJECTED] as $o)<option @selected(request('estado') === $o)>{{ $o }}</option>@endforeach
             </select>
         </div>
     </form>

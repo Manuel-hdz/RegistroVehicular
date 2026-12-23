@@ -12,6 +12,11 @@ class Project extends Model
 
     public const FINISHED = 'Terminado';
 
+    /** Los pone la autorización, no se eligen a mano. */
+    public const PENDING = 'Por autorizar';
+
+    public const REJECTED = 'No autorizado';
+
     public const STATUSES = [self::ACTIVE, 'En pausa', self::FINISHED];
 
     protected $fillable = ['name', 'description', 'responsible', 'unit', 'status', 'due_on', 'user_id'];
@@ -21,6 +26,17 @@ class Project extends Model
     public function items(): HasMany
     {
         return $this->hasMany(ProjectItem::class)->orderBy('name');
+    }
+
+    public function authorizations(): HasMany
+    {
+        return $this->hasMany(ProjectAuthorization::class)->latest('id');
+    }
+
+    /** Estados que se pueden elegir al editar: sin autorización firmada, solo el que ya tiene. */
+    public function editableStatuses(): array
+    {
+        return in_array($this->status, [self::PENDING, self::REJECTED], true) ? [$this->status] : self::STATUSES;
     }
 
     /** Hecho ÷ total de todos los conceptos, en porcentaje; null si aún no tiene conceptos. */
@@ -33,6 +49,6 @@ class Project extends Model
 
     public function overdue(): bool
     {
-        return $this->status !== self::FINISHED && $this->due_on?->lt(today()) === true;
+        return ! in_array($this->status, [self::FINISHED, self::REJECTED], true) && $this->due_on?->lt(today()) === true;
     }
 }

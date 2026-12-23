@@ -775,7 +775,8 @@ return [
             'titulo' => 'Proyectos',
             'que' => 'Avance de cada proyecto según sus conceptos (departamentos, etapas, equipos…).',
             'pasos' => [
-                'Crea el proyecto con «Nuevo proyecto» y ábrelo.',
+                'Crea el proyecto con «Nuevo proyecto», o súbelo desde el formato de autorización en Word con el correo de quien autoriza.',
+                'Con formato, queda «Por autorizar» hasta que esa persona firme desde su correo; si no lo autoriza, ábrelo para cargar el formato corregido.',
                 'Agrega sus conceptos con lo hecho y el total; el avance se calcula solo.',
                 'Para actualizar, cambia lo hecho o el total y pulsa Guardar.',
             ],

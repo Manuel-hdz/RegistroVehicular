@@ -29,7 +29,7 @@ class ProjectController extends Controller
 
     public function show(Project $project): View
     {
-        return view('projects.show', ['project' => $project->load('items')]);
+        return view('projects.show', ['project' => $project->load('items', 'authorizations')]);
     }
 
     public function update(Request $request, Project $project): RedirectResponse
@@ -67,7 +67,7 @@ class ProjectController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'responsible' => ['nullable', 'string', 'max:120'],
             'unit' => ['nullable', 'string', 'max:30'],
-            'status' => ['required', Rule::in(Project::STATUSES)],
+            'status' => ['required', Rule::in($project ? $project->editableStatuses() : Project::STATUSES)],
             'due_on' => ['nullable', 'date'],
         ]);
     }

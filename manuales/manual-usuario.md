@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 22/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 23/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -348,6 +348,14 @@ Lleva los proyectos que necesites; la documentación de procesos es uno de ellos
 1. **Nuevo proyecto:** nombre, responsable, estado (*En curso*, *En pausa* o *Terminado*), fecha compromiso y qué se cuenta (procesos, equipos, tareas).
 2. Ábrelo y agrega sus **conceptos** (departamentos, etapas…) con lo hecho y el total. El avance es lo hecho entre el total de todos los conceptos.
 3. Un proyecto sin terminar con la fecha compromiso pasada se marca *Vencido*.
+
+**Proyecto desde el formato de autorización**
+1. Llena el *Formato de autorización* en Word (.docx). *Nombre*, *Concepto* y *Justificación* son obligatorios, y no cambies los títulos de los campos.
+2. En *Nuevo proyecto desde el formato de autorización* sube el archivo y escribe el correo de quien autoriza. El concepto será el nombre del proyecto. Si el folio va sin llenar (*SIS-AUT-____*), el sistema le pone número.
+3. El proyecto queda *Por autorizar* y a esa persona le llega un correo con el resumen, el Word adjunto y un enlace para firmar. No necesita cuenta. **Quien tenga el enlace puede firmar**: revisa bien el correo antes de enviar.
+4. Elige *Autorizado*, *Autorizado con cambios* o *No autorizado*, escribe sus observaciones (obligatorias en los dos últimos), su nombre y firma.
+5. Si autoriza, el proyecto pasa a *En curso*; si no, a *No autorizado*. El resultado llega con el formato firmado al *Correo* del solicitante que viene en el formato, y queda en la pantalla del proyecto.
+6. Mientras no se firme, *Reenviar* corrige el correo o repite el envío, y el enlace anterior deja de servir. En un proyecto *No autorizado* puedes *Cargar formato corregido*; se conserva el historial.
 
 Lo usa el departamento de Sistemas; a otras personas se les da permiso de *ver* o *capturar* en su usuario. Gerencia lo consulta.
 

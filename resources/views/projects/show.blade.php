@@ -15,6 +15,8 @@
         <a class="btn btn-secondary" href="{{ route('projects.index') }}" style="width:auto;">Todos los proyectos</a>
     </div>
 
+    @include('projects.authorizations')
+
     <div class="stat-grid" style="margin-bottom:16px;">
         <div class="stat-tile"><small>Avance general</small><strong>{{ $project->progress() === null ? '—' : $project->progress().'%' }}</strong></div>
         <div class="stat-tile"><small>Hecho</small><strong>{{ $project->items->sum('done') }} de {{ $project->items->sum('total') }} {{ $unit }}</strong></div>
