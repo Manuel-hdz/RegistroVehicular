@@ -204,6 +204,10 @@ Todo lo capturado después del respaldo se pierde; avisa a las áreas antes.
 
 ---
 
+## Trabajo en equipo
+
+Las reglas de ramas, migraciones y publicación están en `CLAUDE.md`, en la raíz del proyecto; Claude Code las lee al iniciar.
+
 ## Cómo mantener estos manuales
 
 Con cada cambio, en el mismo commit:
