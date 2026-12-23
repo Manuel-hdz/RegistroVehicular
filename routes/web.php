@@ -70,6 +70,7 @@ Route::prefix('registroVehicular')->group(function () {
         Route::get('/movements/{movement}/checkin', [MovementController::class, 'checkinForm'])->name('movements.checkin.form');
         Route::put('/movements/{movement}/checkin', [MovementController::class, 'checkin'])->name('movements.checkin');
         Route::get('/movements/{movement}/foto/{side}', [MovementController::class, 'photo'])->whereIn('side', ['salida', 'entrada'])->name('movements.photo');
+        Route::get('/movements/{movement}/fotos/{photo}', [MovementController::class, 'showPhoto'])->name('movements.photos.show');
 
         Route::middleware('section:conductores')->group(function () {
             Route::get('/conductores', [DriverController::class, 'index'])->name('drivers.index');

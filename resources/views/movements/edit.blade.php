@@ -8,7 +8,7 @@
             <p>Folio {{ $movement->id }} · Solo SuperAdmin</p>
         </div>
     </div>
-    <form method="POST" action="{{ route('movements.update', $movement) }}">
+    <form method="POST" action="{{ route('movements.update', $movement) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         <section class="form-section">
@@ -80,6 +80,16 @@
             <label>Notas salida</label>
             <textarea name="notes_out">{{ old('notes_out', $movement->notes_out) }}</textarea>
         </div>
+        </div>
+        </section>
+
+        <section class="form-section">
+        <h3><i class="bi bi-camera"></i> Fotografías y pase de salida</h3>
+        <div class="form-grid">
+        @include('movements.partials.photo-picker', ['field' => 'photos_out', 'kind' => \App\Models\MovementPhoto::DEPARTURE,
+            'title' => 'Fotografías de salida', 'hint' => 'Evidencia de cómo salió la unidad.'])
+        @include('movements.partials.photo-picker', ['field' => 'photos_pass', 'kind' => \App\Models\MovementPhoto::PASS,
+            'title' => 'Pase de salida', 'hint' => 'Foto de la nota escrita por Almacén y autorizada por Vigilancia.'])
         </div>
         </section>
 

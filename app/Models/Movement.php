@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\User;
 
 class Movement extends Model
@@ -100,7 +101,6 @@ class Movement extends Model
         'notes_in',
         'status',
         'issues_out',
-        'photo_out_path',
         'issues_in',
         'photo_in_path',
         'repair_id',
@@ -111,6 +111,17 @@ class Movement extends Model
     public function repair(): BelongsTo
     {
         return $this->belongsTo(Repair::class);
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(MovementPhoto::class)->orderBy('id');
+    }
+
+    /** Fotos de un tipo (MovementPhoto::DEPARTURE | PASS), en el orden en que se agregaron. */
+    public function photosOf(string $kind): \Illuminate\Support\Collection
+    {
+        return $this->photos->where('kind', $kind)->values();
     }
 
     protected $casts = [

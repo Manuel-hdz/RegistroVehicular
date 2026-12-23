@@ -15,10 +15,11 @@
         <div class="stat-tile"><small>Destino</small><strong>{{ $movement->destination ?: '—' }}</strong></div>
         <div class="stat-tile"><small>Motivo</small><strong>{{ $movement->purpose ?: '—' }}</strong>@if($movement->authorized_by)<small>Autorizó: {{ $movement->authorized_by }}</small>@endif</div>
     </div>
-    @if($movement->issues_out || $movement->photo_out_path)
+    @php($photosOut = $movement->photosOf(\App\Models\MovementPhoto::DEPARTURE))
+    @if($movement->issues_out || $photosOut->isNotEmpty())
         <div class="alert alert-warning">
             <strong>Así salió:</strong> {{ $movement->issues_out ? implode(', ', array_map(fn ($k) => \App\Models\Movement::INSPECTION_ITEMS[$k] ?? $k, $movement->issues_out)) : 'sin anomalías marcadas' }}.
-            @if($movement->photo_out_path)<a href="{{ route('movements.photo', [$movement, 'salida']) }}" target="_blank" rel="noopener">Ver foto de salida</a>@endif
+            @foreach($photosOut as $photo)<a href="{{ route('movements.photos.show', [$movement, $photo]) }}" target="_blank" rel="noopener">Ver foto de salida{{ $photosOut->count() > 1 ? ' '.$loop->iteration : '' }}</a> @endforeach
         </div>
     @endif
     <form method="POST" action="{{ route('movements.checkin', $movement) }}" enctype="multipart/form-data" class="grid grid-3">
