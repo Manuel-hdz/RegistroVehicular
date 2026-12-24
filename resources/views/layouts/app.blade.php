@@ -362,6 +362,8 @@
             body { font-size: 14.5px; }
             .card { padding: 16px; }
             .grid-2, .grid-3 { grid-template-columns: minmax(0,1fr); }
+            /* Un campo con "span 2" en una sola columna crearía otra y aplastaría el formulario. */
+            .grid-2 > [style*="span"], .grid-3 > [style*="span"] { grid-column: 1 / -1 !important; }
             .actions-stick { position: static; border-top: 0; background: transparent; }
         }
 
