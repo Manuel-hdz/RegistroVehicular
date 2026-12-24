@@ -171,6 +171,7 @@ class Navigation
             // Configuración del sistema: solo superadmin.
             $user->role === 'superadmin' ? ['key' => 'configuracion', 'label' => 'Configuración', 'icon' => 'bi-gear', 'items' => [
                 $item('users.index', 'Usuarios', 'bi-person-gear', ['users.*']),
+                $item('notification-settings.index', 'Notificaciones', 'bi-bell', ['notification-settings.*']),
                 $item('chat-settings.index', 'Chat interno', 'bi-chat-square-text', ['chat-settings.*']),
                 $item('assistant-settings.index', 'Asistente de ayuda', 'bi-robot', ['assistant-settings.*']),
                 $item('cost-centers.index', 'Centros de costos', 'bi-diagram-3', ['cost-centers.*']),

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SafetyFinding;
+use App\Support\FindingAlert;
 use App\Models\SafetyInspection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,8 @@ class SafetyInspectionController extends Controller
             return $inspection;
         });
 
+        $this->alertNew($inspection, $inspection->findings()->get());
+
         return redirect()->route('safety.inspections.show', $inspection)->with('status', 'Recorrido '.$inspection->folio.' registrado.');
     }
 
@@ -71,12 +74,30 @@ class SafetyInspectionController extends Controller
     public function update(Request $request, SafetyInspection $inspection): RedirectResponse
     {
         $data = $this->validated($request);
+        $before = $inspection->findings()->pluck('id');
         DB::transaction(function () use ($inspection, $data) {
             $inspection->update($data);
             $this->syncFindings($inspection, $data['findings']);
         });
 
+        $this->alertNew($inspection, $inspection->findings()->whereNotIn('id', $before)->get());
+
         return redirect()->route('safety.inspections.show', $inspection)->with('status', 'Recorrido actualizado.');
+    }
+
+    /** Un solo correo con todas las anomalías nuevas del recorrido (Configuración › Notificaciones). */
+    private function alertNew(SafetyInspection $inspection, \Illuminate\Support\Collection $findings): void
+    {
+        if ($findings->isEmpty()) {
+            return;
+        }
+        $total = $findings->count();
+        FindingAlert::send(FindingAlert::SAFETY, 'Seguridad: '.$total.($total === 1 ? ' hallazgo nuevo' : ' hallazgos nuevos').' en '.$inspection->folio, [
+            'Recorrido' => $inspection->folio.' · '.$inspection->inspected_on->format('d/m/Y'), 'Lo hizo' => $inspection->responsible,
+        ] + $findings->values()->mapWithKeys(fn (SafetyFinding $f, $i) => ['Hallazgo '.($i + 1) => implode("\n", array_filter([
+            implode(' · ', array_filter([$f->area, $f->place])), $f->finding, $f->responsible ? 'Responsable: '.$f->responsible : null,
+            $f->due_on ? 'Fecha compromiso: '.$f->due_on->format('d/m/Y') : null, $f->closed_on ? 'Ya corregido' : null,
+        ]))])->all(), ['Ver el recorrido' => route('safety.inspections.show', $inspection)]);
     }
 
     public function closeFinding(Request $request, SafetyFinding $finding): RedirectResponse
