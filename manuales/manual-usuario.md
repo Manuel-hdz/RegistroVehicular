@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 23/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 24/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -186,6 +186,9 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 ## 8. Recursos Humanos
 
 Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj checador, turnos, kardex, capacitaciones (constancias DC-3), comedor y carga de documentos.
+
+### Panel de Recursos Humanos
+- **Últimos ingresos:** las 10 personas que entraron más recientemente (altas y reingresos), con fecha de ingreso, número, puesto y departamento. Siempre es al día de hoy: no cambia con el periodo. Pulsa el nombre para abrir el expediente, o **Ver altas y bajas** para el reporte completo. Si alguien ya causó baja, dice *(baja)*. También se puede incluir en el PDF del panel.
 
 ### Altas, bajas y reingresos
 - **Alta:** *Personal › Nuevo*. Datos personales, laborales (departamento, puesto, centro de costos, turno, fecha de ingreso, contrato) y oficiales (IMSS, RFC, CURP). La foto se sube en el mismo formulario.

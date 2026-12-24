@@ -37,6 +37,17 @@ return [
                 'Para el PDF: Generar PDF, desmarca lo que no quieras, Imprimir o guardar PDF y elige Guardar como PDF como impresora.',
             ],
         ],
+        'panels.rrhh' => [
+            'titulo' => 'Panel de Recursos Humanos',
+            'que' => 'Plantilla, asistencia, capacitación, últimos ingresos y gráficas de altas y bajas.',
+            'pasos' => [
+                'Los botones de arriba abren lo que más se usa en el área.',
+                'Elige el periodo; los pendientes y los últimos ingresos siempre son al día de hoy.',
+                'Cada recuadro abre la pantalla con el detalle; la franja naranja marca lo que requiere atención.',
+                'En Últimos ingresos están las 10 personas que entraron más recientemente, con sus reingresos; pulsa el nombre para abrir su expediente.',
+                'Para el PDF: Generar PDF, desmarca lo que no quieras, Imprimir o guardar PDF y elige Guardar como PDF como impresora.',
+            ],
+        ],
         'home|panels.*' => [
             'titulo' => 'Panel del módulo',
             'que' => 'Resumen del área: accesos directos, indicadores del periodo, pendientes de hoy y gráficas.',
