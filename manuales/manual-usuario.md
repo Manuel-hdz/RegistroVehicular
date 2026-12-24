@@ -368,7 +368,7 @@ Lleva los proyectos que necesites; la documentación de procesos es uno de ellos
 Lo usa el departamento de Sistemas; a otras personas se les da permiso de *ver* o *capturar* en su usuario. Gerencia lo consulta.
 
 ### Resguardo de equipos (menú Sistemas)
-1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente.
+1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente. Para encontrarlo escribe parte de su nombre o su número (varias palabras en cualquier orden, con o sin acentos). Si no está en Personal, deja vacío ese cuadro y captura los datos a mano.
 2. El sistema le envía un enlace para firmar desde el celular.
 3. Al firmar, queda guardado el formato firmado y Sistemas recibe un aviso por correo.
 

@@ -798,7 +798,8 @@ return [
             'titulo' => 'Resguardo de equipos',
             'que' => 'Equipos de cómputo y EPP entregados en resguardo.',
             'pasos' => [
-                'Registra el resguardo con el correo del responsable y elige al trabajador de Personal.',
+                'Registra el resguardo con el correo del responsable y elige al trabajador de Personal: escribe parte de su nombre o su número.',
+                'Si no está en Personal, deja vacío ese cuadro y captura sus datos a mano.',
                 'Le llega un enlace para firmar desde el celular.',
             ],
         ],

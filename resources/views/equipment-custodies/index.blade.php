@@ -107,8 +107,8 @@
                 </div>
                 <div>
                     <label for="personnel-{{ $type }}">Trabajador (de Personal)</label>
-                    <select id="personnel-{{ $type }}" name="personnel_id"
-                        onchange="const o=this.selectedOptions[0], f=this.form; if(o.value){ f.responsible.value=o.dataset.name; f.position.value=o.dataset.position; f.department.value=o.dataset.department; f.employee_number.value=o.dataset.number; }">
+                    <select id="personnel-{{ $type }}" name="personnel_id" class="searchable-select" data-clearable data-placeholder="Nombre o número de empleado"
+                        onchange="const o=this.selectedOptions[0], f=this.form; f.responsible.value=o.dataset.name||''; f.position.value=o.dataset.position||''; f.department.value=o.dataset.department||''; f.employee_number.value=o.dataset.number||'';">
                         <option value="">Captura manual</option>
                         @foreach($personnel as $person)
                             <option value="{{ $person->id }}" data-name="{{ $person->full_name }}" data-position="{{ $person->position }}" data-department="{{ $person->department }}" data-number="{{ $person->employee_number }}" @selected($oldTypeSelected && (string) old('personnel_id') === (string) $person->id)>{{ $person->employee_number ? $person->employee_number.' · ' : '' }}{{ $person->full_name }}</option>
@@ -298,6 +298,7 @@
 @endif
 @endsection
 
+@include('partials.searchable-select-scripts')
 @push('scripts')
 @include('equipment-custodies.partials.sign-pad-script')
 <script>
