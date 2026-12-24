@@ -42,9 +42,9 @@ class FindingAlertFeatureTest extends TestCase
         $this->put(route('notification-settings.update'), ['emails' => ['vehiculos' => 'bien@example.com, mal']])->assertSessionHasErrors('emails.vehiculos');
         $this->assertSame([], FindingAlert::recipients('vehiculos'));
 
-        $this->put(route('notification-settings.update'), ['emails' => ['vehiculos' => 'Uno@example.com; dos@example.com', 'seguridad' => '']])->assertSessionHasNoErrors();
+        $this->put(route('notification-settings.update'), ['emails' => ['vehiculos' => "Uno@example.com\r\ndos@example.com\r\n", 'seguridad' => '']])->assertSessionHasNoErrors();
         $this->assertSame(['uno@example.com', 'dos@example.com'], FindingAlert::recipients('vehiculos'));
-        $this->get(route('notification-settings.index'))->assertOk()->assertSee('uno@example.com, dos@example.com');
+        $this->get(route('notification-settings.index'))->assertOk()->assertSee("uno@example.com\ndos@example.com")->assertSee('2 correos');
         $this->post(route('notification-settings.test', 'vehiculos'))->assertSessionHasNoErrors();
         Mail::assertSent(FindingAlertMail::class, fn ($mail) => $mail->hasTo('uno@example.com') && $mail->hasTo('dos@example.com'));
 

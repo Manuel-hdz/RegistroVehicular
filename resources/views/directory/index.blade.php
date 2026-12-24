@@ -13,8 +13,9 @@
     .dir-lines a:hover { color:var(--green); }
     .dir-lines .bi { color:var(--grey-500); }
     .dir-mail { display:flex; align-items:center; gap:8px; min-width:0; }
-    .dir-copy { flex:0 0 auto; margin-left:auto; display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--grey-700); font-size:.78rem; cursor:pointer; }
-    .dir-copy:hover { border-color:var(--green); color:var(--green); }
+    .dir-copy { flex:0 0 auto; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; padding:0; border:0; border-radius:8px; background:transparent; color:var(--grey-700); font-size:.95rem; cursor:pointer; }
+    .dir-copy:hover, .dir-copy.copied { background:#e8f4ee; color:var(--green); }
+    .dir-copy .bi { color:inherit; }
     .dir-actions { display:flex; gap:6px; margin-top:auto; padding-top:4px; }
     .dir-actions .btn { flex:1 1 0; }
 </style>
@@ -93,7 +94,7 @@
                         <div class="dir-lines">
                             <div class="dir-mail">
                                 <a href="https://outlook.office.com/mail/deeplink/compose?to={{ urlencode($u['email']) }}" target="_blank" rel="noopener" title="Escribir en Outlook"><i class="bi bi-envelope"></i>{{ $u['email'] }}</a>
-                                @if($u['email'])<button type="button" class="dir-copy" data-copy="{{ $u['email'] }}" aria-label="Copiar el correo de {{ $u['name'] }}"><i class="bi bi-copy" aria-hidden="true"></i><span aria-live="polite">Copiar</span></button>@endif
+                                @if($u['email'])<button type="button" class="dir-copy" data-copy="{{ $u['email'] }}" title="Copiar correo" aria-label="Copiar el correo de {{ $u['name'] }}"><i class="bi bi-copy" aria-hidden="true"></i></button>@endif
                             </div>
                             @foreach($u['phones'] as $p)
                                 <a href="tel:{{ preg_replace('/[^\d+]/', '', $p) }}"><i class="bi bi-telephone"></i>{{ $p }}</a>
@@ -121,17 +122,19 @@
     document.addEventListener('click', async function (event) {
         var button = event.target.closest('.dir-copy');
         if (!button) { return; }
-        var label = button.querySelector('span');
+        var icon = button.querySelector('.bi');
         try {
             await navigator.clipboard.writeText(button.dataset.copy);
-            label.textContent = 'Copiado';
+            icon.className = 'bi bi-check-lg';
+            button.classList.add('copied');
+            button.title = 'Copiado';
         } catch (e) {
             // Sin permiso para el portapapeles: se muestra el correo para copiarlo a mano.
             window.prompt('Copia el correo:', button.dataset.copy);
             return;
         }
         clearTimeout(button.copyTimer);
-        button.copyTimer = setTimeout(function () { label.textContent = 'Copiar'; }, 1500);
+        button.copyTimer = setTimeout(function () { icon.className = 'bi bi-copy'; button.classList.remove('copied'); button.title = 'Copiar correo'; }, 1500);
     });
 </script>
 @endpush

@@ -104,7 +104,7 @@ return [
         'directory.index' => [
             'titulo' => 'Directorio',
             'que' => 'Correos y teléfonos de las cuentas activas de la empresa.',
-            'pasos' => ['Escribe un nombre o área en el buscador.', '«Copiar», junto al correo, lo deja en el portapapeles para pegarlo donde lo necesites.'],
+            'pasos' => ['Escribe un nombre o área en el buscador.', 'El icono de copiar, junto al correo, lo deja en el portapapeles; la palomita confirma que se copió.'],
         ],
         'team.index' => [
             'titulo' => 'Mi equipo',
@@ -716,7 +716,7 @@ return [
             'titulo' => 'Notificaciones',
             'que' => 'Define a qué correos llega un aviso cuando se registra un golpe o hallazgo.',
             'pasos' => [
-                'Escribe uno o varios correos (separados con coma) en cada tipo de aviso y pulsa «Guardar».',
+                'Escribe uno o varios correos, uno por renglón, en cada tipo de aviso y pulsa «Guardar». El aviso llega a todos.',
                 '«Enviar prueba» manda un correo a los que ya están guardados.',
                 'Deja el cuadro vacío para apagar ese aviso.',
             ],

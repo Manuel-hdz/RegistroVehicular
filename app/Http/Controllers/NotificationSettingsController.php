@@ -17,7 +17,7 @@ class NotificationSettingsController extends Controller
 {
     public function index(): View
     {
-        return view('admin.notifications', ['emails' => array_map(fn ($kind) => implode(', ', FindingAlert::recipients($kind)), array_combine(array_keys(FindingAlert::KINDS), array_keys(FindingAlert::KINDS)))]);
+        return view('admin.notifications', ['emails' => array_map(fn ($kind) => implode("\n", FindingAlert::recipients($kind)), array_combine(array_keys(FindingAlert::KINDS), array_keys(FindingAlert::KINDS)))]);
     }
 
     public function update(Request $request): RedirectResponse

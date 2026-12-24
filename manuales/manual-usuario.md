@@ -66,7 +66,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
   3. Pulsa **Enviar a Sistemas**. El ticket recibe un folio REG y queda en *Mis tickets*, donde solo ves los tuyos.
   - Cuando Sistemas contesta o cambia el estado, aparece un número junto a *Soporte de Sistemas* en el menú y la marca *Novedad* en el ticket. No llega correo.
   - Dentro del ticket puedes agregar comentarios. Si está *Resuelto* y sigue fallando, escribe qué pasa y pulsa **Reabrir ticket**.
-- **Directorio:** contactos de la empresa. El botón **Copiar**, junto a cada correo, lo deja en el portapapeles.
+- **Directorio:** contactos de la empresa. El icono de copiar, junto a cada correo, lo deja en el portapapeles; la palomita confirma que se copió.
 - **Chat:** mensajes entre usuarios del sistema, pensado para quien no tiene Teams (auxiliares, vigilancia, almacén). Solo aparece si Sistemas lo encendió y tu cuenta lo tiene habilitado.
   - *Ventana flotante:* en cualquier pantalla hay un globo verde en la esquina inferior derecha con el número de mensajes sin leer. Al tocarlo se abre una ventanita con tus conversaciones; eliges una y contestas ahí mismo sin salir de lo que estabas haciendo. La flecha regresa a la lista, *+ Nueva conversación…* abre la plática con otra persona y el ícono de la esquina abre el chat en pantalla completa. Si la dejas abierta, sigue abierta al cambiar de pantalla. En el celular ocupa toda la pantalla.
   - *Pantalla completa* (menú *Inicio › Chat*): además permite crear grupos y ver mensajes anteriores.
@@ -347,7 +347,7 @@ El menú tiene dos grupos:
 - *Activar* o *Desactivar* las cuentas (tu propia cuenta nunca se modifica).
 - *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
 
-**Notificaciones.** En *Configuración › Notificaciones* se escriben los correos que reciben un aviso en cuanto se registra un hallazgo. Para varios, se separan con coma; vacío, ese aviso queda apagado (así arrancan los dos). **Enviar prueba** confirma que el correo llega.
+**Notificaciones.** En *Configuración › Notificaciones* se escriben los correos que reciben un aviso en cuanto se registra un hallazgo. Pueden ser varios por aviso, uno por renglón (también se aceptan separados con coma), y les llega a todos; vacío, ese aviso queda apagado (así arrancan los dos). **Enviar prueba** confirma que el correo llega.
 - *Golpes y hallazgos en vehículos:* cuando Vigilancia marca algo mal en la revisión al registrar una salida, un regreso con algo que la unidad no tenía al salir, o la llegada de una unidad de otro centro de costos. El correo trae unidad, conductor, qué se encontró, notas, quién registró y enlaces a las fotos.
 - *Hallazgos de Seguridad:* un correo por recorrido con las anomalías nuevas.
 - Los enlaces piden iniciar sesión. Si el correo falla, el registro se guarda de todos modos.
