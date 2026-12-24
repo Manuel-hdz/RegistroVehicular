@@ -490,6 +490,9 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'index'])->name('chat-settings.index');
         Route::put('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'toggle'])->name('chat-settings.toggle');
         Route::patch('/chat/usuarios', [\App\Http\Controllers\ChatSettingsController::class, 'updateUsers'])->name('chat-settings.users');
+        Route::get('/notificaciones', [\App\Http\Controllers\NotificationSettingsController::class, 'index'])->name('notification-settings.index');
+        Route::put('/notificaciones', [\App\Http\Controllers\NotificationSettingsController::class, 'update'])->name('notification-settings.update');
+        Route::post('/notificaciones/{kind}/prueba', [\App\Http\Controllers\NotificationSettingsController::class, 'test'])->name('notification-settings.test');
         Route::get('/asistente', [\App\Http\Controllers\AssistantController::class, 'settings'])->name('assistant-settings.index');
         Route::put('/asistente', [\App\Http\Controllers\AssistantController::class, 'toggle'])->name('assistant-settings.toggle');
         Route::resource('usuarios', UserController::class)

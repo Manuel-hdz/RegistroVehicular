@@ -83,7 +83,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 2. **Registrar entrada:** busca el movimiento abierto, anota el kilometraje de regreso y la revisión.
 3. **Entrada sin salida previa:** para vehículos que entran sin haber salido de aquí. Arriba se elige el tipo:
    - **Proveedor o visita:** empresa, placas, conductor, a quién visita y motivo; la foto es opcional. El vehículo aparece en **Visitas dentro** hasta que se pulsa **Registrar salida** (toma la hora actual; con *Salió a otra hora* se anota la real). Si lleva más de 12 horas dentro se marca en rojo.
-   - **Unidad de la empresa:** la unidad, el centro de costos de donde viene (si es otro lugar, se anota en Notas), conductor, kilometraje, combustible y revisión. El kilometraje cuenta para el mantenimiento preventivo. Cuando vuelva a salir, se usa **Registrar salida** como siempre. No cambia el centro de costos asignado a la unidad ni genera orden de trabajo: si llegó con daños, avisa a Mantenimiento.
+   - **Unidad de la empresa:** la unidad, el centro de costos de donde viene (si es otro lugar, se anota en Notas), conductor, kilometraje, combustible y revisión. El kilometraje cuenta para el mantenimiento preventivo. Cuando vuelva a salir, se usa **Registrar salida** como siempre. No cambia el centro de costos asignado a la unidad ni genera orden de trabajo: si llegó con daños, avisa a Mantenimiento (también se envía el correo de *Notificaciones*, si está configurado).
    - Si la unidad tiene una salida abierta, el sistema pide usar **Registrar entrada**. Un registro equivocado lo elimina un SuperAdmin.
 
 **Con tablet, al momento:** la fecha y hora ya vienen con la hora actual. En la salida, **Agregar foto** abre la cámara trasera de la tablet; cada foto aparece en miniatura, se puede quitar con la **×** y el botón se pulsa otra vez para agregar más. En la entrada es una sola foto: **Tomar foto** y, después de tomarla, **Cambiar foto**.
@@ -339,13 +339,18 @@ Historiales clínicos, exámenes periódicos, empresas externas, médico designa
 
 El menú tiene dos grupos:
 - **Sistemas** (departamento de Sistemas y superadministrador): panel, servicios, detectores, resguardo de equipos de cómputo (con firma digital por correo), consumibles de impresión, Tailscale y Starlink.
-- **Configuración** (solo superadministrador): usuarios y permisos, chat interno, asistente de ayuda, centros de costos, tabla de vacaciones, cargas masivas, bitácora del sistema y eliminación de registros.
+- **Configuración** (solo superadministrador): usuarios y permisos, notificaciones, chat interno, asistente de ayuda, centros de costos, tabla de vacaciones, cargas masivas, bitácora del sistema y eliminación de registros.
 
 **Usuarios y permisos.** En la lista de usuarios marca la casilla de cada persona (o la de arriba para toda la página; *Por página* deja ver 50 o 100) y aparece una barra con lo que puedes hacer con todos los seleccionados:
 - *Aplicar los mismos permisos…* abre una ventana con los accesos y acciones por módulo. Lo que marques **reemplaza** sus permisos; si activas *Conservar los permisos que ya tienen*, solo se **agregan**.
 - *Marcar todos los permisos de un departamento*: al asignar permisos (a una persona o a varias), marca un departamento para darle todas las acciones de sus módulos, o la casilla *Todos* de un solo módulo. Después puedes quitar las que no correspondan; por ejemplo, Recursos Humanos incluye ver y editar el sueldo diario. No se guarda nada hasta pulsar el botón de guardar.
 - *Activar* o *Desactivar* las cuentas (tu propia cuenta nunca se modifica).
 - *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
+
+**Notificaciones.** En *Configuración › Notificaciones* se escriben los correos que reciben un aviso en cuanto se registra un hallazgo. Para varios, se separan con coma; vacío, ese aviso queda apagado (así arrancan los dos). **Enviar prueba** confirma que el correo llega.
+- *Golpes y hallazgos en vehículos:* cuando Vigilancia marca algo mal en la revisión al registrar una salida, un regreso con algo que la unidad no tenía al salir, o la llegada de una unidad de otro centro de costos. El correo trae unidad, conductor, qué se encontró, notas, quién registró y enlaces a las fotos.
+- *Hallazgos de Seguridad:* un correo por recorrido con las anomalías nuevas.
+- Los enlaces piden iniciar sesión. Si el correo falla, el registro se guarda de todos modos.
 
 Además: **chat interno** (encender o apagar para todos y elegir quién lo usa; arranca apagado) y **asistente de ayuda** (encender o apagar la IA del botón ? y ver las preguntas recibidas; arranca apagado).
 

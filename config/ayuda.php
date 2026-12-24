@@ -712,6 +712,15 @@ return [
                 'Solo se eliminan cuentas sin registros; las demás se desactivan.',
             ],
         ],
+        'notification-settings.*' => [
+            'titulo' => 'Notificaciones',
+            'que' => 'Define a qué correos llega un aviso cuando se registra un golpe o hallazgo.',
+            'pasos' => [
+                'Escribe uno o varios correos (separados con coma) en cada tipo de aviso y pulsa «Guardar».',
+                '«Enviar prueba» manda un correo a los que ya están guardados.',
+                'Deja el cuadro vacío para apagar ese aviso.',
+            ],
+        ],
         'chat-settings.*' => [
             'titulo' => 'Chat interno',
             'que' => 'Enciende o apaga el chat y elige quién lo usa.',

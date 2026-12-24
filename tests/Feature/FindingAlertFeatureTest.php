@@ -1,0 +1,112 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\FindingAlertMail;
+use App\Models\AppSetting;
+use App\Models\Driver;
+use App\Models\Movement;
+use App\Models\SafetyInspection;
+use App\Models\User;
+use App\Models\Vehicle;
+use App\Support\FindingAlert;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class FindingAlertFeatureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo('2026-12-24 10:00:00');
+        $this->admin = User::create(['name' => 'Super', 'username' => 'super', 'password' => 'secret', 'role' => 'superadmin', 'department' => 'sistemas', 'active' => true]);
+        $this->actingAs($this->admin);
+    }
+
+    private function departure(Vehicle $vehicle, Driver $driver, array $data = []): array
+    {
+        return $data + ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 100, 'fuel_out_base' => '1/2', 'fuel_out_dir' => 'exact',
+            'purpose' => 'Viaje', 'departed_at' => '2026-12-24 09:55:00'];
+    }
+
+    public function test_superadmin_sets_recipients_and_sends_a_test(): void
+    {
+        Mail::fake();
+        $this->get(route('notification-settings.index'))->assertOk()->assertSee('Golpes y hallazgos en vehículos')->assertSee('Apagado');
+        $this->post(route('notification-settings.test', 'vehiculos'))->assertSessionHasErrors('emails.vehiculos');
+        $this->put(route('notification-settings.update'), ['emails' => ['vehiculos' => 'bien@example.com, mal']])->assertSessionHasErrors('emails.vehiculos');
+        $this->assertSame([], FindingAlert::recipients('vehiculos'));
+
+        $this->put(route('notification-settings.update'), ['emails' => ['vehiculos' => 'Uno@example.com; dos@example.com', 'seguridad' => '']])->assertSessionHasNoErrors();
+        $this->assertSame(['uno@example.com', 'dos@example.com'], FindingAlert::recipients('vehiculos'));
+        $this->get(route('notification-settings.index'))->assertOk()->assertSee('uno@example.com, dos@example.com');
+        $this->post(route('notification-settings.test', 'vehiculos'))->assertSessionHasNoErrors();
+        Mail::assertSent(FindingAlertMail::class, fn ($mail) => $mail->hasTo('uno@example.com') && $mail->hasTo('dos@example.com'));
+
+        $user = User::create(['name' => 'Otro', 'username' => 'otro', 'password' => 'secret', 'role' => 'admin', 'department' => 'sistemas', 'active' => true]);
+        $this->actingAs($user)->get(route('notification-settings.index'))->assertForbidden();
+        $this->actingAs($user)->put(route('notification-settings.update'), ['emails' => ['vehiculos' => '']])->assertForbidden();
+    }
+
+    public function test_vehicle_inspections_alert_only_what_is_new(): void
+    {
+        Mail::fake();
+        $vehicle = Vehicle::create(['plate' => 'CLF-1', 'identifier' => 'CLF-01', 'active' => true]);
+        $driver = Driver::create(['name' => 'Conductor Uno', 'active' => true]);
+        $back = ['odometer_in' => 150, 'fuel_in_base' => '1/2', 'fuel_in_dir' => 'exact', 'arrived_at' => '2026-12-24 10:00:00'];
+
+        // Sin correos configurados no se envía nada.
+        $this->post(route('movements.store'), $this->departure($vehicle, $driver, ['issues_out' => ['llantas']]))->assertSessionHasNoErrors();
+        Mail::assertNothingSent();
+
+        AppSetting::set(FindingAlert::settingKey('vehiculos'), 'avisos@example.com');
+        // Regresa igual que salió: sin aviso.
+        $this->put(route('movements.checkin', Movement::sole()), $back + ['issues_in' => ['llantas']])->assertSessionHasNoErrors();
+        Mail::assertNothingSent();
+
+        $this->post(route('movements.store'), $this->departure($vehicle, $driver, ['odometer_out' => 150, 'issues_out' => ['llantas']]))->assertSessionHasNoErrors();
+        Mail::assertSent(FindingAlertMail::class, fn ($mail) => $mail->title === 'Hallazgo en CLF-01 — salida' && $mail->hasTo('avisos@example.com'));
+        $this->put(route('movements.checkin', Movement::latest('id')->first()), $back + ['issues_in' => ['llantas', 'golpe'], 'notes_in' => 'Defensa <b>rota</b>'])->assertSessionHasNoErrors();
+        Mail::assertSent(FindingAlertMail::class, function ($mail) {
+            return $mail->title === 'Golpe en CLF-01 — regreso' && $mail->rows['Hallazgos'] === 'Golpe o rayón' && filled($mail->rows['Orden de trabajo'])
+                && str_contains($mail->render(), 'Defensa &lt;b&gt;rota');
+        });
+
+        $this->post(route('vehicle-arrivals.store'), ['kind' => 'propia', 'vehicle_id' => $vehicle->id, 'driver_name' => 'Ana', 'purpose' => 'Traslado', 'notes' => 'Taller',
+            'odometer_in' => 200, 'fuel_in_base' => '1/2', 'arrived_at' => '2026-12-24T10:00', 'issues_in' => ['luces']])->assertSessionHasNoErrors();
+        Mail::assertSent(FindingAlertMail::class, fn ($mail) => $mail->title === 'Hallazgo en CLF-01 — entrada');
+        Mail::assertSentCount(3);
+    }
+
+    public function test_a_mail_failure_does_not_stop_the_departure(): void
+    {
+        AppSetting::set(FindingAlert::settingKey('vehiculos'), 'avisos@example.com');
+        Mail::shouldReceive('to')->once()->andThrow(new \RuntimeException('sin correo'));
+        $vehicle = Vehicle::create(['plate' => 'CLF-2', 'identifier' => 'CLF-02', 'active' => true]);
+        $driver = Driver::create(['name' => 'Conductor Dos', 'active' => true]);
+        $this->post(route('movements.store'), $this->departure($vehicle, $driver, ['issues_out' => ['golpe']]))->assertRedirect(route('movements.index'));
+        $this->assertSame(1, Movement::count());
+    }
+
+    public function test_safety_inspections_alert_new_findings_once(): void
+    {
+        Mail::fake();
+        AppSetting::set(FindingAlert::settingKey('seguridad'), 'seguridad@example.com');
+        $form = ['inspected_on' => '2026-12-24', 'responsible' => 'Supervisor'];
+        $this->post(route('safety.inspections.store'), $form + ['findings' => [['area' => 'Taller', 'finding' => 'Extintor vacío'], ['finding' => 'Cable suelto']]])->assertSessionHasNoErrors();
+        Mail::assertSent(FindingAlertMail::class, fn ($mail) => str_starts_with($mail->title, 'Seguridad: 2 hallazgos nuevos en ') && str_contains($mail->rows['Hallazgo 1'], 'Extintor'));
+
+        $inspection = SafetyInspection::sole();
+        $same = $inspection->findings->map(fn ($f) => ['id' => $f->id, 'area' => $f->area, 'finding' => $f->finding])->all();
+        $this->put(route('safety.inspections.update', $inspection), $form + ['findings' => $same])->assertSessionHasNoErrors();
+        Mail::assertSentCount(1);
+        $this->put(route('safety.inspections.update', $inspection), $form + ['findings' => [...$same, ['finding' => 'Piso mojado']]])->assertSessionHasNoErrors();
+        Mail::assertSentCount(2);
+        Mail::assertSent(FindingAlertMail::class, fn ($mail) => str_contains($mail->rows['Hallazgo 1'], 'Piso mojado'));
+    }
+}

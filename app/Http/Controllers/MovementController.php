@@ -10,6 +10,7 @@ use App\Models\MovementPhoto;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleArrival;
+use App\Support\FindingAlert;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -126,6 +127,11 @@ class MovementController extends Controller
             throw $exception;
         }
 
+        FindingAlert::vehicle('salida', (string) ($vehicle->identifier ?: $vehicle->plate), $movement->issues_out ?? [], [
+            'Conductor' => $driver->name, 'Salida' => $movement->departed_at->format('d/m/Y H:i'), 'Destino' => $movement->destination,
+            'Motivo' => $movement->purpose, 'Notas' => $movement->notes_out, 'Registró' => Auth::user()?->name,
+        ], $movement->photosOf(MovementPhoto::DEPARTURE)->mapWithKeys(fn ($photo, $i) => ['Ver foto '.($i + 1) => route('movements.photos.show', [$movement, $photo])])->all());
+
         $late = $movement->lateCapture('out');
 
         return redirect()->route('movements.index')->with('status', 'Salida registrada.'.($late ? ' Quedó marcada como capturada '.$late.' después de la hora de salida.' : ''));
@@ -185,6 +191,11 @@ class MovementController extends Controller
                 $movement->update(['repair_id' => $repair->id]);
             }
         });
+
+        FindingAlert::vehicle('regreso', (string) ($movement->vehicle?->identifier ?: $movement->vehicle?->plate), $movement->newIssues(), [
+            'Conductor' => $movement->driver?->name, 'Salida' => $movement->departed_at->format('d/m/Y H:i'), 'Regreso' => $movement->arrived_at->format('d/m/Y H:i'),
+            'Destino' => $movement->destination, 'Orden de trabajo' => $movement->repair?->folio, 'Notas' => $movement->notes_in, 'Registró' => Auth::user()?->name,
+        ], $movement->photo_in_path ? ['Ver foto de entrada' => route('movements.photo', [$movement, 'entrada'])] : []);
 
         $late = $movement->lateCapture('in');
 
@@ -268,6 +279,11 @@ class MovementController extends Controller
 
             return $arrival;
         });
+
+        FindingAlert::vehicle('entrada', $arrival->vehicleLabel(), $arrival->issues_in ?? [], [
+            'Viene de' => $arrival->originLabel(), 'Conductor' => $arrival->driver_name, 'Entrada' => $arrival->arrived_at->format('d/m/Y H:i'),
+            'Motivo' => $arrival->purpose, 'Notas' => $arrival->notes, 'Registró' => Auth::user()?->name,
+        ], $arrival->photo_in_path ? ['Ver foto de entrada' => route('vehicle-arrivals.photo', $arrival)] : []);
 
         return redirect()->route('movements.index')->with('status', 'Entrada de '.$arrival->vehicleLabel().' registrada.'
             .($isVisit ? ' Cuando se retire, pulsa «Registrar salida» en Visitas dentro.' : ''));
