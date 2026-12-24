@@ -66,7 +66,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
   3. Pulsa **Enviar a Sistemas**. El ticket recibe un folio REG y queda en *Mis tickets*, donde solo ves los tuyos.
   - Cuando Sistemas contesta o cambia el estado, aparece un número junto a *Soporte de Sistemas* en el menú y la marca *Novedad* en el ticket. No llega correo.
   - Dentro del ticket puedes agregar comentarios. Si está *Resuelto* y sigue fallando, escribe qué pasa y pulsa **Reabrir ticket**.
-- **Directorio:** contactos de la empresa.
+- **Directorio:** contactos de la empresa. El botón **Copiar**, junto a cada correo, lo deja en el portapapeles.
 - **Chat:** mensajes entre usuarios del sistema, pensado para quien no tiene Teams (auxiliares, vigilancia, almacén). Solo aparece si Sistemas lo encendió y tu cuenta lo tiene habilitado.
   - *Ventana flotante:* en cualquier pantalla hay un globo verde en la esquina inferior derecha con el número de mensajes sin leer. Al tocarlo se abre una ventanita con tus conversaciones; eliges una y contestas ahí mismo sin salir de lo que estabas haciendo. La flecha regresa a la lista, *+ Nueva conversación…* abre la plática con otra persona y el ícono de la esquina abre el chat en pantalla completa. Si la dejas abierta, sigue abierta al cambiar de pantalla. En el celular ocupa toda la pantalla.
   - *Pantalla completa* (menú *Inicio › Chat*): además permite crear grupos y ver mensajes anteriores.
