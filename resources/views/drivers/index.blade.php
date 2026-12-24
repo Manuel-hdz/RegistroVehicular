@@ -57,7 +57,7 @@
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $d->personnel?->full_name ?? $d->name }}</td>
                     <td>{{ $d->personnel?->employee_number ?? $d->employee_number }}</td>
-                    <td>{{ $d->license ? 'Tipo '.$d->license : '-' }}</td>
+                    <td>@if($d->license)Tipo {{ $d->license }}@else<span class="pill pill-warn">Por confirmar</span>@endif</td>
                     <td data-order="{{ $d->license_expires_at?->format('Y-m-d') }}">{{ optional($d->license_expires_at)->format('d/m/Y') ?? '-' }}
                         @if($d->active && in_array($d->licenseStatus(), ['vencida', 'proxima'], true))<span class="pill {{ $d->licenseStatus() === 'vencida' ? 'pill-danger' : 'pill-warn' }}">{{ $d->licenseStatus() === 'vencida' ? 'Vencida' : 'Por vencer' }}</span>@endif</td>
                     <td>{{ $d->active ? 'Sí' : 'No' }}</td>

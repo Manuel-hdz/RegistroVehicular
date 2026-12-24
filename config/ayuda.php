@@ -177,7 +177,7 @@ return [
         'drivers.*' => [
             'titulo' => 'Conductores',
             'que' => 'Personal autorizado para manejar y la vigencia de su licencia.',
-            'pasos' => ['«Nuevo» enlaza a una persona de Recursos Humanos y registra su licencia.', 'Al dar de baja al trabajador, su registro de conductor se desactiva.'],
+            'pasos' => ['«Nuevo» enlaza a una persona de Recursos Humanos y registra su licencia.', '«Por confirmar» es un alta temporal sin licencia capturada: pulsa editar y anota el tipo y el vencimiento.', 'Al dar de baja al trabajador, su registro de conductor se desactiva.'],
         ],
         'vehicles.*' => [
             'titulo' => 'Vehículos y equipos',
