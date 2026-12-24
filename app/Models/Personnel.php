@@ -102,12 +102,15 @@ class Personnel extends Model
         });
     }
 
-    /** Captura la licencia desde el expediente: crea o actualiza su registro de conductor; sin tipo, deja de ser conductor. */
+    /** Captura la licencia desde el expediente: crea o actualiza su registro de conductor; quitar el tipo que tenía lo desactiva. */
     public function syncDriverLicense(?string $license, ?string $expiresAt): void
     {
         $driver = $this->drivers()->first();
         if ($license === null) {
-            $driver?->update(['active' => false]);
+            // El alta temporal (sin licencia aún) no se desactiva al guardar el expediente con la licencia vacía.
+            if ($driver?->license) {
+                $driver->update(['active' => false]);
+            }
 
             return;
         }
