@@ -81,6 +81,10 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 **Movimientos (Vigilancia):**
 1. **Registrar salida:** elige la unidad y el conductor, anota el motivo y el kilometraje, y marca solo lo que esté mal en la revisión. Las fotos son opcionales (hasta 10) y sirven como evidencia de daños. En **Pase de salida** se agrega la foto de la nota escrita por Almacén y autorizada por Vigilancia (hasta 3); si falta, un SuperAdmin la agrega después. Se abre desde **Ver pase de salida** al registrar la entrada o con la **P** en la lista de movimientos cerrados.
 2. **Registrar entrada:** busca el movimiento abierto, anota el kilometraje de regreso y la revisión.
+3. **Entrada sin salida previa:** para vehículos que entran sin haber salido de aquí. Arriba se elige el tipo:
+   - **Proveedor o visita:** empresa, placas, conductor, a quién visita y motivo; la foto es opcional. El vehículo aparece en **Visitas dentro** hasta que se pulsa **Registrar salida** (toma la hora actual; con *Salió a otra hora* se anota la real). Si lleva más de 12 horas dentro se marca en rojo.
+   - **Unidad de la empresa:** la unidad, el centro de costos de donde viene (si es otro lugar, se anota en Notas), conductor, kilometraje, combustible y revisión. El kilometraje cuenta para el mantenimiento preventivo. Cuando vuelva a salir, se usa **Registrar salida** como siempre. No cambia el centro de costos asignado a la unidad ni genera orden de trabajo: si llegó con daños, avisa a Mantenimiento.
+   - Si la unidad tiene una salida abierta, el sistema pide usar **Registrar entrada**. Un registro equivocado lo elimina un SuperAdmin.
 
 **Con tablet, al momento:** la fecha y hora ya vienen con la hora actual. En la salida, **Agregar foto** abre la cámara trasera de la tablet; cada foto aparece en miniatura, se puede quitar con la **×** y el botón se pulsa otra vez para agregar más. En la entrada es una sola foto: **Tomar foto** y, después de tomarla, **Cambiar foto**.
 
@@ -90,6 +94,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 
 **Reporte de turno (Vigilancia):** en *Registro vehicular › Reporte de turno* (o el botón **Reporte de turno** en Movimientos). Al abrirlo muestra el turno en curso; se puede elegir otra fecha y el turno (**Día 06:00 a 18:00** o **Noche 18:00 a 06:00**, que termina al día siguiente) y pulsar **Ver**. Con **Solo lo que registré yo** muestra únicamente los movimientos que capturó quien imprime.
 - La hoja trae: resumen (salidas, entradas y unidades fuera al cierre), cada movimiento del turno con unidad, conductor, salida (hora, km y combustible), destino y motivo, quién autorizó, entrada, km recorridos, revisión (anomalías al salir y las nuevas al regresar), notas y quién registró la salida (S) y la entrada (E). Las capturas tardías aparecen marcadas.
+- Incluye las **visitas y unidades de otros centros de costos** que entraron o salieron en el turno, y las visitas que siguen dentro al cierre.
 - Después, la lista de **unidades que se entregan fuera** al cierre del turno, un espacio para observaciones y las firmas en papel: **Entrega** (vigilante del turno), **Recibe** (vigilante del siguiente turno) y **Vo. Bo.** del supervisor.
 - **Imprimir** abre la impresión en hoja carta horizontal; también se puede guardar como PDF.
 

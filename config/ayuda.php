@@ -144,6 +144,16 @@ return [
             'que' => 'Cierra el movimiento cuando la unidad regresa.',
             'pasos' => ['Anota el kilometraje de regreso y la revisión.', 'Agrega foto si hay daños nuevos.'],
         ],
+        'vehicle-arrivals.*' => [
+            'titulo' => 'Entrada sin salida previa',
+            'que' => 'Registra vehículos que entran sin haber salido de aquí.',
+            'pasos' => [
+                '«Proveedor o visita»: anota empresa, placas, conductor, a quién visita y el motivo.',
+                'Cuando la visita se retire, pulsa «Registrar salida» en Movimientos › Visitas dentro.',
+                '«Unidad de la empresa»: elige la unidad, el centro de costos de donde viene, kilometraje, combustible y revisión.',
+                'Si la unidad salió de aquí, no uses esta pantalla: pulsa «Registrar entrada» en la lista de Abiertos.',
+            ],
+        ],
         'movements.shift-report' => [
             'titulo' => 'Reporte de turno',
             'que' => 'Hoja de entrega del turno de Vigilancia con todos los movimientos.',
@@ -156,7 +166,7 @@ return [
         'movements.*' => [
             'titulo' => 'Movimientos',
             'que' => 'Unidades fuera y entradas recientes.',
-            'pasos' => ['«Registrar salida» para una unidad que sale.', 'En una unidad fuera, «Registrar entrada» al regresar.', '«Reporte de turno» imprime la hoja del turno.'],
+            'pasos' => ['«Registrar salida» para una unidad que sale.', 'En una unidad fuera, «Registrar entrada» al regresar.', '«Entrada sin salida previa» para proveedores, visitas y unidades propias que llegan de otro centro de costos.', '«Reporte de turno» imprime la hoja del turno.'],
             'tip' => 'La etiqueta amarilla «Capturada … después» indica que se registró más tarde que la hora real.',
         ],
         'departures.*' => [

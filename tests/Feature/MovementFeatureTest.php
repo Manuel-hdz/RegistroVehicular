@@ -144,7 +144,7 @@ class MovementFeatureTest extends TestCase
 
         $this->post(route('login.post'), ['username' => 'vigilante1', 'password' => 'secret'])->assertRedirect(route('movements.index'));
         $menu = collect(\App\Support\Navigation::for($guard))->pluck('items')->flatten(1)->pluck('route')->all();
-        $this->assertSame(['movements.create', 'movements.index', 'movements.shift-report', 'tickets.index'], $menu);
+        $this->assertSame(['movements.create', 'vehicle-arrivals.create', 'movements.index', 'movements.shift-report', 'tickets.index'], $menu);
 
         $vehicle = Vehicle::create(['plate' => 'VIG-1', 'identifier' => 'Unidad V1', 'active' => true]);
         $driver = Driver::create(['name' => 'Conductor Dos', 'active' => true]);

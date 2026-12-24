@@ -28,6 +28,7 @@ class Navigation
         if ($user->isGuard()) {
             return [['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => array_values(array_filter([
                 $item('movements.create', 'Registrar salida', 'bi-box-arrow-right', ['movements.create']),
+                $item('vehicle-arrivals.create', 'Entrada sin salida previa', 'bi-box-arrow-in-left'),
                 $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.index', 'movements.checkin.form']),
                 $item('movements.shift-report', 'Reporte de turno', 'bi-printer'),
                 $tickets,
@@ -48,7 +49,7 @@ class Navigation
             ]],
             ['key' => 'vehicular', 'label' => 'Registro vehicular', 'icon' => 'bi-arrow-left-right', 'items' => [
                 $item('public.dashboard', 'Panel', 'bi-speedometer2'),
-                $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.index', 'movements.create', 'movements.checkin.form', 'movements.edit']),
+                $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.index', 'movements.create', 'movements.checkin.form', 'movements.edit', 'vehicle-arrivals.create']),
                 $item('movements.shift-report', 'Reporte de turno', 'bi-printer'),
                 $user->canPerform('administracion', 'salidas') ? $item('departures.index', 'Salidas', 'bi-box-arrow-up-right', ['departures.*']) : null,
                 $user->canAccessSection('conductores') ? $item('drivers.index', 'Conductores', 'bi-person-vcard', ['drivers.*']) : null,
