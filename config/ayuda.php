@@ -104,7 +104,7 @@ return [
         'directory.index' => [
             'titulo' => 'Directorio',
             'que' => 'Correos y teléfonos de las cuentas activas de la empresa.',
-            'pasos' => ['Escribe un nombre o área en el buscador.'],
+            'pasos' => ['Escribe un nombre o área en el buscador.', '«Copiar», junto al correo, lo deja en el portapapeles para pegarlo donde lo necesites.'],
         ],
         'team.index' => [
             'titulo' => 'Mi equipo',
