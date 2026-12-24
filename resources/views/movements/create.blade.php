@@ -91,7 +91,6 @@
             if(!select) return;
             var wrapper = document.createElement('div');
             wrapper.style.position = 'relative';
-            wrapper.style.zIndex = '3000';
             wrapper.className = 'searchable-wrapper';
 
             var input = document.createElement('input');
