@@ -29,6 +29,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a href="{{ route('movements.shift-report') }}" class="btn btn-secondary"><i class="bi bi-printer"></i> Reporte de turno</a>
+            <a href="{{ route('vehicle-arrivals.create') }}" class="btn btn-secondary"><i class="bi bi-box-arrow-in-left"></i> Entrada sin salida previa</a>
             <a href="{{ route('movements.create') }}" class="btn btn-primary"><i class="bi bi-box-arrow-right"></i> Registrar salida</a>
         </div>
     </div>
@@ -107,6 +108,8 @@
     </table>
     </div>
 </div>
+
+@include('movements.partials.arrivals')
 
 <div class="card">
     <h3 class="section-title"><i class="bi bi-clock-history"></i> Cerrados recientes</h3>

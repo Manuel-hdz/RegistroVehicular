@@ -41,6 +41,7 @@ class DashboardAccessFeatureTest extends TestCase
 
         $this->actingAs($user)->get(route('public.dashboard'))
             ->assertOk()
-            ->assertSee('Registro vehicular');
+            ->assertSee('Registro vehicular')
+            ->assertDontSee('module-tile'); // los módulos se abren desde el menú
     }
 }

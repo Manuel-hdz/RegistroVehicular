@@ -68,8 +68,12 @@ class Movement extends Model
     /** Cuánto después de la hora real se capturó la salida ('out') o la entrada ('in'); null si fue a tiempo. */
     public function lateCapture(string $side): ?string
     {
-        $at = $side === 'out' ? $this->departed_at : $this->arrived_at;
-        $recorded = $side === 'out' ? $this->out_recorded_at : $this->in_recorded_at;
+        return $side === 'out' ? self::lateness($this->departed_at, $this->out_recorded_at) : self::lateness($this->arrived_at, $this->in_recorded_at);
+    }
+
+    /** Tiempo entre la hora real $at y su captura $recorded; null si se capturó dentro de la tolerancia. */
+    public static function lateness(?\Illuminate\Support\Carbon $at, ?\Illuminate\Support\Carbon $recorded): ?string
+    {
         if (! $at || ! $recorded || $recorded->lte($at->copy()->addMinutes(self::LATE_MINUTES))) {
             return null;
         }

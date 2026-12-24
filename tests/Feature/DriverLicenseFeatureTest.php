@@ -46,6 +46,32 @@ class DriverLicenseFeatureTest extends TestCase
         $this->assertFalse($ana->drivers()->first()->active);
     }
 
+    public function test_active_personnel_can_be_added_as_temporary_drivers_until_their_license_is_captured(): void
+    {
+        $admin = User::create(['name' => 'Admin RRHH', 'username' => 'admin-rrhh', 'password' => 'secret', 'role' => 'admin', 'department' => 'rrhh', 'active' => true]);
+        $luis = Personnel::create(['employee_number' => '601', 'first_name' => 'LUIS', 'last_name' => 'RUIZ', 'cost_control_name' => 'MINA', 'active' => true]);
+        Personnel::create(['employee_number' => '602', 'first_name' => 'EVA', 'last_name' => 'DE BAJA', 'cost_control_name' => 'MINA', 'active' => false]);
+        Personnel::create(['employee_number' => '603', 'first_name' => 'IVAN', 'last_name' => 'OFICINA', 'cost_control_name' => 'MATRIZ', 'active' => true]);
+        Personnel::create(['employee_number' => '604', 'first_name' => 'SARA', 'last_name' => 'LICENCIA', 'cost_control_name' => 'MINA', 'active' => true])
+            ->syncDriverLicense('C', today()->addYear()->toDateString());
+
+        $this->artisan('conductores:alta-temporal')->assertSuccessful();
+        $this->assertSame(1, Driver::count());
+        $this->artisan('conductores:alta-temporal', ['--sin' => ['MATRIZ'], '--aplicar' => true])->assertSuccessful();
+        $this->artisan('conductores:alta-temporal', ['--sin' => ['MATRIZ'], '--aplicar' => true])->assertSuccessful();
+        $this->assertSame(['LUIS RUIZ', 'SARA LICENCIA'], Driver::orderBy('name')->pluck('name')->all());
+
+        $this->actingAs($admin)->get(route('movements.create'))->assertOk()->assertSee('LUIS RUIZ (licencia por confirmar)')->assertDontSee('SARA LICENCIA (');
+        $this->actingAs($admin)->get(route('drivers.index'))->assertOk()->assertSee('Por confirmar');
+
+        // Guardar el expediente con la licencia vacía no lo desactiva; al capturarla deja de ser temporal.
+        $form = ['employee_number' => '601', 'first_name' => 'LUIS', 'last_name' => 'RUIZ', 'active' => '1'];
+        $this->actingAs($admin)->put(route('personnel.update', $luis), $form + ['driver_license' => ''])->assertSessionHasNoErrors();
+        $this->assertTrue($luis->drivers()->sole()->active);
+        $this->actingAs($admin)->put(route('personnel.update', $luis), $form + ['driver_license' => 'B', 'driver_license_expires_at' => today()->addYear()->toDateString()])->assertSessionHasNoErrors();
+        $this->assertSame('B', $luis->drivers()->sole()->license);
+    }
+
     public function test_driver_with_expired_license_cannot_leave_with_a_vehicle(): void
     {
         $user = User::create(['name' => 'Caseta', 'username' => 'caseta', 'password' => 'secret', 'role' => 'admin', 'department' => 'almacen', 'active' => true]);

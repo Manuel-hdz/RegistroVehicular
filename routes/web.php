@@ -65,6 +65,10 @@ Route::prefix('registroVehicular')->group(function () {
     Route::middleware(['auth', \App\Http\Middleware\SingleSession::class])->group(function () {
         Route::get('/movements', [MovementController::class, 'index'])->name('movements.index');
         Route::get('/movements/create', [MovementController::class, 'create'])->name('movements.create');
+        Route::get('/movements/entrada-directa', [MovementController::class, 'arrivalForm'])->name('vehicle-arrivals.create');
+        Route::post('/movements/entrada-directa', [MovementController::class, 'storeArrival'])->name('vehicle-arrivals.store');
+        Route::put('/movements/entrada-directa/{arrival}/salida', [MovementController::class, 'leaveArrival'])->name('vehicle-arrivals.leave');
+        Route::get('/movements/entrada-directa/{arrival}/foto', [MovementController::class, 'arrivalPhoto'])->name('vehicle-arrivals.photo');
         Route::get('/movements/turno', [MovementController::class, 'shiftReport'])->name('movements.shift-report');
         Route::post('/movements', [MovementController::class, 'store'])->name('movements.store');
         Route::get('/movements/{movement}/checkin', [MovementController::class, 'checkinForm'])->name('movements.checkin.form');
@@ -486,6 +490,9 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'index'])->name('chat-settings.index');
         Route::put('/chat', [\App\Http\Controllers\ChatSettingsController::class, 'toggle'])->name('chat-settings.toggle');
         Route::patch('/chat/usuarios', [\App\Http\Controllers\ChatSettingsController::class, 'updateUsers'])->name('chat-settings.users');
+        Route::get('/notificaciones', [\App\Http\Controllers\NotificationSettingsController::class, 'index'])->name('notification-settings.index');
+        Route::put('/notificaciones', [\App\Http\Controllers\NotificationSettingsController::class, 'update'])->name('notification-settings.update');
+        Route::post('/notificaciones/{kind}/prueba', [\App\Http\Controllers\NotificationSettingsController::class, 'test'])->name('notification-settings.test');
         Route::get('/asistente', [\App\Http\Controllers\AssistantController::class, 'settings'])->name('assistant-settings.index');
         Route::put('/asistente', [\App\Http\Controllers\AssistantController::class, 'toggle'])->name('assistant-settings.toggle');
         Route::resource('usuarios', UserController::class)

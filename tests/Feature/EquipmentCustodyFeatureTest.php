@@ -31,7 +31,10 @@ class EquipmentCustodyFeatureTest extends TestCase
 
         $this->actingAs($systemsUser)
             ->get(route('equipment-custodies.index'))
-            ->assertOk();
+            ->assertOk()
+            // El trabajador se busca escribiendo, y vaciar el cuadro regresa a la captura manual.
+            ->assertSee('class="searchable-select" data-clearable', false)
+            ->assertSee('select.dataset.clearable', false);
 
         $response = $this->actingAs($systemsUser)
             ->post(route('equipment-custodies.store'), [

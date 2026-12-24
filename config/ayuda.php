@@ -37,6 +37,17 @@ return [
                 'Para el PDF: Generar PDF, desmarca lo que no quieras, Imprimir o guardar PDF y elige Guardar como PDF como impresora.',
             ],
         ],
+        'panels.rrhh' => [
+            'titulo' => 'Panel de Recursos Humanos',
+            'que' => 'Plantilla, asistencia, capacitación, últimos ingresos y gráficas de altas y bajas.',
+            'pasos' => [
+                'Los botones de arriba abren lo que más se usa en el área.',
+                'Elige el periodo; los pendientes y los últimos ingresos siempre son al día de hoy.',
+                'Cada recuadro abre la pantalla con el detalle; la franja naranja marca lo que requiere atención.',
+                'En Últimos ingresos están las 10 personas que entraron más recientemente, con sus reingresos; pulsa el nombre para abrir su expediente.',
+                'Para el PDF: Generar PDF, desmarca lo que no quieras, Imprimir o guardar PDF y elige Guardar como PDF como impresora.',
+            ],
+        ],
         'home|panels.*' => [
             'titulo' => 'Panel del módulo',
             'que' => 'Resumen del área: accesos directos, indicadores del periodo, pendientes de hoy y gráficas.',
@@ -93,7 +104,7 @@ return [
         'directory.index' => [
             'titulo' => 'Directorio',
             'que' => 'Correos y teléfonos de las cuentas activas de la empresa.',
-            'pasos' => ['Escribe un nombre o área en el buscador.'],
+            'pasos' => ['Escribe un nombre o área en el buscador.', 'El icono de copiar, junto al correo, lo deja en el portapapeles; la palomita confirma que se copió.'],
         ],
         'team.index' => [
             'titulo' => 'Mi equipo',
@@ -133,6 +144,16 @@ return [
             'que' => 'Cierra el movimiento cuando la unidad regresa.',
             'pasos' => ['Anota el kilometraje de regreso y la revisión.', 'Agrega foto si hay daños nuevos.'],
         ],
+        'vehicle-arrivals.*' => [
+            'titulo' => 'Entrada sin salida previa',
+            'que' => 'Registra vehículos que entran sin haber salido de aquí.',
+            'pasos' => [
+                '«Proveedor o visita»: anota empresa, placas, conductor, a quién visita y el motivo.',
+                'Cuando la visita se retire, pulsa «Registrar salida» en Movimientos › Visitas dentro.',
+                '«Unidad de la empresa»: elige la unidad, el centro de costos de donde viene, kilometraje, combustible y revisión.',
+                'Si la unidad salió de aquí, no uses esta pantalla: pulsa «Registrar entrada» en la lista de Abiertos.',
+            ],
+        ],
         'movements.shift-report' => [
             'titulo' => 'Reporte de turno',
             'que' => 'Hoja de entrega del turno de Vigilancia con todos los movimientos.',
@@ -145,7 +166,7 @@ return [
         'movements.*' => [
             'titulo' => 'Movimientos',
             'que' => 'Unidades fuera y entradas recientes.',
-            'pasos' => ['«Registrar salida» para una unidad que sale.', 'En una unidad fuera, «Registrar entrada» al regresar.', '«Reporte de turno» imprime la hoja del turno.'],
+            'pasos' => ['«Registrar salida» para una unidad que sale.', 'En una unidad fuera, «Registrar entrada» al regresar.', '«Entrada sin salida previa» para proveedores, visitas y unidades propias que llegan de otro centro de costos.', '«Reporte de turno» imprime la hoja del turno.'],
             'tip' => 'La etiqueta amarilla «Capturada … después» indica que se registró más tarde que la hora real.',
         ],
         'departures.*' => [
@@ -156,7 +177,7 @@ return [
         'drivers.*' => [
             'titulo' => 'Conductores',
             'que' => 'Personal autorizado para manejar y la vigencia de su licencia.',
-            'pasos' => ['«Nuevo» enlaza a una persona de Recursos Humanos y registra su licencia.', 'Al dar de baja al trabajador, su registro de conductor se desactiva.'],
+            'pasos' => ['«Nuevo» enlaza a una persona de Recursos Humanos y registra su licencia.', '«Por confirmar» es un alta temporal sin licencia capturada: pulsa editar y anota el tipo y el vencimiento.', 'Al dar de baja al trabajador, su registro de conductor se desactiva.'],
         ],
         'vehicles.*' => [
             'titulo' => 'Vehículos y equipos',
@@ -490,6 +511,7 @@ return [
             'titulo' => 'Personal',
             'que' => 'Expediente de cada colaborador.',
             'pasos' => [
+                'Filtra por centro de costos o departamento para acortar la lista; «Quitar filtros» la regresa completa.',
                 'Elige al colaborador para ver sus datos, documentos, EPP, beneficiarios y nombramientos.',
                 'En Documentos del expediente sube archivos o marca «No aplica».',
                 '«Dar de baja» con fecha y motivo; «Reactivar» para un reingreso.',
@@ -690,6 +712,15 @@ return [
                 'Solo se eliminan cuentas sin registros; las demás se desactivan.',
             ],
         ],
+        'notification-settings.*' => [
+            'titulo' => 'Notificaciones',
+            'que' => 'Define a qué correos llega un aviso cuando se registra un golpe o hallazgo.',
+            'pasos' => [
+                'Escribe uno o varios correos, uno por renglón, en cada tipo de aviso y pulsa «Guardar». El aviso llega a todos.',
+                '«Enviar prueba» manda un correo a los que ya están guardados.',
+                'Deja el cuadro vacío para apagar ese aviso.',
+            ],
+        ],
         'chat-settings.*' => [
             'titulo' => 'Chat interno',
             'que' => 'Enciende o apaga el chat y elige quién lo usa.',
@@ -786,7 +817,8 @@ return [
             'titulo' => 'Resguardo de equipos',
             'que' => 'Equipos de cómputo y EPP entregados en resguardo.',
             'pasos' => [
-                'Registra el resguardo con el correo del responsable y elige al trabajador de Personal.',
+                'Registra el resguardo con el correo del responsable y elige al trabajador de Personal: escribe parte de su nombre o su número.',
+                'Si no está en Personal, deja vacío ese cuadro y captura sus datos a mano.',
                 'Le llega un enlace para firmar desde el celular.',
             ],
         ],

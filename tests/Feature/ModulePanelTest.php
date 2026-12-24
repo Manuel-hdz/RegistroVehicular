@@ -42,6 +42,26 @@ class ModulePanelTest extends TestCase
         $this->actingAs($other)->get(route('home'))->assertRedirect(route('public.dashboard'));
     }
 
+    public function test_hr_panel_lists_the_latest_hires_regardless_of_the_period(): void
+    {
+        $this->travelTo('2027-03-10 10:00');
+        $person = fn (int $n, ?string $hired, bool $active = true) => Personnel::create(['employee_number' => (string) $n, 'first_name' => 'Persona'.$n, 'last_name' => 'Ruiz', 'active' => $active, 'hire_date' => $hired]);
+        foreach (range(11, 21) as $n) {
+            $person($n, '2027-01-'.$n);
+        }
+        $person(30, '2027-03-10', false);
+        $person(31, '2027-03-11'); // ingreso programado: todavía no entra
+        $person(32, null);
+        $hr = User::create(['name' => 'Rh', 'username' => 'rh', 'password' => 'secret', 'role' => 'admin', 'department' => 'recursos humanos', 'active' => true]);
+
+        $response = $this->actingAs($hr)->get(route('panels.rrhh', ['periodo' => 'semana']))->assertOk()
+            ->assertSeeInOrder(['Últimos ingresos', '10/03/2027', 'Persona30', '(baja)', '21/01/2027', 'Persona21', 'Persona13']);
+        $this->assertSame(['30', '21', '20', '19', '18', '17', '16', '15', '14', '13'], $response->viewData('hires')->pluck('employee_number')->all());
+
+        $admin = User::create(['name' => 'Admin', 'username' => 'admin', 'password' => 'secret', 'role' => 'superadmin', 'department' => 'sistemas', 'active' => true]);
+        $this->actingAs($admin)->get(route('panels.seguridad'))->assertDontSee('Últimos ingresos');
+    }
+
     public function test_period_filter_weekly_summary_and_pdf_selection(): void
     {
         $this->travelTo('2027-03-10 10:00'); // miércoles

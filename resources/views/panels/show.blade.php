@@ -106,6 +106,34 @@
     @endforeach
 </div>
 
+@isset($hires)
+    <div class="pick-item">
+        <label class="pick-box"><input type="checkbox" checked aria-label="Incluir Últimos ingresos en el PDF"></label>
+        <div class="card">
+            <h3 class="section-title"><i class="bi bi-person-plus"></i> Últimos ingresos</h3>
+            <p style="color:#6b7280; margin:0 0 8px;">Los 10 más recientes al día de hoy, sin importar el periodo. <a href="{{ route('hr-reports.movements') }}">Ver altas y bajas</a></p>
+            <div class="table-responsive">
+                <table class="table table-sm" style="width:100%; margin:0;">
+                    <thead><tr><th>Ingreso</th><th>No.</th><th>Nombre</th><th>Puesto</th><th>Departamento</th></tr></thead>
+                    <tbody>
+                        @forelse($hires as $person)
+                            <tr>
+                                <td style="white-space:nowrap;">{{ $person->hire_date->format('d/m/Y') }}</td>
+                                <td>{{ $person->employee_number }}</td>
+                                <td><a href="{{ route('personnel.index', ['personnel_id' => $person->id, 'estado' => 'todos']) }}">{{ $person->full_name }}</a>{{ $person->active ? '' : ' (baja)' }}</td>
+                                <td>{{ $person->position ?: '—' }}</td>
+                                <td>{{ $person->department ?: '—' }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" style="color:#6b7280;">Sin ingresos registrados.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+@endisset
+
 @if($charts)
     <div class="row g-2" style="margin-top:4px;">
         @foreach($charts as $chart)

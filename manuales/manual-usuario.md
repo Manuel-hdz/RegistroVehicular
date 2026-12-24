@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 23/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 24/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -55,7 +55,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 - **Al entrar** el sistema abre el **Panel** del módulo de tu departamento (por ejemplo *Recursos Humanos › Panel*). Si tu departamento no tiene módulo, abre el panel de Registro vehicular. El logotipo del menú te regresa ahí.
 - **Panel de cada módulo:** la primera opción de cada área del menú (Registro vehicular, Mantenimiento, Recursos Humanos, Seguridad, Laboratorio, Producción, Desarrollo, Clínica, Almacén y Compras). Arriba tiene **accesos directos** a lo que más se usa en el área (por ejemplo *Nueva alta*, *Nuevo vale de salida*, *Nueva orden de trabajo*); solo aparecen los que tu permiso permite. Después muestra los indicadores del periodo y los pendientes al día de hoy (cada recuadro abre la pantalla con el detalle) y abajo **gráficas**.
   - **Periodo:** por omisión el mes en curso. Puedes elegir *Esta semana*, *Semana pasada* (resumen semanal, de lunes a domingo), *Este mes*, *Mes pasado* u *Otras fechas* (hasta un año). Con un periodo de hasta dos semanas las gráficas comparan las últimas 8 semanas; con uno más largo, los últimos 6 meses. Los pendientes (abiertas, por vencer, de hoy) siempre son al día de hoy.
-  - **PDF del resumen:** pulsa **Generar PDF**, desmarca las fichas y gráficas que no quieras, pulsa **Imprimir o guardar PDF** y en la ventana de impresión elige *Guardar como PDF*. Sale con el nombre del módulo, el periodo, la fecha y quién lo generó. Los pendientes que requieren atención se marcan con una franja naranja. El panel de Registro vehicular es el antiguo *Panel principal*, con las gráficas de movimientos de vehículos.
+  - **PDF del resumen:** pulsa **Generar PDF**, desmarca las fichas y gráficas que no quieras, pulsa **Imprimir o guardar PDF** y en la ventana de impresión elige *Guardar como PDF*. Sale con el nombre del módulo, el periodo, la fecha y quién lo generó. Los pendientes que requieren atención se marcan con una franja naranja. El panel de Registro vehicular es el antiguo *Panel principal*, con las gráficas de movimientos de vehículos. No lleva accesos directos: los módulos se abren desde el menú lateral o con **Ctrl K**.
 - **Panel de Gerencia:** indicadores del mes de cada área y comparativo de 6 meses.
 - **Requisiciones:** pide material o servicios a Compras. Cada requisición pasa por *autorización → revisión → en proceso → comprada → entregada* y puedes seguir su estado.
   - **Buscar pieza en el catálogo:** al hacer la requisición, escribe en el buscador el nombre, número de parte, clave, marca o modelo del equipo (puedes combinar palabras, por ejemplo *fleetguard 416F*). Cada resultado muestra foto, números equivalentes, existencia en almacén y la última compra (precio, proveedor y fecha). **Usar en la requisición** llena el material y la unidad en un registro vacío.
@@ -66,7 +66,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
   3. Pulsa **Enviar a Sistemas**. El ticket recibe un folio REG y queda en *Mis tickets*, donde solo ves los tuyos.
   - Cuando Sistemas contesta o cambia el estado, aparece un número junto a *Soporte de Sistemas* en el menú y la marca *Novedad* en el ticket. No llega correo.
   - Dentro del ticket puedes agregar comentarios. Si está *Resuelto* y sigue fallando, escribe qué pasa y pulsa **Reabrir ticket**.
-- **Directorio:** contactos de la empresa.
+- **Directorio:** contactos de la empresa. El icono de copiar, junto a cada correo, lo deja en el portapapeles; la palomita confirma que se copió.
 - **Chat:** mensajes entre usuarios del sistema, pensado para quien no tiene Teams (auxiliares, vigilancia, almacén). Solo aparece si Sistemas lo encendió y tu cuenta lo tiene habilitado.
   - *Ventana flotante:* en cualquier pantalla hay un globo verde en la esquina inferior derecha con el número de mensajes sin leer. Al tocarlo se abre una ventanita con tus conversaciones; eliges una y contestas ahí mismo sin salir de lo que estabas haciendo. La flecha regresa a la lista, *+ Nueva conversación…* abre la plática con otra persona y el ícono de la esquina abre el chat en pantalla completa. Si la dejas abierta, sigue abierta al cambiar de pantalla. En el celular ocupa toda la pantalla.
   - *Pantalla completa* (menú *Inicio › Chat*): además permite crear grupos y ver mensajes anteriores.
@@ -81,6 +81,10 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 **Movimientos (Vigilancia):**
 1. **Registrar salida:** elige la unidad y el conductor, anota el motivo y el kilometraje, y marca solo lo que esté mal en la revisión. Las fotos son opcionales (hasta 10) y sirven como evidencia de daños. En **Pase de salida** se agrega la foto de la nota escrita por Almacén y autorizada por Vigilancia (hasta 3); si falta, un SuperAdmin la agrega después. Se abre desde **Ver pase de salida** al registrar la entrada o con la **P** en la lista de movimientos cerrados.
 2. **Registrar entrada:** busca el movimiento abierto, anota el kilometraje de regreso y la revisión.
+3. **Entrada sin salida previa:** para vehículos que entran sin haber salido de aquí. Arriba se elige el tipo:
+   - **Proveedor o visita:** empresa, placas, conductor, a quién visita y motivo; la foto es opcional. El vehículo aparece en **Visitas dentro** hasta que se pulsa **Registrar salida** (toma la hora actual; con *Salió a otra hora* se anota la real). Si lleva más de 12 horas dentro se marca en rojo.
+   - **Unidad de la empresa:** la unidad, el centro de costos de donde viene (si es otro lugar, se anota en Notas), conductor, kilometraje, combustible y revisión. El kilometraje cuenta para el mantenimiento preventivo. Cuando vuelva a salir, se usa **Registrar salida** como siempre. No cambia el centro de costos asignado a la unidad ni genera orden de trabajo: si llegó con daños, avisa a Mantenimiento (también se envía el correo de *Notificaciones*, si está configurado).
+   - Si la unidad tiene una salida abierta, el sistema pide usar **Registrar entrada**. Un registro equivocado lo elimina un SuperAdmin.
 
 **Con tablet, al momento:** la fecha y hora ya vienen con la hora actual. En la salida, **Agregar foto** abre la cámara trasera de la tablet; cada foto aparece en miniatura, se puede quitar con la **×** y el botón se pulsa otra vez para agregar más. En la entrada es una sola foto: **Tomar foto** y, después de tomarla, **Cambiar foto**.
 
@@ -90,10 +94,13 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 
 **Reporte de turno (Vigilancia):** en *Registro vehicular › Reporte de turno* (o el botón **Reporte de turno** en Movimientos). Al abrirlo muestra el turno en curso; se puede elegir otra fecha y el turno (**Día 06:00 a 18:00** o **Noche 18:00 a 06:00**, que termina al día siguiente) y pulsar **Ver**. Con **Solo lo que registré yo** muestra únicamente los movimientos que capturó quien imprime.
 - La hoja trae: resumen (salidas, entradas y unidades fuera al cierre), cada movimiento del turno con unidad, conductor, salida (hora, km y combustible), destino y motivo, quién autorizó, entrada, km recorridos, revisión (anomalías al salir y las nuevas al regresar), notas y quién registró la salida (S) y la entrada (E). Las capturas tardías aparecen marcadas.
+- Incluye las **visitas y unidades de otros centros de costos** que entraron o salieron en el turno, y las visitas que siguen dentro al cierre.
 - Después, la lista de **unidades que se entregan fuera** al cierre del turno, un espacio para observaciones y las firmas en papel: **Entrega** (vigilante del turno), **Recibe** (vigilante del siguiente turno) y **Vo. Bo.** del supervisor.
 - **Imprimir** abre la impresión en hoja carta horizontal; también se puede guardar como PDF.
 
 **Salidas, Conductores y Vehículos:** reportes de salidas (exportables a Excel), alta de conductores con su licencia, y ficha de cada vehículo con sus documentos (tenencia, tarjeta de circulación, póliza).
+
+**Licencia por confirmar:** mientras se recibe el concentrado de licencias, el personal puede estar dado de alta como conductor de forma temporal, sin tipo ni vencimiento. En Conductores aparece como **Por confirmar** y al registrar una salida se ve *(licencia por confirmar)* junto al nombre: el sistema **no comprueba** su licencia, así que Vigilancia debe pedirla antes de dejar salir la unidad. Al capturar la licencia en Conductores o en el expediente de Personal, deja de ser temporal.
 
 ## 5. Mantenimiento
 
@@ -186,6 +193,12 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 ## 8. Recursos Humanos
 
 Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj checador, turnos, kardex, capacitaciones (constancias DC-3), comedor y carga de documentos.
+
+### Panel de Recursos Humanos
+- **Últimos ingresos:** las 10 personas que entraron más recientemente (altas y reingresos), con fecha de ingreso, número, puesto y departamento. Siempre es al día de hoy: no cambia con el periodo. Pulsa el nombre para abrir el expediente, o **Ver altas y bajas** para el reporte completo. Si alguien ya causó baja, dice *(baja)*. También se puede incluir en el PDF del panel.
+
+### Buscar personal
+En **Personal**, los filtros **Mostrar** (activos, bajas o todos), **Centro de costos** y **Departamento** acortan la lista de *Buscar colaborador*, y se pueden combinar. Abajo dice cuántas personas quedan, y se abre el expediente de la primera. **Quitar filtros** regresa la lista completa. En el buscador también puedes escribir el centro de costos.
 
 ### Altas, bajas y reingresos
 - **Alta:** *Personal › Nuevo*. Datos personales, laborales (departamento, puesto, centro de costos, turno, fecha de ingreso, contrato) y oficiales (IMSS, RFC, CURP). La foto se sube en el mismo formulario.
@@ -326,13 +339,18 @@ Historiales clínicos, exámenes periódicos, empresas externas, médico designa
 
 El menú tiene dos grupos:
 - **Sistemas** (departamento de Sistemas y superadministrador): panel, servicios, detectores, resguardo de equipos de cómputo (con firma digital por correo), consumibles de impresión, Tailscale y Starlink.
-- **Configuración** (solo superadministrador): usuarios y permisos, chat interno, asistente de ayuda, centros de costos, tabla de vacaciones, cargas masivas, bitácora del sistema y eliminación de registros.
+- **Configuración** (solo superadministrador): usuarios y permisos, notificaciones, chat interno, asistente de ayuda, centros de costos, tabla de vacaciones, cargas masivas, bitácora del sistema y eliminación de registros.
 
 **Usuarios y permisos.** En la lista de usuarios marca la casilla de cada persona (o la de arriba para toda la página; *Por página* deja ver 50 o 100) y aparece una barra con lo que puedes hacer con todos los seleccionados:
 - *Aplicar los mismos permisos…* abre una ventana con los accesos y acciones por módulo. Lo que marques **reemplaza** sus permisos; si activas *Conservar los permisos que ya tienen*, solo se **agregan**.
 - *Marcar todos los permisos de un departamento*: al asignar permisos (a una persona o a varias), marca un departamento para darle todas las acciones de sus módulos, o la casilla *Todos* de un solo módulo. Después puedes quitar las que no correspondan; por ejemplo, Recursos Humanos incluye ver y editar el sueldo diario. No se guarda nada hasta pulsar el botón de guardar.
 - *Activar* o *Desactivar* las cuentas (tu propia cuenta nunca se modifica).
 - *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
+
+**Notificaciones.** En *Configuración › Notificaciones* se escriben los correos que reciben un aviso en cuanto se registra un hallazgo. Pueden ser varios por aviso, uno por renglón (también se aceptan separados con coma), y les llega a todos; vacío, ese aviso queda apagado (así arrancan los dos). **Enviar prueba** confirma que el correo llega.
+- *Golpes y hallazgos en vehículos:* cuando Vigilancia marca algo mal en la revisión al registrar una salida, un regreso con algo que la unidad no tenía al salir, o la llegada de una unidad de otro centro de costos. El correo trae unidad, conductor, qué se encontró, notas, quién registró y enlaces a las fotos.
+- *Hallazgos de Seguridad:* un correo por recorrido con las anomalías nuevas.
+- Los enlaces piden iniciar sesión. Si el correo falla, el registro se guarda de todos modos.
 
 Además: **chat interno** (encender o apagar para todos y elegir quién lo usa; arranca apagado) y **asistente de ayuda** (encender o apagar la IA del botón ? y ver las preguntas recibidas; arranca apagado).
 
@@ -362,7 +380,7 @@ Lleva los proyectos que necesites; la documentación de procesos es uno de ellos
 Lo usa el departamento de Sistemas; a otras personas se les da permiso de *ver* o *capturar* en su usuario. Gerencia lo consulta.
 
 ### Resguardo de equipos (menú Sistemas)
-1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente.
+1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente. Para encontrarlo escribe parte de su nombre o su número (varias palabras en cualquier orden, con o sin acentos). Si no está en Personal, deja vacío ese cuadro y captura los datos a mano.
 2. El sistema le envía un enlace para firmar desde el celular.
 3. Al firmar, queda guardado el formato firmado y Sistemas recibe un aviso por correo.
 

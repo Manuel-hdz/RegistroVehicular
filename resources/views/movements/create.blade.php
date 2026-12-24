@@ -27,7 +27,7 @@
                 <option value=""></option>
                 @foreach($drivers as $d)
                     @php($expired = $d->licenseStatus() === 'vencida')
-                    <option value="{{ $d->id }}" @selected(! $expired && old('driver_id')==$d->id) @disabled($expired)>{{ $d->name }}{{ $expired ? ' (licencia vencida)' : '' }}</option>
+                    <option value="{{ $d->id }}" @selected(! $expired && old('driver_id')==$d->id) @disabled($expired)>{{ $d->name }}{{ $expired ? ' (licencia vencida)' : ($d->license ? '' : ' (licencia por confirmar)') }}</option>
                 @endforeach
             </select>
         </div>

@@ -198,8 +198,8 @@ class ModulePanelController extends Controller
         ],
     ];
 
-    /** $filters: filtros propios del panel [parámetro => [etiqueta, opciones, elegida]]. */
-    private function render(string $module, array $sections, array $charts = [], array $filters = []): View
+    /** $filters: filtros propios del panel [parámetro => [etiqueta, opciones, elegida]]. $extra: datos de apartados de un solo panel. */
+    private function render(string $module, array $sections, array $charts = [], array $filters = [], array $extra = []): View
     {
         $user = request()->user();
 
@@ -212,7 +212,7 @@ class ModulePanelController extends Controller
             'title' => self::MODULES[$module], 'periodLabel' => $this->periodLabel(), 'period' => $this->period, 'periods' => self::PERIODS,
             'from' => $this->from, 'to' => $this->to, 'sections' => $sections, 'charts' => $charts, 'filters' => $filters,
             'shortcuts' => array_filter(self::SHORTCUTS[$module] ?? [], fn (array $s) => $user->canPerform($s[3], $s[4])),
-        ]);
+        ] + $extra);
     }
 
     /** Filtro del periodo que sirve para columnas de fecha y de fecha y hora. */
@@ -394,6 +394,10 @@ class ModulePanelController extends Controller
             ]),
             $this->chart('Personal activo por departamento', 'bar', ...self::top(Personnel::where('active', true)->selectRaw('department, COUNT(*) AS total')
                 ->groupBy('department')->orderByDesc('total')->limit(8)->get(), 'department', 'total')),
+        ], [], [
+            // Los 10 ingresos más recientes a hoy, sin importar el periodo; el reingreso cambia hire_date, así que también cuenta.
+            'hires' => Personnel::whereNotNull('hire_date')->whereDate('hire_date', '<=', today())
+                ->orderByDesc('hire_date')->orderByDesc('id')->limit(10)->get(),
         ]);
     }
 
