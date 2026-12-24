@@ -71,6 +71,8 @@
         <div>Salidas en el turno<strong>{{ $departures }}</strong></div>
         <div>Entradas en el turno<strong>{{ $arrivals }}</strong></div>
         <div>Unidades fuera al cierre<strong>{{ $stillOut->count() }}</strong></div>
+        <div>Entradas sin salida previa<strong>{{ $directArrivals->filter(fn ($a) => $a->arrived_at->between($start, $end))->count() }}</strong></div>
+        <div>Visitas dentro al cierre<strong>{{ $visitsAtClose->count() }}</strong></div>
     </div>
 
     <h2>Movimientos del turno</h2>
@@ -121,6 +123,45 @@
             @endforelse
         </tbody>
     </table>
+
+    <h2>Visitas y unidades de otros centros de costos</h2>
+    <table>
+        <thead><tr><th>Tipo</th><th>Vehículo</th><th>Viene de</th><th>Conductor</th><th>Visita a / motivo</th><th>Entrada</th><th>Salida</th><th>Revisión</th><th>Registró</th></tr></thead>
+        <tbody>
+            @forelse($directArrivals as $a)
+                <tr>
+                    <td>{{ \App\Models\VehicleArrival::KINDS[$a->kind] }}</td>
+                    <td>{{ $a->vehicleLabel() }}</td>
+                    <td>{{ $a->originLabel() }}</td>
+                    <td>{{ $a->driver_name }}</td>
+                    <td>{{ $a->visiting ? $a->visiting.' · ' : '' }}{{ $a->purpose }}</td>
+                    <td>
+                        {{ $a->arrived_at->format('d/m H:i') }}
+                        @if($a->odometer_in !== null)<br><span class="muted">{{ number_format($a->odometer_in) }} km · {{ $a->fuel_in }}%</span>@endif
+                        @if($late = $a->lateCapture('in'))<br><span class="warn">Capturada {{ $late }} después</span>@endif
+                    </td>
+                    <td>
+                        @if($a->left_at)
+                            {{ $a->left_at->format('d/m H:i') }}
+                            @if($late = $a->lateCapture('out'))<br><span class="warn">Capturada {{ $late }} después</span>@endif
+                        @else
+                            {{ $a->isVisit() ? 'Sigue dentro' : '—' }}
+                        @endif
+                    </td>
+                    <td>
+                        @if($a->issues_in)<div class="bad">{{ implode(', ', array_map(fn ($k) => \App\Models\Movement::INSPECTION_ITEMS[$k] ?? $k, $a->issues_in)) }}</div>@elseif(! $a->isVisit())Sin anomalías @endif
+                        @if($a->notes)<div class="muted">{{ $a->notes }}</div>@endif
+                    </td>
+                    <td>E: {{ $a->guardIn?->name ?? '—' }}@if($a->left_at)<br>S: {{ $a->guardOut?->name ?? '—' }}@endif</td>
+                </tr>
+            @empty
+                <tr><td colspan="9" style="text-align:center;">Sin entradas de este tipo en el turno.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+    @if($visitsAtClose->isNotEmpty())
+        <p><strong>Visitas que se entregan dentro al cierre:</strong> {{ $visitsAtClose->map(fn ($a) => $a->vehicleLabel().' ('.$a->company.', desde '.$a->arrived_at->format('d/m H:i').')')->implode('; ') }}.</p>
+    @endif
 
     <h2>Unidades que se entregan fuera al cierre del turno</h2>
     <table>

@@ -65,6 +65,10 @@ Route::prefix('registroVehicular')->group(function () {
     Route::middleware(['auth', \App\Http\Middleware\SingleSession::class])->group(function () {
         Route::get('/movements', [MovementController::class, 'index'])->name('movements.index');
         Route::get('/movements/create', [MovementController::class, 'create'])->name('movements.create');
+        Route::get('/movements/entrada-directa', [MovementController::class, 'arrivalForm'])->name('vehicle-arrivals.create');
+        Route::post('/movements/entrada-directa', [MovementController::class, 'storeArrival'])->name('vehicle-arrivals.store');
+        Route::put('/movements/entrada-directa/{arrival}/salida', [MovementController::class, 'leaveArrival'])->name('vehicle-arrivals.leave');
+        Route::get('/movements/entrada-directa/{arrival}/foto', [MovementController::class, 'arrivalPhoto'])->name('vehicle-arrivals.photo');
         Route::get('/movements/turno', [MovementController::class, 'shiftReport'])->name('movements.shift-report');
         Route::post('/movements', [MovementController::class, 'store'])->name('movements.store');
         Route::get('/movements/{movement}/checkin', [MovementController::class, 'checkinForm'])->name('movements.checkin.form');

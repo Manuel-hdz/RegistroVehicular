@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CostCenter;
 use App\Models\Driver;
 use App\Models\MeterReading;
 use App\Models\Movement;
 use App\Models\MovementPhoto;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Models\VehicleArrival;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +34,14 @@ class MovementController extends Controller
             ->limit(50)
             ->get();
 
-        return view('movements.index', compact('open', 'recentClosed'));
+        $visitsInside = VehicleArrival::inside()->orderByDesc('arrived_at')->get();
+        $recentArrivals = VehicleArrival::with(['vehicle:id,identifier,plate', 'originCostCenter:id,name'])
+            ->whereKeyNot($visitsInside->modelKeys())
+            ->orderByDesc('arrived_at')
+            ->limit(50)
+            ->get();
+
+        return view('movements.index', compact('open', 'recentClosed', 'visitsInside', 'recentArrivals'));
     }
 
     public function create(): View
@@ -184,6 +193,107 @@ class MovementController extends Controller
                 .'. Se avisó a Mantenimiento con la orden '.$movement->repair->folio.'.' : ''));
     }
 
+    /** Entrada de un vehículo que no salió de aquí: visita o unidad propia que llega de otro centro de costos. */
+    public function arrivalForm(Request $request): View
+    {
+        $kind = $request->query('tipo') === VehicleArrival::OWN ? VehicleArrival::OWN : VehicleArrival::VISIT;
+
+        return view('movements.arrival', ['kind' => $kind] + ($kind === VehicleArrival::OWN ? [
+            'vehicles' => Vehicle::where('active', true)->orderBy('identifier')->orderBy('plate')->get(['id', 'identifier', 'plate']),
+            'drivers' => Driver::where('active', true)->orderBy('name')->pluck('name'),
+            'costCenters' => CostCenter::where('active', true)->orderBy('name')->get(['id', 'name']),
+        ] : []));
+    }
+
+    public function storeArrival(Request $request): RedirectResponse
+    {
+        $request->merge(['plate' => mb_strtoupper(trim((string) $request->input('plate')))]);
+        $isVisit = $request->input('kind') === VehicleArrival::VISIT;
+        $data = $request->validate([
+            'kind' => ['required', \Illuminate\Validation\Rule::in(array_keys(VehicleArrival::KINDS))],
+            'driver_name' => ['required', 'string', 'max:150'],
+            'purpose' => ['required', 'string', 'max:255'],
+            'arrived_at' => ['required', 'date', 'before_or_equal:'.now()->addMinutes(5)],
+            'photo_in' => ['nullable', 'image', 'max:8192'],
+        ] + ($isVisit ? [
+            'company' => ['required', 'string', 'max:150'],
+            'plate' => ['required', 'string', 'max:20'],
+            'vehicle_description' => ['nullable', 'string', 'max:150'],
+            'visiting' => ['required', 'string', 'max:150'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ] : [
+            'vehicle_id' => ['required', \Illuminate\Validation\Rule::exists('vehicles', 'id')->where('active', true)],
+            'origin_cost_center_id' => ['nullable', 'exists:cost_centers,id'],
+            'notes' => ['required_without:origin_cost_center_id', 'nullable', 'string', 'max:2000'],
+            'odometer_in' => ['required', 'integer', 'min:0'],
+            'fuel_in_base' => ['required', 'in:reserve,1/4,1/2,3/4,1'],
+            'fuel_in_dir' => ['nullable', 'in:below,exact,above'],
+            'issues_in' => ['nullable', 'array'],
+            'issues_in.*' => [\Illuminate\Validation\Rule::in(array_keys(Movement::INSPECTION_ITEMS))],
+        ]), [
+            'company.required' => 'Anota la empresa o proveedor.', 'plate.required' => 'Anota las placas.', 'visiting.required' => 'Anota a quién visita.',
+            'driver_name.required' => 'Anota el conductor.', 'purpose.required' => 'Anota el motivo.', 'vehicle_id.required' => 'Elige la unidad de la lista.',
+            'notes.required_without' => 'Elige el centro de costos de donde viene o anota el lugar en Notas.',
+            'arrived_at.before_or_equal' => 'La hora de entrada no puede ser futura.', 'photo_in.max' => 'La foto pesa más de 8 MB.',
+        ]);
+
+        if ($isVisit) {
+            if (VehicleArrival::inside()->where('plate', $data['plate'])->exists()) {
+                return back()->withInput()->withErrors(['plate' => 'El vehículo '.$data['plate'].' ya está dentro; registra primero su salida.']);
+            }
+        } else {
+            $vehicle = Vehicle::find($data['vehicle_id']);
+            if (Movement::where('vehicle_id', $vehicle->id)->where('status', 'open')->exists()) {
+                return back()->withInput()->withErrors(['vehicle_id' => $vehicle->identifier.' tiene una salida abierta; usa «Registrar entrada» en Movimientos.']);
+            }
+            $lastReading = $this->lastOdometers([$vehicle->id])[$vehicle->id] ?? null;
+            if ($lastReading !== null && $data['odometer_in'] < $lastReading) {
+                return back()->withInput()->withErrors(['odometer_in' => 'El odómetro no puede ser menor a la última lectura de '.$vehicle->identifier.': '.number_format($lastReading).' km.']);
+            }
+            $data['fuel_in'] = $this->fuelToPercent($data['fuel_in_base'], $data['fuel_in_dir'] ?? 'exact');
+            $data['issues_in'] = array_values($data['issues_in'] ?? []);
+        }
+        unset($data['fuel_in_base'], $data['fuel_in_dir'], $data['photo_in']);
+        $data['photo_in_path'] = $request->hasFile('photo_in') ? $this->storePhoto($request->file('photo_in')) : null;
+        $data['guard_in_id'] = $this->resolveGuardUserId();
+        $data['in_recorded_at'] = now();
+
+        $arrival = DB::transaction(function () use ($data, $isVisit) {
+            $arrival = VehicleArrival::create($data);
+            // Igual que en una entrada normal: el odómetro es la lectura de la unidad para el preventivo por km.
+            if (! $isVisit && $arrival->vehicle->meter_type !== 'horas') {
+                MeterReading::create(['vehicle_id' => $arrival->vehicle_id, 'read_on' => $arrival->arrived_at->toDateString(),
+                    'reading' => $arrival->odometer_in, 'notes' => 'Entrada de otro centro de costos (vigilancia)', 'user_id' => Auth::id()]);
+            }
+
+            return $arrival;
+        });
+
+        return redirect()->route('movements.index')->with('status', 'Entrada de '.$arrival->vehicleLabel().' registrada.'
+            .($isVisit ? ' Cuando se retire, pulsa «Registrar salida» en Visitas dentro.' : ''));
+    }
+
+    /** La visita se retira; sin hora capturada cuenta la actual. */
+    public function leaveArrival(Request $request, VehicleArrival $arrival): RedirectResponse
+    {
+        abort_unless($arrival->isVisit(), 404);
+        if ($arrival->left_at) {
+            return redirect()->route('movements.index')->withErrors(['left_at' => 'La salida de '.$arrival->plate.' ya estaba registrada.']);
+        }
+        $data = $request->validate(
+            ['left_at' => ['nullable', 'date', 'after_or_equal:'.$arrival->arrived_at, 'before_or_equal:'.now()->addMinutes(5)]],
+            ['left_at.after_or_equal' => 'La salida no puede ser anterior a la entrada.', 'left_at.before_or_equal' => 'La hora de salida no puede ser futura.'],
+        );
+        $arrival->update(['left_at' => $data['left_at'] ?? now(), 'out_recorded_at' => now(), 'guard_out_id' => $this->resolveGuardUserId()]);
+
+        return redirect()->route('movements.index')->with('status', 'Salida de '.$arrival->vehicleLabel().' registrada.');
+    }
+
+    public function arrivalPhoto(VehicleArrival $arrival)
+    {
+        return $this->photoResponse($arrival->photo_in_path);
+    }
+
     /** Hoja de entrega de turno de vigilancia: salidas y entradas del turno y unidades que siguen fuera. */
     public function shiftReport(Request $request): View
     {
@@ -214,7 +324,20 @@ class MovementController extends Controller
             ->orderBy('departed_at')
             ->get();
 
+        $arrivals = VehicleArrival::with(['vehicle:id,identifier,plate', 'originCostCenter:id,name', 'guardIn:id,name', 'guardOut:id,name'])
+            ->where(fn ($q) => $q->whereBetween('arrived_at', [$start, $end])->orWhereBetween('left_at', [$start, $end]))
+            ->when($mine, fn ($q) => $q->where(fn ($q) => $q->where('guard_in_id', $userId)->orWhere('guard_out_id', $userId)))
+            ->orderBy('arrived_at')
+            ->get();
+        $visitsAtClose = VehicleArrival::where('kind', VehicleArrival::VISIT)
+            ->where('arrived_at', '<=', $end)
+            ->where(fn ($q) => $q->whereNull('left_at')->orWhere('left_at', '>', $end))
+            ->orderBy('arrived_at')
+            ->get();
+
         return view('movements.shift-report', [
+            'directArrivals' => $arrivals,
+            'visitsAtClose' => $visitsAtClose,
             'movements' => $movements,
             'stillOut' => $stillOut,
             'start' => $start,

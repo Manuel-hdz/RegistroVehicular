@@ -1,4 +1,5 @@
-{{-- Revisión rápida: se marca solo lo que NO está bien; $side = out | in. --}}
+{{-- Revisión rápida: se marca solo lo que NO está bien; $side = out | in. Opcionales: $checklist = false deja solo la foto; $photoHint. --}}
+@if($checklist ?? true)
 <div style="grid-column: 1/-1;">
     <label>Revisión de la unidad <span class="form-hint">(marca solo lo que esté mal)</span></label>
     <div class="inspection-grid">
@@ -7,6 +8,7 @@
         @endforeach
     </div>
 </div>
+@endif
 @if($side === 'out')
     @include('movements.partials.photo-picker', ['field' => 'photos_out', 'kind' => \App\Models\MovementPhoto::DEPARTURE, 'camera' => true,
         'title' => 'Fotografías de salida (opcional)', 'hint' => 'Quedan como evidencia de cómo salió la unidad. Desde PC puedes elegir fotos guardadas.'])
@@ -17,7 +19,7 @@
     <input id="photo_{{ $side }}" name="photo_{{ $side }}" type="file" accept="image/*" capture="environment" class="js-photo-resize photo-capture-input">
     <label for="photo_{{ $side }}" class="btn btn-secondary photo-capture-btn"><i class="bi bi-camera"></i> <span>Tomar foto</span></label>
     <img class="photo-capture-preview" alt="Vista previa de la foto" hidden>
-    <div class="form-hint">Queda como evidencia de cómo regresó la unidad. Desde PC puedes elegir una foto guardada.</div>
+    <div class="form-hint">{{ $photoHint ?? 'Queda como evidencia de cómo regresó la unidad.' }} Desde PC puedes elegir una foto guardada.</div>
 </div>
 @endif
 @once
