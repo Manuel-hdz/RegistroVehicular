@@ -45,6 +45,33 @@ class PersonnelFeatureTest extends TestCase
         $this->assertSame('Nomina', $personnel->account_type);
     }
 
+    public function test_personnel_is_filtered_by_cost_center_and_department(): void
+    {
+        $admin = User::create(['name' => 'Admin', 'username' => 'admin-filtros', 'password' => 'secret', 'role' => 'admin', 'department' => 'rrhh', 'active' => true]);
+        $person = fn (string $number, string $center, ?string $department, bool $active = true) => Personnel::create(['employee_number' => $number,
+            'first_name' => 'P'.$number, 'last_name' => 'Ruiz', 'cost_control_name' => $center, 'department' => $department, 'active' => $active]);
+        $outside = $person('1', 'CHARCAS', 'MINA');
+        $person('2', 'CHARCAS', 'TALLER');
+        $person('3', 'ASIENTOS', 'TALLER');
+        $person('4', 'CHARCAS', 'TALLER', false);
+        $person('5', 'BACIS', null, false);
+        $list = fn (array $query) => $this->actingAs($admin)->get(route('personnel.index', $query))->assertOk();
+        $numbers = fn (array $query) => $list($query)->viewData('personnelList')->pluck('employee_number')->sort()->values()->all();
+
+        $this->assertSame(['1', '2', '3'], $numbers([]));
+        $this->assertSame(['1', '2'], $numbers(['centro' => 'CHARCAS']));
+        $this->assertSame(['2', '3'], $numbers(['departamento' => 'TALLER']));
+        $this->assertSame(['2'], $numbers(['centro' => 'CHARCAS', 'departamento' => 'TALLER']));
+        $this->assertSame(['2', '4'], $numbers(['centro' => 'CHARCAS', 'departamento' => 'TALLER', 'estado' => 'todos']));
+        $this->assertSame(['ASIENTOS', 'CHARCAS'], $list([])->viewData('filterOptions')['centro']->all());
+
+        // El elegido queda fuera del filtro: se abre el primero de la lista. Sin resultados, avisa y conserva el filtro.
+        $this->assertSame('2', $list(['departamento' => 'TALLER', 'centro' => 'CHARCAS', 'personnel_id' => $outside->id])->viewData('selectedPersonnel')->employee_number);
+        $list(['centro' => 'BACIS'])->assertSee('No hay personal para mostrar con este filtro.')->assertViewHas('filtered', true)
+            ->assertSee('<option value="BACIS" selected', false);
+        $list(['centro' => ['x']])->assertViewHas('filtered', false);
+    }
+
     public function test_admin_can_update_pending_vacation_days(): void
     {
         $admin = User::create([
