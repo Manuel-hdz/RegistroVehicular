@@ -9,7 +9,8 @@
     .pf-counts { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
     .pf-count { border:1px solid #e5e7eb; border-radius:999px; padding:4px 12px; font-size:13px; color:#374151; background:#fff; }
     .pf-count strong { color:#111827; }
-    .pf-toolbar { display:grid; grid-template-columns:180px minmax(0, 1fr); gap:12px; align-items:end; }
+    .pf-toolbar { display:grid; grid-template-columns:140px minmax(0, 1fr) minmax(0, 1fr); gap:12px; align-items:end; }
+    .pf-toolbar .wide { grid-column:1 / -1; }
     .pf-toolbar label { margin-bottom:4px; }
 
     .pf-hero { display:grid; grid-template-columns:132px minmax(0, 1fr) auto; gap:20px; align-items:center; }
@@ -110,11 +111,22 @@
                 <option value="todos" @selected($status === 'todos')>Todos</option>
             </select>
         </div>
-        <div>
+        @foreach(['centro' => 'Centro de costos', 'departamento' => 'Departamento'] as $key => $label)
+            <div>
+                <label for="filter-{{ $key }}">{{ $label }}</label>
+                <select id="filter-{{ $key }}" name="{{ $key }}" onchange="this.form.personnel_id.value=''; this.form.submit()">
+                    <option value="">Todos</option>
+                    @foreach($filterOptions[$key] as $option)
+                        <option value="{{ $option }}" @selected($filters[$key]['value'] === $option)>{{ $option }}</option>
+                    @endforeach
+                </select>
+            </div>
+        @endforeach
+        <div class="wide">
             <label>Buscar colaborador</label>
-            <select id="personnelSelect" class="searchable-select" name="personnel_id" data-placeholder="Nombre, número, puesto, departamento, CURP o RFC…" onchange="this.form.submit()">
+            <select id="personnelSelect" class="searchable-select" name="personnel_id" data-placeholder="Nombre, número, puesto, departamento, centro de costos, CURP o RFC…" onchange="this.form.submit()">
                 @foreach($personnelList as $person)
-                    <option value="{{ $person->id }}" data-search="{{ implode(' ', array_filter([$person->employee_number, $person->full_name, $person->position, $person->department, $person->curp, $person->rfc, $person->nss])) }}" @selected((int) $selectedPersonnelId === (int) $person->id)>
+                    <option value="{{ $person->id }}" data-search="{{ implode(' ', array_filter([$person->employee_number, $person->full_name, $person->position, $person->department, $person->cost_control_name, $person->curp, $person->rfc, $person->nss])) }}" @selected((int) $selectedPersonnelId === (int) $person->id)>
                         {{ $person->employee_number }} - {{ $person->full_name }}
                     </option>
                 @endforeach
@@ -123,6 +135,7 @@
     </form>
     <div class="pf-counts">
         <span class="pf-count">Mostrando <strong>{{ number_format($personnelList->count()) }}</strong> {{ $status === 'bajas' ? 'bajas' : ($status === 'todos' ? 'registros' : 'activos') }}</span>
+        @if($filtered)<a class="pf-count" href="{{ route('personnel.index', ['estado' => $status]) }}"><i class="bi bi-x"></i> Quitar filtros</a>@endif
     </div>
 </div>
 

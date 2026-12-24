@@ -20,14 +20,24 @@ class PersonnelController extends Controller
     {
         $status = in_array($request->query('estado'), ['activos', 'bajas', 'todos'], true) ? $request->query('estado') : 'activos';
         $selectedPersonnelId = (int) $request->input('personnel_id');
+        $filters = collect(['centro' => 'cost_control_name', 'departamento' => 'department'])
+            ->map(fn (string $column, string $key) => ['column' => $column, 'value' => is_string($request->query($key)) ? trim($request->query($key)) : '']);
+        // Opciones de cada filtro según activos, bajas o todos; la elegida se conserva aunque ya no tenga personal.
+        $filterOptions = $filters->map(fn (array $filter) => Personnel::query()
+            ->when($status !== 'todos', fn ($query) => $query->where('active', $status === 'activos'))
+            ->whereNotNull($filter['column'])->distinct()->pluck($filter['column'])
+            ->push($filter['value'])->filter()->unique()->sort()->values());
         $personnelList = Personnel::query()
+            ->tap(fn ($query) => $filters->where('value', '!=', '')->each(fn (array $filter) => $query->where($filter['column'], $filter['value'])))
             ->when($status !== 'todos', fn ($query) => $query->where(fn ($q) => $q->where('active', $status === 'activos')
                 ->when($selectedPersonnelId > 0, fn ($w) => $w->orWhere('id', $selectedPersonnelId))))
             ->orderBy('last_name')
             ->orderBy('first_name')
             ->get();
 
-        if ($selectedPersonnelId <= 0 && $personnelList->isNotEmpty()) {
+        // Sin elegir a nadie, o si el elegido queda fuera de los filtros, se abre el primero de la lista.
+        $filtered = $filters->contains(fn (array $filter) => $filter['value'] !== '');
+        if ($personnelList->isNotEmpty() && ($selectedPersonnelId <= 0 || ($filtered && ! $personnelList->contains('id', $selectedPersonnelId)))) {
             $selectedPersonnelId = (int) $personnelList->first()->id;
         }
 
@@ -74,6 +84,9 @@ class PersonnelController extends Controller
 
         return view('personnel.index', compact(
             'status',
+            'filters',
+            'filterOptions',
+            'filtered',
             'canSeeSalary',
             'canEditPersonnel',
             'personnelList',

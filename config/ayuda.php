@@ -501,6 +501,7 @@ return [
             'titulo' => 'Personal',
             'que' => 'Expediente de cada colaborador.',
             'pasos' => [
+                'Filtra por centro de costos o departamento para acortar la lista; «Quitar filtros» la regresa completa.',
                 'Elige al colaborador para ver sus datos, documentos, EPP, beneficiarios y nombramientos.',
                 'En Documentos del expediente sube archivos o marca «No aplica».',
                 '«Dar de baja» con fecha y motivo; «Reactivar» para un reingreso.',

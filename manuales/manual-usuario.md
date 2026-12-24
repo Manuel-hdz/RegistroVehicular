@@ -190,6 +190,9 @@ Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj 
 ### Panel de Recursos Humanos
 - **Últimos ingresos:** las 10 personas que entraron más recientemente (altas y reingresos), con fecha de ingreso, número, puesto y departamento. Siempre es al día de hoy: no cambia con el periodo. Pulsa el nombre para abrir el expediente, o **Ver altas y bajas** para el reporte completo. Si alguien ya causó baja, dice *(baja)*. También se puede incluir en el PDF del panel.
 
+### Buscar personal
+En **Personal**, los filtros **Mostrar** (activos, bajas o todos), **Centro de costos** y **Departamento** acortan la lista de *Buscar colaborador*, y se pueden combinar. Abajo dice cuántas personas quedan, y se abre el expediente de la primera. **Quitar filtros** regresa la lista completa. En el buscador también puedes escribir el centro de costos.
+
 ### Altas, bajas y reingresos
 - **Alta:** *Personal › Nuevo*. Datos personales, laborales (departamento, puesto, centro de costos, turno, fecha de ingreso, contrato) y oficiales (IMSS, RFC, CURP). La foto se sube en el mismo formulario.
 - **Baja:** en el expediente, **Dar de baja** con fecha (hoy si se deja vacía) y motivo. El trabajador deja de aparecer en listas, checador y kardex; si era conductor, su registro de conductor también se desactiva.
