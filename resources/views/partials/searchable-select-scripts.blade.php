@@ -119,6 +119,18 @@
                     render(this.value);
                 });
 
+                // Con data-clearable: borrar el texto regresa a la primera opción (vacía) y un texto sin elegir vuelve a lo elegido.
+                if (select.dataset.clearable !== undefined) {
+                    input.addEventListener('blur', function () {
+                        if (input.value.trim() === '' && select.value !== '') {
+                            select.value = '';
+                            select.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                        input.value = select.value ? select.selectedOptions[0].textContent.trim() : '';
+                        list.hidden = true;
+                    });
+                }
+
                 input.addEventListener('keydown', function (event) {
                     if (event.key !== 'Enter') {
                         return;

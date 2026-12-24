@@ -135,6 +135,7 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 - **Actualizar Laravel** (al menos una vez al mes): en `desarrollo`, `composer audit` para ver avisos, `composer update laravel/framework --with-dependencies`, suite completa y revisión en navegador. Subir siempre `composer.lock`.
 - Secretos del flujo (en GitHub → Settings → Secrets): `HOSTINGER_SSH_KEY`, `HOSTINGER_KNOWN_HOSTS`, `HOSTINGER_HOST`, `HOSTINGER_PORT`, `HOSTINGER_USER`, `HOSTINGER_APP_PATH`.
 - Si falla con "Connection timed out", vuelve a lanzarlo: `gh run rerun <id>`. El código pudo quedar publicado sin su migración.
+- **Aviso sonoro:** después del push a `main`, `powershell -ExecutionPolicy Bypass -File scripts/avisar-despliegue.ps1` espera a que termine el flujo y suena en esa PC: notificación si salió bien, alerta de error si falló. Requiere `gh` con sesión iniciada.
 - Flujo recomendado: commit en `desarrollo` → `php artisan test` → merge a `main` → push → revisar el flujo de Actions.
 
 ### Cachés de rendimiento (opcional)
