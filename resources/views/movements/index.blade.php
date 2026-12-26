@@ -70,14 +70,15 @@
             @forelse($open as $m)
                 <tr>
                     <td>{{ $m->id }}</td>
-                    <td>{{ $m->vehicle->identifier }}</td>
+                    <td>{{ $m->vehicle->identifier }}@if($m->material_without_pass)<br><span class="pill-danger" style="white-space:nowrap;" title="{{ $m->material_without_pass }}">Sin pase</span>@endif</td>
                     <td>{{ $m->driver->name }}</td>
                     <td>{{ $m->odometer_out }}</td>
                     <td>{{ $m->fuel_out }}%</td>
                     <td>{{ $m->departed_at->format('Y-m-d H:i') }}
                         @if($m->isOverdue())<span class="pill-danger">{{ (int) $m->departed_at->diffInHours(now()) }} h fuera</span>@endif
                         @include('movements.partials.late', ['side' => 'out'])</td>
-                    <td>{{ $m->destination }}@if($m->purpose)<br><small class="form-hint">{{ $m->purpose }}{{ $m->authorized_by ? ' · Autorizó: '.$m->authorized_by : '' }}</small>@endif</td>
+                    <td>{{ $m->destination }}@if($m->purpose)<br><small class="form-hint">{{ $m->purpose }}{{ $m->authorized_by ? ' · Autorizó: '.$m->authorized_by : '' }}</small>@endif
+                        @if($m->material_without_pass)<br><small class="form-hint">Sin pase: {{ $m->material_without_pass }}</small>@endif</td>
                     <td>
                         <div class="table-actions" style="justify-content:flex-start;">
                         <a class="btn btn-warning" href="{{ route('movements.checkin.form', $m) }}">Registrar entrada</a>
@@ -138,6 +139,7 @@
                     <td>{{ ($m->odometer_in ?? 0) - ($m->odometer_out ?? 0) }}</td>
                     <td>
                         @foreach($m->newIssues() as $issue)<span class="pill-danger">{{ \App\Models\Movement::INSPECTION_ITEMS[$issue] ?? $issue }}</span> @endforeach
+                        @if($m->material_without_pass)<span class="pill-danger">Sin pase: {{ $m->material_without_pass }}</span>@endif
                         @if($m->repair)<small>{{ $m->repair->folio }}</small>@endif
                         @if($m->photosOf(\App\Models\MovementPhoto::DEPARTURE)->isNotEmpty())<a href="{{ route('movements.photo', [$m, 'salida']) }}" target="_blank" rel="noopener" title="Foto de salida"><i class="bi bi-camera"></i> S</a>@endif
                         @foreach($m->photosOf(\App\Models\MovementPhoto::PASS) as $photo)<a href="{{ route('movements.photos.show', [$m, $photo]) }}" target="_blank" rel="noopener" title="Pase de salida"><i class="bi bi-file-earmark-image"></i> P</a>@endforeach

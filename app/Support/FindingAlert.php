@@ -14,9 +14,12 @@ class FindingAlert
 
     public const SAFETY = 'seguridad';
 
+    public const MATERIAL = 'material';
+
     /** Tipo de aviso => [título, cuándo se envía]. Agregar uno aquí lo muestra en la pantalla de configuración. */
     public const KINDS = [
         self::VEHICLES => ['Golpes y hallazgos en vehículos', 'Cuando Vigilancia marca algo mal en la revisión de una unidad (golpe, llantas, luces, cristales…) al salir, al regresar con algo que no tenía, o al llegar de otro centro de costos.'],
+        self::MATERIAL => ['Material sin pase de salida', 'Cuando Vigilancia marca, al registrar una salida, que la unidad lleva material sin pase.'],
         self::SAFETY => ['Hallazgos de Seguridad', 'Cuando se registran anomalías nuevas en un recorrido de Seguridad.'],
     ];
 

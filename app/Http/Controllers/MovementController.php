@@ -71,7 +71,10 @@ class MovementController extends Controller
             'notes_out' => ['nullable', 'string'],
             'issues_out' => ['nullable', 'array'],
             'issues_out.*' => [\Illuminate\Validation\Rule::in(array_keys(Movement::INSPECTION_ITEMS))],
+            'no_pass' => ['nullable', 'boolean'],
+            'material_without_pass' => ['exclude_unless:no_pass,1', 'required', 'string', 'max:255'],
         ] + $this->photoRules(), $this->photoMessages() + ['purpose.required' => 'Anota el motivo del viaje.',
+            'material_without_pass.required' => 'Anota qué material sale sin pase.',
             'authorized_by.required' => 'Fuera del horario ('.Movement::WORK_HOURS[0].':00 a '.Movement::WORK_HOURS[1].':00) anota quién autorizó la salida.']);
         // Solo salidas nuevas: corregir un movimiento viejo (edit) no se bloquea si la licencia venció después.
         $driver = Driver::find($data['driver_id']);
@@ -106,7 +109,7 @@ class MovementController extends Controller
         unset($data['fuel_out_base'], $data['fuel_out_dir']);
 
         $data['issues_out'] = array_values($data['issues_out'] ?? []);
-        unset($data['photos_out'], $data['photos_pass']);
+        unset($data['photos_out'], $data['photos_pass'], $data['no_pass']);
         $data['guard_out_id'] = $this->resolveGuardUserId();
         $data['status'] = 'open';
         $data['out_recorded_at'] = now();
@@ -127,14 +130,21 @@ class MovementController extends Controller
             throw $exception;
         }
 
-        FindingAlert::vehicle('salida', (string) ($vehicle->identifier ?: $vehicle->plate), $movement->issues_out ?? [], [
+        $unit = (string) ($vehicle->identifier ?: $vehicle->plate);
+        $rows = [
             'Conductor' => $driver->name, 'Salida' => $movement->departed_at->format('d/m/Y H:i'), 'Destino' => $movement->destination,
-            'Motivo' => $movement->purpose, 'Notas' => $movement->notes_out, 'Registró' => Auth::user()?->name,
-        ], $movement->photosOf(MovementPhoto::DEPARTURE)->mapWithKeys(fn ($photo, $i) => ['Ver foto '.($i + 1) => route('movements.photos.show', [$movement, $photo])])->all());
+            'Motivo' => $movement->purpose, 'Autorizó' => $movement->authorized_by, 'Notas' => $movement->notes_out, 'Registró' => Auth::user()?->name,
+        ];
+        $links = $movement->photosOf(MovementPhoto::DEPARTURE)->mapWithKeys(fn ($photo, $i) => ['Ver foto '.($i + 1) => route('movements.photos.show', [$movement, $photo])])->all();
+        FindingAlert::vehicle('salida', $unit, $movement->issues_out ?? [], $rows, $links);
+        if ($movement->material_without_pass) {
+            FindingAlert::send(FindingAlert::MATERIAL, 'Material sin pase de salida en '.$unit, ['Unidad' => $unit, 'Material' => $movement->material_without_pass] + $rows,
+                $links + ['Ver Movimientos' => route('movements.index')]);
+        }
 
         $late = $movement->lateCapture('out');
 
-        return redirect()->route('movements.index')->with('status', 'Salida registrada.'.($late ? ' Quedó marcada como capturada '.$late.' después de la hora de salida.' : ''));
+        return redirect()->route('movements.index')->with('status', 'Salida registrada.'.($movement->material_without_pass ? ' Quedó marcada con material sin pase.' : '').($late ? ' Quedó marcada como capturada '.$late.' después de la hora de salida.' : ''));
     }
 
     public function checkinForm(Movement $movement): View
@@ -464,6 +474,7 @@ class MovementController extends Controller
             'departed_at' => ['required','date'],
             'destination' => ['nullable','string','max:255'],
             'notes_out' => ['nullable','string'],
+            'material_without_pass' => ['nullable', 'string', 'max:255'],
             'odometer_in' => ['nullable','integer','min:0'],
             'fuel_in' => ['nullable','integer','min:0','max:100'],
             'fuel_in_base' => ['nullable','in:reserve,1/4,1/2,3/4,1'],
