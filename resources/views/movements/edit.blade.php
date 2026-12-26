@@ -80,6 +80,11 @@
             <label>Notas salida</label>
             <textarea name="notes_out">{{ old('notes_out', $movement->notes_out) }}</textarea>
         </div>
+        <div style="grid-column: 1/-1;">
+            <label for="material_without_pass">Material sin pase de salida</label>
+            <input id="material_without_pass" type="text" name="material_without_pass" value="{{ old('material_without_pass', $movement->material_without_pass) }}" maxlength="255">
+            <small class="form-hint">Vacío si no hubo. Cambiarlo aquí no envía aviso.</small>
+        </div>
         </div>
         </section>
 

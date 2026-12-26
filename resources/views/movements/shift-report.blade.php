@@ -95,7 +95,8 @@
                         <span class="muted">{{ number_format($m->odometer_out) }} km · {{ $m->fuel_out }}%</span>
                         @if($late = $m->lateCapture('out'))<br><span class="warn">Capturada {{ $late }} después</span>@endif
                     </td>
-                    <td>{{ $m->destination ?: '—' }}@if($m->purpose)<br><span class="muted">{{ $m->purpose }}</span>@endif</td>
+                    <td>{{ $m->destination ?: '—' }}@if($m->purpose)<br><span class="muted">{{ $m->purpose }}</span>@endif
+                        @if($m->material_without_pass)<div class="bad">Material sin pase: {{ $m->material_without_pass }}</div>@endif</td>
                     <td>{{ $m->authorized_by ?: '—' }}</td>
                     <td>
                         @if($m->arrived_at)

@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 24/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 26/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -79,7 +79,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 ## 4. Registro vehicular
 
 **Movimientos (Vigilancia):**
-1. **Registrar salida:** elige la unidad y el conductor, anota el motivo y el kilometraje, y marca solo lo que esté mal en la revisión. Las fotos son opcionales (hasta 10) y sirven como evidencia de daños. En **Pase de salida** se agrega la foto de la nota escrita por Almacén y autorizada por Vigilancia (hasta 3); si falta, un SuperAdmin la agrega después. Se abre desde **Ver pase de salida** al registrar la entrada o con la **P** en la lista de movimientos cerrados.
+1. **Registrar salida:** elige la unidad y el conductor, anota el motivo y el kilometraje, y marca solo lo que esté mal en la revisión. Las fotos son opcionales (hasta 10) y sirven como evidencia de daños. En **Pase de salida** se agrega la foto de la nota escrita por Almacén y autorizada por Vigilancia (hasta 3); si falta, un SuperAdmin la agrega después. Si la unidad lleva **material sin pase**, marca la casilla *Sale material sin pase de salida* y anota qué material es: al guardar se avisa por correo a los responsables y la salida queda señalada en Movimientos y en el reporte de turno. El pase se abre desde **Ver pase de salida** al registrar la entrada o con la **P** en la lista de movimientos cerrados.
 2. **Registrar entrada:** busca el movimiento abierto, anota el kilometraje de regreso y la revisión.
 3. **Entrada sin salida previa:** para vehículos que entran sin haber salido de aquí. Arriba se elige el tipo:
    - **Proveedor o visita:** empresa, placas, conductor, a quién visita y motivo; la foto es opcional. El vehículo aparece en **Visitas dentro** hasta que se pulsa **Registrar salida** (toma la hora actual; con *Salió a otra hora* se anota la real). Si lleva más de 12 horas dentro se marca en rojo.
@@ -347,8 +347,9 @@ El menú tiene dos grupos:
 - *Activar* o *Desactivar* las cuentas (tu propia cuenta nunca se modifica).
 - *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
 
-**Notificaciones.** En *Configuración › Notificaciones* se escriben los correos que reciben un aviso en cuanto se registra un hallazgo. Pueden ser varios por aviso, uno por renglón (también se aceptan separados con coma), y les llega a todos; vacío, ese aviso queda apagado (así arrancan los dos). **Enviar prueba** confirma que el correo llega.
+**Notificaciones.** En *Configuración › Notificaciones* se escriben los correos que reciben un aviso en cuanto se registra un hallazgo o sale material sin pase. Pueden ser varios por aviso, uno por renglón (también se aceptan separados con coma), y les llega a todos; vacío, ese aviso queda apagado (así arrancan todos). **Enviar prueba** confirma que el correo llega.
 - *Golpes y hallazgos en vehículos:* cuando Vigilancia marca algo mal en la revisión al registrar una salida, un regreso con algo que la unidad no tenía al salir, o la llegada de una unidad de otro centro de costos. El correo trae unidad, conductor, qué se encontró, notas, quién registró y enlaces a las fotos.
+- *Material sin pase de salida:* cuando Vigilancia marca esa casilla al registrar una salida. El correo trae unidad, material, conductor, destino, quién autorizó y quién registró. Corregirlo después en **Editar** (SuperAdmin) no envía otro aviso.
 - *Hallazgos de Seguridad:* un correo por recorrido con las anomalías nuevas.
 - Los enlaces piden iniciar sesión. Si el correo falla, el registro se guarda de todos modos.
 

@@ -136,6 +136,7 @@ return [
                 'En la revisión marca solo lo que esté mal.',
                 '«Agregar foto» abre la cámara de la tablet; púlsalo de nuevo para sumar más fotos de evidencia (opcional).',
                 'En «Pase de salida» agrega la foto de la nota de Almacén; si aún no la tienes, pide a Sistemas que la agregue después.',
+                'Si sale material sin pase, marca «Sale material sin pase de salida» y anota qué es; al guardar se avisa por correo.',
                 'Desde PC puedes capturar después con la hora real; si pasan más de 30 min queda marcada como captura tardía.',
             ],
         ],
@@ -714,7 +715,7 @@ return [
         ],
         'notification-settings.*' => [
             'titulo' => 'Notificaciones',
-            'que' => 'Define a qué correos llega un aviso cuando se registra un golpe o hallazgo.',
+            'que' => 'Define a qué correos llega un aviso cuando se registra un golpe, un hallazgo o material que sale sin pase.',
             'pasos' => [
                 'Escribe uno o varios correos, uno por renglón, en cada tipo de aviso y pulsa «Guardar». El aviso llega a todos.',
                 '«Enviar prueba» manda un correo a los que ya están guardados.',

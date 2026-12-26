@@ -99,6 +99,7 @@ class Movement extends Model
         'purpose',
         'authorized_by',
         'notes_out',
+        'material_without_pass',
         'odometer_in',
         'fuel_in',
         'arrived_at',
