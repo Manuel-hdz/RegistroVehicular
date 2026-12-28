@@ -2,6 +2,7 @@
     $issueNames = fn (?array $keys) => implode(', ', array_map(fn ($k) => \App\Models\Movement::INSPECTION_ITEMS[$k] ?? $k, $keys ?? []));
     $departurePhotos = $movement->photosOf(\App\Models\MovementPhoto::DEPARTURE);
     $passPhotos = $movement->photosOf(\App\Models\MovementPhoto::PASS);
+    $arrivalPhotos = $movement->photosOf(\App\Models\MovementPhoto::ARRIVAL);
     $newIssues = $movement->newIssues();
 @endphp
 <!DOCTYPE html>
@@ -161,10 +162,15 @@
             </tr>
         </table>
     @endif
-    @if($movement->photo_in_path)
-        <h2>Fotografía de entrada</h2>
+    @if($arrivalPhotos->isNotEmpty())
+        <h2>Fotografías de entrada</h2>
         <div class="photos">
-            <figure><img src="{{ route('movements.photo', [$movement, 'entrada']) }}" alt="Foto de entrada"></figure>
+            @foreach($arrivalPhotos as $photo)
+                <figure>
+                    <img src="{{ route('movements.photos.show', [$movement, $photo]) }}" alt="Foto de entrada {{ $loop->iteration }}">
+                    <figcaption>Entrada {{ $loop->iteration }} de {{ $loop->count }}</figcaption>
+                </figure>
+            @endforeach
         </div>
     @endif
 </div>

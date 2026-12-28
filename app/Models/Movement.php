@@ -107,7 +107,6 @@ class Movement extends Model
         'status',
         'issues_out',
         'issues_in',
-        'photo_in_path',
         'repair_id',
         'out_recorded_at',
         'in_recorded_at',
@@ -123,7 +122,7 @@ class Movement extends Model
         return $this->hasMany(MovementPhoto::class)->orderBy('id');
     }
 
-    /** Fotos de un tipo (MovementPhoto::DEPARTURE | PASS), en el orden en que se agregaron. */
+    /** Fotos de un tipo (MovementPhoto::DEPARTURE | PASS | ARRIVAL), en el orden en que se agregaron. */
     public function photosOf(string $kind): \Illuminate\Support\Collection
     {
         return $this->photos->where('kind', $kind)->values();

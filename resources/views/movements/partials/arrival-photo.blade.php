@@ -1,1 +1,1 @@
-@if($a->photo_in_path)<a href="{{ route('vehicle-arrivals.photo', $a) }}" target="_blank" rel="noopener" title="Foto de entrada" aria-label="Foto de entrada de {{ $a->vehicleLabel() }}"><i class="bi bi-camera"></i></a>@endif
+@foreach($a->photos as $photo)<a href="{{ route('vehicle-arrivals.photos.show', [$a, $photo]) }}" target="_blank" rel="noopener" title="Foto de entrada {{ $loop->iteration }}" aria-label="Foto {{ $loop->iteration }} de entrada de {{ $a->vehicleLabel() }}"><i class="bi bi-camera"></i></a> @endforeach

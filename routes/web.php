@@ -69,6 +69,7 @@ Route::prefix('registroVehicular')->group(function () {
         Route::post('/movements/entrada-directa', [MovementController::class, 'storeArrival'])->name('vehicle-arrivals.store');
         Route::put('/movements/entrada-directa/{arrival}/salida', [MovementController::class, 'leaveArrival'])->name('vehicle-arrivals.leave');
         Route::get('/movements/entrada-directa/{arrival}/foto', [MovementController::class, 'arrivalPhoto'])->name('vehicle-arrivals.photo');
+        Route::get('/movements/entrada-directa/{arrival}/fotos/{photo}', [MovementController::class, 'showArrivalPhoto'])->name('vehicle-arrivals.photos.show');
         Route::get('/movements/turno', [MovementController::class, 'shiftReport'])->name('movements.shift-report');
         Route::post('/movements', [MovementController::class, 'store'])->name('movements.store');
         Route::get('/movements/{movement}/checkin', [MovementController::class, 'checkinForm'])->name('movements.checkin.form');
