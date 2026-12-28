@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 26/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 28/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -88,7 +88,9 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 
 **Con tablet, al momento:** la fecha y hora ya vienen con la hora actual. En la salida, **Agregar foto** abre la cámara trasera de la tablet; cada foto aparece en miniatura, se puede quitar con la **×** y el botón se pulsa otra vez para agregar más. En la entrada es una sola foto: **Tomar foto** y, después de tomarla, **Cambiar foto**.
 
-**Fotos y pase después de la salida (SuperAdmin):** en **Editar** movimiento, la sección *Fotografías y pase de salida* muestra las fotos guardadas; se abren al pulsarlas. Marca **Quitar** en las que sobren o usa **Agregar foto**, y pulsa **Guardar Cambios**. Las fotos quitadas se borran definitivamente. El pase no aparece en los reportes.
+**Fotos y pase después de la salida (SuperAdmin):** en **Editar** movimiento, la sección *Fotografías y pase de salida* muestra las fotos guardadas; se abren al pulsarlas. Marca **Quitar** en las que sobren o usa **Agregar foto**, y pulsa **Guardar Cambios**. Las fotos quitadas se borran definitivamente. Las fotos y el pase no aparecen en el reporte de turno.
+
+**Reporte del movimiento (SuperAdmin):** en **Editar** movimiento, el botón **Reporte del movimiento** abre en otra pestaña una hoja carta vertical con los datos de la salida, las notas de Vigilancia, las fotografías, el pase de salida y la entrada, además de quién la imprimió y cuándo. Muestra lo que está guardado: si cambiaste algo, pulsa antes **Guardar Cambios**. **Imprimir** también permite guardarla como PDF.
 
 **Desde PC, después:** también se puede registrar desde una computadora, anotando la fecha y hora reales (en PC, **Agregar foto** y **Tomar foto** abren el explorador para elegir fotos guardadas). Si se captura más de 30 minutos después de la hora real de salida o entrada, el movimiento queda marcado con la etiqueta amarilla **Capturada … después** (por ejemplo *Capturada 3 h después*) en la lista de movimientos y al registrar la entrada. Al pasar el cursor sobre la etiqueta se ve cuándo se capturó.
 

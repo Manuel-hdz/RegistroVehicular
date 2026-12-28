@@ -7,6 +7,9 @@
             <h2>Editar movimiento</h2>
             <p>Folio {{ $movement->id }} · Solo SuperAdmin</p>
         </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" href="{{ route('movements.report', $movement) }}" target="_blank" rel="noopener" title="Muestra lo guardado; guarda tus cambios antes de abrirlo"><i class="bi bi-printer"></i> Reporte del movimiento</a>
+        </div>
     </div>
     <form method="POST" action="{{ route('movements.update', $movement) }}" enctype="multipart/form-data">
         @csrf

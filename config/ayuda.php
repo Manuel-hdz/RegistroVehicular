@@ -164,6 +164,17 @@ return [
                 '«Imprimir» la saca en hoja carta horizontal para las firmas de entrega y recibe.',
             ],
         ],
+        'movements.edit' => [
+            'titulo' => 'Editar movimiento',
+            'que' => 'Corrige un movimiento y completa sus fotos o su pase de salida (solo SuperAdmin).',
+            'pasos' => [
+                'Corrige los datos de salida o entrada.',
+                'En «Fotografías y pase de salida» usa «Agregar foto» o marca «Quitar» en las que sobren.',
+                'Pulsa «Guardar Cambios».',
+                '«Reporte del movimiento» abre una hoja para imprimir con los datos, notas, fotografías y pase.',
+            ],
+            'tip' => 'El reporte muestra lo guardado: guarda tus cambios antes de abrirlo.',
+        ],
         'movements.*' => [
             'titulo' => 'Movimientos',
             'que' => 'Unidades fuera y entradas recientes.',

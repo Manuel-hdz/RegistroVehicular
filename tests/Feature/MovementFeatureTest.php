@@ -429,4 +429,31 @@ class MovementFeatureTest extends TestCase
         $this->put(route('movements.update', $movement), $data)->assertSessionHasNoErrors();
         $this->assertSame(3, $movement->photos()->count());
     }
+
+    public function test_superadmin_prints_the_report_of_one_movement_with_notes_photos_and_pass(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $admin = User::create(['name' => 'Super Reporte', 'username' => 'superreporte', 'password' => 'secret', 'role' => 'superadmin', 'active' => true]);
+        $guard = User::create(['name' => 'Vigilante Reporte', 'username' => 'vigilantereporte', 'password' => 'secret', 'role' => 'user', 'department' => 'vigilancia', 'active' => true]);
+        $this->actingAs($guard)->post(route('movements.store'), $this->departurePayload(['notes_out' => 'Lleva <b>lona</b> amarrada',
+            'issues_out' => ['golpe'], 'photos_out' => $this->fakeImages(2), 'photos_pass' => $this->fakeImages(1)]))->assertSessionHasNoErrors();
+        $this->post(route('movements.store'), $this->departurePayload())->assertSessionHasNoErrors();
+        [$movement, $empty] = Movement::orderBy('id')->get()->all();
+        $this->get(route('movements.report', $movement))->assertForbidden();
+
+        $this->actingAs($admin)->get(route('movements.edit', $movement))->assertOk()->assertSee(route('movements.report', $movement), false);
+        $page = $this->get(route('movements.report', $movement))->assertOk()
+            ->assertSee('Folio '.$movement->id)->assertSee('Impreso por Super Reporte el')->assertSee('logo_marca_oscuro.png', false)
+            ->assertSee($movement->driver->name)->assertSee('Vigilante Reporte')->assertSee('Golpe o rayón')
+            ->assertSee('Lleva <b>lona</b> amarrada')->assertSee('Sin entrada registrada.')
+            ->assertSeeInOrder(['Fotografías de salida', 'Foto 2 de 2', 'Pase 1 de 1', 'Entrada']);
+        foreach ($movement->photos as $photo) {
+            $page->assertSee(route('movements.photos.show', [$movement, $photo]), false);
+        }
+
+        $empty->update(['status' => 'closed', 'arrived_at' => now(), 'odometer_in' => $empty->odometer_out + 25, 'fuel_in' => 50,
+            'issues_in' => ['llantas'], 'notes_in' => 'Regresó sin novedad', 'photo_in_path' => 'movements/entrada.jpg']);
+        $this->get(route('movements.report', $empty))->assertOk()->assertSee('Sin fotografías.')->assertSee('Sin pase de salida.')
+            ->assertSee('Regresó sin novedad')->assertSee('Nuevo en el viaje: Llanta dañada o baja')->assertSee(route('movements.photo', [$empty, 'entrada']), false);
+    }
 }

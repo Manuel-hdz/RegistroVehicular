@@ -97,6 +97,7 @@ Route::prefix('registroVehicular')->group(function () {
 
         Route::middleware('role:superadmin')->group(function () {
             Route::get('/movements/{movement}/edit', [MovementController::class, 'edit'])->name('movements.edit');
+            Route::get('/movements/{movement}/report', [MovementController::class, 'report'])->name('movements.report');
             Route::put('/movements/{movement}', [MovementController::class, 'update'])->name('movements.update');
             Route::put('/movements/{movement}/cancel', [MovementController::class, 'cancel'])->name('movements.cancel');
         });

@@ -377,6 +377,14 @@ class MovementController extends Controller
         ]);
     }
 
+    /** Hoja imprimible de un movimiento con sus notas, fotografías y pase de salida. */
+    public function report(Movement $movement): View
+    {
+        $movement->load(['vehicle:id,identifier,plate', 'driver:id,name', 'guardOut:id,name', 'guardIn:id,name', 'photos']);
+
+        return view('movements.report', ['movement' => $movement, 'company' => config('compras.company')]);
+    }
+
     public function photo(Movement $movement, string $side)
     {
         return $this->photoResponse($side === 'salida' ? $movement->photosOf(MovementPhoto::DEPARTURE)->first()?->path : $movement->photo_in_path);
