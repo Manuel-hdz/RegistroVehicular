@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 26/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 28/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -80,17 +80,19 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 
 **Movimientos (Vigilancia):**
 1. **Registrar salida:** elige la unidad y el conductor, anota el motivo y el kilometraje, y marca solo lo que esté mal en la revisión. Las fotos son opcionales (hasta 10) y sirven como evidencia de daños. En **Pase de salida** se agrega la foto de la nota escrita por Almacén y autorizada por Vigilancia (hasta 3); si falta, un SuperAdmin la agrega después. Si la unidad lleva **material sin pase**, marca la casilla *Sale material sin pase de salida* y anota qué material es: al guardar se avisa por correo a los responsables y la salida queda señalada en Movimientos y en el reporte de turno. El pase se abre desde **Ver pase de salida** al registrar la entrada o con la **P** en la lista de movimientos cerrados.
-2. **Registrar entrada:** busca el movimiento abierto, anota el kilometraje de regreso y la revisión.
+2. **Registrar entrada:** busca el movimiento abierto, anota el kilometraje de regreso y la revisión. Las fotos son opcionales (hasta 7); en la lista de movimientos cerrados se abren con la **E**.
 3. **Entrada sin salida previa:** para vehículos que entran sin haber salido de aquí. Arriba se elige el tipo:
-   - **Proveedor o visita:** empresa, placas, conductor, a quién visita y motivo; la foto es opcional. El vehículo aparece en **Visitas dentro** hasta que se pulsa **Registrar salida** (toma la hora actual; con *Salió a otra hora* se anota la real). Si lleva más de 12 horas dentro se marca en rojo.
+   - **Proveedor o visita:** empresa, placas, conductor, a quién visita y motivo; las fotos son opcionales. El vehículo aparece en **Visitas dentro** hasta que se pulsa **Registrar salida** (toma la hora actual; con *Salió a otra hora* se anota la real). Si lleva más de 12 horas dentro se marca en rojo.
    - **Unidad de la empresa:** la unidad, el centro de costos de donde viene (si es otro lugar, se anota en Notas), conductor, kilometraje, combustible y revisión. El kilometraje cuenta para el mantenimiento preventivo. Cuando vuelva a salir, se usa **Registrar salida** como siempre. No cambia el centro de costos asignado a la unidad ni genera orden de trabajo: si llegó con daños, avisa a Mantenimiento (también se envía el correo de *Notificaciones*, si está configurado).
    - Si la unidad tiene una salida abierta, el sistema pide usar **Registrar entrada**. Un registro equivocado lo elimina un SuperAdmin.
 
-**Con tablet, al momento:** la fecha y hora ya vienen con la hora actual. En la salida, **Agregar foto** abre la cámara trasera de la tablet; cada foto aparece en miniatura, se puede quitar con la **×** y el botón se pulsa otra vez para agregar más. En la entrada es una sola foto: **Tomar foto** y, después de tomarla, **Cambiar foto**.
+**Con tablet, al momento:** la fecha y hora ya vienen con la hora actual. **Agregar foto** abre la cámara trasera de la tablet; cada foto aparece en miniatura, se puede quitar con la **×** y el botón se pulsa otra vez para agregar más. Funciona igual en la salida (hasta 10 fotos), en la entrada y en la entrada sin salida previa (hasta 7).
 
-**Fotos y pase después de la salida (SuperAdmin):** en **Editar** movimiento, la sección *Fotografías y pase de salida* muestra las fotos guardadas; se abren al pulsarlas. Marca **Quitar** en las que sobren o usa **Agregar foto**, y pulsa **Guardar Cambios**. Las fotos quitadas se borran definitivamente. El pase no aparece en los reportes.
+**Fotos y pase después de la salida (SuperAdmin):** en **Editar** movimiento, la sección *Fotografías y pase de salida* muestra las fotos de la salida y *Fotografías de entrada* las del regreso; se abren al pulsarlas. Marca **Quitar** en las que sobren o usa **Agregar foto**, y pulsa **Guardar Cambios**. Las fotos quitadas se borran definitivamente. Las fotos y el pase no aparecen en el reporte de turno.
 
-**Desde PC, después:** también se puede registrar desde una computadora, anotando la fecha y hora reales (en PC, **Agregar foto** y **Tomar foto** abren el explorador para elegir fotos guardadas). Si se captura más de 30 minutos después de la hora real de salida o entrada, el movimiento queda marcado con la etiqueta amarilla **Capturada … después** (por ejemplo *Capturada 3 h después*) en la lista de movimientos y al registrar la entrada. Al pasar el cursor sobre la etiqueta se ve cuándo se capturó.
+**Reporte del movimiento (SuperAdmin):** en **Editar** movimiento, el botón **Reporte del movimiento** abre en otra pestaña una hoja carta vertical con los datos de la salida, las notas de Vigilancia, las fotografías, el pase de salida y la entrada, además de quién la imprimió y cuándo. Muestra lo que está guardado: si cambiaste algo, pulsa antes **Guardar Cambios**. **Imprimir** también permite guardarla como PDF.
+
+**Desde PC, después:** también se puede registrar desde una computadora, anotando la fecha y hora reales (en PC, **Agregar foto** abre el explorador para elegir fotos guardadas). Si se captura más de 30 minutos después de la hora real de salida o entrada, el movimiento queda marcado con la etiqueta amarilla **Capturada … después** (por ejemplo *Capturada 3 h después*) en la lista de movimientos y al registrar la entrada. Al pasar el cursor sobre la etiqueta se ve cuándo se capturó.
 
 **Reporte de turno (Vigilancia):** en *Registro vehicular › Reporte de turno* (o el botón **Reporte de turno** en Movimientos). Al abrirlo muestra el turno en curso; se puede elegir otra fecha y el turno (**Día 06:00 a 18:00** o **Noche 18:00 a 06:00**, que termina al día siguiente) y pulsar **Ver**. Con **Solo lo que registré yo** muestra únicamente los movimientos que capturó quien imprime.
 - La hoja trae: resumen (salidas, entradas y unidades fuera al cierre), cada movimiento del turno con unidad, conductor, salida (hora, km y combustible), destino y motivo, quién autorizó, entrada, km recorridos, revisión (anomalías al salir y las nuevas al regresar), notas y quién registró la salida (S) y la entrada (E). Las capturas tardías aparecen marcadas.
