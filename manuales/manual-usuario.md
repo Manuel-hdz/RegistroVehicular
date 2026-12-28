@@ -102,7 +102,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 
 **Salidas, Conductores y Vehículos:** reportes de salidas (exportables a Excel), alta de conductores con su licencia, y ficha de cada vehículo con sus documentos (tenencia, tarjeta de circulación, póliza).
 
-**Licencia por confirmar:** mientras se recibe el concentrado de licencias, el personal puede estar dado de alta como conductor de forma temporal, sin tipo ni vencimiento. En Conductores aparece como **Por confirmar** y al registrar una salida se ve *(licencia por confirmar)* junto al nombre: el sistema **no comprueba** su licencia, así que Vigilancia debe pedirla antes de dejar salir la unidad. Al capturar la licencia en Conductores o en el expediente de Personal, deja de ser temporal.
+**Falta registro de licencia:** el personal puede estar dado de alta como conductor de forma provisional, sin tipo ni vencimiento. En Conductores y en Personal un aviso rojo dice cuántos faltan (**Ver solo estos** los lista); cada uno aparece como **Falta registro** y al registrar una salida se ve *(falta registro de licencia)* junto al nombre: el sistema **no comprueba** su licencia, así que Vigilancia debe pedirla antes de dejar salir la unidad. Al capturar la licencia en Conductores o en el expediente de Personal, deja de ser temporal.
 
 ## 5. Mantenimiento
 

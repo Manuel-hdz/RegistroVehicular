@@ -26,7 +26,7 @@ class DriverLicenseFeatureTest extends TestCase
         $ana = Personnel::create(['employee_number' => '502', 'first_name' => 'ANA', 'last_name' => 'LOPEZ', 'active' => true]);
         $ana->syncDriverLicense('B', today()->subDay()->toDateString());
         Driver::create(['name' => 'SIN ALERTA', 'license' => 'A', 'license_expires_at' => today()->addYear(), 'active' => true]);
-        $this->assertSame(['overdue' => 1, 'upcoming' => 1], Driver::licenseAlerts());
+        $this->assertSame(['overdue' => 1, 'missing' => 0, 'upcoming' => 1], Driver::licenseAlerts());
 
         $this->actingAs($admin)->get(route('personnel.index'))->assertOk()->assertSee('licencia de conducir próxima a vencer')->assertSee('vencida');
         $this->actingAs($admin)->get(route('drivers.index', ['licencia' => 'alerta']))->assertOk()
@@ -61,8 +61,12 @@ class DriverLicenseFeatureTest extends TestCase
         $this->artisan('conductores:alta-temporal', ['--sin' => ['MATRIZ'], '--aplicar' => true])->assertSuccessful();
         $this->assertSame(['LUIS RUIZ', 'SARA LICENCIA'], Driver::orderBy('name')->pluck('name')->all());
 
-        $this->actingAs($admin)->get(route('movements.create'))->assertOk()->assertSee('LUIS RUIZ (licencia por confirmar)')->assertDontSee('SARA LICENCIA (');
-        $this->actingAs($admin)->get(route('drivers.index'))->assertOk()->assertSee('Por confirmar');
+        $this->actingAs($admin)->get(route('movements.create'))->assertOk()->assertSee('LUIS RUIZ (falta registro de licencia)')->assertDontSee('SARA LICENCIA (');
+        $this->assertSame(1, Driver::licenseAlerts()['missing']);
+        $this->actingAs($admin)->get(route('drivers.index'))->assertOk()->assertSee('Falta registrar la licencia');
+        $this->actingAs($admin)->get(route('personnel.index'))->assertOk()->assertSee('Falta registrar la licencia');
+        $listed = $this->actingAs($admin)->get(route('drivers.index', ['licencia' => 'falta']))->assertOk()->viewData('drivers');
+        $this->assertSame(['LUIS RUIZ'], $listed->pluck('name')->all());
 
         // Guardar el expediente con la licencia vacía no lo desactiva; al capturarla deja de ser temporal.
         $form = ['employee_number' => '601', 'first_name' => 'LUIS', 'last_name' => 'RUIZ', 'active' => '1'];
@@ -70,6 +74,7 @@ class DriverLicenseFeatureTest extends TestCase
         $this->assertTrue($luis->drivers()->sole()->active);
         $this->actingAs($admin)->put(route('personnel.update', $luis), $form + ['driver_license' => 'B', 'driver_license_expires_at' => today()->addYear()->toDateString()])->assertSessionHasNoErrors();
         $this->assertSame('B', $luis->drivers()->sole()->license);
+        $this->assertSame(0, Driver::licenseAlerts()['missing']);
     }
 
     public function test_driver_with_expired_license_cannot_leave_with_a_vehicle(): void

@@ -51,13 +51,14 @@ class Driver extends Model
         };
     }
 
-    /** Conductores activos con licencia vencida o por vencer en los próximos 30 días. */
+    /** Conductores activos con licencia vencida, por vencer en los próximos 30 días o sin registrar (alta provisional). */
     public static function licenseAlerts(): array
     {
         $active = self::where('active', true)->whereNotNull('license_expires_at');
 
         return [
             'overdue' => (clone $active)->whereDate('license_expires_at', '<', today())->count(),
+            'missing' => self::where('active', true)->whereNull('license')->count(),
             'upcoming' => (clone $active)->whereDate('license_expires_at', '>=', today())
                 ->whereDate('license_expires_at', '<=', today()->addDays(self::WARN_DAYS))->count(),
         ];

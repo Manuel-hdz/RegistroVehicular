@@ -16,12 +16,15 @@ class DriverController extends Controller
 {
     public function index(Request $request): View
     {
-        $alertOnly = $request->query('licencia') === 'alerta';
+        $filter = $request->query('licencia');
+        $alertOnly = $filter === 'alerta';
+        $missingOnly = $filter === 'falta';
         $drivers = Driver::with('personnel')
             ->when($alertOnly, fn ($q) => $q->where('active', true)->whereDate('license_expires_at', '<=', today()->addDays(Driver::WARN_DAYS)))
+            ->when($missingOnly, fn ($q) => $q->where('active', true)->whereNull('license'))
             ->orderBy('name')->get();
 
-        return view('drivers.index', ['drivers' => $drivers, 'alertOnly' => $alertOnly] + Driver::licenseAlerts());
+        return view('drivers.index', ['drivers' => $drivers, 'alertOnly' => $alertOnly, 'missingOnly' => $missingOnly] + Driver::licenseAlerts());
     }
 
     public function create(): View

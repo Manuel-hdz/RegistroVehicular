@@ -102,6 +102,14 @@
         </div>
     @endif
 
+    @if($licenseAlerts['missing'])
+        <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" style="margin-top:16px;">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span><strong>Falta registrar la licencia</strong> de <strong>{{ $licenseAlerts['missing'] }}</strong> {{ $licenseAlerts['missing'] === 1 ? 'conductor' : 'conductores' }} con alta provisional.</span>
+            @if(auth()->user()->canAccessSection('conductores'))<a class="ms-auto" href="{{ route('drivers.index', ['licencia' => 'falta']) }}">Ver conductores</a>@endif
+        </div>
+    @endif
+
     <form method="GET" action="{{ route('personnel.index') }}" class="pf-toolbar" style="margin-top:16px;">
         <div>
             <label>Mostrar</label>
