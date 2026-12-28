@@ -158,7 +158,8 @@
         .app-footer a { color: var(--grey-700); font-weight: 600; }
 
         /* ---------- Elementos base ---------- */
-        .searchable-wrapper { position: relative; z-index: 3000; isolation: isolate; overflow: visible; }
+        /* Sin z-index: la lista va en <body> con su propio z-index; uno alto aquí tapaba el menú lateral en celular. */
+        .searchable-wrapper { position: relative; overflow: visible; }
         .searchable-list { position: fixed; z-index: 3200; overflow-y: auto; overflow-x: hidden; }
         .card {
             background: var(--surface);

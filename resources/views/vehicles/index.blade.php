@@ -339,7 +339,6 @@
 
             const wrapper = document.createElement('div');
             wrapper.style.position = 'relative';
-            wrapper.style.zIndex = '3000';
             wrapper.className = 'searchable-wrapper';
 
             const input = document.createElement('input');
