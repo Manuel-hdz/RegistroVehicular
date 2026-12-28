@@ -8,26 +8,16 @@ use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class InitialSeeder extends Seeder
 {
     public function run(): void
     {
         // Users
-        $superAdmin = User::updateOrCreate(
-            ['username' => 'SuperAdmin'],
-            ['name' => 'Super Admin', 'password' => Hash::make('SistemasCLF'), 'role' => 'superadmin', 'department' => 'sistemas', 'active' => true]
-        );
-
-        $administrator = User::updateOrCreate(
-            ['username' => 'admin'],
-            ['name' => 'Administrador', 'password' => Hash::make('CLF.2025'), 'role' => 'admin', 'department' => 'gerencia', 'active' => true]
-        );
-
-        $warehouseUser = User::updateOrCreate(
-            ['username' => 'usuario'],
-            ['name' => 'Usuario', 'password' => Hash::make('123456'), 'role' => 'user', 'department' => 'almacen', 'active' => true]
-        );
+        $superAdmin = $this->initialUser('SuperAdmin', 'Super Admin', 'superadmin', 'sistemas');
+        $administrator = $this->initialUser('admin', 'Administrador', 'admin', 'gerencia');
+        $warehouseUser = $this->initialUser('usuario', 'Usuario', 'user', 'almacen');
 
         $defaultCostCenterId = CostCenter::where('code', 'INDIRECTOS-MATRIZ')->value('id');
         if ($defaultCostCenterId) {
@@ -65,5 +55,25 @@ class InitialSeeder extends Seeder
             'license_expires_at' => now()->addYears(2)->toDateString(),
             'active' => true,
         ]);
+    }
+
+    /** El repositorio es público: la contraseña se genera al crear la cuenta y solo se muestra en la consola. */
+    private function initialUser(string $username, string $name, string $role, string $department): User
+    {
+        $password = Str::password(16, symbols: false);
+        $user = User::firstOrCreate(['username' => $username], [
+            'name' => $name,
+            'password' => Hash::make($password),
+            'role' => $role,
+            'department' => $department,
+            'active' => true,
+            'must_change_password' => true,
+        ]);
+
+        if ($user->wasRecentlyCreated) {
+            $this->command?->warn("Cuenta {$username} creada. Contraseña temporal: {$password}");
+        }
+
+        return $user;
     }
 }

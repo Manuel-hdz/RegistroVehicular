@@ -51,6 +51,7 @@ Definidos en `config/modules.php` y evaluados en `App\Models\User`:
 - Menú **Sistemas** (`panels.sistemas`, `it-services.*`, `detector-failures.*`, `equipment-custodies.*`, `it-consumables.*`, `tailscale.*`, `starlink.*`): middleware `section:configuracion` + `SystemsOnly` (departamento Sistemas o superadmin). La clave del módulo sigue siendo `configuracion` (etiqueta "Sistemas") por los permisos guardados; las URL siguen bajo `/configuracion/` porque hay enlaces en correos ya enviados.
 - Menú **Configuración** (usuarios, chat, asistente, centros de costos, tabla de vacaciones, cargas masivas, bitácora, eliminar registros): `role:superadmin`.
 - Módulos `confidential` (Clínica, Compromisos): solo SuperAdmin, el departamento dueño del módulo o permiso explícito.
+- Cuentas iniciales (`InitialSeeder`): la contraseña se genera al azar al crear la cuenta, se muestra una sola vez en la consola y se debe cambiar al entrar. Volver a correrlo no cambia ni reactiva cuentas existentes. Nunca escribas contraseñas en el código: el repositorio es público.
 - El menú (`App\Support\Navigation::for`) ya filtra por permisos: **una pantalla nueva necesita ruta, permiso y opción de menú**.
 
 ## 4. Módulos y piezas clave
