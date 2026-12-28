@@ -5,7 +5,7 @@
     <div class="page-head">
         <div>
             <h2>Notificaciones</h2>
-            <p>Correos que reciben un aviso cuando se registra un hallazgo. Puedes poner varios, uno por renglón; vacío, no se envía.</p>
+            <p>Correos que reciben un aviso cuando se registra un hallazgo o sale material sin pase. Puedes poner varios, uno por renglón; vacío, no se envía.</p>
         </div>
     </div>
     <form id="notifications" method="POST" action="{{ route('notification-settings.update') }}">

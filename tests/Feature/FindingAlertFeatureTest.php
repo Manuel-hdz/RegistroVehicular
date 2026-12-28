@@ -83,6 +83,37 @@ class FindingAlertFeatureTest extends TestCase
         Mail::assertSentCount(3);
     }
 
+    public function test_material_without_pass_is_saved_and_alerted(): void
+    {
+        Mail::fake();
+        AppSetting::set(FindingAlert::settingKey('material'), 'almacen@example.com,jefe@example.com');
+        $vehicle = Vehicle::create(['plate' => 'CLF-3', 'identifier' => 'CLF-03', 'active' => true]);
+        $driver = Driver::create(['name' => 'Conductor Tres', 'active' => true]);
+        $this->get(route('movements.create'))->assertOk()->assertSee('name="no_pass"', false);
+
+        $this->post(route('movements.store'), $this->departure($vehicle, $driver, ['no_pass' => '1']))->assertSessionHasErrors('material_without_pass');
+        $this->assertSame(0, Movement::count());
+
+        // Sin la casilla, el texto se ignora y no hay aviso.
+        $this->post(route('movements.store'), $this->departure($vehicle, $driver, ['material_without_pass' => 'Nada']))->assertSessionHasNoErrors();
+        $this->assertNull(Movement::sole()->material_without_pass);
+        Mail::assertNothingSent();
+        Movement::sole()->update(['status' => 'cancelled']);
+
+        $this->post(route('movements.store'), $this->departure($vehicle, $driver, ['no_pass' => '1', 'material_without_pass' => '2 tambos de aditivo']))->assertSessionHasNoErrors();
+        Mail::assertSentCount(1);
+        Mail::assertSent(FindingAlertMail::class, fn ($mail) => $mail->title === 'Material sin pase de salida en CLF-03' && $mail->rows['Material'] === '2 tambos de aditivo'
+            && $mail->hasTo('almacen@example.com') && $mail->hasTo('jefe@example.com'));
+        $this->get(route('movements.index'))->assertOk()->assertSee('Sin pase: 2 tambos de aditivo');
+        $this->get(route('movements.shift-report'))->assertOk()->assertSee('Material sin pase: 2 tambos de aditivo');
+
+        $movement = Movement::latest('id')->first();
+        $this->put(route('movements.update', $movement), ['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id, 'odometer_out' => 100,
+            'departed_at' => '2026-12-24 09:55:00', 'status' => 'open', 'material_without_pass' => ''])->assertSessionHasNoErrors();
+        $this->assertNull($movement->fresh()->material_without_pass);
+        Mail::assertSentCount(1);
+    }
+
     public function test_a_mail_failure_does_not_stop_the_departure(): void
     {
         AppSetting::set(FindingAlert::settingKey('vehiculos'), 'avisos@example.com');
