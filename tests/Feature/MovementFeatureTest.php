@@ -442,7 +442,7 @@ class MovementFeatureTest extends TestCase
         $this->get(route('movements.report', $movement))->assertForbidden();
 
         $this->actingAs($admin)->get(route('movements.edit', $movement))->assertOk()->assertSee(route('movements.report', $movement), false);
-        $page = $this->get(route('movements.report', $movement))->assertOk()
+        $page = $this->get(route('movements.report', $movement))->assertOk()->assertSee('CONCRETO LANZADO DE FRESNILLO MARCA')
             ->assertSee('Folio '.$movement->id)->assertSee('Impreso por Super Reporte el')->assertSee('logo_marca_oscuro.png', false)
             ->assertSee($movement->driver->name)->assertSee('Vigilante Reporte')->assertSee('Golpe o rayón')
             ->assertSee('Lleva <b>lona</b> amarrada')->assertSee('Sin entrada registrada.')

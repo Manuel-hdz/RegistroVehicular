@@ -52,7 +52,7 @@
     <header>
         <div>
             <img src="@publicAsset('images/logo_marca_oscuro.png')" alt=""><br>
-            <h1>{{ $company['name'] }}</h1>
+            <h1>CONCRETO LANZADO DE FRESNILLO MARCA</h1>
             <div>Vigilancia · Reporte de movimiento</div>
         </div>
         <div class="right">

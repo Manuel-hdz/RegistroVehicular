@@ -382,7 +382,7 @@ class MovementController extends Controller
     {
         $movement->load(['vehicle:id,identifier,plate', 'driver:id,name', 'guardOut:id,name', 'guardIn:id,name', 'photos']);
 
-        return view('movements.report', ['movement' => $movement, 'company' => config('compras.company')]);
+        return view('movements.report', ['movement' => $movement]);
     }
 
     public function photo(Movement $movement, string $side)
