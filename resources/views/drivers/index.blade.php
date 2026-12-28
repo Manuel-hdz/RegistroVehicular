@@ -38,6 +38,13 @@
             @if($alertOnly)<a class="ms-auto" href="{{ route('drivers.index') }}">Ver todos</a>@else<a class="ms-auto" href="{{ route('drivers.index', ['licencia' => 'alerta']) }}">Ver solo estas</a>@endif
         </div>
     @endif
+    @if($missing || $missingOnly)
+        <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span><strong>Falta registrar la licencia</strong> de <strong>{{ $missing }}</strong> {{ $missing === 1 ? 'conductor' : 'conductores' }} con alta provisional. Vigilancia debe pedirles la licencia física.</span>
+            @if($missingOnly)<a class="ms-auto" href="{{ route('drivers.index') }}">Ver todos</a>@else<a class="ms-auto" href="{{ route('drivers.index', ['licencia' => 'falta']) }}">Ver solo estos</a>@endif
+        </div>
+    @endif
     <div class="table-responsive">
     <table id="driversTable" class="table table-striped align-middle" style="width:100%">
         <thead>
@@ -57,7 +64,7 @@
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $d->personnel?->full_name ?? $d->name }}</td>
                     <td>{{ $d->personnel?->employee_number ?? $d->employee_number }}</td>
-                    <td>@if($d->license)Tipo {{ $d->license }}@else<span class="pill pill-warn">Por confirmar</span>@endif</td>
+                    <td>@if($d->license)Tipo {{ $d->license }}@else<span class="pill pill-danger">Falta registro</span>@endif</td>
                     <td data-order="{{ $d->license_expires_at?->format('Y-m-d') }}">{{ optional($d->license_expires_at)->format('d/m/Y') ?? '-' }}
                         @if($d->active && in_array($d->licenseStatus(), ['vencida', 'proxima'], true))<span class="pill {{ $d->licenseStatus() === 'vencida' ? 'pill-danger' : 'pill-warn' }}">{{ $d->licenseStatus() === 'vencida' ? 'Vencida' : 'Por vencer' }}</span>@endif</td>
                     <td>{{ $d->active ? 'Sí' : 'No' }}</td>
