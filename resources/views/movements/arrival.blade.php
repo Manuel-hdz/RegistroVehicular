@@ -95,7 +95,7 @@
             <label for="notes">Notas</label>
             <textarea id="notes" name="notes" maxlength="2000">{{ old('notes') }}</textarea>
         </div>
-        @include('movements.partials.inspection', ['side' => 'in', 'checklist' => ! $isVisit, 'photoHint' => $isVisit ? 'Queda como evidencia del vehículo y sus placas.' : 'Queda como evidencia de cómo llegó la unidad.'])
+        @include('movements.partials.inspection', ['side' => 'in', 'checklist' => ! $isVisit, 'photoHint' => $isVisit ? 'Quedan como evidencia del vehículo y sus placas.' : 'Quedan como evidencia de cómo llegó la unidad.'])
         <div class="form-actions actions-stick" style="grid-column:1/-1; margin-top:4px;">
             <a class="btn btn-secondary" href="{{ route('movements.index') }}">Cancelar</a>
             <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Guardar entrada</button>

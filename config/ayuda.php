@@ -143,13 +143,14 @@ return [
         'movements.checkin.form' => [
             'titulo' => 'Registrar entrada',
             'que' => 'Cierra el movimiento cuando la unidad regresa.',
-            'pasos' => ['Anota el kilometraje de regreso y la revisión.', 'Agrega foto si hay daños nuevos.'],
+            'pasos' => ['Anota el kilometraje de regreso y la revisión.', 'Si hay daños nuevos, agrega fotos con «Agregar foto»; púlsalo de nuevo para sumar más (hasta 7).', 'Ya guardada la entrada, solo un SuperAdmin puede agregar o quitar fotos.'],
         ],
         'vehicle-arrivals.*' => [
             'titulo' => 'Entrada sin salida previa',
             'que' => 'Registra vehículos que entran sin haber salido de aquí.',
             'pasos' => [
                 '«Proveedor o visita»: anota empresa, placas, conductor, a quién visita y el motivo.',
+                '«Agregar foto» abre la cámara de la tablet; púlsalo de nuevo para sumar más (hasta 7).',
                 'Cuando la visita se retire, pulsa «Registrar salida» en Movimientos › Visitas dentro.',
                 '«Unidad de la empresa»: elige la unidad, el centro de costos de donde viene, kilometraje, combustible y revisión.',
                 'Si la unidad salió de aquí, no uses esta pantalla: pulsa «Registrar entrada» en la lista de Abiertos.',
@@ -169,7 +170,7 @@ return [
             'que' => 'Corrige un movimiento y completa sus fotos o su pase de salida (solo SuperAdmin).',
             'pasos' => [
                 'Corrige los datos de salida o entrada.',
-                'En «Fotografías y pase de salida» usa «Agregar foto» o marca «Quitar» en las que sobren.',
+                'En «Fotografías y pase de salida» y en «Fotografías de entrada» usa «Agregar foto» o marca «Quitar» en las que sobren.',
                 'Pulsa «Guardar Cambios».',
                 '«Reporte del movimiento» abre una hoja para imprimir con los datos, notas, fotografías y pase.',
             ],

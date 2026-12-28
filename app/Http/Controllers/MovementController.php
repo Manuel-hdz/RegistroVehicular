@@ -10,7 +10,9 @@ use App\Models\MovementPhoto;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleArrival;
+use App\Models\VehicleArrivalPhoto;
 use App\Support\FindingAlert;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,8 +37,8 @@ class MovementController extends Controller
             ->limit(50)
             ->get();
 
-        $visitsInside = VehicleArrival::inside()->orderByDesc('arrived_at')->get();
-        $recentArrivals = VehicleArrival::with(['vehicle:id,identifier,plate', 'originCostCenter:id,name'])
+        $visitsInside = VehicleArrival::inside()->with('photos')->orderByDesc('arrived_at')->get();
+        $recentArrivals = VehicleArrival::with(['vehicle:id,identifier,plate', 'originCostCenter:id,name', 'photos'])
             ->whereKeyNot($visitsInside->modelKeys())
             ->orderByDesc('arrived_at')
             ->limit(50)
@@ -73,7 +75,7 @@ class MovementController extends Controller
             'issues_out.*' => [\Illuminate\Validation\Rule::in(array_keys(Movement::INSPECTION_ITEMS))],
             'no_pass' => ['nullable', 'boolean'],
             'material_without_pass' => ['exclude_unless:no_pass,1', 'required', 'string', 'max:255'],
-        ] + $this->photoRules(), $this->photoMessages() + ['purpose.required' => 'Anota el motivo del viaje.',
+        ] + $this->photoRules(self::DEPARTURE_FIELDS), $this->photoMessages() + ['purpose.required' => 'Anota el motivo del viaje.',
             'material_without_pass.required' => 'Anota qué material sale sin pase.',
             'authorized_by.required' => 'Fuera del horario ('.Movement::WORK_HOURS[0].':00 a '.Movement::WORK_HOURS[1].':00) anota quién autorizó la salida.']);
         // Solo salidas nuevas: corregir un movimiento viejo (edit) no se bloquea si la licencia venció después.
@@ -115,7 +117,7 @@ class MovementController extends Controller
         $data['out_recorded_at'] = now();
 
         try {
-            $movement = $this->savePhotos($request, function () use ($data) {
+            $movement = $this->savePhotos($request, self::DEPARTURE_FIELDS, function () use ($data) {
                 return Movement::create($data);
             });
         } catch (QueryException $exception) {
@@ -165,8 +167,7 @@ class MovementController extends Controller
             'notes_in' => ['nullable', 'string'],
             'issues_in' => ['nullable', 'array'],
             'issues_in.*' => [\Illuminate\Validation\Rule::in(array_keys(Movement::INSPECTION_ITEMS))],
-            'photo_in' => ['nullable', 'image', 'max:8192'],
-        ], ['photo_in.max' => 'La foto pesa más de 8 MB.']);
+        ] + $this->photoRules(self::ARRIVAL_FIELDS), $this->photoMessages());
 
         if ($data['fuel_in_base'] === 'reserve' && empty($data['fuel_in_dir'])) {
             $data['fuel_in_dir'] = 'exact';
@@ -175,13 +176,12 @@ class MovementController extends Controller
         unset($data['fuel_in_base'], $data['fuel_in_dir']);
 
         $data['issues_in'] = array_values($data['issues_in'] ?? []);
-        $data['photo_in_path'] = $request->file('photo_in')?->store('movements/photos', 'local');
-        unset($data['photo_in']);
+        unset($data['photos_in']);
         $data['guard_in_id'] = $this->resolveGuardUserId();
         $data['status'] = 'closed';
         $data['in_recorded_at'] = now();
 
-        DB::transaction(function () use ($movement, $data) {
+        $this->savePhotos($request, self::ARRIVAL_FIELDS, function () use ($movement, $data) {
             $movement->update($data);
             // El odómetro de la entrada es la lectura de la unidad para el preventivo por km.
             if ($movement->vehicle?->meter_type !== 'horas') {
@@ -200,12 +200,14 @@ class MovementController extends Controller
                 }
                 $movement->update(['repair_id' => $repair->id]);
             }
+
+            return $movement;
         });
 
         FindingAlert::vehicle('regreso', (string) ($movement->vehicle?->identifier ?: $movement->vehicle?->plate), $movement->newIssues(), [
             'Conductor' => $movement->driver?->name, 'Salida' => $movement->departed_at->format('d/m/Y H:i'), 'Regreso' => $movement->arrived_at->format('d/m/Y H:i'),
             'Destino' => $movement->destination, 'Orden de trabajo' => $movement->repair?->folio, 'Notas' => $movement->notes_in, 'Registró' => Auth::user()?->name,
-        ], $movement->photo_in_path ? ['Ver foto de entrada' => route('movements.photo', [$movement, 'entrada'])] : []);
+        ], $movement->photosOf(MovementPhoto::ARRIVAL)->mapWithKeys(fn ($photo, $i) => ['Ver foto de entrada '.($i + 1) => route('movements.photos.show', [$movement, $photo])])->all());
 
         $late = $movement->lateCapture('in');
 
@@ -235,8 +237,7 @@ class MovementController extends Controller
             'driver_name' => ['required', 'string', 'max:150'],
             'purpose' => ['required', 'string', 'max:255'],
             'arrived_at' => ['required', 'date', 'before_or_equal:'.now()->addMinutes(5)],
-            'photo_in' => ['nullable', 'image', 'max:8192'],
-        ] + ($isVisit ? [
+        ] + $this->photoRules(self::ARRIVAL_FIELDS) + ($isVisit ? [
             'company' => ['required', 'string', 'max:150'],
             'plate' => ['required', 'string', 'max:20'],
             'vehicle_description' => ['nullable', 'string', 'max:150'],
@@ -255,8 +256,8 @@ class MovementController extends Controller
             'company.required' => 'Anota la empresa o proveedor.', 'plate.required' => 'Anota las placas.', 'visiting.required' => 'Anota a quién visita.',
             'driver_name.required' => 'Anota el conductor.', 'purpose.required' => 'Anota el motivo.', 'vehicle_id.required' => 'Elige la unidad de la lista.',
             'notes.required_without' => 'Elige el centro de costos de donde viene o anota el lugar en Notas.',
-            'arrived_at.before_or_equal' => 'La hora de entrada no puede ser futura.', 'photo_in.max' => 'La foto pesa más de 8 MB.',
-        ]);
+            'arrived_at.before_or_equal' => 'La hora de entrada no puede ser futura.',
+        ] + $this->photoMessages());
 
         if ($isVisit) {
             if (VehicleArrival::inside()->where('plate', $data['plate'])->exists()) {
@@ -274,12 +275,11 @@ class MovementController extends Controller
             $data['fuel_in'] = $this->fuelToPercent($data['fuel_in_base'], $data['fuel_in_dir'] ?? 'exact');
             $data['issues_in'] = array_values($data['issues_in'] ?? []);
         }
-        unset($data['fuel_in_base'], $data['fuel_in_dir'], $data['photo_in']);
-        $data['photo_in_path'] = $request->hasFile('photo_in') ? $this->storePhoto($request->file('photo_in')) : null;
+        unset($data['fuel_in_base'], $data['fuel_in_dir'], $data['photos_in']);
         $data['guard_in_id'] = $this->resolveGuardUserId();
         $data['in_recorded_at'] = now();
 
-        $arrival = DB::transaction(function () use ($data, $isVisit) {
+        $arrival = $this->savePhotos($request, self::ARRIVAL_FIELDS, function () use ($data, $isVisit) {
             $arrival = VehicleArrival::create($data);
             // Igual que en una entrada normal: el odómetro es la lectura de la unidad para el preventivo por km.
             if (! $isVisit && $arrival->vehicle->meter_type !== 'horas') {
@@ -293,7 +293,7 @@ class MovementController extends Controller
         FindingAlert::vehicle('entrada', $arrival->vehicleLabel(), $arrival->issues_in ?? [], [
             'Viene de' => $arrival->originLabel(), 'Conductor' => $arrival->driver_name, 'Entrada' => $arrival->arrived_at->format('d/m/Y H:i'),
             'Motivo' => $arrival->purpose, 'Notas' => $arrival->notes, 'Registró' => Auth::user()?->name,
-        ], $arrival->photo_in_path ? ['Ver foto de entrada' => route('vehicle-arrivals.photo', $arrival)] : []);
+        ], $arrival->photos->mapWithKeys(fn ($photo, $i) => ['Ver foto de entrada '.($i + 1) => route('vehicle-arrivals.photos.show', [$arrival, $photo])])->all());
 
         return redirect()->route('movements.index')->with('status', 'Entrada de '.$arrival->vehicleLabel().' registrada.'
             .($isVisit ? ' Cuando se retire, pulsa «Registrar salida» en Visitas dentro.' : ''));
@@ -315,9 +315,17 @@ class MovementController extends Controller
         return redirect()->route('movements.index')->with('status', 'Salida de '.$arrival->vehicleLabel().' registrada.');
     }
 
+    /** Primera foto de la entrada: la abren los enlaces de avisos ya enviados. */
     public function arrivalPhoto(VehicleArrival $arrival)
     {
-        return $this->photoResponse($arrival->photo_in_path);
+        return $this->photoResponse($arrival->photos->first()?->path);
+    }
+
+    public function showArrivalPhoto(VehicleArrival $arrival, VehicleArrivalPhoto $photo)
+    {
+        abort_unless((int) $photo->vehicle_arrival_id === (int) $arrival->id, 404);
+
+        return $this->photoResponse($photo->path);
     }
 
     /** Hoja de entrega de turno de vigilancia: salidas y entradas del turno y unidades que siguen fuera. */
@@ -385,12 +393,13 @@ class MovementController extends Controller
         return view('movements.report', ['movement' => $movement]);
     }
 
+    /** Primera foto de la salida o de la entrada; $side coincide con el tipo en MovementPhoto. */
     public function photo(Movement $movement, string $side)
     {
-        return $this->photoResponse($side === 'salida' ? $movement->photosOf(MovementPhoto::DEPARTURE)->first()?->path : $movement->photo_in_path);
+        return $this->photoResponse($movement->photosOf($side)->first()?->path);
     }
 
-    /** Una foto en particular: evidencia de la salida o pase. */
+    /** Una foto en particular: evidencia de la salida, de la entrada o pase. */
     public function showPhoto(Movement $movement, MovementPhoto $photo)
     {
         abort_unless((int) $photo->movement_id === (int) $movement->id, 404);
@@ -406,12 +415,16 @@ class MovementController extends Controller
     }
 
     /** Campos de fotos del formulario => tipo con que se guardan. */
-    private const PHOTO_FIELDS = ['photos_out' => MovementPhoto::DEPARTURE, 'photos_pass' => MovementPhoto::PASS];
+    private const DEPARTURE_FIELDS = ['photos_out' => MovementPhoto::DEPARTURE, 'photos_pass' => MovementPhoto::PASS];
 
-    private function photoRules(): array
+    private const ARRIVAL_FIELDS = ['photos_in' => MovementPhoto::ARRIVAL];
+
+    private const PHOTO_FIELDS = self::DEPARTURE_FIELDS + self::ARRIVAL_FIELDS;
+
+    private function photoRules(array $fields): array
     {
         $rules = [];
-        foreach (self::PHOTO_FIELDS as $field => $kind) {
+        foreach ($fields as $field => $kind) {
             $rules[$field] = ['nullable', 'array', 'max:'.MovementPhoto::LIMITS[$kind]];
             $rules[$field.'.*'] = ['image', 'max:8192'];
         }
@@ -423,26 +436,29 @@ class MovementController extends Controller
     {
         return ['photos_out.max' => 'Se permiten hasta '.MovementPhoto::LIMITS[MovementPhoto::DEPARTURE].' fotos de salida.',
             'photos_pass.max' => 'Se permiten hasta '.MovementPhoto::LIMITS[MovementPhoto::PASS].' fotos del pase.',
+            'photos_in.max' => 'Se permiten hasta '.MovementPhoto::LIMITS[MovementPhoto::ARRIVAL].' fotos de entrada.',
+            'photos_in.*.max' => 'Cada foto de entrada debe pesar menos de 8 MB.', 'photos_in.*.image' => 'Las fotos de entrada deben ser imágenes.',
+            'photos_in.*.uploaded' => 'No se pudo subir una foto de entrada; puede ser demasiado pesada.',
             'photos_out.*.max' => 'Cada foto de salida debe pesar menos de 8 MB.', 'photos_pass.*.max' => 'Cada foto del pase debe pesar menos de 8 MB.',
             'photos_out.*.image' => 'Las fotos de salida deben ser imágenes.', 'photos_pass.*.image' => 'Las fotos del pase deben ser imágenes.',
             'photos_out.*.uploaded' => 'No se pudo subir una foto de salida; puede ser demasiado pesada.', 'photos_pass.*.uploaded' => 'No se pudo subir una foto del pase; puede ser demasiado pesada.'];
     }
 
-    /** Guarda el movimiento ($save lo devuelve) junto con sus fotos nuevas; si algo falla, no deja archivos sueltos. */
-    private function savePhotos(Request $request, \Closure $save): Movement
+    /** Guarda el movimiento o la entrada ($save lo devuelve) junto con sus fotos nuevas de $fields; si algo falla, no deja archivos sueltos. */
+    private function savePhotos(Request $request, array $fields, \Closure $save): Model
     {
         $stored = [];
         try {
-            return DB::transaction(function () use ($request, $save, &$stored) {
-                $movement = $save();
-                foreach (self::PHOTO_FIELDS as $field => $kind) {
+            return DB::transaction(function () use ($request, $fields, $save, &$stored) {
+                $record = $save();
+                foreach ($fields as $field => $kind) {
                     foreach ($request->file($field) ?? [] as $file) {
                         $stored[] = $path = $this->storePhoto($file);
-                        $movement->photos()->create(['kind' => $kind, 'path' => $path, 'user_id' => Auth::id()]);
+                        $record->photos()->create(['path' => $path, 'user_id' => Auth::id()] + ($record instanceof Movement ? ['kind' => $kind] : []));
                     }
                 }
 
-                return $movement;
+                return $record;
             });
         } catch (\Throwable $exception) {
             Storage::disk('local')->delete($stored);
@@ -492,7 +508,7 @@ class MovementController extends Controller
             'status' => ['required','string'],
             'remove_photos' => ['nullable', 'array'],
             'remove_photos.*' => ['integer', \Illuminate\Validation\Rule::exists('movement_photos', 'id')->where('movement_id', $movement->id)],
-        ] + $this->photoRules(), $this->photoMessages() + ['remove_photos.*.exists' => 'Una de las fotos por quitar ya no existe; recarga la página.']);
+        ] + $this->photoRules(self::PHOTO_FIELDS), $this->photoMessages() + ['remove_photos.*.exists' => 'Una de las fotos por quitar ya no existe; recarga la página.']);
         $removed = $movement->photos->whereIn('id', $data['remove_photos'] ?? []);
         foreach (self::PHOTO_FIELDS as $field => $kind) {
             $new = count($data[$field] ?? []);
@@ -500,7 +516,7 @@ class MovementController extends Controller
                 return back()->withInput()->withErrors([$field => $this->photoMessages()[$field.'.max'].' Quita alguna antes de agregar más.']);
             }
         }
-        unset($data['remove_photos'], $data['photos_out'], $data['photos_pass']);
+        unset($data['remove_photos'], $data['photos_out'], $data['photos_pass'], $data['photos_in']);
         if (!empty($data['fuel_out_base']) && (!empty($data['fuel_out_dir']) || $data['fuel_out_base'] === 'reserve')) {
             $data['fuel_out'] = $this->fuelToPercent($data['fuel_out_base'], $data['fuel_out_dir'] ?? 'exact');
         }
@@ -512,7 +528,7 @@ class MovementController extends Controller
         unset($data['fuel_in_base'], $data['fuel_in_dir']);
 
         try {
-            $this->savePhotos($request, function () use ($movement, $data, $removed) {
+            $this->savePhotos($request, self::PHOTO_FIELDS, function () use ($movement, $data, $removed) {
                 $movement->update($data);
                 $movement->photos()->whereKey($removed->modelKeys())->delete();
 

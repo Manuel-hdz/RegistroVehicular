@@ -142,6 +142,8 @@
             <label>Notas entrada</label>
             <textarea name="notes_in">{{ old('notes_in', $movement->notes_in) }}</textarea>
         </div>
+        @include('movements.partials.photo-picker', ['field' => 'photos_in', 'kind' => \App\Models\MovementPhoto::ARRIVAL,
+            'title' => 'Fotografías de entrada', 'hint' => 'Evidencia de cómo regresó la unidad.'])
         </div>
         </section>
 

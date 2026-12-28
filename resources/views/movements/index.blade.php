@@ -143,7 +143,7 @@
                         @if($m->repair)<small>{{ $m->repair->folio }}</small>@endif
                         @if($m->photosOf(\App\Models\MovementPhoto::DEPARTURE)->isNotEmpty())<a href="{{ route('movements.photo', [$m, 'salida']) }}" target="_blank" rel="noopener" title="Foto de salida"><i class="bi bi-camera"></i> S</a>@endif
                         @foreach($m->photosOf(\App\Models\MovementPhoto::PASS) as $photo)<a href="{{ route('movements.photos.show', [$m, $photo]) }}" target="_blank" rel="noopener" title="Pase de salida"><i class="bi bi-file-earmark-image"></i> P</a>@endforeach
-                        @if($m->photo_in_path)<a href="{{ route('movements.photo', [$m, 'entrada']) }}" target="_blank" rel="noopener" title="Foto de entrada"><i class="bi bi-camera"></i> E</a>@endif
+                        @foreach($m->photosOf(\App\Models\MovementPhoto::ARRIVAL) as $photo)<a href="{{ route('movements.photos.show', [$m, $photo]) }}" target="_blank" rel="noopener" title="Foto de entrada {{ $loop->iteration }}"><i class="bi bi-camera"></i> E{{ $loop->count > 1 ? $loop->iteration : '' }}</a> @endforeach
                     </td>
                     @if(auth()->user()?->canDeleteAnyRecord())<td>@include('partials.delete-record', ['deletableRecord' => $m])</td>@endif
                 </tr>

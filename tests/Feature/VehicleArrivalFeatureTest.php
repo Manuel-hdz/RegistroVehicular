@@ -44,14 +44,20 @@ class VehicleArrivalFeatureTest extends TestCase
     {
         Storage::fake('local');
         $this->get(route('vehicle-arrivals.create'))->assertOk()->assertSee('name="plate"', false)->assertDontSee('name="vehicle_id"', false);
-        $this->post(route('vehicle-arrivals.store'), $this->visit(['photo_in' => UploadedFile::fake()->image('placas.jpg')]))
+        $this->post(route('vehicle-arrivals.store'), $this->visit(['photos_in' => [UploadedFile::fake()->image('placas.jpg'), UploadedFile::fake()->image('caja.jpg')]]))
             ->assertSessionHasNoErrors()->assertRedirect(route('movements.index'));
 
         $arrival = VehicleArrival::sole();
         $this->assertSame('ABC-123', $arrival->plate);
         $this->assertTrue($arrival->guardIn->is($this->guard));
+        $this->assertCount(2, $arrival->photos);
         $this->get(route('vehicle-arrivals.photo', $arrival))->assertOk();
-        $this->get(route('movements.index'))->assertOk()->assertSee('ABC-123')
+        $this->get(route('vehicle-arrivals.photos.show', [$arrival, $arrival->photos[1]]))->assertOk();
+        $other = VehicleArrival::create(['kind' => 'propia', 'driver_name' => 'Otro', 'purpose' => 'Otro', 'arrived_at' => now(), 'in_recorded_at' => now()]);
+        $this->get(route('vehicle-arrivals.photos.show', [$other, $arrival->photos[1]]))->assertNotFound();
+        $other->delete();
+        $this->post(route('vehicle-arrivals.store'), $this->visit(['plate' => 'otra-1', 'photos_in' => array_fill(0, 8, UploadedFile::fake()->image('x.jpg'))]))->assertSessionHasErrors('photos_in');
+        $this->get(route('movements.index'))->assertOk()->assertSee('ABC-123')->assertSee(route('vehicle-arrivals.photos.show', [$arrival, $arrival->photos[1]]), false)
             ->assertViewHas('visitsInside', fn ($v) => $v->count() === 1)->assertViewHas('recentArrivals', fn ($v) => $v->isEmpty());
         $this->assertSame(0, Movement::count());
 
