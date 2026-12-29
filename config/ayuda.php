@@ -135,6 +135,7 @@ return [
                 'Elige la unidad y el conductor; anota motivo, destino, kilometraje y combustible.',
                 'En la revisión marca solo lo que esté mal.',
                 '«Agregar foto» abre la cámara de la tablet; púlsalo de nuevo para sumar más fotos de evidencia (opcional).',
+                'En computadora, «Usar cámara de la PC» toma las fotos con la cámara conectada.',
                 'En «Pase de salida» agrega la foto de la nota de Almacén; si aún no la tienes, pide a Sistemas que la agregue después.',
                 'Si sale material sin pase, marca «Sale material sin pase de salida» y anota qué es; al guardar se avisa por correo.',
                 'Desde PC puedes capturar después con la hora real; si pasan más de 30 min queda marcada como captura tardía.',
@@ -143,7 +144,7 @@ return [
         'movements.checkin.form' => [
             'titulo' => 'Registrar entrada',
             'que' => 'Cierra el movimiento cuando la unidad regresa.',
-            'pasos' => ['Anota el kilometraje de regreso y la revisión.', 'Si hay daños nuevos, agrega fotos con «Agregar foto»; púlsalo de nuevo para sumar más (hasta 7).', 'Ya guardada la entrada, solo un SuperAdmin puede agregar o quitar fotos.'],
+            'pasos' => ['Anota el kilometraje de regreso y la revisión.', 'Si hay daños nuevos, agrega fotos con «Agregar foto»; púlsalo de nuevo para sumar más (hasta 7).', 'En computadora, «Usar cámara de la PC» toma las fotos con la cámara conectada.', 'Ya guardada la entrada, solo un SuperAdmin puede agregar o quitar fotos.'],
         ],
         'vehicle-arrivals.*' => [
             'titulo' => 'Entrada sin salida previa',
@@ -151,6 +152,7 @@ return [
             'pasos' => [
                 '«Proveedor o visita»: anota empresa, placas, conductor, a quién visita y el motivo.',
                 '«Agregar foto» abre la cámara de la tablet; púlsalo de nuevo para sumar más (hasta 7).',
+                'En computadora, «Usar cámara de la PC» toma las fotos con la cámara conectada.',
                 'Cuando la visita se retire, pulsa «Registrar salida» en Movimientos › Visitas dentro.',
                 '«Unidad de la empresa»: elige la unidad, el centro de costos de donde viene, kilometraje, combustible y revisión.',
                 'Si la unidad salió de aquí, no uses esta pantalla: pulsa «Registrar entrada» en la lista de Abiertos.',
@@ -171,6 +173,7 @@ return [
             'pasos' => [
                 'Corrige los datos de salida o entrada.',
                 'En «Fotografías y pase de salida» y en «Fotografías de entrada» usa «Agregar foto» o marca «Quitar» en las que sobren.',
+                'En computadora, «Usar cámara de la PC» toma las fotos con la cámara conectada.',
                 'Pulsa «Guardar Cambios».',
                 '«Reporte del movimiento» abre una hoja para imprimir con los datos, notas, fotografías y pase.',
             ],
