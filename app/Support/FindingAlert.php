@@ -4,10 +4,11 @@ namespace App\Support;
 
 use App\Mail\FindingAlertMail;
 use App\Models\AppSetting;
+use App\Models\CostCenter;
 use App\Models\Movement;
 use Illuminate\Support\Facades\Mail;
 
-/** Avisos por correo de hallazgos; los destinatarios se capturan en Configuración › Notificaciones. */
+/** Avisos por correo de hallazgos y traspasos; los destinatarios se capturan en Configuración › Notificaciones. */
 class FindingAlert
 {
     public const VEHICLES = 'vehiculos';
@@ -22,6 +23,19 @@ class FindingAlert
         self::MATERIAL => ['Material sin pase de salida', 'Cuando Vigilancia marca, al registrar una salida, que la unidad lleva material sin pase.'],
         self::SAFETY => ['Hallazgos de Seguridad', 'Cuando se registran anomalías nuevas en un recorrido de Seguridad.'],
     ];
+
+    /** Los traspasos tienen una lista de correos por almacén de destino: traspaso_{id del centro de costos}. */
+    public static function transferKind(int $costCenterId): string
+    {
+        return 'traspaso_'.$costCenterId;
+    }
+
+    /** @return array<string, array{0: string, 1: string}> todos los tipos, con uno por almacén activo que puede recibir traspasos */
+    public static function kinds(): array
+    {
+        return self::KINDS + CostCenter::where('active', true)->orderBy('name')->get(['id', 'name'])
+            ->mapWithKeys(fn ($center) => [self::transferKind($center->id) => ['Traspasos a '.$center->name, 'Cuando otro almacén registra un traspaso de material hacia '.$center->name.'.']])->all();
+    }
 
     public static function settingKey(string $kind): string
     {

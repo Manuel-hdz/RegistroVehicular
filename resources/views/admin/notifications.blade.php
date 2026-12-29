@@ -5,12 +5,16 @@
     <div class="page-head">
         <div>
             <h2>Notificaciones</h2>
-            <p>Correos que reciben un aviso cuando se registra un hallazgo o sale material sin pase. Puedes poner varios, uno por renglón; vacío, no se envía.</p>
+            <p>Correos que reciben un aviso cuando se registra un hallazgo, sale material sin pase o se envía un traspaso a un almacén. Puedes poner varios, uno por renglón; vacío, no se envía.</p>
         </div>
     </div>
     <form id="notifications" method="POST" action="{{ route('notification-settings.update') }}">
         @csrf @method('PUT')
-        @foreach(\App\Support\FindingAlert::KINDS as $kind => [$title, $when])
+        @foreach($kinds as $kind => [$title, $when])
+            @if($loop->index === count(\App\Support\FindingAlert::KINDS))
+                <h3 style="margin:26px 0 4px;">Traspasos entre almacenes</h3>
+                <p style="margin:0 0 14px; color:#6b7280;">Cada almacén tiene su propia lista: el aviso llega solo a los correos del almacén de destino.</p>
+            @endif
             <div style="margin-bottom:18px;">
                 <label for="emails_{{ $kind }}">{{ $title }}
                     <span class="pill {{ $emails[$kind] ? 'pill-ok' : 'pill-warn' }}">{{ $emails[$kind] ? 'Encendido · '.($n = substr_count($emails[$kind], "\n") + 1).($n === 1 ? ' correo' : ' correos') : 'Apagado' }}</span></label>
@@ -21,7 +25,7 @@
         @endforeach
         <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Guardar</button>
     </form>
-    @foreach(\App\Support\FindingAlert::KINDS as $kind => $info)
+    @foreach($kinds as $kind => $info)
         <form id="test_{{ $kind }}" method="POST" action="{{ route('notification-settings.test', $kind) }}" hidden>@csrf</form>
     @endforeach
 </div>

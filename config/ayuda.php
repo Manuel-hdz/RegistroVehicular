@@ -352,7 +352,7 @@ return [
         'warehouse.transfers.*' => [
             'titulo' => 'Traspasos',
             'que' => 'Envío de material a otro almacén.',
-            'pasos' => ['El material sale del origen al enviarse.', 'El almacén destino abre el traspaso y lo recibe para que entre a su inventario.'],
+            'pasos' => ['El material sale del origen al enviarse.', 'Al enviarlo llega un correo a los designados del almacén de destino (se definen en Configuración › Notificaciones).', 'El almacén destino abre el traspaso y lo recibe para que entre a su inventario.'],
         ],
         'warehouse.inventory' => [
             'titulo' => 'Inventario',
@@ -727,10 +727,11 @@ return [
         ],
         'notification-settings.*' => [
             'titulo' => 'Notificaciones',
-            'que' => 'Define a qué correos llega un aviso cuando se registra un golpe, un hallazgo o material que sale sin pase.',
+            'que' => 'Define a qué correos llega un aviso cuando se registra un golpe, un hallazgo, material que sale sin pase o un traspaso entre almacenes.',
             'pasos' => [
                 'Escribe uno o varios correos, uno por renglón, en cada tipo de aviso y pulsa «Guardar». El aviso llega a todos.',
                 '«Enviar prueba» manda un correo a los que ya están guardados.',
+                'Los traspasos tienen un cuadro por almacén: el aviso llega solo a los correos del almacén de destino.',
                 'Deja el cuadro vacío para apagar ese aviso.',
             ],
         ],

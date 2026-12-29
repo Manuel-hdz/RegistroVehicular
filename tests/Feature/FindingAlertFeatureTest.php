@@ -4,11 +4,14 @@ namespace Tests\Feature;
 
 use App\Mail\FindingAlertMail;
 use App\Models\AppSetting;
+use App\Models\CostCenter;
 use App\Models\Driver;
 use App\Models\Movement;
+use App\Models\Part;
 use App\Models\SafetyInspection;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Models\WarehouseEntry;
 use App\Support\FindingAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -122,6 +125,31 @@ class FindingAlertFeatureTest extends TestCase
         $driver = Driver::create(['name' => 'Conductor Dos', 'active' => true]);
         $this->post(route('movements.store'), $this->departure($vehicle, $driver, ['issues_out' => ['golpe']]))->assertRedirect(route('movements.index'));
         $this->assertSame(1, Movement::count());
+    }
+
+    public function test_transfers_alert_only_the_destination_warehouse(): void
+    {
+        Mail::fake();
+        [$origin, $charcas, $saucito] = array_map(fn ($name) => CostCenter::create(['code' => 'ZZ-'.$name, 'name' => 'ZZ '.$name, 'active' => true]), ['Origen', 'Charcas', 'Saucito']);
+        $part = Part::create(['name' => 'Dado 9/16', 'unit' => 'PZA', 'unit_cost' => 40, 'active' => true]);
+        WarehouseEntry::create(['cost_center_id' => $origin->id, 'entry_type' => 'Compra', 'entry_date' => now()->subDay()])->materials()->create(['part_id' => $part->id, 'quantity' => 10]);
+        $this->admin->costCenters()->sync([$origin->id]);
+        $send = fn ($to, $quantity = 2) => $this->post(route('warehouse.transfers.store'), ['cost_center_id' => $origin->id, 'destination_cost_center_id' => $to->id,
+            'sent_at' => '2026-12-24 09:00', 'carried_by' => 'Chofer', 'materials' => [['part_id' => $part->id, 'quantity' => $quantity]]]);
+
+        $this->get(route('notification-settings.index'))->assertOk()->assertSee('Traspasos a ZZ Charcas');
+        $this->put(route('notification-settings.update'), ['emails' => ['traspaso_'.$charcas->id => 'charcas@example.com', 'traspaso_'.$origin->id => 'origen@example.com']])->assertSessionHasNoErrors();
+        // Un formulario sin ese almacén no borra sus correos.
+        $this->put(route('notification-settings.update'), ['emails' => ['vehiculos' => '']])->assertSessionHasNoErrors();
+
+        $send($saucito)->assertSessionHasNoErrors()->assertRedirect();
+        $send($charcas, 50)->assertSessionHasErrors('materials');
+        Mail::assertNothingSent();
+
+        $send($charcas)->assertSessionHasNoErrors()->assertRedirect();
+        Mail::assertSentCount(1);
+        Mail::assertSent(FindingAlertMail::class, fn ($mail) => $mail->hasTo('charcas@example.com') && ! $mail->hasTo('origen@example.com')
+            && str_ends_with($mail->title, 'en camino a ZZ Charcas') && $mail->rows['Material'] === '2 PZA — Dado 9/16' && $mail->rows['Lo lleva'] === 'Chofer');
     }
 
     public function test_safety_inspections_alert_new_findings_once(): void
