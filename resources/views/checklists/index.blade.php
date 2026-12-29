@@ -1,6 +1,15 @@
 @extends('layouts.app')
 
 @section('content')
+<style>
+    .equipment-group { margin-bottom:10px; }
+    .equipment-group > summary { display:flex; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px solid var(--line); font-weight:700; cursor:pointer; list-style:none; }
+    .equipment-group > summary::-webkit-details-marker { display:none; }
+    .equipment-group .chev { color:var(--green); font-size:.75rem; transition:transform .15s ease; }
+    .equipment-group[open] .chev { transform:rotate(90deg); }
+    .equipment-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:8px; padding:10px 0; }
+    .equipment-grid span { display:flex; align-items:center; justify-content:center; min-height:36px; padding:4px 8px; border:1px solid #b9dfc9; border-radius:8px; background:#e3f5ea; color:var(--green); font-size:.85rem; font-weight:600; text-align:center; overflow-wrap:anywhere; }
+</style>
 <div class="card">
     <div class="page-head">
         <div>
@@ -40,7 +49,14 @@
     </table>
     @if($missing->isNotEmpty())
         <h3 class="section-title" style="margin-top:14px;"><i class="bi bi-hourglass"></i> Equipos con horómetro u odómetro sin checklist ese día</h3>
-        <p class="text-soft">{{ $missing->map(fn ($v) => $v->identifier)->implode(', ') }}</p>
+        @foreach($missingGroups as $prefix => $vehicles)
+            <details class="equipment-group" open>
+                <summary><i class="bi bi-chevron-right chev" aria-hidden="true"></i> {{ $prefix }} <span class="pill pill-ok">{{ $vehicles->count() }}</span></summary>
+                <div class="equipment-grid">
+                    @foreach($vehicles as $v)<span>{{ $v->identifier }}</span>@endforeach
+                </div>
+            </details>
+        @endforeach
     @endif
 </div>
 @endsection

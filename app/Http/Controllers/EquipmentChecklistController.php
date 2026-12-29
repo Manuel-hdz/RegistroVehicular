@@ -24,8 +24,11 @@ class EquipmentChecklistController extends Controller
         // Equipos que operan (con horómetro u odómetro) y no tienen checklist ese día.
         $missing = Vehicle::where('active', true)->whereNotNull('meter_type')->whereNotIn('id', $checklists->pluck('vehicle_id'))
             ->orderBy('identifier')->get(['id', 'identifier', 'unit_name']);
+        // Agrupados por las letras antes del número (CLF001 → CLF); sin número van en Otros, al final.
+        $missingGroups = $missing->groupBy(fn ($v) => preg_match('/^(\pL+)[\s-]*\d/u', $v->identifier, $m) ? mb_strtoupper($m[1]) : 'Otros')
+            ->sortBy(fn ($group, $prefix) => [$prefix === 'Otros', $prefix]);
 
-        return view('checklists.index', ['day' => $day, 'checklists' => $checklists, 'missing' => $missing]);
+        return view('checklists.index', ['day' => $day, 'checklists' => $checklists, 'missing' => $missing, 'missingGroups' => $missingGroups]);
     }
 
     public function create(Request $request, string $identifier): View

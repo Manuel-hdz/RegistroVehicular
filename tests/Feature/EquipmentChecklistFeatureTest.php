@@ -20,6 +20,18 @@ class EquipmentChecklistFeatureTest extends TestCase
             'department' => 'mantenimiento', 'active' => true, 'module_actions' => ['mantenimiento' => $actions]]);
     }
 
+    public function test_missing_equipment_is_grouped_by_prefix(): void
+    {
+        foreach (['XTRAIL', 'PLA SAN MARTIN', 'CLF002', 'CLF001', 'MT 001', 'SC-03', 'BMC001'] as $identifier) {
+            Vehicle::create(['identifier' => $identifier, 'meter_type' => 'horas', 'active' => true]);
+        }
+
+        $response = $this->actingAs($this->user('consulta', ['ver']))->get(route('checklists.index'))->assertOk()
+            ->assertSee('<details class="equipment-group" open>', false);
+        $this->assertSame(['BMC' => ['BMC001'], 'CLF' => ['CLF001', 'CLF002'], 'MT' => ['MT 001'], 'SC' => ['SC-03'], 'Otros' => ['PLA SAN MARTIN', 'XTRAIL']],
+            $response->viewData('missingGroups')->map(fn ($group) => $group->pluck('identifier')->all())->all());
+    }
+
     public function test_operator_checklist_from_the_qr_page(): void
     {
         $viewer = $this->user('consulta', ['ver']);
