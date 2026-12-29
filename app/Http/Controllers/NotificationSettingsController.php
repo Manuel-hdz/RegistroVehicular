@@ -17,14 +17,24 @@ class NotificationSettingsController extends Controller
 {
     public function index(): View
     {
-        return view('admin.notifications', ['emails' => array_map(fn ($kind) => implode("\n", FindingAlert::recipients($kind)), array_combine(array_keys(FindingAlert::KINDS), array_keys(FindingAlert::KINDS)))]);
+        $kinds = FindingAlert::kinds();
+
+        return view('admin.notifications', [
+            'kinds' => $kinds,
+            'emails' => collect($kinds)->map(fn ($info, $kind) => implode("\n", FindingAlert::recipients($kind)))->all(),
+        ]);
     }
 
     public function update(Request $request): RedirectResponse
     {
         $request->validate(['emails' => ['required', 'array'], 'emails.*' => ['nullable', 'string', 'max:1000']]);
+        $kinds = FindingAlert::kinds();
         $lists = [];
-        foreach (FindingAlert::KINDS as $kind => [$title]) {
+        foreach ($kinds as $kind => [$title]) {
+            // Un almacén dado de alta con la pantalla ya abierta no viene en el formulario: no se toca.
+            if (! $request->has('emails.'.$kind)) {
+                continue;
+            }
             $lists[$kind] = FindingAlert::parse($request->input('emails.'.$kind));
             foreach ($lists[$kind] as $email) {
                 if (Validator::make(['email' => $email], ['email' => 'email'])->fails()) {
@@ -35,7 +45,7 @@ class NotificationSettingsController extends Controller
         foreach ($lists as $kind => $list) {
             if ($list !== FindingAlert::recipients($kind)) {
                 AppSetting::set(FindingAlert::settingKey($kind), implode(',', $list));
-                app(SystemAudit::class)->record('updated', 'Notificaciones, '.FindingAlert::KINDS[$kind][0].': '.(implode(', ', $list) ?: 'sin correos (apagado)').'.', ['subject_type' => 'app_settings']);
+                app(SystemAudit::class)->record('updated', 'Notificaciones, '.$kinds[$kind][0].': '.(implode(', ', $list) ?: 'sin correos (apagado)').'.', ['subject_type' => 'app_settings']);
             }
         }
 
@@ -45,12 +55,13 @@ class NotificationSettingsController extends Controller
     /** Correo de prueba a los destinatarios guardados; aquí sí se espera el resultado para mostrarlo. */
     public function test(string $kind): RedirectResponse
     {
-        abort_unless(isset(FindingAlert::KINDS[$kind]), 404);
+        $kinds = FindingAlert::kinds();
+        abort_unless(isset($kinds[$kind]), 404);
         if (! $to = FindingAlert::recipients($kind)) {
             return back()->withErrors(['emails.'.$kind => 'Guarda primero al menos un correo.']);
         }
         try {
-            Mail::to($to)->send(new FindingAlertMail('Prueba: '.FindingAlert::KINDS[$kind][0], ['Mensaje' => 'Si recibes este correo, los avisos de este tipo llegarán aquí.'], []));
+            Mail::to($to)->send(new FindingAlertMail('Prueba: '.$kinds[$kind][0], ['Mensaje' => 'Si recibes este correo, los avisos de este tipo llegarán aquí.'], []));
         } catch (\Throwable $exception) {
             report($exception);
 

@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 28/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 29/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -142,7 +142,7 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 ### Entradas, recepción y traspasos
 - **Recepción de pedidos:** recibe lo que Compras pidió, total o parcial.
 - **Imprimir entrada:** al guardar una entrada o una recepción aparece el enlace **Imprimir entrada**. Es el formato "Entrada de material a almacén" (el REA de SISAD): folio, proveedor, pedido, requisición, factura, materiales con costo y firmas de quien entrega y de almacén. También se abre desde el folio en **Entradas por periodo**.
-- **Traspasos:** envía material a otro almacén; el otro almacén lo recibe para que entre a su inventario.
+- **Traspasos:** envía material a otro almacén; el otro almacén lo recibe para que entre a su inventario. Al registrarlo se avisa por correo a los designados del almacén de destino, con origen, quién lo lleva y la lista de material (se configuran en *Notificaciones*).
 
 ### Inventario
 - **Inventario:** existencias por almacén.
@@ -349,7 +349,7 @@ El menú tiene dos grupos:
 - *Activar* o *Desactivar* las cuentas (tu propia cuenta nunca se modifica).
 - *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
 
-**Notificaciones.** En *Configuración › Notificaciones* se escriben los correos que reciben un aviso en cuanto se registra un hallazgo o sale material sin pase. Pueden ser varios por aviso, uno por renglón (también se aceptan separados con coma), y les llega a todos; vacío, ese aviso queda apagado (así arrancan todos). **Enviar prueba** confirma que el correo llega.
+**Notificaciones.** En *Configuración › Notificaciones* se escriben los correos que reciben un aviso en cuanto se registra un hallazgo, sale material sin pase o se envía un traspaso. Los traspasos tienen una lista por almacén: el aviso llega solo a los correos del almacén de destino. Pueden ser varios por aviso, uno por renglón (también se aceptan separados con coma), y les llega a todos; vacío, ese aviso queda apagado (así arrancan todos). **Enviar prueba** confirma que el correo llega.
 - *Golpes y hallazgos en vehículos:* cuando Vigilancia marca algo mal en la revisión al registrar una salida, un regreso con algo que la unidad no tenía al salir, o la llegada de una unidad de otro centro de costos. El correo trae unidad, conductor, qué se encontró, notas, quién registró y enlaces a las fotos.
 - *Material sin pase de salida:* cuando Vigilancia marca esa casilla al registrar una salida. El correo trae unidad, material, conductor, destino, quién autorizó y quién registró. Corregirlo después en **Editar** (SuperAdmin) no envía otro aviso.
 - *Hallazgos de Seguridad:* un correo por recorrido con las anomalías nuevas.

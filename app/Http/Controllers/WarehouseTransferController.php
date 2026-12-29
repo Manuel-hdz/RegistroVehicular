@@ -10,6 +10,7 @@ use App\Models\WarehouseMaterialExit;
 use App\Models\WarehouseTransfer;
 use App\Services\SystemAudit;
 use App\Services\WarehouseStock;
+use App\Support\FindingAlert;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -127,6 +128,17 @@ class WarehouseTransferController extends Controller
         app(SystemAudit::class)->record('created', 'Traspaso '.$transfer->folio.' de '.$origin->name.' a '.$destination->name.'.', [
             'subject_type' => 'warehouse_transfers', 'subject_id' => $transfer->id,
         ]);
+
+        FindingAlert::send(FindingAlert::transferKind($destination->id), 'Traspaso '.$transfer->folio.' en camino a '.$destination->name, [
+            'Origen' => $origin->name,
+            'Destino' => $destination->name,
+            'Enviado' => $transfer->sent_at->format('d/m/Y H:i'),
+            'Registró' => $request->user()->name,
+            'Lo lleva' => $transfer->carried_by,
+            'Material' => $transfer->items()->with('part')->get()
+                ->map(fn ($item) => trim((float) $item->quantity_sent.' '.$item->part->unit).' — '.$item->part->name)->implode("\n"),
+            'Observaciones' => $transfer->notes,
+        ], ['Ver y recibir el traspaso' => route('warehouse.transfers.show', $transfer)]);
 
         return redirect()->route('warehouse.transfers.show', $transfer)->with('status', 'Traspaso '.$transfer->folio.' enviado. El material queda en tránsito hasta que '.$destination->name.' lo reciba.');
     }
