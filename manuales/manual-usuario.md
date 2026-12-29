@@ -112,7 +112,7 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 |---|---|
 | Tablero de unidades | Estado de cada equipo (operando, en taller…). |
 | Escanear QR | Abre la ficha del equipo desde la etiqueta QR con el celular. |
-| Checklist diario | El operador revisa el equipo al iniciar; las fallas pueden abrir una orden de trabajo. |
+| Checklist diario | El operador revisa el equipo al iniciar; las fallas pueden abrir una orden de trabajo. Los equipos sin checklist del día salen agrupados por prefijo (CLF, COP…) con su total; toca un grupo para cerrarlo o abrirlo. |
 | Preventivo | Lecturas de horómetro/odómetro, servicios por gama y órdenes de trabajo preventivas. |
 | Órdenes de trabajo | Reparaciones: mecánicos, refacciones usadas (desde Almacén) y cierre. |
 | Servicios externos | Trabajos hechos por talleres externos. Compras también entra (menú Compras → Servicios externos) para **complementar** costos, factura y fecha de recepción; registrarlas o editarlas es de Mantenimiento. |
