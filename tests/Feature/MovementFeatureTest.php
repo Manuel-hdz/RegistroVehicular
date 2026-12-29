@@ -285,7 +285,7 @@ class MovementFeatureTest extends TestCase
         $html = $this->actingAs($guard)->get(route('movements.index'))->assertOk()->assertSee('Capturada 3 h después')->getContent();
         $this->assertSame(1, substr_count($html, 'después</span>'));
 
-        $this->actingAs($guard)->get(route('movements.checkin.form', $lateTrip))->assertOk()->assertSee('capture="environment"', false)->assertSee('Agregar foto');
+        $this->actingAs($guard)->get(route('movements.checkin.form', $lateTrip))->assertOk()->assertSee('capture="environment"', false)->assertSee('Agregar foto')->assertSee('photo-picker-webcam" hidden', false)->assertSee('id="webcamDialog"', false);
         $this->actingAs($guard)->put(route('movements.checkin', $lateTrip), ['odometer_in' => 150, 'fuel_in_base' => '1/4', 'fuel_in_dir' => 'exact',
             'arrived_at' => now()->format('Y-m-d H:i:s')])->assertSessionHas('status', 'Entrada registrada.');
         $this->assertNotNull($lateTrip->refresh()->in_recorded_at);
