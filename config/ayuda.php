@@ -222,7 +222,7 @@ return [
         'checklists.*' => [
             'titulo' => 'Checklist diario',
             'que' => 'Revisiones de los operadores hechas desde el QR del equipo.',
-            'pasos' => ['Abre un checklist para ver cada punto, la lectura y las fotos.', 'Una falla puede abrir una orden de trabajo.'],
+            'pasos' => ['Abre un checklist para ver cada punto, la lectura y las fotos.', 'Una falla puede abrir una orden de trabajo.', 'Los equipos sin checklist salen agrupados por prefijo; toca un grupo para cerrarlo o abrirlo.'],
         ],
         'preventive.*' => [
             'titulo' => 'Mantenimiento preventivo',
