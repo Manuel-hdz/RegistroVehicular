@@ -637,7 +637,8 @@ return [
             'pasos' => [
                 'Filtra por centro de costos o departamento para acortar la lista; «Quitar filtros» la regresa completa.',
                 'Elige al colaborador para ver sus datos, documentos, EPP, beneficiarios y nombramientos.',
-                'En Documentos del expediente sube archivos o marca «No aplica».',
+                'Pulsa el aviso amarillo «Falta capturar» para ver qué datos le faltan.',
+                'Pulsa Documentos del expediente para abrir la lista; ahí sube archivos o marca «No aplica».',
                 '«Dar de baja» con fecha y motivo; «Reactivar» para un reingreso.',
                 '«Imprimir expediente» saca la hoja de ingreso.',
             ],

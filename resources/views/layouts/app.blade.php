@@ -327,6 +327,8 @@
             padding-bottom: 8px;
             z-index: 5;
         }
+        /* Deja libre la esquina donde flotan los botones de ayuda (?) y chat. */
+        @media (min-width: 768px){ .actions-stick { padding-right: 64px; } }
 
         .backdrop { position: fixed; inset:0; background: rgba(10,25,18,.45); display:none; align-items:center; justify-content:center; padding:12px; z-index: 2001; }
         .backdrop[aria-hidden="false"] { display:flex; }

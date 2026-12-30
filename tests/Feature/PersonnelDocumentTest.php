@@ -52,6 +52,24 @@ class PersonnelDocumentTest extends TestCase
         $this->assertSame(1, PersonnelDocument::count());
     }
 
+    public function test_missing_fields_and_documents_are_collapsible(): void
+    {
+        $person = Personnel::create(['employee_number' => '91', 'first_name' => 'Luz', 'last_name' => 'Gil', 'active' => true]);
+        $hr = $this->user('rrhh', ['ver', 'personal']);
+        $page = route('personnel.index', ['personnel_id' => $person->id]);
+        $open = '/<details class="pf-fold"\s+open\s*>/';
+
+        $html = $this->actingAs($hr)->get($page)->assertOk()->assertSee('<li>CURP</li>', false)->getContent();
+        $this->assertMatchesRegularExpression('/Falta capturar \d+ datos/', $html);
+        $this->assertDoesNotMatchRegularExpression($open, $html);
+
+        // Tras guardar o si el archivo se rechaza, la lista queda abierta.
+        $html = $this->followingRedirects()->patch(route('personnel.documents.not-applicable', [$person, 'licencia']))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression($open, $html);
+        $html = $this->from($page)->followingRedirects()->post(route('personnel.documents.store', $person), ['type' => 'ine', 'files' => [UploadedFile::fake()->create('virus.exe', 10)]])->assertOk()->getContent();
+        $this->assertMatchesRegularExpression($open, $html);
+    }
+
     public function test_not_applicable_dates_and_files_backup(): void
     {
         Storage::fake('local');
