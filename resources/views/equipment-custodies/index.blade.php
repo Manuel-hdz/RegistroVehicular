@@ -168,10 +168,11 @@
                         id="email-{{ $type }}"
                         type="email"
                         name="notification_email"
+                        data-directory-email
                         value="{{ $oldTypeSelected ? old('notification_email') : '' }}"
                         placeholder="correo@empresa.com"
                     >
-                    <small>Si capturas un correo, se le envia el resguardo para que lo firme en linea.</small>
+                    <small>Escribe un nombre o correo y elige del directorio, o captura otro. Se le envia el resguardo para que lo firme en linea.</small>
                 </div>
                 <div class="form-actions" style="grid-column:1/-1; margin-top:4px;">
                     <button class="btn btn-primary" type="submit">Registrar resguardo</button>
@@ -278,6 +279,7 @@
     </div>
 @endforeach
 
+@include('partials.directory-emails')
 <div class="backdrop" id="resendCustodyBackdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="resendCustodyTitle">
     <form class="modal" method="POST">
         @csrf
@@ -288,8 +290,8 @@
         <div class="content">
             <p style="margin:0 0 12px;">Resguardo <strong data-custody-name></strong></p>
             <label for="resend_email">Correo del responsable</label>
-            <input id="resend_email" type="email" name="notification_email" maxlength="190" placeholder="correo@empresa.com" required>
-            <small>Si cambias el correo, el enlace enviado antes deja de servir.</small>
+            <input id="resend_email" type="email" name="notification_email" data-directory-email maxlength="190" placeholder="correo@empresa.com" required>
+            <small>Escribe un nombre o correo y elige del directorio, o captura otro. Si cambias el correo, el enlace enviado antes deja de servir.</small>
         </div>
         <div class="actions">
             <button class="btn btn-secondary" type="button" data-custody-close>No, volver</button>

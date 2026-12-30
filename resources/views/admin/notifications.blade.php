@@ -19,6 +19,9 @@
                 <label for="emails_{{ $kind }}">{{ $title }}
                     <span class="pill {{ $emails[$kind] ? 'pill-ok' : 'pill-warn' }}">{{ $emails[$kind] ? 'Encendido · '.($n = substr_count($emails[$kind], "\n") + 1).($n === 1 ? ' correo' : ' correos') : 'Apagado' }}</span></label>
                 <textarea id="emails_{{ $kind }}" name="emails[{{ $kind }}]" rows="{{ max(3, substr_count($emails[$kind], "\n") + 2) }}" inputmode="email" autocomplete="off" spellcheck="false" maxlength="1000" placeholder="uno@empresa.com&#10;otro@empresa.com">{{ old('emails.'.$kind, $emails[$kind]) }}</textarea>
+                @if($directoryEmails)
+                    <input type="text" data-directory-email data-add-email="emails_{{ $kind }}" autocomplete="off" aria-label="Agregar correo del directorio a {{ $title }}" placeholder="Agregar del directorio: escribe un nombre o correo" style="margin-top:6px;">
+                @endif
                 <small class="form-hint">{{ $when }}</small>
                 @if($emails[$kind])<div style="margin-top:6px;"><button class="btn btn-secondary btn-sm" type="submit" form="test_{{ $kind }}"><i class="bi bi-send"></i> Enviar prueba a los correos guardados</button></div>@endif
             </div>
@@ -28,5 +31,6 @@
     @foreach($kinds as $kind => $info)
         <form id="test_{{ $kind }}" method="POST" action="{{ route('notification-settings.test', $kind) }}" hidden>@csrf</form>
     @endforeach
+    @include('partials.directory-emails')
 </div>
 @endsection
