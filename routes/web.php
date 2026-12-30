@@ -575,6 +575,42 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             });
         });
 
+        // Nóminas: permiso propio y confidencial; ver config/modules.php.
+        Route::prefix('nominas')->name('payroll.')->middleware('section:nominas')->scopeBindings()->group(function () {
+            Route::controller(\App\Http\Controllers\PayrollSettingsController::class)->middleware('module:nominas,configurar')->group(function () {
+                Route::get('/trabajadores', 'workers')->name('workers');
+                Route::put('/trabajadores', 'saveWorkers')->name('workers.bulk');
+                Route::put('/trabajadores/{personnel}', 'saveWorker')->name('workers.update');
+                Route::get('/valores', 'settings')->name('settings');
+                Route::post('/valores', 'saveParameters')->name('parameters.store');
+                Route::post('/conceptos', 'saveConcept')->name('concepts.store');
+                Route::put('/conceptos/{concept}', 'saveConcept')->name('concepts.update');
+            });
+            Route::controller(\App\Http\Controllers\PayrollSettingsController::class)->middleware('module:nominas,calcular')->group(function () {
+                Route::get('/fijos', 'recurrings')->name('recurrings');
+                Route::post('/fijos', 'storeRecurring')->name('recurrings.store');
+                Route::patch('/fijos/{recurring}', 'toggleRecurring')->name('recurrings.toggle');
+            });
+            Route::controller(\App\Http\Controllers\PayrollRunController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/acumulados', 'accumulated')->name('accumulated');
+                Route::middleware('module:nominas,calcular')->group(function () {
+                    Route::post('/', 'store')->name('store');
+                    Route::put('/{run}/incidencias', 'incidents')->name('incidents');
+                    Route::post('/{run}/recalcular', 'recalculate')->name('recalculate');
+                    Route::delete('/{run}', 'destroy')->name('destroy');
+                    Route::post('/{run}/recibos/{slip}/movimientos', 'movement')->name('slips.movement');
+                    Route::delete('/{run}/recibos/{slip}', 'removeSlip')->name('slips.destroy');
+                });
+                Route::patch('/{run}/estado', 'status')->middleware('module:nominas,cerrar')->name('status');
+                Route::get('/{run}', 'show')->name('show');
+                Route::get('/{run}/imprimir', 'receipts')->name('receipts');
+                Route::get('/{run}/efectivo', 'cash')->name('cash');
+                Route::get('/{run}/exportar/{kind}', 'export')->name('export');
+                Route::get('/{run}/recibos/{slip}', 'slip')->name('slip');
+            });
+        });
+
         // Reclutamiento: permiso propio, para que las unidades capturen sin entrar a los expedientes.
         Route::prefix('reclutamiento')->name('recruitment.')->middleware('section:reclutamiento')->group(function () {
             Route::get('/', [\App\Http\Controllers\RecruitmentController::class, 'index'])->name('index');

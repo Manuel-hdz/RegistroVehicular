@@ -46,7 +46,7 @@
 | **Superadministrador** | Todo, más **Configuración** (usuarios, chat, asistente, centros de costos, tabla de vacaciones, cargas masivas, bitácora y eliminar registros). |
 | **Vigilancia** | Solo registra salidas y entradas de vehículos. |
 
-**Clínica es confidencial:** ni Sistemas ni Gerencia la ven por su departamento. En **Compromisos**, Sistemas solo ve los de su área, porque hay datos de salud de trabajadores.
+**Clínica es confidencial:** ni Sistemas ni Gerencia la ven por su departamento. **Nóminas** tampoco se ve por departamento, ni en Recursos Humanos: el permiso se da persona por persona. En **Compromisos**, Sistemas solo ve los de su área, porque hay datos de salud de trabajadores.
 
 Si te falta una opción que necesitas, pide el permiso al administrador de tu área.
 
@@ -214,6 +214,36 @@ Menú **Recursos Humanos › Reclutamiento**. Las pestañas llevan a todas las v
 - **Altas y bajas:** contratados que faltan de alta y los movimientos de cada unidad entre dos fechas. Las bajas se registran en *Personal*.
 - **Reportes:** el **general** da lo solicitado, contratado y pendiente por unidad y puesto, con gráficas; el **detallado**, cada vacante con sus postulantes, etapas y médicos. Las fechas son las de solicitud de la vacante. **Descargar imagen** guarda una gráfica para presentaciones.
 - **Perfiles de puesto** y **Tabuladores:** los perfiles guardan lo que pide la mina; el tabulador, el sueldo diario mínimo y máximo de un puesto en una unidad. Los tabuladores solo los ve quien tiene ese permiso.
+
+### Nóminas (confidencial)
+Menú **Recursos Humanos › Nóminas**. Calcula sueldo, horas extra, primas, ISR, subsidio, IMSS, INFONAVIT y descuentos, y divide el pago entre banco y efectivo.
+
+**Quién entra:** solo SuperAdmin y a quien se le den los permisos de *Nóminas* en *Configuración › Usuarios*, también dentro de Recursos Humanos. Hay permisos separados para consultar, calcular, cerrar y configurar.
+
+**Antes de la primera nómina**
+1. En **Personal**, revisa que cada trabajador tenga *Sueldo diario* (el completo, con la parte que se paga en efectivo), jornada, cuenta y fecha de ingreso. En *Trabajadores*, el filtro «Sin sueldo diario» muestra a quién le falta.
+2. En **Trabajadores**, marca a varios y aplica su periodicidad y forma de pago: todo al banco, todo en efectivo, un porcentaje en efectivo, o una cantidad fija al banco o en efectivo y el resto por el otro medio. En *Editar* están su INFONAVIT, pensión alimenticia y SBC registrado.
+3. En **Conceptos y valores**, captura la prima de riesgo de trabajo y el impuesto sobre nómina (solo afectan el costo patronal estimado).
+4. En **Bonos y descuentos fijos**, registra lo que se repite. Un préstamo lleva *Total*: al cubrirse deja de descontarse solo.
+
+**Cada nómina**
+1. *Nueva nómina*: elige periodicidad, inicio y fecha de pago. Se crea en **borrador** con las faltas (F), permisos sin goce (PSG), incapacidades (I) y vacaciones (V) del kardex.
+2. Captura en la tabla las incidencias que falten y pulsa **Guardar incidencias**. Si el trabajador tiene turno, se muestran las horas de más según el checador; solo se pagan si las capturas.
+3. Revisa «Por revisar»: sueldos faltantes, sin cuenta, SBC menor al que corresponde, descuentos que no alcanzaron.
+4. Pulsa el nombre para ver el recibo, agregar un bono o descuento de esa vez, o quitar a la persona.
+5. **Cerrar nómina** bloquea los importes. Puede reabrirse hasta que se marca como **pagada**.
+6. Saca los *Recibos*, la *Lista de efectivo* (billetes necesarios y espacio para firma), el *Archivo para banco* y el *Detalle a Excel*.
+
+**Cómo calcula**
+- Cada falta o permiso sin goce descuenta el día y la sexta parte del séptimo. La quincena paga 15 días y el mes 30.
+- Horas dobles y triples se capturan por separado. El valor de la hora es el sueldo diario entre la jornada del expediente, como en el SISAD; se puede fijar otra en *Conceptos y valores*.
+- El efectivo es solo una forma de pago: ISR, IMSS, aguinaldo y vacaciones se calculan sobre el sueldo completo.
+- Con pago mixto, el efectivo se entrega en pesos cerrados y los centavos van al banco.
+- **Aguinaldo** es otro tipo de nómina: proporcional a los días del año y con su parte exenta.
+
+**Valores del año:** en enero cambian el salario mínimo y el subsidio; el 1 de febrero, la UMA. Si falta capturarlos, la pantalla lo avisa.
+
+**Lo que no hace:** no timbra el CFDI ni presenta el SUA; el recibo que imprime es interno. Tampoco calcula finiquitos, PTU ni el ajuste anual de ISR.
 
 ### Buscar personal
 En **Personal**, los filtros **Mostrar** (activos, bajas o todos), **Centro de costos** y **Departamento** acortan la lista de *Buscar colaborador*, y se pueden combinar. Abajo dice cuántas personas quedan, y se abre el expediente de la primera. **Quitar filtros** regresa la lista completa. En el buscador también puedes escribir el centro de costos.

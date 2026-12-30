@@ -514,6 +514,51 @@ return [
         ],
 
         // Recursos Humanos › Reclutamiento
+        'payroll.index' => [
+            'titulo' => 'Nóminas',
+            'que' => 'Lista de nóminas y alta de una nueva.',
+            'pasos' => ['Elige periodicidad, inicio del periodo y fecha de pago; el fin se pone solo.', 'Se crea en borrador con las faltas y vacaciones del kardex.', 'Pulsa el folio para capturar incidencias, revisar y cerrar.'],
+        ],
+        'payroll.show' => [
+            'titulo' => 'Preparar una nómina',
+            'que' => 'Incidencias, totales, avisos y cierre.',
+            'pasos' => [
+                'Captura faltas, horas extra y demás en la tabla y pulsa «Guardar incidencias».',
+                'Atiende lo que aparece en «Por revisar».',
+                'Pulsa un nombre para ver su recibo o agregarle un bono o descuento.',
+                '«Cerrar nómina» bloquea los importes; después saca recibos, lista de efectivo y archivo para banco.',
+            ],
+        ],
+        'payroll.slip' => [
+            'titulo' => 'Recibo del trabajador',
+            'que' => 'Cómo se calculó su pago.',
+            'pasos' => ['Revisa percepciones, descuentos y cuánto va al banco y en efectivo.', 'En borrador puedes agregar un bono o descuento solo de esta nómina.'],
+        ],
+        'payroll.receipts|payroll.cash' => [
+            'titulo' => 'Imprimir recibos y lista de efectivo',
+            'que' => 'Documentos para pagar y recabar firmas.',
+            'pasos' => ['Usa «Imprimir o PDF».', 'La lista de efectivo incluye los billetes que se necesitan.', 'El recibo es interno: no sustituye al CFDI.'],
+        ],
+        'payroll.workers' => [
+            'titulo' => 'Forma de pago de los trabajadores',
+            'que' => 'Cada cuánto se paga y cómo se divide entre banco y efectivo.',
+            'pasos' => ['Marca a varios y aplica la misma forma de pago abajo de la lista.', '«Editar» tiene además INFONAVIT, pensión y SBC registrado.', 'El sueldo diario y la cuenta se cambian en Personal. El sueldo es el completo, incluida la parte en efectivo.'],
+        ],
+        'payroll.recurrings' => [
+            'titulo' => 'Bonos y descuentos fijos',
+            'que' => 'Lo que se repite en cada nómina.',
+            'pasos' => ['Elige trabajador, concepto e importe por nómina.', 'Para un préstamo captura el total: al cubrirse deja de descontarse.', '«Detener» lo suspende sin borrar su historial.'],
+        ],
+        'payroll.accumulated' => [
+            'titulo' => 'Acumulados',
+            'que' => 'Lo pagado y retenido en el año por trabajador.',
+            'pasos' => ['Elige el año.', 'Solo cuenta nóminas cerradas o pagadas.', '«Excel» descarga la lista.'],
+        ],
+        'payroll.settings' => [
+            'titulo' => 'Conceptos y valores',
+            'que' => 'UMA, salario mínimo, subsidio, políticas y conceptos.',
+            'pasos' => ['Captura un renglón nuevo en enero y otro en febrero.', 'Recalcula los borradores para que tomen el cambio.', 'En Conceptos agrega bonos o descuentos propios.'],
+        ],
         'recruitment.index' => [
             'titulo' => 'Reclutamiento',
             'que' => 'Menú del reclutamiento y lo pendiente al día de hoy.',
