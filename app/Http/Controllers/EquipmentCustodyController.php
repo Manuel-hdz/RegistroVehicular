@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\EquipmentCustodyAssignedMail;
 use App\Mail\EquipmentCustodySignedMail;
 use App\Models\EquipmentCustody;
+use App\Services\MicrosoftDirectory;
 use App\Support\Signature;
 use Illuminate\Http\Response;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +20,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EquipmentCustodyController extends Controller
 {
-    public function index(): View
+    public function index(MicrosoftDirectory $directory): View
     {
         $records = EquipmentCustody::query()
             ->with('cancelledBy')
@@ -36,6 +37,7 @@ class EquipmentCustodyController extends Controller
 
         return view('equipment-custodies.index', [
             'equipmentTypes' => $types,
+            'directoryEmails' => $directory->suggestions(),
             'recordsByType' => $recordsByType,
             'registeredByDefault' => request()->user()?->username ?? request()->user()?->name ?? '',
             'personnel' => \App\Models\Personnel::where('active', true)->orderBy('last_name')->orderBy('first_name')

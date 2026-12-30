@@ -34,6 +34,23 @@ class MicrosoftDirectory
         ]);
     }
 
+    /** Contactos para sugerir correos. Es solo una ayuda: si Microsoft 365 falla, la pantalla abre sin sugerencias. */
+    public function suggestions(): array
+    {
+        if (! $this->configured() || Cache::has(self::CACHE_KEY.'.down')) {
+            return [];
+        }
+
+        try {
+            return array_map(fn ($user) => ['name' => $user['name'], 'email' => $user['email'], 'title' => $user['title']], $this->all()['users']);
+        } catch (\Throwable $exception) {
+            report($exception);
+            Cache::put(self::CACHE_KEY.'.down', true, now()->addMinutes(5)); // no esperar a Microsoft en cada visita
+
+            return [];
+        }
+    }
+
     private function fetch(): array
     {
         $url = 'https://graph.microsoft.com/v1.0/users?'.http_build_query([
