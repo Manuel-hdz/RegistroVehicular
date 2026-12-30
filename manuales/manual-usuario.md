@@ -367,7 +367,7 @@ El menú tiene dos grupos:
 - *Activar* o *Desactivar* las cuentas (tu propia cuenta nunca se modifica).
 - *Eliminar*: solo se borran las cuentas que no han capturado nada. Las que tienen registros (movimientos, requisiciones, pedidos, mensajes…) se conservan para no perder quién hizo cada cosa; el aviso dice cuáles son y cuántos registros tienen, y lo indicado es desactivarlas.
 
-**Notificaciones.** En *Configuración › Notificaciones* se escriben los correos que reciben un aviso en cuanto se registra un hallazgo, sale material sin pase o se envía un traspaso. Los traspasos tienen una lista por almacén: el aviso llega solo a los correos del almacén de destino. Pueden ser varios por aviso, uno por renglón (también se aceptan separados con coma), y les llega a todos; vacío, ese aviso queda apagado (así arrancan todos). **Enviar prueba** confirma que el correo llega.
+**Notificaciones.** En *Configuración › Notificaciones* se escriben los correos que reciben un aviso en cuanto se registra un hallazgo, sale material sin pase o se envía un traspaso. Los traspasos tienen una lista por almacén: el aviso llega solo a los correos del almacén de destino. Pueden ser varios por aviso, uno por renglón (también se aceptan separados con coma), y les llega a todos; vacío, ese aviso queda apagado (así arrancan todos). **Agregar del directorio** sugiere los contactos de la empresa: escribe un nombre o correo, elige y se agrega a la lista; después pulsa **Guardar**. **Enviar prueba** confirma que el correo llega.
 - *Golpes y hallazgos en vehículos:* cuando Vigilancia marca algo mal en la revisión al registrar una salida, un regreso con algo que la unidad no tenía al salir, o la llegada de una unidad de otro centro de costos. El correo trae unidad, conductor, qué se encontró, notas, quién registró y enlaces a las fotos.
 - *Material sin pase de salida:* cuando Vigilancia marca esa casilla al registrar una salida. El correo trae unidad, material, conductor, destino, quién autorizó y quién registró. Corregirlo después en **Editar** (SuperAdmin) no envía otro aviso.
 - *Hallazgos de Seguridad:* un correo por recorrido con las anomalías nuevas.
@@ -402,8 +402,12 @@ Lo usa el departamento de Sistemas; a otras personas se les da permiso de *ver* 
 
 ### Resguardo de equipos (menú Sistemas)
 1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente. Para encontrarlo escribe parte de su nombre o su número (varias palabras en cualquier orden, con o sin acentos). Si no está en Personal, deja vacío ese cuadro y captura los datos a mano.
-2. El sistema le envía un enlace para firmar desde el celular.
+2. El sistema le envía un enlace para firmar desde el celular. El cuadro del correo sugiere los del **Directorio** al escribir un nombre o correo; también puedes capturar otro.
 3. Al firmar, queda guardado el formato firmado y Sistemas recibe un aviso por correo.
+4. **Reenviar a firma:** pulsa el sobre en el renglón del resguardo, revisa el correo y envíalo. También sirve si lo registraste sin correo. Si cambias el correo, el enlace anterior deja de servir.
+5. **Firma en papel:** abre el resguardo digital, imprímelo y, ya firmado, súbelo con la flecha hacia arriba (PDF, JPG o PNG de hasta 10 MB). Queda como «Escaneado», también en el expediente del trabajador, y se puede reemplazar.
+
+Los dos botones desaparecen cuando el resguardo ya se firmó en línea o está cancelado.
 
 ## 13. Compromisos y minutas
 

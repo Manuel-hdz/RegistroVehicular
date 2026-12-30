@@ -37,6 +37,29 @@ class FindingAlertFeatureTest extends TestCase
             'purpose' => 'Viaje', 'departed_at' => '2026-12-24 09:55:00'];
     }
 
+    public function test_directory_emails_are_suggested_and_a_microsoft_failure_does_not_break_the_screens(): void
+    {
+        config(['services.microsoft_graph' => ['tenant_id' => 't', 'client_id' => 'c', 'client_secret' => 's']]);
+        $ok = false;
+        \Illuminate\Support\Facades\Http::fake([
+            'login.microsoftonline.com/*' => function () use (&$ok) {
+                return $ok ? \Illuminate\Support\Facades\Http::response(['access_token' => 'tok']) : \Illuminate\Support\Facades\Http::response([], 500);
+            },
+            'graph.microsoft.com/*' => \Illuminate\Support\Facades\Http::response(['value' => [['displayName' => 'Ana Rios', 'mail' => 'Ana.Rios@example.com', 'jobTitle' => 'Compras']]]),
+        ]);
+
+        // Sin respuesta de Microsoft las pantallas abren igual, y no se vuelve a esperar en la siguiente visita.
+        $this->get(route('notification-settings.index'))->assertOk()->assertDontSee('data-add-email="', false);
+        $this->get(route('equipment-custodies.index'))->assertOk();
+        \Illuminate\Support\Facades\Http::assertSentCount(1);
+
+        $ok = true;
+        $this->travel(6)->minutes();
+        $option = '[{"name":"Ana Rios","email":"ana.rios@example.com","title":"Compras"}]';
+        $this->get(route('notification-settings.index'))->assertOk()->assertSee($option, false)->assertSee('data-add-email="emails_vehiculos"', false);
+        $this->get(route('equipment-custodies.index'))->assertOk()->assertSee($option, false)->assertSee('data-directory-email', false);
+    }
+
     public function test_superadmin_sets_recipients_and_sends_a_test(): void
     {
         Mail::fake();

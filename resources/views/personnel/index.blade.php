@@ -403,7 +403,7 @@
                                 <td>{{ \App\Models\EquipmentCustody::TYPE_SINGULAR[$custody->equipment_type] ?? $custody->equipment_type }} · {{ $custody->brand }} {{ $custody->model }}</td>
                                 <td>{{ $custody->serial_number }}</td>
                                 <td>{{ $date($custody->assigned_at) }}</td>
-                                <td>{{ $custody->signed_at ? 'Firmado' : 'Pendiente' }}</td>
+                                <td>{{ $custody->signatureLabel() }}</td>
                             </tr>
                         @endforeach
                     </tbody>

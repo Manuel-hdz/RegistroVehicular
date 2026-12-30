@@ -796,6 +796,7 @@ return [
             'que' => 'Define a qué correos llega un aviso cuando se registra un golpe, un hallazgo, material que sale sin pase o un traspaso entre almacenes.',
             'pasos' => [
                 'Escribe uno o varios correos, uno por renglón, en cada tipo de aviso y pulsa «Guardar». El aviso llega a todos.',
+                'Para no escribirlos, busca a la persona en «Agregar del directorio» y elígela: su correo se agrega a la lista.',
                 '«Enviar prueba» manda un correo a los que ya están guardados.',
                 'Los traspasos tienen un cuadro por almacén: el aviso llega solo a los correos del almacén de destino.',
                 'Deja el cuadro vacío para apagar ese aviso.',
@@ -899,7 +900,10 @@ return [
             'pasos' => [
                 'Registra el resguardo con el correo del responsable y elige al trabajador de Personal: escribe parte de su nombre o su número.',
                 'Si no está en Personal, deja vacío ese cuadro y captura sus datos a mano.',
+                'El correo se puede elegir del directorio: escribe un nombre o correo en ese cuadro.',
                 'Le llega un enlace para firmar desde el celular.',
+                'Si no le llegó o lo registraste sin correo, pulsa el sobre en su renglón, revisa el correo y envíalo.',
+                'Si firma en papel, abre el resguardo, imprímelo y sube el escaneado con la flecha hacia arriba.',
             ],
         ],
         'tailscale.*' => [

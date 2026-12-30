@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\FindingAlertMail;
 use App\Models\AppSetting;
+use App\Services\MicrosoftDirectory;
 use App\Services\SystemAudit;
 use App\Support\FindingAlert;
 use Illuminate\Http\RedirectResponse;
@@ -15,12 +16,13 @@ use Illuminate\View\View;
 /** Superadministrador: a qué correos llega cada aviso. */
 class NotificationSettingsController extends Controller
 {
-    public function index(): View
+    public function index(MicrosoftDirectory $directory): View
     {
         $kinds = FindingAlert::kinds();
 
         return view('admin.notifications', [
             'kinds' => $kinds,
+            'directoryEmails' => $directory->suggestions(),
             'emails' => collect($kinds)->map(fn ($info, $kind) => implode("\n", FindingAlert::recipients($kind)))->all(),
         ]);
     }

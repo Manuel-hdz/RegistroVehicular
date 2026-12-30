@@ -225,6 +225,57 @@ class EquipmentCustodyFeatureTest extends TestCase
         $this->get(route('equipment-custodies.sign', $record->sign_token))->assertNotFound();
     }
 
+    public function test_custody_can_be_resent_for_signature_or_uploaded_scanned(): void
+    {
+        Storage::fake('local');
+        Mail::fake();
+        $user = User::create(['name' => 'Sistemas', 'username' => 'sistemas-reenvio', 'password' => 'secret', 'role' => 'admin', 'department' => 'sistemas', 'active' => true]);
+        $record = EquipmentCustody::create(['equipment_type' => 'laptop', 'brand' => 'HP', 'model' => 'ProBook', 'serial_number' => 'SN-R', 'assigned_at' => '2026-12-30', 'responsible' => 'Ana Rios', 'registered_by_username' => 'x']);
+        $index = route('equipment-custodies.index');
+        $send = fn (string $email) => $this->actingAs($user)->post(route('equipment-custodies.resend', $record), ['notification_email' => $email]);
+        $scan = fn (string $name, string $mime) => $this->actingAs($user)->post(route('equipment-custodies.physical-record.store', $record), ['physical_record' => UploadedFile::fake()->create($name, 200, $mime)]);
+
+        // Registrado sin correo ni enlace: se envía por primera vez.
+        $this->actingAs($user)->get($index)->assertOk()->assertSee('title="Enviar a firma por correo"', false)->assertSee('title="Subir resguardo escaneado"', false);
+        $send('no-es-correo')->assertSessionHasErrors('notification_email');
+        $send('ana@example.com')->assertRedirect($index)->assertSessionHasNoErrors();
+        $token = $record->refresh()->sign_token;
+        $this->assertNotNull($token);
+
+        // Al mismo correo conserva el enlace; a otro correo lo cambia y el anterior deja de abrir.
+        $send('ana@example.com')->assertRedirect($index)->assertSessionHasNoErrors();
+        $this->assertSame($token, $record->refresh()->sign_token);
+        $send('ana.rios@example.com')->assertRedirect($index)->assertSessionHasNoErrors();
+        $this->assertNotSame($token, $record->refresh()->sign_token);
+        $this->get(route('equipment-custodies.sign', $token))->assertNotFound();
+        $this->get(route('equipment-custodies.sign', $record->sign_token))->assertOk();
+        Mail::assertSent(EquipmentCustodyAssignedMail::class, 3);
+
+        $scan('resguardo.txt', 'text/plain')->assertSessionHasErrors('physical_record');
+        $scan('resguardo.pdf', 'application/pdf')->assertRedirect($index)->assertSessionHasNoErrors();
+        $first = $record->refresh()->physical_record_path;
+        Storage::disk('local')->assertExists($first);
+        $this->assertSame('Escaneado', $record->signatureLabel());
+        $scan('resguardo2.pdf', 'application/pdf')->assertRedirect($index)->assertSessionHasNoErrors();
+        $this->assertNotSame($first, $record->refresh()->physical_record_path);
+        Storage::disk('local')->assertExists($first);
+
+        // Firmado en línea o cancelado: ya no se reenvía ni se reemplaza.
+        foreach ([['signed_at' => now()], ['signed_at' => null, 'cancelled_at' => now()]] as $closed) {
+            $record->update($closed);
+            $path = $record->physical_record_path;
+            $send('otro@example.com')->assertSessionHasErrors('notification_email');
+            $scan('tarde.pdf', 'application/pdf')->assertSessionHasErrors('physical_record');
+            $this->assertSame([$path, 'ana.rios@example.com'], [$record->refresh()->physical_record_path, $record->notification_email]);
+            $this->actingAs($user)->get($index)->assertOk()->assertDontSee('data-custody-open="resend', false);
+        }
+        Mail::assertSent(EquipmentCustodyAssignedMail::class, 3);
+
+        $other = User::create(['name' => 'Compras', 'username' => 'compras-reenvio', 'password' => 'secret', 'role' => 'admin', 'department' => 'compras', 'module_permissions' => ['configuracion'], 'active' => true]);
+        $this->actingAs($other)->post(route('equipment-custodies.resend', $record), ['notification_email' => 'a@example.com'])->assertForbidden();
+        $this->actingAs($other)->post(route('equipment-custodies.physical-record.store', $record))->assertForbidden();
+    }
+
     public function test_graph_mailer_sends_mime_from_sender_mailbox(): void
     {
         config(['services.microsoft_graph' => ['tenant_id' => 't', 'client_id' => 'c', 'client_secret' => 's'], 'mail.from.address' => 'sistemas@clfmarca.com']);

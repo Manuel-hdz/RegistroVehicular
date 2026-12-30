@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\EquipmentCustodyAssignedMail;
 use App\Mail\EquipmentCustodySignedMail;
 use App\Models\EquipmentCustody;
+use App\Services\MicrosoftDirectory;
 use App\Support\Signature;
 use Illuminate\Http\Response;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +20,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EquipmentCustodyController extends Controller
 {
-    public function index(): View
+    public function index(MicrosoftDirectory $directory): View
     {
         $records = EquipmentCustody::query()
             ->with('cancelledBy')
@@ -36,6 +37,7 @@ class EquipmentCustodyController extends Controller
 
         return view('equipment-custodies.index', [
             'equipmentTypes' => $types,
+            'directoryEmails' => $directory->suggestions(),
             'recordsByType' => $recordsByType,
             'registeredByDefault' => request()->user()?->username ?? request()->user()?->name ?? '',
             'personnel' => \App\Models\Personnel::where('active', true)->orderBy('last_name')->orderBy('first_name')
@@ -63,7 +65,7 @@ class EquipmentCustodyController extends Controller
             'observations' => ['nullable', 'string', 'max:1000'],
             'systems_signature' => ['nullable', 'string', 'max:500000'],
             'notification_email' => ['nullable', 'email', 'max:190'],
-            'physical_record' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'physical_record' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ]);
 
         $user = $request->user();
@@ -83,20 +85,74 @@ class EquipmentCustodyController extends Controller
         $statusMessage = 'Resguardo registrado correctamente.';
 
         if ($equipmentCustody->notification_email) {
-            try {
-                Mail::to($equipmentCustody->notification_email)
-                    ->send(new EquipmentCustodyAssignedMail($equipmentCustody));
-
-                $statusMessage = 'Resguardo registrado y enviado a firma por correo.';
-            } catch (\Throwable $exception) {
-                report($exception);
-                $statusMessage = 'Resguardo registrado, pero no se pudo enviar el correo de notificacion.';
-            }
+            $statusMessage = $this->sendForSignature($equipmentCustody)
+                ? 'Resguardo registrado y enviado a firma por correo.'
+                : 'Resguardo registrado, pero no se pudo enviar el correo de notificacion.';
         }
 
         return redirect()
             ->route('equipment-custodies.index')
             ->with('status', $statusMessage);
+    }
+
+    /** Envía o reenvía el enlace de firma; sirve también para los que se registraron sin correo. */
+    public function resend(Request $request, EquipmentCustody $equipmentCustody): RedirectResponse
+    {
+        $data = $request->validate(['notification_email' => ['required', 'email', 'max:190']]);
+
+        if ($error = $this->closedReason($equipmentCustody)) {
+            return redirect()->route('equipment-custodies.index')->withErrors(['notification_email' => $error]);
+        }
+
+        // Con otro correo el enlace anterior deja de servir: pudo llegarle a la persona equivocada.
+        if (! $equipmentCustody->sign_token || $equipmentCustody->notification_email !== $data['notification_email']) {
+            $equipmentCustody->update(['notification_email' => $data['notification_email'], 'sign_token' => Str::random(48)]);
+        }
+
+        return $this->sendForSignature($equipmentCustody)
+            ? redirect()->route('equipment-custodies.index')->with('status', 'Resguardo '.$equipmentCustody->folio().' enviado a firma a '.$data['notification_email'].'.')
+            : redirect()->route('equipment-custodies.index')->withErrors(['notification_email' => 'No se pudo enviar el correo. Intenta de nuevo en unos minutos.']);
+    }
+
+    /** Resguardo firmado en papel. Si se reemplaza, el archivo anterior se conserva en el servidor. */
+    public function uploadPhysicalRecord(Request $request, EquipmentCustody $equipmentCustody): RedirectResponse
+    {
+        $request->validate(['physical_record' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240']], [
+            'physical_record.required' => 'Elige el archivo del resguardo escaneado.',
+            'physical_record.mimes' => 'El resguardo escaneado debe ser PDF, JPG o PNG.',
+            'physical_record.max' => 'El resguardo escaneado no debe pasar de 10 MB.',
+        ]);
+
+        if ($error = $this->closedReason($equipmentCustody)) {
+            return redirect()->route('equipment-custodies.index')->withErrors(['physical_record' => $error]);
+        }
+
+        $equipmentCustody->update(['physical_record_path' => $this->storePhysicalRecord($request)]);
+
+        return redirect()->route('equipment-custodies.index')
+            ->with('status', 'Resguardo '.$equipmentCustody->folio().' escaneado guardado.');
+    }
+
+    private function closedReason(EquipmentCustody $custody): ?string
+    {
+        return match (true) {
+            (bool) $custody->cancelled_at => 'Este resguardo está cancelado.',
+            (bool) $custody->signed_at => 'Este resguardo ya se firmó en línea.',
+            default => null,
+        };
+    }
+
+    private function sendForSignature(EquipmentCustody $custody): bool
+    {
+        try {
+            Mail::to($custody->notification_email)->send(new EquipmentCustodyAssignedMail($custody));
+
+            return true;
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return false;
+        }
     }
 
     public function cancel(Request $request, EquipmentCustody $equipmentCustody): RedirectResponse
