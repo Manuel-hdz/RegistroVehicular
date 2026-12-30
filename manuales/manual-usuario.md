@@ -232,7 +232,9 @@ Menú **Recursos Humanos › Nóminas**. Calcula sueldo, horas extra, primas, IS
 3. Revisa «Por revisar»: sueldos faltantes, sin cuenta, SBC menor al que corresponde, descuentos que no alcanzaron.
 4. Pulsa el nombre para ver el recibo, agregar un bono o descuento de esa vez, o quitar a la persona.
 5. **Cerrar nómina** bloquea los importes. Puede reabrirse hasta que se marca como **pagada**.
-6. Saca los *Recibos*, la *Lista de efectivo* (billetes necesarios y espacio para firma), el *Archivo para banco* y el *Detalle a Excel*.
+6. Saca los *Recibos*, la *Lista de efectivo* (billetes necesarios y espacio para firma), los *TXT* para BBVA, los *Depósitos a Excel* y el *Detalle a Excel*.
+
+**Pago por BBVA:** *TXT BBVA* lleva a quienes tienen cuenta de BBVA (10 dígitos) y *TXT otros bancos*, a quienes tienen CLABE de 18 de otro banco. Se suben en BBVA Empresas como dispersión de nómina con layout 108. Quien tenga la cuenta vacía o con otra cantidad de dígitos **no va en ningún archivo**: un aviso rojo dice quién es y cuánto suma. Corrige la cuenta en Personal y pulsa *Recalcular*. Antes de autorizar, compara el total del banco con el de la pantalla. Un TXT de una nómina sin cerrar se descarga con la palabra BORRADOR.
 
 **Cómo calcula**
 - Cada falta o permiso sin goce descuenta el día y la sexta parte del séptimo. La quincena paga 15 días y el mes 30.

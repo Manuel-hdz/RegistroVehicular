@@ -22,7 +22,7 @@
     $money = fn ($v) => '$'.number_format((float) $v, 2);
     $warned = $slips->filter(fn ($s) => $s->warnings);
     $ordinary = $run->type === 'ordinaria';
-    $noAccount = $slips->filter(fn ($s) => $s->bank_amount > 0 && blank($s->account_number))->sum('bank_amount');
+    $bank = \App\Services\Payroll\BbvaPayrollFile::groups($slips);
 @endphp
 <div class="card">
     <div class="page-head">
@@ -30,7 +30,9 @@
         <div class="page-actions">
             <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.receipts', $run) }}"><i class="bi bi-receipt"></i> Recibos</a>
             <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.cash', $run) }}"><i class="bi bi-cash"></i> Lista de efectivo</a>
-            <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.export', [$run, 'banco']) }}"><i class="bi bi-bank"></i> Archivo para banco</a>
+            @if($bank['bbva']->isNotEmpty())<a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.export', [$run, 'bbva']) }}"><i class="bi bi-bank"></i> TXT BBVA ({{ $bank['bbva']->count() }})</a>@endif
+            @if($bank['otros']->isNotEmpty())<a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.export', [$run, 'otros']) }}"><i class="bi bi-bank2"></i> TXT otros bancos ({{ $bank['otros']->count() }})</a>@endif
+            <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.export', [$run, 'banco']) }}"><i class="bi bi-list-ul"></i> Depósitos a Excel</a>
             <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.export', [$run, 'detalle']) }}"><i class="bi bi-file-earmark-spreadsheet"></i> Detalle a Excel</a>
         </div>
     </div>
@@ -44,7 +46,14 @@
         <div class="stat-tile"><small>En efectivo</small><strong>{{ $money($slips->sum('cash_amount')) }}</strong></div>
         <div class="stat-tile"><small>Costo patronal estimado</small><strong>{{ $money($slips->sum('employer_cost')) }}</strong></div>
     </div>
-    @if($noAccount > 0)<p class="form-hint">De lo que va al banco, {{ $money($noAccount) }} es de trabajadores sin cuenta en su expediente.</p>@endif
+    @if($bank['bbva']->isNotEmpty() || $bank['otros']->isNotEmpty())<p class="form-hint">En los TXT: BBVA {{ $money($bank['bbva']->sum('slip.bank_amount')) }}, otros bancos {{ $money($bank['otros']->sum('slip.bank_amount')) }}.</p>@endif
+    @if($bank['rechazados']->isNotEmpty())
+        <details class="error" style="display:block;">
+            <summary>{{ $bank['rechazados']->count() }} trabajador(es) no van en los TXT por su cuenta: {{ $money($bank['rechazados']->sum('slip.bank_amount')) }}</summary>
+            <ul style="margin:8px 0;">@foreach($bank['rechazados'] as $row)<li>{{ $row['slip']->name }}: {{ $row['account'] }}</li>@endforeach</ul>
+            Corrige la cuenta en Personal y pulsa «Recalcular».
+        </details>
+    @endif
     <div class="btn-row" style="margin-top:16px;">
         @if($canCalc)
             <form method="POST" action="{{ route('payroll.recalculate', $run) }}" class="btn-row">
