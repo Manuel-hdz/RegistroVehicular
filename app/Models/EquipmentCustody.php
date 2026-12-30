@@ -70,6 +70,12 @@ class EquipmentCustody extends Model
         return str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
     }
 
+    /** Cómo va la firma: en línea, en papel (escaneado) o pendiente. */
+    public function signatureLabel(): string
+    {
+        return $this->signed_at ? 'Firmado' : ($this->physical_record_path ? 'Escaneado' : 'Pendiente');
+    }
+
     public function personnel(): BelongsTo
     {
         return $this->belongsTo(Personnel::class);

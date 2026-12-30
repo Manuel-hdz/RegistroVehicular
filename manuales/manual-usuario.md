@@ -402,6 +402,10 @@ Lo usa el departamento de Sistemas; a otras personas se les da permiso de *ver* 
 1. Registra el resguardo con el correo del responsable. Elige al **Trabajador (de Personal)** para llenar nombre, puesto, departamento y número de empleado; así el resguardo aparece en su expediente. Para encontrarlo escribe parte de su nombre o su número (varias palabras en cualquier orden, con o sin acentos). Si no está en Personal, deja vacío ese cuadro y captura los datos a mano.
 2. El sistema le envía un enlace para firmar desde el celular.
 3. Al firmar, queda guardado el formato firmado y Sistemas recibe un aviso por correo.
+4. **Reenviar a firma:** pulsa el sobre en el renglón del resguardo, revisa el correo y envíalo. También sirve si lo registraste sin correo. Si cambias el correo, el enlace anterior deja de servir.
+5. **Firma en papel:** abre el resguardo digital, imprímelo y, ya firmado, súbelo con la flecha hacia arriba (PDF, JPG o PNG de hasta 10 MB). Queda como «Escaneado», también en el expediente del trabajador, y se puede reemplazar.
+
+Los dos botones desaparecen cuando el resguardo ya se firmó en línea o está cancelado.
 
 ## 13. Compromisos y minutas
 

@@ -899,6 +899,8 @@ return [
                 'Registra el resguardo con el correo del responsable y elige al trabajador de Personal: escribe parte de su nombre o su número.',
                 'Si no está en Personal, deja vacío ese cuadro y captura sus datos a mano.',
                 'Le llega un enlace para firmar desde el celular.',
+                'Si no le llegó o lo registraste sin correo, pulsa el sobre en su renglón, revisa el correo y envíalo.',
+                'Si firma en papel, abre el resguardo, imprímelo y sube el escaneado con la flecha hacia arriba.',
             ],
         ],
         'tailscale.*' => [
