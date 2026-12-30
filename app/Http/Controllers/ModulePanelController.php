@@ -112,7 +112,7 @@ class ModulePanelController extends Controller
 
     private function periodLabel(): string
     {
-        $d = fn (Carbon $date) => $date->locale('es')->isoFormat('D MMM YYYY');
+        $d = fn (Carbon $date) => $date->format('d/m/Y');
 
         return match (true) {
             $this->from->isSameDay($this->from->copy()->startOfMonth()) && $this->to->isSameDay($this->from->copy()->endOfMonth()) => ucfirst($this->from->locale('es')->isoFormat('MMMM YYYY')),
@@ -245,7 +245,7 @@ class ModulePanelController extends Controller
 
     private function monthLabels(): array
     {
-        return $this->buckets()->map(fn (array $b) => $this->weekly() ? 'Sem '.$b[0]->locale('es')->isoFormat('D MMM') : ucfirst($b[0]->locale('es')->isoFormat('MMM YY')))->all();
+        return $this->buckets()->map(fn (array $b) => $this->weekly() ? 'Sem '.$b[0]->format('d/m') : ucfirst($b[0]->locale('es')->isoFormat('MMM YY')))->all();
     }
 
     /** Top N de una consulta agrupada: [etiquetas, [serie => valores]] para chart(). */

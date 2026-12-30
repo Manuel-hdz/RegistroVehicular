@@ -57,7 +57,7 @@
                         <tr>
                             <td style="white-space:nowrap;"><a href="{{ route('attendance.daily', ['fecha' => $row['date']->format('Y-m-d')]) }}">{{ \App\Services\AttendanceCalculator::shortDate($row['date']) }}</a></td>
                             <td>{{ $row['entry']?->format('H:i') ?? '—' }}</td>
-                            <td>{{ $row['exit']?->format('H:i') ?? '—' }}@if($row['exit'] && ! $row['exit']->isSameDay($row['date'])) <span class="at-muted">({{ $row['exit']->format('d/m') }})</span>@endif</td>
+                            <td>{{ $row['exit']?->format('H:i') ?? '—' }}@if($row['exit'] && ! $row['exit']->isSameDay($row['date'])) <span class="at-muted">({{ $row['exit']->format('d/m/Y') }})</span>@endif</td>
                             <td style="text-align:right;">{{ $row['hours'] !== null ? number_format($row['hours'], 1) : '—' }}</td>
                             <td><span class="at-badge at-{{ $row['status'] }}">{{ $statuses[$row['status']] }}</span>@if($row['late_minutes']) <span class="at-muted">{{ $row['late_minutes'] }} min</span>@endif</td>
                             <td>{{ $row['cardex'] ?? '' }}</td>

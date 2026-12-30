@@ -49,7 +49,7 @@
         </div>
         <div>
             <small style="color:#6d8178; font-weight:800;">Fecha y hora de salida</small>
-            <div style="font-size:1.15rem; font-weight:800;">{{ $exit->exit_date?->format('Y-m-d H:i') }}</div>
+            <div style="font-size:1.15rem; font-weight:800;">{{ $exit->exit_date?->format('d/m/Y H:i') }}</div>
         </div>
         <div>
             <small style="color:#6d8178; font-weight:800;">Responsable</small>

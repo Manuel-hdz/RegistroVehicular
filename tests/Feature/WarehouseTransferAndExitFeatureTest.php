@@ -331,7 +331,7 @@ class WarehouseTransferAndExitFeatureTest extends TestCase
 
         $csv = $this->actingAs($user)->get(route('warehouse.idle', ['cost_center_id' => $this->matriz->id, 'exportar' => 1]))->assertOk()->streamedContent();
         $this->assertStringContainsString('LENTO', $csv);
-        $this->assertStringContainsString('2026-03-01', $csv);
+        $this->assertStringContainsString('01/03/2026', $csv);
         $this->assertStringNotContainsString('USADO', $csv);
     }
 }

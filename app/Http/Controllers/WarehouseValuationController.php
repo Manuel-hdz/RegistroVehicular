@@ -148,7 +148,8 @@ class WarehouseValuationController extends Controller
                 fwrite($out, "\xEF\xBB\xBF");
                 fputcsv($out, ['Clave', 'Material', 'Categoría', 'Unidad', 'Existencia', 'Valor', 'Moneda', 'Última salida', 'Última entrada']);
                 foreach ($rows as $row) {
-                    fputcsv($out, [$row->clave, $row->name, $row->category, $row->unit, round($row->quantity, 2), round($row->total_value, 2), $row->currency, $row->last_exit ?? 'Nunca', $row->last_entry]);
+                    fputcsv($out, [$row->clave, $row->name, $row->category, $row->unit, round($row->quantity, 2), round($row->total_value, 2), $row->currency, $row->last_exit ? Carbon::parse($row->last_exit)->format('d/m/Y') : 'Nunca',
+                        $row->last_entry ? Carbon::parse($row->last_entry)->format('d/m/Y') : '']);
                 }
                 fclose($out);
             }, 'material-sin-movimiento-'.$months.'-meses-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

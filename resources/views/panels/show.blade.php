@@ -43,7 +43,7 @@
 
 <div class="print-head">
     <strong>Concreto Lanzado de Fresnillo MARCA · Panel de {{ $title }}</strong><br>
-    <small>Periodo: {{ $periodLabel }} @foreach($filters as [$label, , $chosen]) @if($chosen)· {{ $label }}: {{ $chosen }} @endif @endforeach· {{ $filters ? 'Fecha:' : 'Pendientes al' }} {{ now()->locale('es')->isoFormat('D MMM YYYY, HH:mm') }} · Generado por {{ auth()->user()->name }}</small>
+    <small>Periodo: {{ $periodLabel }} @foreach($filters as [$label, , $chosen]) @if($chosen)· {{ $label }}: {{ $chosen }} @endif @endforeach· {{ $filters ? 'Fecha:' : 'Pendientes al' }} {{ now()->format('d/m/Y H:i') }} · Generado por {{ auth()->user()->name }}</small>
 </div>
 
 <form method="GET" class="panel-filter" id="panelFilter">

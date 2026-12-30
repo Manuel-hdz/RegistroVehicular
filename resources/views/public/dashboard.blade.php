@@ -128,9 +128,9 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-  const days7 = @json($days7 ?? []);
+  const days7 = @json(collect($days7 ?? [])->map(fn($d)=>\Illuminate\Support\Carbon::parse($d)->format('d/m/Y')));
   const series7 = @json($series7 ?? []);
-  const days30 = @json($days30 ?? []);
+  const days30 = @json(collect($days30 ?? [])->map(fn($d)=>\Illuminate\Support\Carbon::parse($d)->format('d/m/Y')));
   const series30 = @json($series30 ?? []);
 
   const tv7 = @json(($topVehicles7 ?? collect())->map(fn($r)=>[$r->vehicle?->identifier ?? 'N/A', (int)$r->total]));

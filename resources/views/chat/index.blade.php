@@ -25,7 +25,7 @@
                     <a href="{{ route('chat.show', $conversation) }}" class="{{ $current?->id === $conversation->id ? 'active' : '' }}">
                         <span>
                             <strong>@if($conversation->is_group)<i class="bi bi-people"></i> @endif{{ $conversation->titleFor(auth()->user()) }}</strong>
-                            <small>{{ $conversation->last_message_at?->format('d/m H:i') ?? 'Sin mensajes' }}</small>
+                            <small>{{ $conversation->last_message_at?->format('d/m/Y H:i') ?? 'Sin mensajes' }}</small>
                         </span>
                         @if(($unread[$conversation->id] ?? 0) > 0)<span class="chat-badge">{{ $unread[$conversation->id] }}</span>@endif
                     </a>

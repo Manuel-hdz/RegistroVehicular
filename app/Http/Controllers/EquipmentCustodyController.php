@@ -207,14 +207,14 @@ class EquipmentCustodyController extends Controller
                     e($row->model),
                     e($row->serial_number),
                     e($row->accessories ?: ''),
-                    e(optional($row->assigned_at)->format('Y-m-d')),
+                    e(optional($row->assigned_at)->format('d/m/Y')),
                     e($row->responsible),
                     e($row->registered_by_username),
                     e($row->notification_email ?: ''),
                     e($row->physical_record_path ? 'Adjunto' : ''),
                     e($status),
                     e($row->cancelledBy?->username ?? ''),
-                    e(optional($row->cancelled_at)->format('Y-m-d H:i:s')),
+                    e(optional($row->cancelled_at)->format('d/m/Y H:i:s')),
                 ];
 
                 fwrite($out, '<tr><td>' . implode('</td><td>', $cells) . '</td></tr>');

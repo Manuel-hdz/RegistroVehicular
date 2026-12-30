@@ -91,7 +91,7 @@
                     <td>{{ $m->vehicle?->identifier ?: $m->vehicle?->plate }}</td>
                     <td>{{ $m->driver?->name }}</td>
                     <td>
-                        {{ $m->departed_at->format('d/m H:i') }}<br>
+                        {{ $m->departed_at->format('d/m/Y H:i') }}<br>
                         <span class="muted">{{ number_format($m->odometer_out) }} km · {{ $m->fuel_out }}%</span>
                         @if($late = $m->lateCapture('out'))<br><span class="warn">Capturada {{ $late }} después</span>@endif
                     </td>
@@ -100,7 +100,7 @@
                     <td>{{ $m->authorized_by ?: '—' }}</td>
                     <td>
                         @if($m->arrived_at)
-                            {{ $m->arrived_at->format('d/m H:i') }}<br>
+                            {{ $m->arrived_at->format('d/m/Y H:i') }}<br>
                             <span class="muted">{{ number_format($m->odometer_in) }} km · {{ $m->fuel_in }}%</span>
                             @if($late = $m->lateCapture('in'))<br><span class="warn">Capturada {{ $late }} después</span>@endif
                         @else
@@ -137,13 +137,13 @@
                     <td>{{ $a->driver_name }}</td>
                     <td>{{ $a->visiting ? $a->visiting.' · ' : '' }}{{ $a->purpose }}</td>
                     <td>
-                        {{ $a->arrived_at->format('d/m H:i') }}
+                        {{ $a->arrived_at->format('d/m/Y H:i') }}
                         @if($a->odometer_in !== null)<br><span class="muted">{{ number_format($a->odometer_in) }} km · {{ $a->fuel_in }}%</span>@endif
                         @if($late = $a->lateCapture('in'))<br><span class="warn">Capturada {{ $late }} después</span>@endif
                     </td>
                     <td>
                         @if($a->left_at)
-                            {{ $a->left_at->format('d/m H:i') }}
+                            {{ $a->left_at->format('d/m/Y H:i') }}
                             @if($late = $a->lateCapture('out'))<br><span class="warn">Capturada {{ $late }} después</span>@endif
                         @else
                             {{ $a->isVisit() ? 'Sigue dentro' : '—' }}
@@ -161,7 +161,7 @@
         </tbody>
     </table>
     @if($visitsAtClose->isNotEmpty())
-        <p><strong>Visitas que se entregan dentro al cierre:</strong> {{ $visitsAtClose->map(fn ($a) => $a->vehicleLabel().' ('.$a->company.', desde '.$a->arrived_at->format('d/m H:i').')')->implode('; ') }}.</p>
+        <p><strong>Visitas que se entregan dentro al cierre:</strong> {{ $visitsAtClose->map(fn ($a) => $a->vehicleLabel().' ('.$a->company.', desde '.$a->arrived_at->format('d/m/Y H:i').')')->implode('; ') }}.</p>
     @endif
 
     <h2>Unidades que se entregan fuera al cierre del turno</h2>

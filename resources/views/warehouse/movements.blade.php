@@ -465,7 +465,7 @@
                                         @endforeach
                                     </td>
                                     <td>{{ $entry->entry_type ?? 'Sin tipo' }}</td>
-                                    <td>{{ $entry->entry_date?->format('Y-m-d H:i') }}</td>
+                                    <td>{{ $entry->entry_date?->format('d/m/Y H:i') }}</td>
                                     <td>{{ $entry->registeredBy?->name ?? $entry->registered_by_username ?? 'Registro previo' }}</td>
                                     <td>
                                         @if($entry->invoice_path)
@@ -529,7 +529,7 @@
                                     <td>{{ $departure->part?->name ?? 'Material sin nombre' }}<br><small>{{ $departure->part?->clave ?? 'Sin clave' }}</small></td>
                                     <td>{{ implode(', ', $departure->part?->characteristics ?? []) ?: 'Sin características' }}</td>
                                     <td>{{ number_format((float) $departure->quantity, 2) }}</td>
-                                    <td>{{ $departure->exit_date?->format('Y-m-d H:i') }}</td>
+                                    <td>{{ $departure->exit_date?->format('d/m/Y H:i') }}</td>
                                     <td>{{ $departure->dispatched_by ?: $departure->source ?: 'Sin registrar' }}</td>
                                     <td>{{ $departure->carried_by ?: 'Sin registrar' }}</td>
                                     <td>{{ $departure->destination ?: 'Sin registrar' }}</td>

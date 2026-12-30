@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Console\Commands\SisadImportWarehouse;
 use App\Http\Controllers\Concerns\ManagesWarehouseEntries;
+use App\Models\WarehouseEntry;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -57,7 +59,7 @@ class WarehouseEntryReportController extends Controller
                 fwrite($out, "\xEF\xBB\xBF");
                 fputcsv($out, ['Fecha', 'Folio', 'Tipo', 'Proveedor', 'Pedido', 'Documento', 'Clave', 'Material', 'Categoría', 'Unidad', 'Cantidad', 'Costo unitario', 'Importe', 'Moneda']);
                 foreach ($rows as $row) {
-                    fputcsv($out, [substr((string) $row->entry_date, 0, 16), $row->entry_key, $row->entry_type, $row->supplier, $row->order_folio, $row->invoice_number,
+                    fputcsv($out, [Carbon::parse($row->entry_date)->format('d/m/Y H:i'), $row->entry_key, $row->entry_type, $row->supplier, $row->order_folio, $row->invoice_number,
                         $row->clave, $row->name, $row->category, $row->unit, round((float) $row->quantity, 2),
                         $row->unit_cost === null ? '' : round((float) $row->unit_cost, 4), round((float) $row->amount, 2), $row->currency]);
                 }
@@ -84,7 +86,7 @@ class WarehouseEntryReportController extends Controller
     }
 
     /** Formato "Entrada de material a almacén" (el REA de SISAD) para imprimir y firmar. */
-    public function print(Request $request, \App\Models\WarehouseEntry $warehouseEntry): View
+    public function print(Request $request, WarehouseEntry $warehouseEntry): View
     {
         $this->authorizedCostCenter($request, (int) $warehouseEntry->cost_center_id);
 
@@ -106,7 +108,7 @@ class WarehouseEntryReportController extends Controller
     {
         [$columns, $label] = match ($group) {
             'proveedor' => [['s.id', 's.business_name'], "COALESCE(s.business_name, 'Sin proveedor (entrada directa)')"],
-            'material' => [['p.id', 'p.clave', 'p.name'], "p.name"],
+            'material' => [['p.id', 'p.clave', 'p.name'], 'p.name'],
             'tipo' => [['e.entry_type'], "COALESCE(e.entry_type, 'Sin tipo')"],
             'categoria' => [['p.category'], "COALESCE(p.category, 'Sin categoría')"],
         };

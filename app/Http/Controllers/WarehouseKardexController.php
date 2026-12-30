@@ -47,9 +47,9 @@ class WarehouseKardexController extends Controller
                     fwrite($out, "\xEF\xBB\xBF");
                     fputcsv($out, ['Kárdex', $part->clave, $part->name]);
                     fputcsv($out, ['Fecha', 'Movimiento', 'Folio', 'Concepto', 'Entrada', 'Salida', 'Saldo', 'Costo unitario', 'Importe', 'Moneda']);
-                    fputcsv($out, [$from->format('Y-m-d'), 'Saldo inicial', '', '', '', '', round($opening, 2), '', '', '']);
+                    fputcsv($out, [$from->format('d/m/Y'), 'Saldo inicial', '', '', '', '', round($opening, 2), '', '', '']);
                     foreach ($movements as $row) {
-                        fputcsv($out, [$row['date']->format('Y-m-d H:i'), $row['type'], $row['folio'], $row['concept'], $row['in'] ?: '', $row['out'] ?: '',
+                        fputcsv($out, [$row['date']->format('d/m/Y H:i'), $row['type'], $row['folio'], $row['concept'], $row['in'] ?: '', $row['out'] ?: '',
                             round($row['balance'], 2), $row['unit_cost'] === null ? '' : round($row['unit_cost'], 4), $row['amount'] === null ? '' : round($row['amount'], 2), $row['currency']]);
                     }
                     fclose($out);

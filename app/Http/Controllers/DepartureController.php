@@ -95,7 +95,7 @@ class DepartureController extends Controller
                 $km = (!is_null($m->odometer_in) && !is_null($m->odometer_out)) ? $m->odometer_in - $m->odometer_out : null;
                 fputcsv($out, [
                     $m->id,
-                    optional($m->departed_at)->format('Y-m-d H:i'),
+                    optional($m->departed_at)->format('d/m/Y H:i'),
                     optional($m->vehicle)->identifier,
                     optional($m->driver)->name,
                     optional($m->guardOut)->name,
@@ -162,7 +162,7 @@ class DepartureController extends Controller
                 $km = (!is_null($m->odometer_in) && !is_null($m->odometer_out)) ? $m->odometer_in - $m->odometer_out : null;
                 $cells = [
                     e((string)$m->id),
-                    e(optional($m->departed_at)->format('Y-m-d H:i')),
+                    e(optional($m->departed_at)->format('d/m/Y H:i')),
                     e(optional($m->vehicle)->identifier),
                     e(optional($m->driver)->name),
                     e(optional($m->guardOut)->name),

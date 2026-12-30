@@ -179,7 +179,7 @@ class CommitmentWorkbook
             }
             if ($commitment->notes->isNotEmpty() && isset($columns['week_notes'])) {
                 $cell = $cells[$columns['week_notes']] ?? $this->insert($row, $cells, $columns['week_notes']);
-                $notes = $commitment->notes->map(fn (CommitmentNote $n) => '['.$n->created_at->locale('es')->isoFormat('D MMM').', '.($n->user?->name ?? 'Sistema').'] '.$n->note.' '.$n->mark());
+                $notes = $commitment->notes->map(fn (CommitmentNote $n) => '['.$n->created_at->format('d/m/Y').', '.($n->user?->name ?? 'Sistema').'] '.$n->note.' '.$n->mark());
                 // Límite de Excel por celda: 32,767 caracteres. Se conservan los avances más recientes.
                 $this->write($cell, mb_substr(trim($file->value($cell)."\n".$notes->implode("\n")), -32000));
             }

@@ -5,6 +5,7 @@ namespace App\Services;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use ZipStream\CompressionMethod;
 use ZipStream\ZipStream;
@@ -107,8 +108,8 @@ XML;
         $subtitle = sprintf(
             'Centro de costos: %s | Periodo: %s al %s | Movimientos: %s',
             $costCenterName,
-            $filters['date_from'],
-            $filters['date_to'],
+            Carbon::parse($filters['date_from'])->format('d/m/Y'),
+            Carbon::parse($filters['date_to'])->format('d/m/Y'),
             $movementLabel
         );
         $lastRow = max(5, $rows->count() + 5);

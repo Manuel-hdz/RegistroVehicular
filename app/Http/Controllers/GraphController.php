@@ -74,7 +74,7 @@ class GraphController extends Controller
         $graph->SetScale('textlin');
         $graph->img->SetMargin(50,20,20,60);
         $graph->title->Set('Salidas por dia');
-        $graph->xaxis->SetTickLabels($labels->map(fn($d)=>substr($d,5))->all());
+        $graph->xaxis->SetTickLabels($labels->map(fn($d)=>substr($d, 8, 2).'/'.substr($d, 5, 2))->all());
         $graph->xaxis->SetLabelAngle(50);
         $p1 = new \LinePlot($values);
         $p1->SetColor('#006847');

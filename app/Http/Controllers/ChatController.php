@@ -65,7 +65,7 @@ class ChatController extends Controller
                 'id' => $conversation->id,
                 'title' => $conversation->titleFor($user),
                 'group' => $conversation->is_group,
-                'when' => $conversation->last_message_at?->format('d/m H:i'),
+                'when' => $conversation->last_message_at?->format('d/m/Y H:i'),
                 'unread' => $unread[$conversation->id] ?? 0,
                 'poll' => route('chat.poll', $conversation),
                 'send' => route('chat.send', $conversation),
