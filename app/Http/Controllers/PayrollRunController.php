@@ -8,6 +8,7 @@ use App\Models\PayrollProfile;
 use App\Models\PayrollRun;
 use App\Models\PayrollSlip;
 use App\Models\Personnel;
+use App\Services\Payroll\BbvaPayrollFile;
 use App\Services\Payroll\PayrollRunBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -233,7 +234,13 @@ class PayrollRunController extends Controller
 
     public function export(PayrollRun $run, string $kind): StreamedResponse
     {
-        abort_unless(in_array($kind, ['banco', 'detalle'], true), 404);
+        abort_unless(in_array($kind, ['banco', 'detalle', 'bbva', 'otros'], true), 404);
+        if (in_array($kind, ['bbva', 'otros'], true)) {
+            $rows = BbvaPayrollFile::groups($run->slips()->get())[$kind];
+            abort_if($rows->isEmpty(), 404);
+
+            return response()->streamDownload(fn () => print (BbvaPayrollFile::render($rows)), ($run->isDraft() ? 'BORRADOR-' : '').$run->folio.'-'.$kind.'.txt', ['Content-Type' => 'text/plain']);
+        }
         $text = fn (?string $value) => filled($value) ? '="'.str_replace('"', '', $value).'"' : ''; // Que Excel no convierta cuentas y NSS en números.
         if ($kind === 'banco') {
             $rows = $run->slips()->where('bank_amount', '>', 0)->get()
