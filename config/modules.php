@@ -10,7 +10,7 @@
  * - Auxiliar ("user"): solo las acciones marcadas en users.module_actions[modulo].
  *   Cualquier acción concedida incluye poder consultar el módulo.
  * - Gerencia: consulta todos los módulos excepto Sistemas y Configuración, sin modificar.
- * - Módulos "confidential" (Clínica, Compromisos): Sistemas no entra por su departamento, y Gerencia solo si es el suyo; SuperAdmin sí.
+ * - Módulos "confidential" (Clínica, Compromisos, Nóminas): Sistemas no entra por su departamento, y Gerencia solo si es el suyo; SuperAdmin sí.
  *
  * "departments" usa los valores normalizados de users.department.
  */
@@ -60,6 +60,18 @@ return [
                 'capturar' => 'Capturar vacantes, postulantes, seguimiento y médicos',
                 'catalogos' => 'Editar perfiles de puesto y asignar unidades a los usuarios',
                 'tabuladores' => 'Ver y editar los tabuladores de sueldo',
+            ],
+        ],
+        // Sin departamento a propósito: trae sueldos y descuentos de todos. Solo SuperAdmin y a quien se le dé el permiso, también dentro de RH.
+        'nominas' => [
+            'label' => 'Nóminas',
+            'departments' => [],
+            'confidential' => true,
+            'actions' => [
+                'ver' => 'Consultar nóminas, recibos y acumulados',
+                'calcular' => 'Preparar nóminas, incidencias, bonos y descuentos',
+                'cerrar' => 'Cerrar, reabrir y marcar como pagadas',
+                'configurar' => 'Forma de pago de los trabajadores, conceptos y valores del año',
             ],
         ],
         'conductores' => [
