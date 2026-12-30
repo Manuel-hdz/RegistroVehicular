@@ -218,6 +218,8 @@ Menú **Recursos Humanos › Reclutamiento**. Las pestañas llevan a todas las v
 ### Buscar personal
 En **Personal**, los filtros **Mostrar** (activos, bajas o todos), **Centro de costos** y **Departamento** acortan la lista de *Buscar colaborador*, y se pueden combinar. Abajo dice cuántas personas quedan, y se abre el expediente de la primera. **Quitar filtros** regresa la lista completa. En el buscador también puedes escribir el centro de costos.
 
+Si al colaborador le faltan datos, un aviso amarillo dice cuántos (**Falta capturar…**); púlsalo para ver la lista.
+
 ### Altas, bajas y reingresos
 - **Alta:** *Personal › Nuevo*. Datos personales, laborales (departamento, puesto, centro de costos, turno, fecha de ingreso, contrato) y oficiales (IMSS, RFC, CURP). La foto se sube en el mismo formulario.
 - **Baja:** en el expediente, **Dar de baja** con fecha (hoy si se deja vacía) y motivo. El trabajador deja de aparecer en listas, checador y kardex; si era conductor, su registro de conductor también se desactiva.
@@ -251,7 +253,7 @@ La pantalla de registro (**https://clfmarca.com/comedor**) anota a cada persona 
 *Recursos Humanos › Cargar documentos* importa claves de kardex desde un archivo CSV con columnas **clave, fecha, nombre**. La pantalla muestra las claves permitidas y una plantilla para descargar.
 
 ### Documentos del expediente
-En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del expediente** con la lista de la hoja de ingreso (solicitud, INE, IMSS, acta de nacimiento, cuenta BBVA, RFC, CURP, estudios, domicilio, semanas cotizadas, cartas de recomendación, no antecedentes, licencia, Infonavit/Fonacot, DC-3, carta de liberación, vacunas COVID y otros).
+En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del expediente** con la lista de la hoja de ingreso (solicitud, INE, IMSS, acta de nacimiento, cuenta BBVA, RFC, CURP, estudios, domicilio, semanas cotizadas, cartas de recomendación, no antecedentes, licencia, Infonavit/Fonacot, DC-3, carta de liberación, vacunas COVID y otros). La lista aparece cerrada: pulsa el título para abrirla o cerrarla.
 - El círculo verde indica que ya se entregó. Si un documento no le corresponde al colaborador (por ejemplo licencia o Infonavit), pulsa **No aplica**; se marca N/A y cuenta como completo. **Quitar N/A** lo regresa a pendiente.
 - El contador del título dice cuántos van de 17 (entregados más N/A; no cuenta "Otros").
 - Para subir: elige el documento, selecciona uno o varios archivos (PDF, JPG o PNG; el tamaño máximo aparece junto al campo, hasta 10 MB) y pulsa **Subir**. Un documento puede tener varios archivos (por ejemplo INE frente y reverso).

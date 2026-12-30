@@ -41,6 +41,12 @@
     .pf-fields dd.empty { color:#9ca3af; font-weight:400; }
     .pf-fields .wide { grid-column:1 / -1; }
     .pf-missing { margin-top:14px; font-size:13px; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 12px; }
+    .pf-missing ul { columns:3 180px; margin:8px 0 0; padding-left:20px; }
+    .pf-fold > summary { cursor:pointer; list-style:none; }
+    .pf-fold > summary::-webkit-details-marker { display:none; }
+    .pf-fold:not([open]) > summary h3 { margin-bottom:0; }
+    .pf-fold > summary .chev { display:inline-block; font-size:.75rem; transition:transform .15s ease; }
+    .pf-fold[open] > summary .chev { transform:rotate(90deg); }
     .pf-note { margin:10px 0 0; font-size:12px; color:#6b7280; }
     .pf-danger summary { cursor:pointer; color:#6b7280; font-size:14px; }
     .pf-danger form { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:12px; }
@@ -188,7 +194,14 @@
         </div>
 
         @if(count($emptyFields) > 0)
-            <div class="pf-missing"><i class="bi bi-exclamation-circle"></i> Falta capturar: {{ implode(', ', $emptyFields) }}.</div>
+            <details class="pf-missing pf-fold">
+                <summary><i class="bi bi-exclamation-circle"></i> Falta capturar {{ count($emptyFields) }} {{ count($emptyFields) === 1 ? 'dato' : 'datos' }} <i class="bi bi-chevron-right chev" aria-hidden="true"></i></summary>
+                <ul>
+                    @foreach($emptyFields as $emptyField)
+                        <li>{{ $emptyField }}</li>
+                    @endforeach
+                </ul>
+            </details>
         @endif
     </div>
 
@@ -292,60 +305,62 @@
     </div>
 
     <div class="card pf-section">
-        <h3><i class="bi bi-folder2-open"></i> Documentos del expediente ({{ $docsComplete }} de {{ count(\App\Models\PersonnelDocument::TYPES) - 1 }})</h3>
-        <div class="table-responsive">
-            <table class="table table-sm align-middle" style="width:100%; margin:0;">
-                <tbody>
-                    @foreach(\App\Models\PersonnelDocument::TYPES as $type => $label)
-                        <tr>
-                            <td style="width:28px;">
-                                @if($docsByType->has($type))<i class="bi bi-check-circle-fill text-success" title="Entregado"></i>@elseif(in_array($type, $docsNotApplicable, true))<i class="bi bi-dash-circle text-secondary" title="No aplica"></i>@else<i class="bi bi-circle text-secondary" title="Pendiente"></i>@endif
-                            </td>
-                            <td style="white-space:nowrap;">{{ $loop->iteration }}. {{ $label }}</td>
-                            <td>
-                                @if(in_array($type, $docsNotApplicable, true))<span class="badge text-bg-light">N/A</span>@endif
-                                @foreach($docsByType->get($type, []) as $document)
-                                    <span style="display:inline-flex; align-items:center; gap:4px; margin-right:12px;">
-                                        <a href="{{ route('personnel.documents.show', [$p, $document]) }}" target="_blank" title="Subido el {{ $document->created_at->format('d/m/Y') }}{{ $document->user ? ' por ' . $document->user->name : '' }}"><i class="bi bi-file-earmark"></i> {{ \Illuminate\Support\Str::limit($document->original_name, 40) }}</a>
-                                        @if($canEditPersonnel)
-                                            <form method="POST" action="{{ route('personnel.documents.destroy', [$p, $document]) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar este documento?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-sm btn-link text-danger p-0" type="submit" title="Eliminar"><i class="bi bi-x-lg"></i></button>
-                                            </form>
-                                        @endif
-                                    </span>
-                                @endforeach
-                            </td>
-                            <td style="text-align:right; white-space:nowrap;">
-                                @if($canEditPersonnel && $type !== 'otros' && ! $docsByType->has($type))
-                                    <form method="POST" action="{{ route('personnel.documents.not-applicable', [$p, $type]) }}" style="display:inline;">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button class="btn btn-sm btn-link p-0" type="submit">{{ in_array($type, $docsNotApplicable, true) ? 'Quitar N/A' : 'No aplica' }}</button>
-                                    </form>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        @if($canEditPersonnel)
-            <form method="POST" action="{{ route('personnel.documents.store', $p) }}" enctype="multipart/form-data" class="grid grid-2" style="margin-top:12px;">
-                @csrf
-                <div>
-                    <label>Documento</label>
-                    <select name="type" required>
+        <details class="pf-fold" @if(session('documents_open') || $errors->hasAny(['type', 'files', 'files.*'])) open @endif>
+            <summary><h3><i class="bi bi-folder2-open"></i> Documentos del expediente ({{ $docsComplete }} de {{ count(\App\Models\PersonnelDocument::TYPES) - 1 }}) <i class="bi bi-chevron-right chev" aria-hidden="true"></i></h3></summary>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle" style="width:100%; margin:0;">
+                    <tbody>
                         @foreach(\App\Models\PersonnelDocument::TYPES as $type => $label)
-                            <option value="{{ $type }}" @selected(old('type') === $type)>{{ $loop->iteration }}. {{ $label }}</option>
+                            <tr>
+                                <td style="width:28px;">
+                                    @if($docsByType->has($type))<i class="bi bi-check-circle-fill text-success" title="Entregado"></i>@elseif(in_array($type, $docsNotApplicable, true))<i class="bi bi-dash-circle text-secondary" title="No aplica"></i>@else<i class="bi bi-circle text-secondary" title="Pendiente"></i>@endif
+                                </td>
+                                <td style="white-space:nowrap;">{{ $loop->iteration }}. {{ $label }}</td>
+                                <td>
+                                    @if(in_array($type, $docsNotApplicable, true))<span class="badge text-bg-light">N/A</span>@endif
+                                    @foreach($docsByType->get($type, []) as $document)
+                                        <span style="display:inline-flex; align-items:center; gap:4px; margin-right:12px;">
+                                            <a href="{{ route('personnel.documents.show', [$p, $document]) }}" target="_blank" title="Subido el {{ $document->created_at->format('d/m/Y') }}{{ $document->user ? ' por ' . $document->user->name : '' }}"><i class="bi bi-file-earmark"></i> {{ \Illuminate\Support\Str::limit($document->original_name, 40) }}</a>
+                                            @if($canEditPersonnel)
+                                                <form method="POST" action="{{ route('personnel.documents.destroy', [$p, $document]) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar este documento?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-sm btn-link text-danger p-0" type="submit" title="Eliminar"><i class="bi bi-x-lg"></i></button>
+                                                </form>
+                                            @endif
+                                        </span>
+                                    @endforeach
+                                </td>
+                                <td style="text-align:right; white-space:nowrap;">
+                                    @if($canEditPersonnel && $type !== 'otros' && ! $docsByType->has($type))
+                                        <form method="POST" action="{{ route('personnel.documents.not-applicable', [$p, $type]) }}" style="display:inline;">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="btn btn-sm btn-link p-0" type="submit">{{ in_array($type, $docsNotApplicable, true) ? 'Quitar N/A' : 'No aplica' }}</button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
                         @endforeach
-                    </select>
-                </div>
-                <div><label>Archivo (PDF, JPG o PNG, máx. {{ round(\App\Models\PersonnelDocument::maxKilobytes() / 1024, 1) }} MB)</label><input type="file" name="files[]" accept=".pdf,.jpg,.jpeg,.png" multiple required></div>
-                <div><button class="btn btn-outline-primary" type="submit"><i class="bi bi-upload"></i> Subir</button></div>
-            </form>
-        @endif
+                    </tbody>
+                </table>
+            </div>
+            @if($canEditPersonnel)
+                <form method="POST" action="{{ route('personnel.documents.store', $p) }}" enctype="multipart/form-data" class="grid grid-2" style="margin-top:12px;">
+                    @csrf
+                    <div>
+                        <label>Documento</label>
+                        <select name="type" required>
+                            @foreach(\App\Models\PersonnelDocument::TYPES as $type => $label)
+                                <option value="{{ $type }}" @selected(old('type') === $type)>{{ $loop->iteration }}. {{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div><label>Archivo (PDF, JPG o PNG, máx. {{ round(\App\Models\PersonnelDocument::maxKilobytes() / 1024, 1) }} MB)</label><input type="file" name="files[]" accept=".pdf,.jpg,.jpeg,.png" multiple required></div>
+                    <div><button class="btn btn-outline-primary" type="submit"><i class="bi bi-upload"></i> Subir</button></div>
+                </form>
+            @endif
+        </details>
     </div>
 
     <div class="card pf-section">

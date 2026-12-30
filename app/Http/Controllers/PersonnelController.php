@@ -162,7 +162,7 @@ class PersonnelController extends Controller
             ]);
         }
 
-        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Documento guardado.');
+        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Documento guardado.')->with('documents_open', true);
     }
 
     public function toggleDocumentNotApplicable(Personnel $personnel, string $type): RedirectResponse
@@ -171,7 +171,7 @@ class PersonnelController extends Controller
         $flags = collect($personnel->documents_not_applicable ?? []);
         $personnel->update(['documents_not_applicable' => $flags->contains($type) ? $flags->reject(fn ($t) => $t === $type)->values()->all() : $flags->push($type)->all()]);
 
-        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Expediente actualizado.');
+        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Expediente actualizado.')->with('documents_open', true);
     }
 
     public function document(Personnel $personnel, \App\Models\PersonnelDocument $document): \Symfony\Component\HttpFoundation\StreamedResponse
@@ -187,7 +187,7 @@ class PersonnelController extends Controller
         Storage::disk('local')->delete($document->path);
         $document->delete();
 
-        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Documento eliminado.');
+        return redirect()->route('personnel.index', ['personnel_id' => $personnel->id, 'estado' => 'todos'])->with('status', 'Documento eliminado.')->with('documents_open', true);
     }
 
     public function fileSheet(Personnel $personnel): View
