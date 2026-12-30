@@ -12,6 +12,7 @@ use App\Models\PayrollRun;
 use App\Models\Personnel;
 use App\Models\PersonnelCardexEntry;
 use App\Models\User;
+use App\Services\Payroll\BbvaPayrollFile;
 use App\Services\Payroll\PayrollCalculator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -172,6 +173,31 @@ class PayrollFeatureTest extends TestCase
         $this->assertSame(2, PayrollRun::count());
         $this->assertFalse(AuditLog::where('subject_type', 'payroll_slips')->whereNotNull('after_values')->exists());
         $this->assertTrue(AuditLog::where('action', 'payroll.calculated')->exists());
+    }
+
+    public function test_bbva_file_has_108_positions_and_leaves_out_unusable_accounts(): void
+    {
+        $this->person(500, ['first_name' => 'José', 'last_name' => 'Muñoz', 'rfc' => 'MUPJ-800101-AB1']);
+        $this->person(500, ['account_number' => '032180000118359719']);
+        $this->person(500, ['account_number' => '012180001234567899']);
+        $short = $this->person(500, ['account_number' => '12345678901']);
+        $run = $this->payroll();
+
+        $lines = explode("\r\n", trim($this->get(route('payroll.export', [$run, 'bbva']))->assertDownload('BORRADOR-'.$run->folio.'-bbva.txt')->streamedContent(), "\r\n"));
+        $this->assertCount(2, $lines);
+        $line = collect($lines)->first(fn ($l) => str_contains($l, 'MUNOZ'));
+        $this->assertSame(108, strlen($line));
+        $this->assertSame(['MUPJ800101AB1   ', '99', '1234567890          ', '000000000307667', '001001'],
+            [substr($line, 9, 16), substr($line, 25, 2), substr($line, 27, 20), substr($line, 47, 15), substr($line, 102)]);
+        $this->assertSame(['000000001', '000000002'], array_map(fn ($l) => substr($l, 0, 9), $lines));
+
+        $other = $this->get(route('payroll.export', [$run, 'otros']))->assertOk()->streamedContent();
+        $this->assertSame([110, '40032180000118359719  ', '032180'], [strlen($other), substr($other, 25, 22), substr($other, 102, 6)]);
+        $this->get(route('payroll.show', $run))->assertOk()->assertSee('la cuenta tiene 11 dígitos')->assertSee($short->full_name);
+
+        $this->assertSame('0123456789', BbvaPayrollFile::account('012180001234567899')['number']);
+        $this->assertSame('la CLABE no es válida', BbvaPayrollFile::account('032180000118359710'));
+        $this->assertSame('la cuenta tiene letras o signos', BbvaPayrollFile::account('NA'));
     }
 
     public function test_cannot_close_with_missing_salary(): void

@@ -526,7 +526,8 @@ return [
                 'Captura faltas, horas extra y demás en la tabla y pulsa «Guardar incidencias».',
                 'Atiende lo que aparece en «Por revisar».',
                 'Pulsa un nombre para ver su recibo o agregarle un bono o descuento.',
-                '«Cerrar nómina» bloquea los importes; después saca recibos, lista de efectivo y archivo para banco.',
+                '«Cerrar nómina» bloquea los importes; después saca recibos, lista de efectivo y los TXT para BBVA.',
+                'El aviso rojo dice quién no va en los TXT por su cuenta: corrígela en Personal y recalcula.',
             ],
         ],
         'payroll.slip' => [
