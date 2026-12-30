@@ -55,6 +55,7 @@
         Aqui puedes registrar y consultar resguardos de laptops, celulares, lamparas y EPP.
         Flujo: registras el resguardo aqui, el sistema lo envia por correo al responsable para que lo firme en linea,
         y al firmar se guarda el formato firmado y se avisa a Sistemas por correo.
+        Si no le llegó, reenvíalo desde su renglón. Si firma en papel, imprime el resguardo y sube el escaneado.
     </p>
 </div>
 
@@ -209,6 +210,8 @@
                                 {{ $record->notification_email ?: '-' }}
                                 @if($record->signed_at)
                                     <br><span class="badge text-bg-success">Firmado {{ $record->signed_at->format('d/m/Y') }}</span>
+                                @elseif($record->physical_record_path)
+                                    <br><span class="badge text-bg-success">Escaneado</span>
                                 @elseif($record->notification_email && !$record->cancelled_at)
                                     <br><span class="badge text-bg-warning">Pendiente de firma</span>
                                 @endif
@@ -228,15 +231,19 @@
                                         >
                                             <i class="bi bi-paperclip"></i>
                                         </a>
-                                    @else
-                                        <button
-                                            type="button"
-                                            class="btn btn-secondary btn-sm btn-icon"
-                                            title="Sin resguardo fisico"
-                                            aria-label="Sin resguardo fisico"
-                                            disabled
-                                        >
-                                            <i class="bi bi-paperclip"></i>
+                                    @endif
+                                    @if(!$record->cancelled_at && !$record->signed_at)
+                                        @php($sendLabel = $record->notification_email ? 'Reenviar a firma por correo' : 'Enviar a firma por correo')
+                                        @php($scanLabel = $record->physical_record_path ? 'Reemplazar resguardo escaneado' : 'Subir resguardo escaneado')
+                                        <button type="button" class="btn btn-secondary btn-sm btn-icon" title="{{ $sendLabel }}" aria-label="{{ $sendLabel }}"
+                                            data-custody-open="resendCustodyBackdrop" data-url="{{ route('equipment-custodies.resend', $record) }}"
+                                            data-name="No. {{ $record->folio() }} · {{ $record->responsible }}" data-email="{{ $record->notification_email }}">
+                                            <i class="bi bi-envelope-arrow-up"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-secondary btn-sm btn-icon" title="{{ $scanLabel }}" aria-label="{{ $scanLabel }}"
+                                            data-custody-open="scanCustodyBackdrop" data-url="{{ route('equipment-custodies.physical-record.store', $record) }}"
+                                            data-name="No. {{ $record->folio() }} · {{ $record->responsible }}">
+                                            <i class="bi bi-upload"></i>
                                         </button>
                                     @endif
 
@@ -271,6 +278,46 @@
     </div>
 @endforeach
 
+<div class="backdrop" id="resendCustodyBackdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="resendCustodyTitle">
+    <form class="modal" method="POST">
+        @csrf
+        <header>
+            <strong id="resendCustodyTitle">Enviar a firma por correo</strong>
+            <button class="close-x" type="button" aria-label="Cerrar" data-custody-close>×</button>
+        </header>
+        <div class="content">
+            <p style="margin:0 0 12px;">Resguardo <strong data-custody-name></strong></p>
+            <label for="resend_email">Correo del responsable</label>
+            <input id="resend_email" type="email" name="notification_email" maxlength="190" placeholder="correo@empresa.com" required>
+            <small>Si cambias el correo, el enlace enviado antes deja de servir.</small>
+        </div>
+        <div class="actions">
+            <button class="btn btn-secondary" type="button" data-custody-close>No, volver</button>
+            <button class="btn btn-primary" type="submit">Enviar a firma</button>
+        </div>
+    </form>
+</div>
+
+<div class="backdrop" id="scanCustodyBackdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="scanCustodyTitle">
+    <form class="modal" method="POST" enctype="multipart/form-data">
+        @csrf
+        <header>
+            <strong id="scanCustodyTitle">Subir resguardo escaneado</strong>
+            <button class="close-x" type="button" aria-label="Cerrar" data-custody-close>×</button>
+        </header>
+        <div class="content">
+            <p style="margin:0 0 12px;">Resguardo <strong data-custody-name></strong></p>
+            <label for="scan_file">Resguardo firmado en papel</label>
+            <input id="scan_file" type="file" name="physical_record" accept=".pdf,.jpg,.jpeg,.png" required>
+            <small>PDF, JPG o PNG de hasta 10 MB.</small>
+        </div>
+        <div class="actions">
+            <button class="btn btn-secondary" type="button" data-custody-close>No, volver</button>
+            <button class="btn btn-primary" type="submit">Guardar escaneado</button>
+        </div>
+    </form>
+</div>
+
 @if($cancelTarget)
     <div class="backdrop" id="cancelCustodyBackdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cancelCustodyTitle">
         <div class="modal" role="document">
@@ -301,6 +348,22 @@
 @include('partials.searchable-select-scripts')
 @push('scripts')
 @include('equipment-custodies.partials.sign-pad-script')
+<script>
+    document.querySelectorAll('[data-custody-open]').forEach(button => button.addEventListener('click', () => {
+        const backdrop = document.getElementById(button.dataset.custodyOpen), form = backdrop.querySelector('form');
+        form.reset();
+        form.action = button.dataset.url;
+        backdrop.querySelector('[data-custody-name]').textContent = button.dataset.name;
+        if (form.notification_email) form.notification_email.value = button.dataset.email;
+        backdrop.setAttribute('aria-hidden', 'false');
+        form.querySelector('input:not([type=hidden])').focus();
+    }));
+    ['resendCustodyBackdrop', 'scanCustodyBackdrop'].map(id => document.getElementById(id)).forEach(backdrop => {
+        const close = () => backdrop.setAttribute('aria-hidden', 'true');
+        backdrop.addEventListener('click', event => { if (event.target === backdrop || event.target.closest('[data-custody-close]')) close(); });
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
+    });
+</script>
 <script>
     (function () {
         const backdrop = document.getElementById('cancelCustodyBackdrop');

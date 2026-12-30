@@ -468,6 +468,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         Route::get('/equipos', [EquipmentCustodyController::class, 'index'])->name('equipment-custodies.index');
         Route::post('/equipos', [EquipmentCustodyController::class, 'store'])->name('equipment-custodies.store');
         Route::patch('/equipos/{equipmentCustody}/cancelar', [EquipmentCustodyController::class, 'cancel'])->name('equipment-custodies.cancel');
+        Route::post('/equipos/{equipmentCustody}/reenviar', [EquipmentCustodyController::class, 'resend'])->name('equipment-custodies.resend');
+        Route::post('/equipos/{equipmentCustody}/resguardo', [EquipmentCustodyController::class, 'uploadPhysicalRecord'])->name('equipment-custodies.physical-record.store');
         Route::get('/equipos/{equipmentCustody}/documento', [EquipmentCustodyController::class, 'document'])->name('equipment-custodies.document');
         Route::get('/equipos/{equipmentCustody}/resguardo', [EquipmentCustodyController::class, 'physicalRecord'])->name('equipment-custodies.physical-record');
         Route::get('/equipos/exportar-excel/{type}', [EquipmentCustodyController::class, 'exportExcel'])->name('equipment-custodies.export.excel');
