@@ -248,12 +248,12 @@
                     @endif
                     @if($selectedVehicle->circulation_card_url)
                         <a class="vehicle-doc-link" href="{{ $selectedVehicle->circulation_card_url }}" target="_blank" rel="noopener">
-                            <span>Tarjeta de circulacion</span>
+                            <span>Tarjeta de circulación</span>
                             <i class="bi bi-box-arrow-up-right"></i>
                         </a>
                     @else
                         <div class="vehicle-doc-link missing">
-                            <span>Tarjeta de circulacion</span>
+                            <span>Tarjeta de circulación</span>
                             <span>No cargada</span>
                         </div>
                     @endif

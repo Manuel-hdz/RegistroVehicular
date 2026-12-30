@@ -82,7 +82,7 @@ class MechanicController extends Controller
 
         Mechanic::create($data);
 
-        return redirect()->route('mechanics.index')->with('status', 'Mecanico creado.');
+        return redirect()->route('mechanics.index')->with('status', 'Mecánico creado.');
     }
 
     public function edit(Mechanic $mechanic): View
@@ -119,7 +119,7 @@ class MechanicController extends Controller
 
         $mechanic->update($data);
 
-        return redirect()->route('mechanics.index')->with('status', 'Mecanico actualizado.');
+        return redirect()->route('mechanics.index')->with('status', 'Mecánico actualizado.');
     }
 
     private function personnelOptions(?int $selectedPersonnelId = null)

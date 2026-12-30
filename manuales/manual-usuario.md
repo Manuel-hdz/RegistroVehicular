@@ -196,7 +196,7 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 
 ## 8. Recursos Humanos
 
-Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj checador, turnos, kardex, capacitaciones (constancias DC-3), comedor y carga de documentos.
+Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj checador, turnos, kárdex, capacitaciones (constancias DC-3), comedor y carga de documentos.
 
 ### Panel de Recursos Humanos
 - **Últimos ingresos:** las 10 personas que entraron más recientemente (altas y reingresos), con fecha de ingreso, número, puesto y departamento. Siempre es al día de hoy: no cambia con el periodo. Pulsa el nombre para abrir el expediente, o **Ver altas y bajas** para el reporte completo. Si alguien ya causó baja, dice *(baja)*. También se puede incluir en el PDF del panel.
@@ -227,7 +227,7 @@ Menú **Recursos Humanos › Nóminas**. Calcula sueldo, horas extra, primas, IS
 4. En **Bonos y descuentos fijos**, registra lo que se repite. Un préstamo lleva *Total*: al cubrirse deja de descontarse solo.
 
 **Cada nómina**
-1. *Nueva nómina*: elige periodicidad, inicio y fecha de pago. Se crea en **borrador** con las faltas (F), permisos sin goce (PSG), incapacidades (I) y vacaciones (V) del kardex.
+1. *Nueva nómina*: elige periodicidad, inicio y fecha de pago. Se crea en **borrador** con las faltas (F), permisos sin goce (PSG), incapacidades (I) y vacaciones (V) del kárdex.
 2. Captura en la tabla las incidencias que falten y pulsa **Guardar incidencias**. Si el trabajador tiene turno, se muestran las horas de más según el checador; solo se pagan si las capturas.
 3. Revisa «Por revisar»: sueldos faltantes, sin cuenta, SBC menor al que corresponde, descuentos que no alcanzaron.
 4. Pulsa el nombre para ver el recibo, agregar un bono o descuento de esa vez, o quitar a la persona.
@@ -254,24 +254,24 @@ Si al colaborador le faltan datos, un aviso amarillo dice cuántos (**Falta capt
 
 ### Altas, bajas y reingresos
 - **Alta:** *Personal › Nuevo*. Datos personales, laborales (departamento, puesto, centro de costos, turno, fecha de ingreso, contrato) y oficiales (IMSS, RFC, CURP). La foto se sube en el mismo formulario.
-- **Baja:** en el expediente, **Dar de baja** con fecha (hoy si se deja vacía) y motivo. El trabajador deja de aparecer en listas, checador y kardex; si era conductor, su registro de conductor también se desactiva.
+- **Baja:** en el expediente, **Dar de baja** con fecha (hoy si se deja vacía) y motivo. El trabajador deja de aparecer en listas, checador y kárdex; si era conductor, su registro de conductor también se desactiva.
 - **Reingreso:** **Reactivar** con la fecha de reingreso.
 - Cada alta, baja y reingreso queda en el historial y en el reporte **Altas y bajas**.
 - **Beneficiarios** y **Nombramientos** (fecha, área, puesto y objetivo del puesto) se capturan en el expediente; cada nombramiento imprime su **carta**.
 
 ### Asistencia y turnos
 - **Turnos:** cada turno tiene horario de entrada y salida, **tolerancia** en minutos y días de descanso. Abajo se asigna el turno a las personas, una por una o a todo un departamento. Sin turno, Asistencia solo muestra la primera y última checada.
-- **Asistencia del día:** cada colaborador con su entrada, salida y estado: *Asistencia*, *Retardo* (llegó después del inicio más la tolerancia), *Sin salida*, *Falta* (no checó en día laboral), *Justificada* (el kardex trae vacaciones, incapacidad o permiso), *Descanso*, *Checó (sin turno)* o *Sin checada*. Se filtra por departamento y estado.
-- **Pasar al cardex:** registra **A** a quien checó y **F** a quien faltó ese día, sin tocar los días que ya tienen clave en el kardex.
+- **Asistencia del día:** cada colaborador con su entrada, salida y estado: *Asistencia*, *Retardo* (llegó después del inicio más la tolerancia), *Sin salida*, *Falta* (no checó en día laboral), *Justificada* (el kárdex trae vacaciones, incapacidad o permiso), *Descanso*, *Checó (sin turno)* o *Sin checada*. Se filtra por departamento y estado.
+- **Pasar al cardex:** registra **A** a quien checó y **F** a quien faltó ese día, sin tocar los días que ya tienen clave en el kárdex.
 - **Asistencia por periodo:** días trabajados, retardos, faltas y horas de cada colaborador entre dos fechas; al elegir a una persona se ve su detalle por día. Se exporta a CSV.
 
 ### Vacaciones
-Los días de vacaciones se suman solos al cumplir cada año de antigüedad, según la **tabla de vacaciones** (*Configuración › Tabla de vacaciones*). Al capturar **V** en el kardex se descuenta un día pendiente; si se cambia la clave, el día regresa. No deja capturar vacaciones si no hay días disponibles.
+Los días de vacaciones se suman solos al cumplir cada año de antigüedad, según la **tabla de vacaciones** (*Configuración › Tabla de vacaciones*). Al capturar **V** en el kárdex se descuenta un día pendiente; si se cambia la clave, el día regresa. No deja capturar vacaciones si no hay días disponibles.
 
-### Kardex de asistencias
+### Kárdex de asistencias
 Claves: **A** asistencia, **V** vacaciones, **F** falta, **I** incapacidad, **PSG** permiso sin goce, **PCG** permiso con goce, **G** guardia, **D** descanso, **S** sin asignar. En *Captura de clave* elige fecha inicial y final (un rango registra varios días) y la clave. La vista puede ser por semana, mes o año, con el resumen de cada clave.
 
-En **Personal** de la consulta escribe parte del nombre o el número de empleado (varias palabras en cualquier orden, con o sin acentos) y elige de la lista; el kardex se abre al elegirlo. La lista solo muestra personal **activo**; el de baja se consulta desde su expediente o enlace y aparece marcado *(baja)*.
+En **Personal** de la consulta escribe parte del nombre o el número de empleado (varias palabras en cualquier orden, con o sin acentos) y elige de la lista; el kárdex se abre al elegirlo. La lista solo muestra personal **activo**; el de baja se consulta desde su expediente o enlace y aparece marcado *(baja)*.
 
 ### Capacitaciones
 - **Nueva capacitación:** nombre del curso, norma, tema, horas, modalidad (presencial, en línea o mixta), objetivo, área temática, fechas de inicio y fin, e instructor (interno o externo, con su registro STPS si aplica).
@@ -281,7 +281,7 @@ En **Personal** de la consulta escribe parte del nombre o el número de empleado
 ### Comedor
 La pantalla de registro (**https://clfmarca.com/comedor**) anota a cada persona que come con su nombre y la hora. En *Recursos Humanos › Comedor* se consultan los registros, con el total del día.
 
-### Cargar documentos (kardex)
+### Cargar documentos (kárdex)
 *Recursos Humanos › Cargar documentos* importa claves de kardex desde un archivo CSV con columnas **clave, fecha, nombre**. La pantalla muestra las claves permitidas y una plantilla para descargar.
 
 ### Documentos del expediente
@@ -481,5 +481,9 @@ Los del Excel llegan así a cada área: *Operación* a Producción y Desarrollo;
 **Me sacó del sistema.** Alguien entró con tu usuario desde otro equipo, o la sesión expiró.
 
 **Al guardar marcó un error y perdí las fotos.** El navegador no conserva las fotos elegidas cuando hay un error; vuelve a elegirlas.
+
+**Salió una página que dice «Error».** El título explica qué pasó: *Sin permiso* (pídelo a tu administrador), *Página no encontrada*, *La página caducó* (vuelve, recarga e inténtalo de nuevo) o *Error del servidor* (si continúa, avisa a Sistemas con la hora y la pantalla). Usa **Volver** o **Ir al inicio**.
+
+**Fechas.** En pantallas, impresiones y archivos exportados salen como día/mes/año (31/12/2026). Los cuadros para elegir fecha siguen el idioma de tu navegador.
 
 **Soporte:** Sistemas · sistemas@clfmarca.com

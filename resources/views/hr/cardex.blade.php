@@ -529,7 +529,7 @@
 @endpush
 
 <div class="card no-print">
-    <h2 style="margin:0;">Kardex de asistencias</h2>
+    <h2 style="margin:0;">Kárdex de asistencias</h2>
     <p style="margin:8px 0 0; color:#4b5563;">
         Selecciona personal y periodo a la izquierda. Captura claves a la derecha.
     </p>
@@ -559,7 +559,7 @@
                         <select name="view_mode" onchange="this.form.submit()">
                             <option value="week" {{ $viewMode === 'week' ? 'selected' : '' }}>Semana</option>
                             <option value="month" {{ $viewMode === 'month' ? 'selected' : '' }}>Mes</option>
-                            <option value="year" {{ $viewMode === 'year' ? 'selected' : '' }}>Anio</option>
+                            <option value="year" {{ $viewMode === 'year' ? 'selected' : '' }}>Año</option>
                         </select>
                     </div>
                     <div>
@@ -567,7 +567,7 @@
                             <label>Fecha base</label>
                             <input type="date" name="week_date" value="{{ $selectedWeekDate }}">
                         @elseif($viewMode === 'year')
-                            <label>Anio base</label>
+                            <label>Año base</label>
                             <input type="number" name="year" min="2000" max="2100" value="{{ $selectedYear }}">
                         @else
                             <label>Mes base</label>
@@ -619,7 +619,7 @@
                         </div>
                         <div style="display:flex; align-items:flex-end;">
                             <small style="font-size:12px; color:#64748b;">
-                                Si eliges la misma fecha en ambos campos, se registra un solo dia.
+                                Si eliges la misma fecha en ambos campos, se registra un solo día.
                             </small>
                         </div>
                     </div>
@@ -640,7 +640,7 @@
 </div>
 
 @if(!$selectedPersonnel)
-    <div class="error">No hay personal registrado para mostrar el kardex.</div>
+    <div class="error">No hay personal registrado para mostrar el kárdex.</div>
 @else
     <div class="card">
         <div class="cardex-print-area" id="cardexPrintArea">
@@ -668,7 +668,7 @@
             </div>
             @if($viewMode !== 'year')
                 <p class="no-print" style="margin:8px 0 0; color:#475569; font-size:13px;">
-                    Tip: da clic en cualquier dia con clave para editarla.
+                    Tip: da clic en cualquier día con clave para editarla.
                 </p>
             @endif
 
@@ -764,7 +764,7 @@
                                                         data-entry-date="{{ $day['key'] }}"
                                                         data-entry-code="{{ $entry->code }}"
                                                         data-entry-note="{{ $note }}"
-                                                        aria-label="Editar clave del dia {{ $day['date']->format('d/m/Y') }}"
+                                                        aria-label="Editar clave del día {{ $day['date']->format('d/m/Y') }}"
                                                     @endif
                                                 >
                                                     <div class="cardex-day-num">{{ $day['date']->format('d') }}</div>
@@ -822,7 +822,7 @@
                     @if($viewMode === 'week')
                         Semana anterior
                     @elseif($viewMode === 'year')
-                        Anio anterior
+                        Año anterior
                     @else
                         Mes anterior
                     @endif
@@ -831,7 +831,7 @@
                     @if($viewMode === 'week')
                         Semana siguiente
                     @elseif($viewMode === 'year')
-                        Anio siguiente
+                        Año siguiente
                     @else
                         Mes siguiente
                     @endif
@@ -845,7 +845,7 @@
         <div class="cardex-modal-backdrop no-print" id="editEntryModal" aria-hidden="true">
             <div class="cardex-modal" role="dialog" aria-modal="true" aria-labelledby="editEntryTitle">
                 <div class="cardex-modal-head">
-                    <h4 id="editEntryTitle">Editar clave del dia</h4>
+                    <h4 id="editEntryTitle">Editar clave del día</h4>
                     <button type="button" class="cardex-modal-close" id="btnCloseEditEntry" aria-label="Cerrar">x</button>
                 </div>
                 <form method="POST" action="{{ route('cardex.store') }}" id="editEntryForm">
@@ -1057,7 +1057,7 @@
         });
 
         form.addEventListener('submit', function (event) {
-            const ok = window.confirm('¿Confirmas guardar el cambio de clave para este dia?');
+            const ok = window.confirm('¿Confirmas guardar el cambio de clave para este día?');
             if (!ok) {
                 event.preventDefault();
             }

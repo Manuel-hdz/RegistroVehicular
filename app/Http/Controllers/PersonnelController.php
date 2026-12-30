@@ -59,15 +59,15 @@ class PersonnelController extends Controller
                 'department' => 'Departamento',
                 'position' => 'Puesto',
                 'hire_date' => 'Fecha de ingreso',
-                'pending_vacation_days' => 'Dias de vacaciones pendientes',
-                'account_number' => 'Numero de cuenta',
+                'pending_vacation_days' => 'Días de vacaciones pendientes',
+                'account_number' => 'Número de cuenta',
                 'account_type' => 'Tipo de cuenta',
-                'phone' => 'Telefono',
+                'phone' => 'Teléfono',
                 'email' => 'Correo',
                 'address' => 'Domicilio',
                 'emergency_contact_name' => 'Contacto de emergencia',
-                'emergency_contact_phone' => 'Telefono de emergencia',
-                'photo_path' => 'Fotografia',
+                'emergency_contact_phone' => 'Teléfono de emergencia',
+                'photo_path' => 'Fotografía',
             ];
 
             foreach ($fieldLabels as $field => $label) {

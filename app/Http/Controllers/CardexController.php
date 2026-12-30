@@ -175,7 +175,7 @@ class CardexController extends Controller
         $daysInRange = (int) $rangeStart->diffInDays($rangeEnd) + 1;
         if ($daysInRange > 366) {
             throw ValidationException::withMessages([
-                'entry_date_end' => 'El rango maximo permitido es de 366 dias.',
+                'entry_date_end' => 'El rango máximo permitido es de 366 días.',
             ]);
         }
 
@@ -199,7 +199,7 @@ class CardexController extends Controller
                 if ($previousCode !== 'V' && $newCode === 'V') {
                     if ((int) $personnel->pending_vacation_days <= 0) {
                         throw ValidationException::withMessages([
-                            'code' => 'La persona no tiene dias de vacaciones pendientes para registrar esta clave.',
+                            'code' => 'La persona no tiene días de vacaciones pendientes para registrar esta clave.',
                         ]);
                     }
 
@@ -263,7 +263,7 @@ class CardexController extends Controller
         }
 
         return redirect()->route('cardex.index', $redirectParams)
-            ->with('status', $daysInRange > 1 ? 'Registros de Kardex guardados.' : 'Registro de Kardex guardado.');
+            ->with('status', $daysInRange > 1 ? 'Registros de Kárdex guardados.' : 'Registro de Kárdex guardado.');
     }
 
     /**
@@ -389,7 +389,7 @@ class CardexController extends Controller
                 'calendar_start' => $yearStart,
                 'calendar_end' => $yearEnd,
                 'reference_month' => $yearStart,
-                'title' => "Anio {$selectedYear}",
+                'title' => "Año {$selectedYear}",
                 'prev' => [
                     'view_mode' => 'year',
                     'year' => $selectedYear - 1,

@@ -27,7 +27,7 @@ class SingleSession
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect('/')->with('session_conflict', 'Tu cuenta se ha iniciado en otro dispositivo. Se cerro la sesion en este equipo.');
+            return redirect('/')->with('session_conflict', 'Tu cuenta se ha iniciado en otro dispositivo. Se cerró la sesión en este equipo.');
         }
 
         return $next($request);

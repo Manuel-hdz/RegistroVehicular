@@ -10,7 +10,7 @@ class EquipmentCustody extends Model
     public const TYPE_LABELS = [
         'laptop' => 'Laptops',
         'celular' => 'Celulares',
-        'lampara' => 'Lamparas',
+        'lampara' => 'Lámparas',
         'epp' => 'EPP',
     ];
 

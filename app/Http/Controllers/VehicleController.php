@@ -34,15 +34,15 @@ class VehicleController extends Controller
                 'make_model' => 'Marca/modelo',
                 'model' => 'Modelo',
                 'plate' => 'Placa',
-                'serial_number' => 'Numero de serie',
+                'serial_number' => 'Número de serie',
                 'additional_serial_number' => 'Serie eq. adicional',
                 'tenure_path' => 'Tenencia',
-                'circulation_card_path' => 'Tarjeta de circulacion',
+                'circulation_card_path' => 'Tarjeta de circulación',
                 'engine_type' => 'Tipo de motor',
                 'engine_filters' => 'Filtros de motor',
-                'area' => 'Area',
+                'area' => 'Área',
                 'family' => 'Familia',
-                'manufacture_date' => 'Fecha de fabricacion',
+                'manufacture_date' => 'Fecha de fabricación',
                 'assigned_personnel' => 'Asignado',
                 'equipment_status' => 'Estado',
                 'supplier' => 'Proveedor',
@@ -81,7 +81,7 @@ class VehicleController extends Controller
 
         $vehicle = Vehicle::create($data);
 
-        return redirect()->route('vehicles.index', ['vehicle_id' => $vehicle->id])->with('status', 'Vehiculo creado.');
+        return redirect()->route('vehicles.index', ['vehicle_id' => $vehicle->id])->with('status', 'Vehículo creado.');
     }
 
     public function edit(Vehicle $vehicle): View
@@ -124,7 +124,7 @@ class VehicleController extends Controller
         return redirect()->route('vehicles.index', array_filter([
             'page' => $page,
             'vehicle_id' => $vehicle->id,
-        ]))->with('status', 'Vehiculo actualizado.');
+        ]))->with('status', 'Vehículo actualizado.');
     }
 
     public function document(Vehicle $vehicle, string $document): BinaryFileResponse
@@ -268,7 +268,7 @@ class VehicleController extends Controller
             'auto' => 'Auto',
             'pickup' => 'Pickup',
             'furgoneta' => 'Furgoneta',
-            'camion' => 'Camion',
+            'camion' => 'Camión',
             'transporte_personal' => 'Transporte personal',
             'remolcable' => 'Remolcable',
             'equipo_pesado' => 'Equipo pesado',

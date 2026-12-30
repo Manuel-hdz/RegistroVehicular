@@ -151,21 +151,21 @@
 
     <img
         src="{{ $photoUrl ?? '' }}"
-        alt="Vista previa de la fotografia"
+        alt="Vista previa de la fotografía"
         class="personnel-photo-preview {{ !empty($photoUrl) ? 'is-visible' : '' }}"
         data-photo-preview
         {{ empty($photoUrl) ? 'hidden' : '' }}
     >
 
     <div class="personnel-photo-empty" data-photo-empty {{ !empty($photoUrl) ? 'hidden' : '' }}>
-        Carga una fotografia para mostrarla en el perfil del colaborador.
+        Carga una fotografía para mostrarla en el perfil del colaborador.
     </div>
 
     <div class="personnel-photo-cropper" aria-hidden="true" data-photo-cropper>
         <div class="personnel-photo-cropper-card" role="dialog" aria-modal="true">
             <div class="personnel-photo-cropper-head">
                 <div>
-                    <h3>Ajustar fotografia</h3>
+                    <h3>Ajustar fotografía</h3>
                     <p>Mueve el enfoque y acerca la imagen antes de guardarla.</p>
                 </div>
                 <button class="personnel-photo-cropper-close" type="button" aria-label="Cerrar" data-photo-cancel>&times;</button>

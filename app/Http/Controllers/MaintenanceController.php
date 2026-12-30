@@ -16,7 +16,7 @@ class MaintenanceController extends Controller
             'auto' => 'Auto',
             'pickup' => 'Pickup',
             'furgoneta' => 'Furgoneta',
-            'camion' => 'Camion',
+            'camion' => 'Camión',
             'transporte_personal' => 'Transporte personal',
             'remolcable' => 'Remolcable',
             'equipo_pesado' => 'Equipo pesado',

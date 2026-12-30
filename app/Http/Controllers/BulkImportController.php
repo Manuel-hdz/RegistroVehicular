@@ -48,7 +48,7 @@ class BulkImportController extends Controller
         [$rows] = $this->readCsvRows($request->file('csv_file')->getRealPath());
         if (count($rows) === 0) {
             return back()->withErrors([
-                'csv_file' => 'El archivo CSV esta vacio o no se pudo leer.',
+                'csv_file' => 'El archivo CSV está vacío o no se pudo leer.',
             ]);
         }
 
@@ -81,7 +81,7 @@ class BulkImportController extends Controller
                 $this->appendError(
                     $errorMessages,
                     $maxErrorsToShow,
-                    "Linea {$lineNumber}: no pudo importarse por un error inesperado."
+                    "Línea {$lineNumber}: no pudo importarse por un error inesperado."
                 );
                 continue;
             }
@@ -106,18 +106,18 @@ class BulkImportController extends Controller
         if ($processedCount === 0) {
             return redirect()->route($resultRoute)
                 ->withErrors([
-                    'csv_file' => 'No se importo ningun registro valido.',
+                    'csv_file' => 'No se importó ningún registro válido.',
                 ])
                 ->with('imported_type', $type)
                 ->with('import_errors', $errorMessages);
         }
 
-        $status = "Importacion de {$definition['label']} completada. Nuevos: {$createdCount}. Actualizados: {$updatedCount}.";
+        $status = "Importación de {$definition['label']} completada. Nuevos: {$createdCount}. Actualizados: {$updatedCount}.";
         if ($type === 'personnel-terminations') {
             $status = "Bajas de personal completadas. Registros procesados: {$updatedCount}.";
         }
         if (count($errorMessages) > 0) {
-            $status .= ' Se omitieron algunas lineas con error.';
+            $status .= ' Se omitieron algunas líneas con error.';
         }
 
         return redirect()->route($resultRoute)
@@ -252,16 +252,16 @@ class BulkImportController extends Controller
     {
         $number = $this->rowValue($row, $headerMap, 'employee_number');
         if ($number === '') {
-            return ['status' => 'skipped', 'error' => "Linea {$lineNumber}: falta el numero de empleado."];
+            return ['status' => 'skipped', 'error' => "Línea {$lineNumber}: falta el número de empleado."];
         }
         $personnel = Personnel::where('employee_number', $number)->first();
         if (!$personnel) {
-            return ['status' => 'skipped', 'error' => "Linea {$lineNumber}: no existe el empleado {$number}."];
+            return ['status' => 'skipped', 'error' => "Línea {$lineNumber}: no existe el empleado {$number}."];
         }
         $value = $this->rowValue($row, $headerMap, 'terminated_at');
         $date = $value === '' ? null : $this->nullableDate($this->normalizeSisadDate($value));
         if ($value !== '' && $date === null) {
-            return ['status' => 'skipped', 'error' => "Linea {$lineNumber}: fecha de baja invalida."];
+            return ['status' => 'skipped', 'error' => "Línea {$lineNumber}: fecha de baja inválida."];
         }
         $personnel->update([
             'active' => false,
@@ -276,7 +276,7 @@ class BulkImportController extends Controller
             [
                 'key' => 'personnel-terminations',
                 'label' => 'Bajas de personal',
-                'description' => 'Da de baja al personal incluido en el archivo, sin modificar sus demas datos.',
+                'description' => 'Da de baja al personal incluido en el archivo, sin modificar sus demás datos.',
                 'filename' => 'plantilla_bajas_personal.csv',
                 'headers' => ['employee_number', 'terminated_at'],
                 'examples' => [['RH-001', '2026-10-21']],
@@ -285,9 +285,9 @@ class BulkImportController extends Controller
                     'terminated_at' => ['terminated_at', 'fecha_baja', 'fecha_de_baja', 'baja'],
                 ],
                 'notes' => [
-                    'Con plantilla CSV, el numero de empleado es obligatorio y debe existir en el sistema.',
+                    'Con plantilla CSV, el número de empleado es obligatorio y debe existir en el sistema.',
                     'Con SISAD, los empleados no registrados se crean como inactivos; a los existentes solo se les cambia el estatus.',
-                    'Carga solo los empleados que deseas dar de baja. Todos los incluidos se marcaran como inactivos.',
+                    'Carga solo los empleados que deseas dar de baja. Todos los incluidos se marcarán como inactivos.',
                     'La fecha de baja es opcional: se conserva la existente o se usa la fecha de hoy.',
                     'Los empleados ausentes del archivo no se modifican.',
                 ],
@@ -295,7 +295,7 @@ class BulkImportController extends Controller
             [
                 'key' => 'personnel',
                 'label' => 'Personal',
-                'description' => 'Carga colaboradores con sus datos base de RRHH. Se actualiza por numero de empleado.',
+                'description' => 'Carga colaboradores con sus datos base de RRHH. Se actualiza por número de empleado.',
                 'filename' => 'plantilla_personal.csv',
                 'headers' => [
                     'employee_number',
@@ -353,13 +353,13 @@ class BulkImportController extends Controller
                     'Campos obligatorios: employee_number, first_name y last_name.',
                     'Las fechas aceptan formatos como 2026-03-18, 18/03/2026 o 03/18/2026.',
                     'Si active viene en no o inactivo, puedes indicar terminated_at para registrar la fecha de baja.',
-                    'No incluye fotografias; esas se siguen cargando manualmente.',
+                    'No incluye fotografías; esas se siguen cargando manualmente.',
                 ],
             ],
             [
                 'key' => 'vehicles',
-                'label' => 'Vehiculos',
-                'description' => 'Carga equipos y unidades. Se actualiza por clave, placa o numero de serie.',
+                'label' => 'Vehículos',
+                'description' => 'Carga equipos y unidades. Se actualiza por clave, placa o número de serie.',
                 'filename' => 'plantilla_vehiculos.csv',
                 'headers' => [
                     'key', 'unit_name', 'registration_date', 'make_model', 'model', 'plate',
@@ -389,8 +389,8 @@ class BulkImportController extends Controller
                 ],
                 'notes' => [
                     'Todos los campos son opcionales.',
-                    'Si existe clave, placa o numero de serie se actualiza el equipo coincidente; de lo contrario se crea uno nuevo.',
-                    'Tenencia y tarjeta de circulacion son archivos y se adjuntan desde la edicion del equipo.',
+                    'Si existe clave, placa o número de serie se actualiza el equipo coincidente; de lo contrario se crea uno nuevo.',
+                    'Tenencia y tarjeta de circulación son archivos y se adjuntan desde la edición del equipo.',
                 ],
             ],            [
                 'key' => 'parts',
@@ -413,7 +413,7 @@ class BulkImportController extends Controller
                 ],
                 'notes' => [
                     'Campos obligatorios: name y unit_cost.',
-                    'unit_cost debe ser numerico y puede usar decimales.',
+                    'unit_cost debe ser numérico y puede usar decimales.',
                 ],
             ],
         ];
@@ -445,7 +445,7 @@ class BulkImportController extends Controller
             'personnel' => $this->processPersonnelRow($row, $headerMap, $lineNumber),
             'vehicles' => $this->processVehicleRow($row, $headerMap, $lineNumber, $request),
             'parts' => $this->processPartRow($row, $headerMap, $lineNumber),
-            default => ['status' => 'skipped', 'error' => "Linea {$lineNumber}: tipo de importacion no soportado."],
+            default => ['status' => 'skipped', 'error' => "Línea {$lineNumber}: tipo de importación no soportado."],
         };
     }
 
@@ -464,7 +464,7 @@ class BulkImportController extends Controller
         $nss = $this->sanitizeDigits($this->rowValue($row, $headerMap, 'nss'));
 
         if ($employeeNumber === '' || $firstName === '' || $lastName === '') {
-            return ['status' => 'skipped', 'error' => "Linea {$lineNumber}: faltan employee_number, first_name o last_name."];
+            return ['status' => 'skipped', 'error' => "Línea {$lineNumber}: faltan employee_number, first_name o last_name."];
         }
 
         foreach ([
@@ -488,23 +488,23 @@ class BulkImportController extends Controller
             'emergency_contact_phone' => [$this->rowValue($row, $headerMap, 'emergency_contact_phone'), 40],
         ] as $field => [$value, $maxLength]) {
             if (!$this->fitsMaxLength((string) $value, $maxLength)) {
-                return ['status' => 'skipped', 'error' => "Linea {$lineNumber}: el campo {$field} excede {$maxLength} caracteres."];
+                return ['status' => 'skipped', 'error' => "Línea {$lineNumber}: el campo {$field} excede {$maxLength} caracteres."];
             }
         }
 
         $birthDate = $this->nullableDate($this->rowValue($row, $headerMap, 'birth_date'));
         if ($this->rowValue($row, $headerMap, 'birth_date') !== '' && $birthDate === null) {
-            return ['status' => 'skipped', 'error' => "Linea {$lineNumber}: la fecha de nacimiento no es valida."];
+            return ['status' => 'skipped', 'error' => "Línea {$lineNumber}: la fecha de nacimiento no es válida."];
         }
 
         $hireDate = $this->nullableDate($this->rowValue($row, $headerMap, 'hire_date'));
         if ($this->rowValue($row, $headerMap, 'hire_date') !== '' && $hireDate === null) {
-            return ['status' => 'skipped', 'error' => "Linea {$lineNumber}: la fecha de ingreso no es valida."];
+            return ['status' => 'skipped', 'error' => "Línea {$lineNumber}: la fecha de ingreso no es válida."];
         }
 
         $terminatedAt = $this->nullableDate($this->rowValue($row, $headerMap, 'terminated_at'));
         if ($this->rowValue($row, $headerMap, 'terminated_at') !== '' && $terminatedAt === null) {
-            return ['status' => 'skipped', 'error' => "Linea {$lineNumber}: la fecha de baja no es valida."];
+            return ['status' => 'skipped', 'error' => "Línea {$lineNumber}: la fecha de baja no es válida."];
         }
 
         $isActive = $this->parseBoolean($this->rowValue($row, $headerMap, 'active'), true);
@@ -618,12 +618,12 @@ class BulkImportController extends Controller
         $unitCostValue = $this->rowValue($row, $headerMap, 'unit_cost');
 
         if ($name === '' || $unitCostValue === '') {
-            return ['status' => 'skipped', 'error' => "Linea {$lineNumber}: faltan name o unit_cost."];
+            return ['status' => 'skipped', 'error' => "Línea {$lineNumber}: faltan name o unit_cost."];
         }
 
         $unitCost = $this->nullableDecimal($unitCostValue);
         if ($unitCost === null || $unitCost < 0) {
-            return ['status' => 'skipped', 'error' => "Linea {$lineNumber}: el costo '{$unitCostValue}' no es valido."];
+            return ['status' => 'skipped', 'error' => "Línea {$lineNumber}: el costo '{$unitCostValue}' no es válido."];
         }
 
         $part = Part::firstOrNew([

@@ -146,7 +146,7 @@ class ModulePanelController extends Controller
             ['Personal', 'bi-person-lines-fill', 'personnel.index', 'rrhh', 'ver'],
             ['Nueva alta', 'bi-person-plus', 'personnel.create', 'rrhh', 'personal'],
             ['Asistencia', 'bi-fingerprint', 'attendance.daily', 'rrhh', 'ver'],
-            ['Kardex', 'bi-calendar3-week', 'cardex.index', 'rrhh', 'ver'],
+            ['Kárdex', 'bi-calendar3-week', 'cardex.index', 'rrhh', 'ver'],
             ['Nueva capacitación', 'bi-mortarboard', 'trainings.create', 'rrhh', 'personal'],
             ['Reportes', 'bi-bar-chart', 'hr-reports.files', 'rrhh', 'ver'],
         ],

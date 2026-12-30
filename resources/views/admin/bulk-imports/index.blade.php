@@ -9,7 +9,7 @@
 <div class="card">
     <h2 style="margin:0;">Cargas masivas</h2>
     <p style="margin:8px 0 0; color:#4b5563;">
-        Importa archivos CSV para registrar personal, vehiculos y refacciones en bloque. Cada tarjeta incluye su plantilla descargable.
+        Importa archivos CSV para registrar personal, vehículos y refacciones en bloque. Cada tarjeta incluye su plantilla descargable.
     </p>
 </div>
 
@@ -107,7 +107,7 @@
 
             @if(($importedType === $import['key'] || $importedType === $import['key'].'-sisad') && is_array($importErrors) && count($importErrors) > 0)
                 <div style="margin-top:16px; border:1px solid #fed7aa; background:#fff7ed; border-radius:16px; padding:14px 16px;">
-                    <strong style="display:block; color:#9a3412;">Lineas con error</strong>
+                    <strong style="display:block; color:#9a3412;">Líneas con error</strong>
                     <ul style="margin:10px 0 0; padding-left:18px; color:#9a3412;">
                         @foreach($importErrors as $errorLine)
                             <li>{{ $errorLine }}</li>
