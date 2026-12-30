@@ -20,7 +20,7 @@ Sistema web que unifica Registro Vehicular y el sistema anterior **SISAD** (PHP/
 | Interfaz | Blade, Bootstrap 5.3, Bootstrap Icons; sin compilación de JS |
 | Correo | Microsoft Graph (mailer `graph`) desde la cuenta de Sistemas |
 | Pruebas | PHPUnit (`php artisan test`), `RefreshDatabase` |
-| Zona horaria / idioma | `America/Mexico_City`; `APP_LOCALE=en` en producción |
+| Zona horaria / idioma | `America/Mexico_City`; español fijo en `config/app.php` (no se lee `APP_LOCALE`). Mensajes de validación, sesión y paginación en `lang/es/`; un campo nuevo lleva su nombre en `attributes` de `lang/es/validation.php` |
 
 ## 2. Estructura del proyecto
 
@@ -129,7 +129,8 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 2. Corre las pruebas: `php artisan test` (usa SQLite en memoria).
 3. Convenciones que ya causaron errores:
    - Las pruebas usan SQLite pero producción es MariaDB: evita alias con palabras reservadas y la concatenación `||`.
-   - Producción tiene `APP_LOCALE=en`: no uses `translatedFormat`; escribe los textos en español directamente.
+   - Fechas que ve el usuario (vistas, impresiones, exportaciones): `d/m/Y`, con hora `d/m/Y H:i`. En `value` de `<input>`, URL, API y base sigue `Y-m-d`; en tablas con DataTables pon `data-order` con `Y-m-d`.
+   - Páginas de error: `resources/views/errors/minimal.blade.php` (textos por código). Muestran el mensaje propio de `abort()`; no uses ahí sesión ni base de datos.
    - En una misma vista Blade no mezcles `@php(...)` en línea con bloques `@php ... @endphp`.
    - Archivos de `public/` en vistas: `@publicAsset('images/x.png')` (Hostinger publica la raíz del proyecto).
    - Al editar con scripts, respeta los finales de línea CRLF de los archivos que los tengan.
