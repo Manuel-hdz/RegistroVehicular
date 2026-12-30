@@ -513,6 +513,68 @@ return [
             ],
         ],
 
+        // Recursos Humanos › Reclutamiento
+        'recruitment.index' => [
+            'titulo' => 'Reclutamiento',
+            'que' => 'Menú del reclutamiento y lo pendiente al día de hoy.',
+            'pasos' => ['Pulsa un dato para abrir su lista.', '«Nueva vacante» pide personal; «Nuevo postulante» registra a la persona.', 'Si no ves tu unidad, pide a Recursos Humanos que te la asigne en Unidades.'],
+        ],
+        'recruitment.vacancies.*' => [
+            'titulo' => 'Vacantes',
+            'que' => 'Requisiciones de personal de cada unidad.',
+            'pasos' => [
+                'Elige la unidad, el puesto, las personas requeridas y la fecha de solicitud. Con un perfil se llenan el puesto y el área.',
+                'La fecha de fin se pone sola al contratar a todas las personas requeridas.',
+                'Para dejar de contarla, edítala y marca «Cancelar esta requisición».',
+            ],
+        ],
+        'recruitment.candidates.create|recruitment.candidates.edit' => [
+            'titulo' => 'Datos del postulante',
+            'que' => 'Alta o cambios de un postulante.',
+            'pasos' => ['Elige la vacante: la unidad, el área y el puesto se toman de ella.', 'La edad se calcula con la fecha de nacimiento.', 'Solo los campos con * son obligatorios; lo demás se completa después.'],
+        ],
+        'recruitment.candidates.*' => [
+            'titulo' => 'Postulantes y seguimiento',
+            'que' => 'Cómo va cada postulante en sus etapas.',
+            'pasos' => [
+                'Busca por nombre y pulsa al postulante para abrir su ficha.',
+                'Anota la fecha y el resultado de cada etapa y marca los requisitos entregados. «Guardar seguimiento».',
+                'La fecha de Médicos se toma de la pestaña Médicos.',
+                '«Copiar datos para F1» copia sus datos; «Copiar como fila» los pega en Excel, uno por celda.',
+                'Al terminar, cambia el estado a Contratado, Rechazado o Desistió.',
+            ],
+        ],
+        'recruitment.exams.*' => [
+            'titulo' => 'Médicos',
+            'que' => 'Programación de exámenes de postulantes y trabajadores.',
+            'pasos' => ['Escribe el nombre y elige de la lista: se muestran sus datos.', 'Indica tipo de examen y fecha.', 'Después marca si se realizó, no se presentó o se canceló. «Reprogramado» pide la nueva fecha y crea otra cita.', 'No anotes resultados médicos: van en Clínica.'],
+        ],
+        'recruitment.movements' => [
+            'titulo' => 'Altas y bajas por unidad',
+            'que' => 'Movimientos de personal y contratados que faltan de alta.',
+            'pasos' => ['Filtra por unidad y fechas.', 'Recursos Humanos pulsa «Dar de alta» y desde la ficha crea el expediente con los datos ya llenos.', 'Las bajas se registran en Personal.'],
+        ],
+        'recruitment.reports' => [
+            'titulo' => 'Reportes de reclutamiento',
+            'que' => 'Solicitado, contratado y pendiente, con gráficas.',
+            'pasos' => ['Elige unidad y fechas de solicitud.', '«Detallado» muestra cada vacante con sus postulantes, etapas y médicos.', '«Descargar imagen» guarda una gráfica para tu presentación; «Imprimir o PDF» saca todo el reporte.'],
+        ],
+        'recruitment.profiles.*' => [
+            'titulo' => 'Perfiles de puesto',
+            'que' => 'Lo que la mina pide para cada puesto.',
+            'pasos' => ['Consulta escolaridad, experiencia, requisitos y funciones.', 'Con permiso de catálogos puedes agregarlos o editarlos.'],
+        ],
+        'recruitment.scales.*' => [
+            'titulo' => 'Tabuladores de sueldo',
+            'que' => 'Sueldo diario mínimo y máximo de cada puesto por unidad.',
+            'pasos' => ['Elige unidad y puesto y captura el rango.', 'Si ya existía, se actualiza.'],
+        ],
+        'recruitment.units.*' => [
+            'titulo' => 'Unidades',
+            'que' => 'Quién captura el reclutamiento de cada unidad.',
+            'pasos' => ['Marca a los usuarios de cada unidad y guarda.', 'Solo aparecen quienes ya tienen permiso de Reclutamiento, que se da en Usuarios.', 'Una unidad nueva se escribe igual que el centro de costos de Personal.'],
+        ],
+
         // Recursos Humanos
         'personnel.create|personnel.edit' => [
             'titulo' => 'Datos del colaborador',

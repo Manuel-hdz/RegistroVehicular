@@ -42,7 +42,7 @@ class PersonnelDocumentTest extends TestCase
         Storage::disk('local')->assertExists($docs[0]->path);
 
         $this->actingAs($viewer)->get(route('personnel.index', ['personnel_id' => $person->id]))->assertOk()
-            ->assertSee('Documentos del expediente (1 de 15)')->assertSee('ine-frente.pdf')->assertDontSee('Subir');
+            ->assertSee('Documentos del expediente (1 de 17)')->assertSee('ine-frente.pdf')->assertDontSee('Subir');
         $this->actingAs($viewer)->get(route('personnel.documents.show', [$person, $docs[0]]))->assertOk();
         $this->actingAs($viewer)->get(route('personnel.documents.show', [$other, $docs[0]]))->assertNotFound();
         $this->actingAs($viewer)->delete(route('personnel.documents.destroy', [$person, $docs[0]]))->assertForbidden();
@@ -63,7 +63,7 @@ class PersonnelDocumentTest extends TestCase
         $this->actingAs($hr)->patch(route('personnel.documents.not-applicable', [$person, 'otros']))->assertNotFound();
         $this->assertSame(['infonavit_fonacot'], $person->fresh()->documents_not_applicable);
         $this->actingAs($hr)->get(route('personnel.index', ['personnel_id' => $person->id]))->assertOk()
-            ->assertSee('Documentos del expediente (1 de 15)')->assertSee('Quitar N/A')->assertSee('21/09/2026')->assertSee('10/09/2026');
+            ->assertSee('Documentos del expediente (1 de 17)')->assertSee('Quitar N/A')->assertSee('21/09/2026')->assertSee('10/09/2026');
         $this->actingAs($hr)->patch(route('personnel.documents.not-applicable', [$person, 'infonavit_fonacot']))->assertRedirect();
         $this->assertSame([], $person->fresh()->documents_not_applicable);
 

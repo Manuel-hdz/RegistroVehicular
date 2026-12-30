@@ -7,7 +7,7 @@
         'sex' => ['Masculino', 'Femenino', 'Otro', 'Prefiero no decir'],
         'account_type' => ['Nomina', 'Ahorro', 'Cheques', 'Tarjeta', 'Otra'],
         'blood_type' => ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'],
-        'education_level' => ['Primaria', 'Secundaria', 'Bachillerato', 'Carrera técnica', 'Licenciatura', 'Especialidad', 'Maestría', 'Doctorado'],
+        'education_level' => \App\Models\Personnel::EDUCATION_LEVELS,
     ];
 @endphp
 
