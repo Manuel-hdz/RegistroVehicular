@@ -18,6 +18,8 @@ class PersonnelDocument extends Model
         'curp' => 'CURP',
         'estudios' => 'Comprobante de estudios',
         'domicilio' => 'Comprobante de domicilio',
+        'semanas_cotizadas' => 'Semanas cotizadas (IMSS)',
+        'cartas_recomendacion' => 'Cartas de recomendación',
         'no_antecedentes' => 'Carta de no antecedentes',
         'licencia' => 'Licencia vigente (si aplica)',
         'infonavit_fonacot' => 'Infonavit, Fonacot, Pensión (si aplica)',

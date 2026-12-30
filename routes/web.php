@@ -573,6 +573,41 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             });
         });
 
+        // Reclutamiento: permiso propio, para que las unidades capturen sin entrar a los expedientes.
+        Route::prefix('reclutamiento')->name('recruitment.')->middleware('section:reclutamiento')->group(function () {
+            Route::get('/', [\App\Http\Controllers\RecruitmentController::class, 'index'])->name('index');
+            Route::get('/altas-bajas', [\App\Http\Controllers\RecruitmentController::class, 'movements'])->name('movements');
+            Route::get('/reportes', [\App\Http\Controllers\RecruitmentController::class, 'reports'])->name('reports');
+            Route::middleware('module:reclutamiento,capturar')->group(function () {
+                Route::resource('vacantes', \App\Http\Controllers\JobVacancyController::class)->parameters(['vacantes' => 'vacancy'])->names('vacancies')->only(['create', 'store', 'edit', 'update']);
+                Route::resource('postulantes', \App\Http\Controllers\JobCandidateController::class)->parameters(['postulantes' => 'candidate'])->names('candidates')->only(['create', 'store', 'edit', 'update', 'destroy']);
+                Route::put('/postulantes/{candidate}/etapas', [\App\Http\Controllers\JobCandidateController::class, 'stages'])->name('candidates.stages');
+                Route::patch('/postulantes/{candidate}/estado', [\App\Http\Controllers\JobCandidateController::class, 'status'])->name('candidates.status');
+                Route::post('/medicos', [\App\Http\Controllers\MedicalAppointmentController::class, 'store'])->name('exams.store');
+                Route::patch('/medicos/{appointment}', [\App\Http\Controllers\MedicalAppointmentController::class, 'update'])->name('exams.update');
+            });
+            Route::post('/postulantes/{candidate}/ligar', [\App\Http\Controllers\JobCandidateController::class, 'link'])->middleware('module:rrhh,personal')->name('candidates.link');
+            Route::get('/vacantes', [\App\Http\Controllers\JobVacancyController::class, 'index'])->name('vacancies.index');
+            Route::get('/postulantes', [\App\Http\Controllers\JobCandidateController::class, 'index'])->name('candidates.index');
+            Route::get('/postulantes/{candidate}', [\App\Http\Controllers\JobCandidateController::class, 'show'])->name('candidates.show');
+            Route::get('/medicos', [\App\Http\Controllers\MedicalAppointmentController::class, 'index'])->name('exams.index');
+            Route::controller(\App\Http\Controllers\RecruitmentCatalogController::class)->prefix('catalogos')->group(function () {
+                Route::get('/perfiles', 'profiles')->name('profiles.index');
+                Route::get('/unidades', 'units')->name('units.index');
+                Route::middleware('module:reclutamiento,catalogos')->group(function () {
+                    Route::post('/perfiles', 'saveProfile')->name('profiles.store');
+                    Route::put('/perfiles/{profile}', 'saveProfile')->name('profiles.update');
+                    Route::post('/unidades', 'storeUnit')->name('units.store');
+                    Route::put('/unidades/{unit}', 'updateUnit')->name('units.update');
+                });
+                Route::middleware('module:reclutamiento,tabuladores')->group(function () {
+                    Route::get('/tabuladores', 'scales')->name('scales.index');
+                    Route::post('/tabuladores', 'saveScale')->name('scales.store');
+                    Route::delete('/tabuladores/{scale}', 'destroyScale')->name('scales.destroy');
+                });
+            });
+        });
+
         Route::middleware(['role:superadmin', 'section:rrhh'])->group(function () {
             Route::delete('/personal/{personnel}', [PersonnelController::class, 'destroy'])->name('personnel.destroy');
         });

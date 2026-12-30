@@ -77,9 +77,14 @@ class Navigation
                 $item('vehicles.index', 'Consulta de unidades', 'bi-truck', ['vehicles.*']),
                 $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split'),
             ]] : null,
+            // Las unidades solo tienen Reclutamiento: ven el grupo con esa única opción.
+            ! $user->canAccessSection('rrhh') && $user->canAccessSection('reclutamiento') ? ['key' => 'rrhh', 'label' => 'Recursos Humanos', 'icon' => 'bi-people', 'items' => [
+                $item('recruitment.index', 'Reclutamiento', 'bi-person-plus', ['recruitment.*']),
+            ]] : null,
             $user->canAccessSection('rrhh') ? ['key' => 'rrhh', 'label' => 'Recursos Humanos', 'icon' => 'bi-people', 'items' => [
                 $item('panels.rrhh', 'Panel', 'bi-speedometer2'),
                 $item('personnel.index', 'Personal', 'bi-person-lines-fill', ['personnel.*', 'hr.*']),
+                $user->canAccessSection('reclutamiento') ? $item('recruitment.index', 'Reclutamiento', 'bi-person-plus', ['recruitment.*']) : null,
                 $item('attendance.daily', 'Asistencia', 'bi-fingerprint', ['attendance.daily', 'attendance.period']),
                 $item('attendance.shifts', 'Turnos', 'bi-clock', ['attendance.shifts']),
                 $item('attendance.devices', 'Checador', 'bi-phone', ['attendance.devices*']),

@@ -213,9 +213,9 @@ class UserModulePermissionFeatureTest extends TestCase
     {
         $admin = User::create(['name' => 'Super', 'username' => 'super9', 'password' => 'secret', 'role' => 'superadmin', 'department' => 'sistemas', 'active' => true]);
 
-        // Recursos Humanos abarca dos módulos; Sistemas toma su nombre aunque su módulo no tenga acciones.
+        // Recursos Humanos abarca tres módulos; Sistemas toma su nombre aunque su módulo no tenga acciones.
         $this->actingAs($admin)->get(route('users.index', ['selected_user' => $admin->id]))->assertOk()
-            ->assertSee('data-all="rrhh conductores"><span>Recursos Humanos</span>', false)
+            ->assertSee('data-all="rrhh reclutamiento conductores"><span>Recursos Humanos</span>', false)
             ->assertSee('data-all="proyectos"><span>Sistemas</span>', false)
             ->assertSee('data-all="almacen"><span>Almacén</span>', false);
     }

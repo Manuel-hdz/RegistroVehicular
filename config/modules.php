@@ -51,6 +51,17 @@ return [
                 'sueldos' => 'Ver y editar el sueldo diario',
             ],
         ],
+        // Aparte de rrhh: las unidades capturan aquí sin ver los expedientes de personal. Cada quien ve sus unidades (App\Models\HrUnit).
+        'reclutamiento' => [
+            'label' => 'Reclutamiento',
+            'departments' => ['recursos humanos', 'rrhh'],
+            'actions' => [
+                'ver' => 'Consultar vacantes, postulantes, médicos y reportes de su unidad',
+                'capturar' => 'Capturar vacantes, postulantes, seguimiento y médicos',
+                'catalogos' => 'Editar perfiles de puesto y asignar unidades a los usuarios',
+                'tabuladores' => 'Ver y editar los tabuladores de sueldo',
+            ],
+        ],
         'conductores' => [
             'label' => 'Conductores',
             'departments' => ['recursos humanos', 'rrhh'],

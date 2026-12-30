@@ -12,6 +12,8 @@ class Personnel extends Model
 {
     public const CONTRACT_TYPES = ['Indeterminado', 'Determinado', 'Periodo de prueba', 'Capacitación inicial', 'Obra determinada'];
 
+    public const EDUCATION_LEVELS = ['Primaria', 'Secundaria', 'Bachillerato', 'Carrera técnica', 'Licenciatura', 'Especialidad', 'Maestría', 'Doctorado'];
+
     use HasFactory;
 
     protected $fillable = [

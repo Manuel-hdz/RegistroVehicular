@@ -37,6 +37,7 @@ use App\Models\WarehouseEntry;
 use App\Models\WarehouseMaterialExit;
 use App\Models\WarehouseTransfer;
 use App\Models\WorkPermit;
+use App\Support\Recruitment;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
@@ -367,6 +368,7 @@ class ModulePanelController extends Controller
     {
         $active = Personnel::where('active', true)->count();
         $moves = $this->inMonth(PersonnelMovement::query(), 'moved_on')->selectRaw('type, COUNT(*) AS total')->groupBy('type')->pluck('total', 'type');
+        $recruitment = request()->user()->canAccessSection('reclutamiento') ? Recruitment::summary(request()->user()) : null;
         $punchedToday = AttendancePunch::whereDate('punched_at', today())->whereNotNull('personnel_id')->distinct()->count('personnel_id');
 
         return $this->render('rrhh', [
@@ -383,6 +385,13 @@ class ModulePanelController extends Controller
                 self::tile('Vacaciones del mes (días)', $this->inMonth(PersonnelCardexEntry::query(), 'entry_date')->where('code', 'V')->count(), 'cardex.index'),
                 self::tile('Comidas de hoy', ComedorRecord::whereDate('recorded_at', today())->count(), 'comedor.records'),
             ]],
+            ...($recruitment ? [['Reclutamiento (al día de hoy)', 'bi-person-plus', [
+                self::tile('Vacantes abiertas', $recruitment['vacancies'], 'recruitment.vacancies.index'),
+                self::tile('Personas por contratar', $recruitment['pending'], 'recruitment.reports'),
+                self::tile('Postulantes en proceso', $recruitment['in_process'], 'recruitment.candidates.index'),
+                self::tile('Contratados sin alta en Personal', $recruitment['without_file'], 'recruitment.movements', [], 'warn'),
+                self::tile('Médicos programados hoy', $recruitment['exams_today'], 'recruitment.exams.index'),
+            ]]] : []),
             ['Capacitación y cumpleaños', 'bi-mortarboard', [
                 self::tile('Capacitaciones del mes', $this->inMonth(Training::query(), 'starts_on')->count(), 'trainings.index'),
                 self::tile('Cumpleaños de este mes', Personnel::where('active', true)->whereMonth('birth_date', now()->month)->count(), 'hr-reports.birthdays'),

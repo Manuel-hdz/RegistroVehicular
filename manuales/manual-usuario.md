@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 29/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 30/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -201,6 +201,20 @@ Personal (expediente, foto, beneficiarios, altas y bajas), asistencia del reloj 
 ### Panel de Recursos Humanos
 - **Últimos ingresos:** las 10 personas que entraron más recientemente (altas y reingresos), con fecha de ingreso, número, puesto y departamento. Siempre es al día de hoy: no cambia con el periodo. Pulsa el nombre para abrir el expediente, o **Ver altas y bajas** para el reporte completo. Si alguien ya causó baja, dice *(baja)*. También se puede incluir en el PDF del panel.
 
+### Reclutamiento
+Menú **Recursos Humanos › Reclutamiento**. Las pestañas llevan a todas las vistas. Recursos Humanos ve todas las unidades; el personal de las unidades solo ve y captura en las suyas, sin entrar a los expedientes de personal.
+
+**Para que una unidad capture:** el administrador le da al usuario los permisos de *Reclutamiento* (consultar y capturar) en *Configuración › Usuarios*. Después, Recursos Humanos lo marca en su unidad en **Unidades**. Una unidad nueva se escribe igual que el centro de costos de Personal, para que cuadren sus altas y bajas.
+
+- **Vacantes:** es la requisición de personal de la unidad: puesto, área, personas requeridas y fecha de solicitud. La **fecha de fin** se pone sola al contratar a todas las personas, y se quita si alguna deja de estar contratada. Una requisición cancelada no cuenta como pendiente.
+- **Postulantes:** al elegir la vacante, la unidad, el área y el puesto se toman de ella. La edad se calcula sola. Solo son obligatorios nombre, apellido paterno, unidad, área y puesto. La lista muestra la fecha y el resultado de cada etapa: entrevista, prueba técnica, médicos, filtro 1 (liberación), filtro 2 (mina) e inducción.
+- **Ficha del postulante:** ahí se guardan las etapas y los requisitos del expediente ya entregados. **Copiar datos para F1** copia sus datos con etiqueta; **Copiar como fila** los pega en Excel, uno por celda. Avisa si la CURP ya tiene expediente.
+- **Médicos:** escribe el nombre del postulante o trabajador y se muestran sus datos. Tipos: ingreso, periódico, regreso y especialista. **Reprogramado** pide la nueva fecha y crea otra cita; la anterior queda en el historial. Si el postulante se rechaza o desiste, su cita pendiente se cancela sola. Aquí solo va la cita: los resultados médicos van en Clínica.
+- **Contratado:** al cambiar el estado, la vacante descuenta a esa persona. Luego Recursos Humanos usa **Dar de alta en Personal**, que abre el alta con los datos ya llenos. Si es reingreso, **Ligar a su expediente** usa el anterior y después se reactiva.
+- **Altas y bajas:** contratados que faltan de alta y los movimientos de cada unidad entre dos fechas. Las bajas se registran en *Personal*.
+- **Reportes:** el **general** da lo solicitado, contratado y pendiente por unidad y puesto, con gráficas; el **detallado**, cada vacante con sus postulantes, etapas y médicos. Las fechas son las de solicitud de la vacante. **Descargar imagen** guarda una gráfica para presentaciones.
+- **Perfiles de puesto** y **Tabuladores:** los perfiles guardan lo que pide la mina; el tabulador, el sueldo diario mínimo y máximo de un puesto en una unidad. Los tabuladores solo los ve quien tiene ese permiso.
+
 ### Buscar personal
 En **Personal**, los filtros **Mostrar** (activos, bajas o todos), **Centro de costos** y **Departamento** acortan la lista de *Buscar colaborador*, y se pueden combinar. Abajo dice cuántas personas quedan, y se abre el expediente de la primera. **Quitar filtros** regresa la lista completa. En el buscador también puedes escribir el centro de costos.
 
@@ -237,9 +251,9 @@ La pantalla de registro (**https://clfmarca.com/comedor**) anota a cada persona 
 *Recursos Humanos › Cargar documentos* importa claves de kardex desde un archivo CSV con columnas **clave, fecha, nombre**. La pantalla muestra las claves permitidas y una plantilla para descargar.
 
 ### Documentos del expediente
-En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del expediente** con la lista de la hoja de ingreso (solicitud, INE, IMSS, acta de nacimiento, cuenta BBVA, RFC, CURP, estudios, domicilio, no antecedentes, licencia, Infonavit/Fonacot, DC-3, carta de liberación, vacunas COVID y otros).
+En **Personal**, al elegir un colaborador aparece la tarjeta **Documentos del expediente** con la lista de la hoja de ingreso (solicitud, INE, IMSS, acta de nacimiento, cuenta BBVA, RFC, CURP, estudios, domicilio, semanas cotizadas, cartas de recomendación, no antecedentes, licencia, Infonavit/Fonacot, DC-3, carta de liberación, vacunas COVID y otros).
 - El círculo verde indica que ya se entregó. Si un documento no le corresponde al colaborador (por ejemplo licencia o Infonavit), pulsa **No aplica**; se marca N/A y cuenta como completo. **Quitar N/A** lo regresa a pendiente.
-- El contador del título dice cuántos van de 15 (entregados más N/A; no cuenta "Otros").
+- El contador del título dice cuántos van de 17 (entregados más N/A; no cuenta "Otros").
 - Para subir: elige el documento, selecciona uno o varios archivos (PDF, JPG o PNG; el tamaño máximo aparece junto al campo, hasta 10 MB) y pulsa **Subir**. Un documento puede tener varios archivos (por ejemplo INE frente y reverso).
 - Haz clic en el nombre del archivo para verlo. La ✕ lo elimina.
 - En **Datos laborales** aparecen la **Fecha de inducción** (se captura en Editar) y el **Último examen médico**, que se toma solo de los exámenes registrados en Clínica.

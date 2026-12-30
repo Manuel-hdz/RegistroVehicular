@@ -28,8 +28,8 @@ class HrReportTest extends TestCase
         $pending->movements()->create(['type' => 'baja', 'moved_on' => '2026-11-01', 'department' => 'MAC', 'notes' => 'Fuera de periodo', 'source' => 'sistema']);
 
         $this->actingAs($user)->get(route('hr-reports.files'))->assertOk()
-            ->assertSee('Beto')->assertSee('1 de 15')->assertDontSee('Completa')->assertDontSee('Ciro');
-        $this->actingAs($user)->get(route('hr-reports.files', ['todos' => 1]))->assertOk()->assertSee('Completa')->assertSee('15 de 15');
+            ->assertSee('Beto')->assertSee('1 de 17')->assertDontSee('Completa')->assertDontSee('Ciro');
+        $this->actingAs($user)->get(route('hr-reports.files', ['todos' => 1]))->assertOk()->assertSee('Completa')->assertSee('17 de 17');
         $this->actingAs($user)->get(route('hr-reports.movements'))->assertOk()
             ->assertSee('Renuncia voluntaria')->assertDontSee('Fuera de periodo')->assertSee('50.0%');
         $this->actingAs($user)->get(route('hr-reports.headcount'))->assertOk()->assertSee('ZARPEO')->assertSee('Ayudante')->assertDontSee('MAC');

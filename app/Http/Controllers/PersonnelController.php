@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Driver;
+use App\Models\HrUnit;
+use App\Models\JobCandidate;
 use App\Models\Personnel;
 use App\Services\VacationAccrualService;
 use Illuminate\Http\RedirectResponse;
@@ -208,20 +210,41 @@ class PersonnelController extends Controller
         return view('personnel.appointment-letter', ['personnel' => $personnel, 'appointment' => $appointment, 'company' => config('compras.company')]);
     }
 
-    public function create(): View
+    /** Con ?candidato= abre el alta con los datos del postulante contratado. */
+    public function create(Request $request): View
     {
-        return view('personnel.create');
+        $candidate = $this->hiredCandidate($request, 'candidato');
+
+        return view('personnel.create', ['candidate' => $candidate, 'personnel' => $candidate ? new Personnel($candidate->only([
+            'first_name', 'last_name', 'middle_name', 'rfc', 'curp', 'nss', 'position', 'birth_date', 'birthplace', 'education_level', 'address', 'phone',
+        ]) + ['department' => $candidate->area, 'cost_control_name' => $candidate->unit->name, 'hire_date' => $candidate->status_on,
+            'induction_date' => $candidate->stages()->where('stage', 'induccion')->value('stage_on')]) : null]);
+    }
+
+    /** Postulante contratado y sin expediente, de una unidad que el usuario ve. */
+    private function hiredCandidate(Request $request, string $key): ?JobCandidate
+    {
+        if (! $request->filled($key)) {
+            return null;
+        }
+        $candidate = JobCandidate::where('status', 'contratado')->whereNull('personnel_id')->findOrFail($request->integer($key));
+        abort_unless($request->user()->canAccessModule('reclutamiento'), 403);
+        HrUnit::authorize($request->user(), $candidate->hr_unit_id);
+
+        return $candidate;
     }
 
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validatePayload($request);
         $license = $this->validateLicense($request);
+        $candidate = $this->hiredCandidate($request, 'job_candidate_id');
         $data['active'] = $request->has('active');
         $data['photo_path'] = $this->storePhoto($request);
         $data['terminated_at'] = $data['active'] ? null : now()->toDateString();
 
         $personnel = Personnel::create($data);
+        $candidate?->update(['personnel_id' => $personnel->id]);
         if ($license) {
             $personnel->syncDriverLicense($license['driver_license'], $license['driver_license_expires_at']);
         }
