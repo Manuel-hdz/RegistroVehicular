@@ -70,6 +70,7 @@ return [
                 'ver' => 'Consultar la pre-nómina de su unidad',
                 'capturar' => 'Capturar y enviar las incidencias de su unidad',
                 'devolver' => 'Devolver a la unidad una pre-nómina enviada',
+                'configurar' => 'Designar quién captura y la fecha límite',
             ],
         ],
         // Sin departamento a propósito: trae sueldos y descuentos de todos. Solo SuperAdmin y a quien se le dé el permiso, también dentro de RH.

@@ -218,7 +218,9 @@ Menú **Recursos Humanos › Reclutamiento**. Las pestañas llevan a todas las v
 ### Pre-nómina
 Menú **Recursos Humanos › Pre-nómina**. Cada unidad captura las incidencias semanales de su gente y las envía a Recursos Humanos. **No muestra sueldos ni importes.**
 
-**Para que una unidad capture:** el administrador le da al usuario los permisos de *Pre-nómina* (consultar y capturar) en *Configuración › Usuarios* y Recursos Humanos lo marca en *Reclutamiento › Unidades*. Cada quien ve solo sus unidades.
+**Quién captura:** en *Pre-nómina › Quién captura y fecha límite*, Recursos Humanos elige la unidad y el usuario y pulsa *Designar*. El permiso se da solo y cada quien ve únicamente sus unidades. *Quitar* le retira la unidad y, si era la última, el permiso. Un auxiliar de RH necesita el permiso *Designar quién captura y la fecha límite*.
+
+**Fecha límite y avisos:** en la misma pantalla se fija el día, la hora y desde cuándo avisar (1 a 3 días antes). Para cambiar una sola semana (por ejemplo, por un festivo), usa el campo al pie de esa semana. Mientras falte enviarla, el designado ve el aviso en todas sus pantallas; si tiene correo capturado, recibe uno al empezar el aviso y otro al vencer. Después de la fecha todavía puede enviarla: RH la verá como *Fuera de fecha*. No se avisa si la unidad no tiene gente de pago semanal o la nómina de esa semana ya se cerró.
 
 1. Elige la semana, de jueves a miércoles, y pulsa *Capturar* en tu unidad.
 2. Las faltas, permisos sin goce, incapacidades y vacaciones vienen del kardex; corrige lo que haga falta. Las horas de más del checador son solo referencia.

@@ -617,6 +617,13 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
         // Pre-nómina: la unidad captura incidencias sin ver sueldos.
         Route::prefix('pre-nomina')->name('presheets.')->middleware('section:prenomina')->controller(\App\Http\Controllers\PayrollPresheetController::class)->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::controller(\App\Http\Controllers\PayrollPresheetSettingsController::class)->middleware('module:prenomina,configurar')->group(function () {
+                Route::get('/configuracion', 'index')->name('settings');
+                Route::put('/configuracion', 'rule')->name('rule');
+                Route::put('/fecha-limite/{week}', 'week')->name('week');
+                Route::post('/designados', 'store')->name('designees.store');
+                Route::delete('/designados/{designee}', 'destroy')->name('designees.destroy');
+            });
             Route::get('/{unit}/{week}', 'edit')->name('edit');
             Route::put('/{unit}/{week}', 'update')->middleware('module:prenomina,capturar')->name('update');
             Route::patch('/{unit}/{week}/devolver', 'reopen')->middleware('module:prenomina,devolver')->name('reopen');
