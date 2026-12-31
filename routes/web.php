@@ -598,6 +598,7 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
                     Route::post('/', 'store')->name('store');
                     Route::put('/{run}/incidencias', 'incidents')->name('incidents');
                     Route::post('/{run}/recalcular', 'recalculate')->name('recalculate');
+                    Route::post('/{run}/pre-nominas', 'applyPresheets')->name('presheets');
                     Route::delete('/{run}', 'destroy')->name('destroy');
                     Route::post('/{run}/recibos/{slip}/movimientos', 'movement')->name('slips.movement');
                     Route::delete('/{run}/recibos/{slip}', 'removeSlip')->name('slips.destroy');
@@ -611,6 +612,14 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
                 Route::get('/{run}/exportar/{kind}', 'export')->name('export');
                 Route::get('/{run}/recibos/{slip}', 'slip')->name('slip');
             });
+        });
+
+        // Pre-nómina: la unidad captura incidencias sin ver sueldos.
+        Route::prefix('pre-nomina')->name('presheets.')->middleware('section:prenomina')->controller(\App\Http\Controllers\PayrollPresheetController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{unit}/{week}', 'edit')->name('edit');
+            Route::put('/{unit}/{week}', 'update')->middleware('module:prenomina,capturar')->name('update');
+            Route::patch('/{unit}/{week}/devolver', 'reopen')->middleware('module:prenomina,devolver')->name('reopen');
         });
 
         // Reclutamiento: permiso propio, para que las unidades capturen sin entrar a los expedientes.

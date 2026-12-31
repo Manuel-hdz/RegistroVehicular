@@ -4,6 +4,7 @@ namespace App\Services\Payroll;
 
 use App\Models\PayrollConcept;
 use App\Models\PayrollParameter;
+use App\Models\PayrollPresheet;
 use App\Models\PayrollProfile;
 use App\Models\PayrollRecurring;
 use App\Models\PayrollRun;
@@ -13,6 +14,8 @@ use App\Models\Personnel;
 use App\Models\PersonnelCardexEntry;
 use App\Services\AttendanceCalculator;
 use App\Services\SystemAudit;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -28,7 +31,7 @@ class PayrollRunBuilder
     public function addPeople(PayrollRun $run): int
     {
         $people = $this->eligible($run)->get();
-        $incidents = $run->type === 'ordinaria' ? $this->incidents($run, $people) : [];
+        $incidents = $run->type === 'ordinaria' ? $this->incidents($run->starts_on, $run->ends_on, $people) : [];
         foreach ($people as $person) {
             // Sin evento de bitácora: guardaría el sueldo de cada quien. Se registra la operación completa al recalcular.
             (new PayrollSlip(['payroll_run_id' => $run->id, 'personnel_id' => $person->id, 'name' => $person->full_name, 'inputs' => $incidents[$person->id] ?? []]))->saveQuietly();
@@ -37,11 +40,20 @@ class PayrollRunBuilder
         return $people->count();
     }
 
-    private function eligible(PayrollRun $run)
+    private function eligible(PayrollRun $run): Builder
     {
         $from = $run->starts_on->toDateString();
         $to = $run->ends_on->toDateString();
         $others = PayrollRun::where('type', $run->type)->whereDate('starts_on', '<=', $to)->whereDate('ends_on', '>=', $from)->pluck('id')->push($run->id);
+
+        return $this->candidates($run)->whereNotIn('id', PayrollSlip::whereIn('payroll_run_id', $others)->whereNotNull('personnel_id')->select('personnel_id'));
+    }
+
+    /** Quiénes van en una nómina así, estén o no ya en otra. La pre-nómina usa la misma lista. */
+    public function candidates(PayrollRun $run): Builder
+    {
+        $from = $run->starts_on->toDateString();
+        $to = $run->ends_on->toDateString();
 
         return Personnel::with('workShift')
             ->where(fn ($q) => $q->where('active', true)->orWhereDate('terminated_at', '>=', $run->type === 'aguinaldo' ? $to : $from))
@@ -51,23 +63,22 @@ class PayrollRunBuilder
             ->whereNotIn('id', PayrollProfile::where('included', false)->select('personnel_id'))
             ->when($run->type === 'ordinaria', fn ($q) => $run->frequency === 'semanal'
                 ? $q->whereNotIn('id', PayrollProfile::where('frequency', '<>', 'semanal')->select('personnel_id'))
-                : $q->whereIn('id', PayrollProfile::where('frequency', $run->frequency)->select('personnel_id')))
-            ->whereNotIn('id', PayrollSlip::whereIn('payroll_run_id', $others)->whereNotNull('personnel_id')->select('personnel_id'));
+                : $q->whereIn('id', PayrollProfile::where('frequency', $run->frequency)->select('personnel_id')));
     }
 
     /** @return array<int, array<string, float>> incidencias del kardex y sugerencia de horas extra del checador */
-    private function incidents(PayrollRun $run, Collection $people): array
+    public function incidents(Carbon $from, Carbon $to, Collection $people): array
     {
         $result = [];
         $entries = PersonnelCardexEntry::whereIn('personnel_id', $people->pluck('id'))->whereIn('code', array_keys(self::CARDEX))
-            ->whereDate('entry_date', '>=', $run->starts_on->toDateString())->whereDate('entry_date', '<=', $run->ends_on->toDateString())->get(['personnel_id', 'code']);
+            ->whereDate('entry_date', '>=', $from->toDateString())->whereDate('entry_date', '<=', $to->toDateString())->get(['personnel_id', 'code']);
         foreach ($entries as $entry) {
             $key = self::CARDEX[$entry->code];
             $result[$entry->personnel_id][$key] = ($result[$entry->personnel_id][$key] ?? 0) + 1;
         }
         $withShift = $people->filter(fn ($p) => $p->workShift);
         if ($withShift->isNotEmpty()) {
-            foreach ($this->attendance->rows($withShift, $run->starts_on, $run->ends_on)->groupBy(fn ($row) => $row['personnel']->id) as $id => $days) {
+            foreach ($this->attendance->rows($withShift, $from, $to)->groupBy(fn ($row) => $row['personnel']->id) as $id => $days) {
                 $extra = $days->sum(fn ($row) => $row['hours'] ? max(0, $row['hours'] - $row['shift']->startsAt($row['date'])->diffInMinutes($row['shift']->endsAt($row['date'])) / 60) : 0);
                 $result[$id]['clock_extra'] = round($extra, 1);
                 $result[$id]['clock_absences'] = $days->where('status', 'falta')->count();
@@ -81,11 +92,39 @@ class PayrollRunBuilder
     public function reloadCardex(PayrollRun $run): void
     {
         $slips = $run->slips()->whereNotNull('personnel_id')->get();
-        $incidents = $this->incidents($run, Personnel::with('workShift')->whereIn('id', $slips->pluck('personnel_id'))->get());
+        $incidents = $this->incidents($run->starts_on, $run->ends_on, Personnel::with('workShift')->whereIn('id', $slips->pluck('personnel_id'))->get());
         foreach ($slips as $slip) {
             $slip->inputs = array_diff_key($slip->inputs ?? [], array_flip([...self::CARDEX, 'clock_extra', 'clock_absences'])) + ($incidents[$slip->personnel_id] ?? []);
             $slip->saveQuietly();
         }
+    }
+
+    /** Pre-nóminas de la semana de esta nómina, por unidad. */
+    public function presheets(PayrollRun $run): Collection
+    {
+        return $run->type !== 'ordinaria' || $run->frequency !== 'semanal' ? collect() : PayrollPresheet::with(['unit', 'submitter'])->withCount('entries')
+            ->whereDate('starts_on', $run->starts_on->toDateString())->whereDate('ends_on', $run->ends_on->toDateString())
+            ->when($run->unit, fn ($q, $unit) => $q->whereHas('unit', fn ($u) => $u->where('name', $unit)))->get()->sortBy('unit.name')->values();
+    }
+
+    /** Pasa a los recibos las incidencias de las pre-nóminas enviadas: sustituyen a las que tenían esas personas. */
+    public function applyPresheets(PayrollRun $run): int
+    {
+        abort_unless($run->isDraft(), 422, 'La nómina ya está cerrada.');
+        $sheets = $this->presheets($run)->filter->isSent()->load('entries');
+        $entries = $sheets->flatMap->entries->keyBy('personnel_id');
+        $slips = $run->slips()->whereIn('personnel_id', $entries->keys())->get();
+        DB::transaction(function () use ($run, $sheets, $entries, $slips) {
+            foreach ($slips as $slip) {
+                $entry = $entries[$slip->personnel_id];
+                $slip->inputs = array_filter(['unit_notes' => $entry->notes]) + ($entry->inputs ?? []) + array_diff_key($slip->inputs ?? [], PayrollSlip::INPUTS, ['unit_notes' => 1]);
+                $slip->saveQuietly();
+            }
+            $sheets->each->update(['payroll_run_id' => $run->id, 'applied_at' => now()]);
+            $this->recalculate($run, $slips->pluck('id')->all());
+        });
+
+        return $slips->count();
     }
 
     /** Recalcula los recibos (todos o los indicados) con el sueldo, perfil y descuentos actuales. */
@@ -168,6 +207,8 @@ class PayrollRunBuilder
             'service_years' => $person->hire_date ? max(1, (int) floor($person->hire_date->diffInYears($run->ends_on)) + 1) : 1,
             'payment_mode' => $profile->payment_mode,
             'payment_value' => $profile->payment_value,
+            'agreed_net' => $profile->payment_mode === 'neto' ? $profile->agreed_net : null,
+            'period_days' => $run->periodDays(),
             'registered_sbc' => $profile->registered_sbc,
             'infonavit_type' => $profile->infonavit_type,
             'infonavit_value' => (float) $profile->infonavit_value,

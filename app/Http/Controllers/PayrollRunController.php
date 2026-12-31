@@ -104,6 +104,7 @@ class PayrollRunController extends Controller
 
                 return $sum;
             }, []),
+            'presheets' => $run->isDraft() ? $this->builder->presheets($run) : collect(),
             'parameter' => $parameter = PayrollParameter::for($run->pay_on),
             'stale' => $parameter->staleReason($run->pay_on),
         ]);
@@ -136,6 +137,14 @@ class PayrollRunController extends Controller
         $this->builder->recalculate($run);
 
         return back()->with('status', 'Nómina recalculada.'.($added ? " Se agregaron $added trabajador(es)." : ''));
+    }
+
+    /** Trae las incidencias que enviaron las unidades. */
+    public function applyPresheets(PayrollRun $run): RedirectResponse
+    {
+        $count = $this->builder->applyPresheets($run);
+
+        return back()->with('status', $count ? "Incidencias de las unidades aplicadas a $count trabajador(es)." : 'No hay pre-nóminas enviadas con trabajadores de esta nómina.');
     }
 
     public function status(Request $request, PayrollRun $run): RedirectResponse

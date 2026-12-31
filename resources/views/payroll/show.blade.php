@@ -76,6 +76,20 @@
     </div>
 </div>
 
+@if($canCalc && $presheets->isNotEmpty())
+<div class="card">
+    <div class="page-head"><div><h3 class="section-title" style="margin:0;"><i class="bi bi-clipboard-check"></i> Pre-nóminas de las unidades</h3><p>Al traerlas, sus incidencias sustituyen a las que tengan esas personas en esta nómina.</p></div>
+        @if($presheets->contains(fn ($s) => $s->isSent()))<form method="POST" action="{{ route('payroll.presheets', $run) }}" onsubmit="return confirm('¿Traer las pre-nóminas enviadas? Sustituyen las incidencias capturadas de esas personas.');">@csrf<button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-download"></i> Traer las enviadas</button></form>@endif</div>
+    <div class="table-responsive"><table class="table table-sm" style="width:100%;"><tbody>
+        @foreach($presheets as $sheet)
+            <tr><td><strong>{{ $sheet->unit->name }}</strong> <span class="text-soft">{{ $sheet->entries_count }}</span></td>
+                <td><span class="pill {{ $sheet->isSent() ? 'pill-ok' : 'pill-warn' }}">{{ \App\Models\PayrollPresheet::STATUSES[$sheet->status] }}</span>@if($sheet->isSent()) <span class="text-soft">{{ $sheet->submitter?->name }} · {{ $sheet->submitted_at->format('d/m/Y H:i') }}</span>@endif</td>
+                <td>@if($sheet->payroll_run_id === $run->id){{ $sheet->isSent() && $sheet->submitted_at->lte($sheet->applied_at) ? 'Ya está en esta nómina' : 'Cambió después de traerla' }}@elseif($sheet->isSent())Falta traerla @endif</td></tr>
+        @endforeach
+    </tbody></table></div>
+</div>
+@endif
+
 @if($warned->isNotEmpty())
 <div class="card">
     <details @if($run->isDraft() && $warned->count() <= 15) open @endif>
@@ -104,7 +118,8 @@
                     @foreach($group as $slip)
                         <tr data-slip="{{ $slip->id }}" data-search="{{ \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($slip->name.' '.$slip->employee_number.' '.$unit)) }}">
                             <td><a href="{{ route('payroll.slip', [$run, $slip]) }}">{{ $slip->name }}</a> <span class="text-soft">{{ $slip->employee_number }}</span>@if($slip->warnings) <i class="bi bi-exclamation-triangle text-warning" title="{{ implode(' ', $slip->warnings) }}"></i>@endif
-                                @if(($slip->inputs['clock_extra'] ?? 0) > 0 || ($slip->inputs['clock_absences'] ?? 0) > 0)<div class="text-soft">Checador: {{ $slip->inputs['clock_extra'] ?? 0 }} h de más, {{ $slip->inputs['clock_absences'] ?? 0 }} día(s) sin checar</div>@endif</td>
+                                @if(($slip->inputs['clock_extra'] ?? 0) > 0 || ($slip->inputs['clock_absences'] ?? 0) > 0)<div class="text-soft">Checador: {{ $slip->inputs['clock_extra'] ?? 0 }} h de más, {{ $slip->inputs['clock_absences'] ?? 0 }} día(s) sin checar</div>@endif
+                                @if($slip->inputs['unit_notes'] ?? null)<div class="text-soft" style="white-space:normal;"><i class="bi bi-chat-left-text"></i> {{ $slip->inputs['unit_notes'] }}</div>@endif</td>
                             <td class="num">{{ $money($slip->daily_salary) }}</td>
                             @if($ordinary)@foreach(\App\Models\PayrollSlip::INPUTS as $key => $label)
                                 <td>@if($canCalc)<input type="number" min="0" step="{{ str_contains($key, 'hours') ? '0.5' : '1' }}" data-key="{{ $key }}" value="{{ ($slip->inputs[$key] ?? 0) ?: '' }}" aria-label="{{ $label }} de {{ $slip->name }}">@else{{ ($slip->inputs[$key] ?? 0) ?: '' }}@endif</td>
