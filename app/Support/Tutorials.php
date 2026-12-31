@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Commitment;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 
@@ -24,7 +25,17 @@ class Tutorials
             return false;
         }
 
-        return $tutorial['permiso'] === null || $user->canPerform(...$tutorial['permiso']);
+        // Las mismas condiciones con que App\Support\Navigation muestra cada pantalla.
+        $screen = match ($tutorial['solo'] ?? null) {
+            null => true,
+            'chat' => $user->canUseChat(),
+            'equipo' => $user->managedTeamModules() !== [],
+            'compromisos' => Commitment::hasAccess($user),
+            'sistemas' => $user->isSystemsUser() && $user->canAccessSection('configuracion'),
+            'superadmin' => $user->role === 'superadmin',
+        };
+
+        return $screen && ($tutorial['permiso'] === null || $user->canPerform(...$tutorial['permiso']));
     }
 
     /** Los que el usuario puede ver y ya tienen su video, por clave. */

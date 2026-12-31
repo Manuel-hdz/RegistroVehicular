@@ -112,6 +112,7 @@ Requisiciones, Soporte de Sistemas y Directorio no necesitan permiso: los usa cu
 - **Directorio:** contactos de la empresa. El icono de copiar, junto a cada correo, lo deja en el portapapeles; la palomita confirma que se copió.
 - **Tutoriales:** videos de alrededor de un minuto, con voz y subtítulos, que enseñan los pasos de cada pantalla. Solo aparecen los de tus permisos: si te dan uno nuevo, sus videos aparecen solos.
   - Busca por nombre o baja hasta tu área y pulsa el video. En las pantallas que tienen uno, el botón **?** lo ofrece con *Ver video*.
+  - Hay videos de todos los módulos. El de *Registrarte con una invitación* lo ve el superadministrador, en Configuración, para enviárselo a los invitados, que todavía no pueden entrar.
   - Las personas y los importes de los videos son inventados.
   - *Subir o cambiar videos* (solo superadministrador): al final de la misma pantalla, selecciona uno o varios MP4 sin cambiarles el nombre y pulsa **Subir**. Si el video ya existe, se reemplaza. *Faltan … por subir* dice cuáles no se han cargado; mientras tanto nadie los ve.
 - **Chat:** mensajes entre usuarios del sistema, pensado para quien no tiene Teams (auxiliares, vigilancia, almacén). Solo aparece si Sistemas lo encendió y tu cuenta lo tiene habilitado.
