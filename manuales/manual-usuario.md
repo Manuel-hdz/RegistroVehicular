@@ -7,6 +7,8 @@
 
 **Cambio de SISAD al sistema nuevo (1 de enero de 2027):** cada área tiene su guía en `manuales/migracion-2027/`; empieza por `00-plan-general.md`.
 
+**Contenido:** 1 Entrar · 2 Cómo está organizado y permisos · 3 Inicio, requisiciones y soporte · 4 Registro vehicular · 5 Mantenimiento · 6 Almacén · 7 Compras · 8 Recursos Humanos · 9 Seguridad · 10 Laboratorio, Producción y Desarrollo · 11 Clínica · 12 Sistemas y Configuración · 13 Compromisos y minutas · Glosario · Preguntas frecuentes
+
 ---
 
 ## 1. Entrar al sistema
@@ -22,6 +24,10 @@
 **Demasiados intentos.** Con 5 contraseñas equivocadas en un minuto (o 20 en una hora) hay que esperar el tiempo que indica la pantalla; tu cuenta no se bloquea.
 
 **¿Olvidaste tu contraseña?** Pide a Sistemas una contraseña temporal; al entrar tendrás que cambiarla.
+
+**Cambiar tu contraseña cuando quieras:** toca tu nombre, arriba a la derecha, y elige **Cambiar contraseña**. Pide la actual y la nueva dos veces. La nueva lleva al menos 8 caracteres, con letras y números, y debe ser distinta de la actual.
+
+**Salir:** en ese mismo menú, **Cerrar sesión**. Hazlo siempre en equipos compartidos.
 
 ## 2. Cómo está organizado
 
@@ -43,12 +49,38 @@
 | **Auxiliar** | Solo las acciones que le asignaron (por ejemplo, en Almacén: registrar salidas pero no entradas). |
 | **Gerencia** | Consulta todos los módulos sin modificar, más el **Panel de Gerencia**. |
 | **Sistemas** | Todo, más el menú **Sistemas** (panel, servicios, detectores, resguardo de equipos, consumibles, Tailscale y Starlink). |
-| **Superadministrador** | Todo, más **Configuración** (usuarios, chat, asistente, centros de costos, tabla de vacaciones, cargas masivas, bitácora y eliminar registros). |
+| **Superadministrador** | Todo, más **Configuración** (usuarios, notificaciones, chat, asistente, centros de costos, tabla de vacaciones, cargas masivas, bitácora y eliminar registros). |
 | **Vigilancia** | Solo registra salidas y entradas de vehículos. |
 
 **Clínica es confidencial:** ni Sistemas ni Gerencia la ven por su departamento. **Nóminas** tampoco se ve por departamento, ni en Recursos Humanos: el permiso se da persona por persona. En **Compromisos**, Sistemas solo ve los de su área, porque hay datos de salud de trabajadores.
 
 Si te falta una opción que necesitas, pide el permiso al administrador de tu área.
+
+#### Permisos que se pueden dar en cada módulo
+
+Un auxiliar solo hace lo que tiene marcado. *Consultar* permite ver las pantallas sin cambiar nada.
+
+| Módulo | Permisos |
+|---|---|
+| Almacén | Consultar · entradas · salidas y entregas · editar materiales y refacciones · cambiar ubicaciones · marcar materiales de requisiciones · inventario físico, mínimos y máximos |
+| Compras | Consultar · cambiar estatus de requisiciones · cotizaciones y pedidos (los autoriza el administrador) · proveedores · pagos · caja chica |
+| Recursos Humanos | Consultar · registrar y editar personal · registrar e importar kárdex · ver y editar el sueldo diario |
+| Reclutamiento | Consultar su unidad · capturar · perfiles de puesto y unidades · tabuladores de sueldo |
+| Pre-nómina | Consultar su unidad · capturar y enviar · devolver a la unidad · designar quién captura y la fecha límite |
+| Nóminas | Consultar · calcular · cerrar, reabrir y marcar como pagadas · configurar |
+| Conductores | Consultar · registrar y editar |
+| Vehículos y salidas | Consultar vehículos · registrar, editar e importar · consultar y exportar salidas |
+| Mantenimiento | Consultar · estado de unidades · backlog · órdenes de trabajo · mecánicos · servicios externos · preventivo (lecturas, servicios y gamas) · combustible · checklist diario · componentes mayores |
+| Seguridad industrial | Consultar · recorridos · accidentes e incidentes · elaborar permisos de trabajo · autorizar permisos de trabajo |
+| Laboratorio | Consultar · registrar muestras y rupturas |
+| Producción | Consultar · producción diaria y presupuesto · colados y cobranza |
+| Desarrollo | Consultar · registrar avance |
+| Clínica | Consultar · registrar exámenes y consultas · medicamentos |
+| Compromisos y minutas | Consultar todas las áreas · registrar avances · cargar y descargar el concentrado |
+| Proyectos | Consultar · crear y actualizar |
+| Panel de Gerencia | Consultar los indicadores |
+
+Requisiciones, Soporte de Sistemas y Directorio no necesitan permiso: los usa cualquier persona con cuenta, salvo Vigilancia, que solo tiene Soporte.
 
 ## 3. Inicio
 
@@ -56,8 +88,14 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 - **Panel de cada módulo:** la primera opción de cada área del menú (Registro vehicular, Mantenimiento, Recursos Humanos, Seguridad, Laboratorio, Producción, Desarrollo, Clínica, Almacén y Compras). Arriba tiene **accesos directos** a lo que más se usa en el área (por ejemplo *Nueva alta*, *Nuevo vale de salida*, *Nueva orden de trabajo*); solo aparecen los que tu permiso permite. Después muestra los indicadores del periodo y los pendientes al día de hoy (cada recuadro abre la pantalla con el detalle) y abajo **gráficas**.
   - **Periodo:** por omisión el mes en curso. Puedes elegir *Esta semana*, *Semana pasada* (resumen semanal, de lunes a domingo), *Este mes*, *Mes pasado* u *Otras fechas* (hasta un año). Con un periodo de hasta dos semanas las gráficas comparan las últimas 8 semanas; con uno más largo, los últimos 6 meses. Los pendientes (abiertas, por vencer, de hoy) siempre son al día de hoy.
   - **PDF del resumen:** pulsa **Generar PDF**, desmarca las fichas y gráficas que no quieras, pulsa **Imprimir o guardar PDF** y en la ventana de impresión elige *Guardar como PDF*. Sale con el nombre del módulo, el periodo, la fecha y quién lo generó. Los pendientes que requieren atención se marcan con una franja naranja. El panel de Registro vehicular es el antiguo *Panel principal*, con las gráficas de movimientos de vehículos. No lleva accesos directos: los módulos se abren desde el menú lateral o con **Ctrl K**.
-- **Panel de Gerencia:** indicadores del mes de cada área y comparativo de 6 meses.
-- **Requisiciones:** pide material o servicios a Compras. Cada requisición pasa por *autorización → revisión → en proceso → comprada → entregada* y puedes seguir su estado.
+- **Panel de Gerencia** (Gerencia o quien tenga el permiso): elige el mes y pulsa **Ver**. Reúne lo principal de cada área: producción, colados y su cobranza pendiente, avance de obra, compras y salidas de almacén en pesos, combustible, requisiciones y autorizaciones pendientes, órdenes de trabajo y costo de mantenimiento, anomalías y accidentes, rupturas de laboratorio y personal activo. Compara los últimos 6 meses. Lo pendiente es al día de hoy.
+- **Requisiciones:** pide material o servicios a Compras y sigue su estado.
+  1. **Nueva requisición:** llena solicitante, prioridad (urgente, media o baja), centro de costos y **justificación técnica**.
+  2. Por cada material anota nombre y cantidad y, si aplica, unidad, aplicación, **equipo destino** y justificación. Puedes agregar varios.
+  3. Pulsa **Guardar solicitud**. Si eres auxiliar queda *Por autorizar*; la de un administrador de área llega directo a Compras.
+  4. **Autorizar:** el administrador del departamento la ve en *Requisiciones* y pulsa **Autorizar** (comentario opcional) o **No autorizar** (el motivo es obligatorio).
+  - **Estados:** *Por autorizar* → *Enviada a compras* → *Cotizando* → *En proceso* → *En tránsito* → *Pedido* → *Entregada*. Compras los cambia según avanza y puede saltarse alguno; al autorizar un pedido, la requisición pasa sola a *En proceso* (si faltan materiales por pedir) o a *Pedido*. También puede terminar *No autorizada* o *Cancelada*. Una requisición entregada o cancelada ya no cambia.
+  - La lista muestra las que tú hiciste; los administradores ven además las que esperan su autorización. Se filtra por estado y se busca por folio, solicitante o material.
   - **Buscar pieza en el catálogo:** al hacer la requisición, escribe en el buscador el nombre, número de parte, clave, marca o modelo del equipo (puedes combinar palabras, por ejemplo *fleetguard 416F*). Cada resultado muestra foto, números equivalentes, existencia en almacén y la última compra (precio, proveedor y fecha). **Usar en la requisición** llena el material y la unidad en un registro vacío.
   - **Buscar en internet:** los botones Google, Imágenes, Mercado Libre y Amazon abren una búsqueda con lo que escribiste o con la marca y número de parte del resultado, para identificar piezas que todavía no están en el catálogo.
 - **Soporte de Sistemas:** levanta un ticket cuando algo falla o necesitas algo de Sistemas. Lo puede usar cualquier persona con cuenta, incluida Vigilancia.
@@ -102,8 +140,23 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 - Después, la lista de **unidades que se entregan fuera** al cierre del turno, un espacio para observaciones y las firmas en papel: **Entrega** (vigilante del turno), **Recibe** (vigilante del siguiente turno) y **Vo. Bo.** del supervisor.
 - **Imprimir** abre la impresión en hoja carta horizontal; también se puede guardar como PDF.
 
-**Salidas, Conductores y Vehículos:** reportes de salidas (exportables a Excel), alta de conductores con su licencia, y ficha de cada vehículo con sus documentos (tenencia, tarjeta de circulación, póliza).
+### Salidas
+*Registro vehicular › Salidas* es el historial: fecha, unidad, conductor, quién registró, estado (*Abierto*, *Completado* o *Cancelado*), kilómetros recorridos, destino, motivo y quién autorizó. Busca dentro de la tabla y descárgala con **Exportar CSV** o **Exportar Excel**.
 
+### Conductores
+- **Nuevo conductor:** elige a la persona de Personal y captura su licencia: tipo (A, B, C o F) y fecha de vencimiento.
+- Las licencias vencidas o que vencen en 30 días aparecen en un aviso, en Conductores y en Personal.
+- Si el trabajador causa baja en Personal, su registro de conductor se desactiva solo.
+
+### Vehículos y equipos
+- **Consultar:** elige la unidad y se abre su ficha con foto, identificación, asignación, motor y documentos. *Falta capturar* dice qué datos no tiene.
+- **Nueva unidad** y **Editar ficha:** además de los datos generales, revisa dos que usan otros módulos:
+  - **Se mide en** (horas o kilómetros): sin medidor la unidad no aparece en los pendientes del checklist ni se le pide lectura al cargar combustible.
+  - **Familia** (por ejemplo TROMPO o SCOOP): liga al equipo con sus gamas de preventivo y lo compara con equipos iguales. Escríbela siempre igual.
+- **Documentos:** foto, tenencia, tarjeta de circulación y póliza, de hasta 5 MB cada uno (los documentos, en PDF, JPG o PNG). Con las fechas de vencimiento de la **póliza** y la **verificación**, el sistema avisa desde 30 días antes.
+- **Carga masiva CSV:** descarga la plantilla, llénala y súbela (máximo 5 MB). Actualiza la unidad si coincide la clave, la placa o el número de serie; si no, la crea. **Ver líneas omitidas** dice qué no se cargó y por qué.
+
+### Conductores sin licencia registrada
 **Falta registro de licencia:** el personal puede estar dado de alta como conductor de forma provisional, sin tipo ni vencimiento. En Conductores y en Personal un aviso rojo dice cuántos faltan (**Ver solo estos** los lista); cada uno aparece como **Falta registro** y al registrar una salida se ve *(falta registro de licencia)* junto al nombre: el sistema **no comprueba** su licencia, así que Vigilancia debe pedirla antes de dejar salir la unidad. Al capturar la licencia en Conductores o en el expediente de Personal, deja de ser temporal.
 
 ## 5. Mantenimiento
@@ -130,6 +183,68 @@ Si te falta una opción que necesitas, pide el permiso al administrador de tu á
 6. Al cerrar una **preventiva**, el servicio queda registrado en el plan del equipo con su lectura, y la lectura se agrega al equipo si es la más alta.
 7. **Imprimir** genera la hoja de la orden.
 
+### Tablero y código QR del equipo
+- **Tablero de unidades:** toca el ícono de un equipo para marcarlo **Disponible** o **No disponible** y anotar por qué.
+- **Etiquetas QR:** marca los equipos, imprime las etiquetas y pégalas en cada uno.
+- **Al escanear el QR** con el celular (la cámara o *Escanear QR*) se abre la página del equipo, después de iniciar sesión. Según tus permisos puedes:
+  - **Guardar lectura** del horómetro u odómetro.
+  - Hacer el **checklist** de hoy.
+  - En **Reportar falla**, describirla y pulsar **Abrir orden de trabajo**.
+  - Ver el próximo servicio preventivo, las órdenes abiertas y el historial completo.
+
+### Checklist diario del operador
+1. Escanea el QR del equipo y abre el checklist de hoy.
+2. Contesta **todos** los puntos: bien o falla. Cada falla lleva su comentario.
+3. Anota la lectura del medidor (no puede ser menor que la última), notas y una foto de hasta 8 MB si hace falta. Guarda.
+
+- Si falla un punto **crítico**, el equipo queda **no disponible** hasta que Mantenimiento lo revise.
+- En *Checklist diario*, Mantenimiento ve los del día, primero los que tienen fallas, y los equipos que faltan. Desde un checklist con fallas se abre su orden de trabajo (una por checklist).
+- **Puntos del checklist:** con el permiso de preventivo se agregan, se marcan como críticos y se activan o desactivan. Un punto sin familia se revisa en todos los equipos.
+
+### Mantenimiento preventivo
+- **Gamas:** son las rutinas de servicio de una familia, con cada cuántas horas o kilómetros toca y sus tareas. Escribe la familia **igual** que en los equipos; si no coincide, el equipo no aparece y la pantalla dice cuántos están así.
+- **Qué servicio toca:** el sistema avanza de paso en paso (por ejemplo, cada 250 horas) y en cada uno pide la gama más grande que le corresponde: 250, 500, 250, 1000… Un servicio hecho un poco antes o después cuenta como el más cercano.
+- **Estados:** *Vencido* (ya se pasó), *Próximo* (falta el 10 % del intervalo o menos; en equipos por horas, también al faltar 50 y 20 horas), *Al día* y *Sin lectura*.
+- **Lecturas:** captura la nueva lectura de uno o varios equipos, elige la fecha y pulsa **Guardar lecturas**. También llegan del checklist y del QR.
+- **Órdenes:** **Generar orden** crea la de un equipo, con las tareas de su gama; **Generar órdenes de vencidos y próximos** crea las de todos.
+
+### Servicios externos
+1. Mantenimiento registra la orden: taller, equipos y trabajos solicitados.
+2. **Imprimir** saca la hoja para el proveedor.
+3. Mantenimiento o Compras la **complementa** con costos, factura y fecha de recepción. Esos costos entran al *Costo por equipo*.
+
+### Componentes mayores y llantas
+1. Da de alta el componente (motor, transmisión, convertidor, diferencial, bomba hidráulica, mando final…) o la llanta, con su número de serie, marca, horas que ya traía, **vida útil esperada** y costo.
+2. **Montar:** elige el equipo, la fecha y la lectura del horómetro. En llantas, también la posición; no deja montar dos en el mismo lugar. Sin lectura, ese periodo no suma horas.
+3. **Desmontar:** fecha, lectura, motivo y dónde queda: almacén, reparación o baja.
+
+- Las horas se suman de todos los equipos donde ha estado. Al llegar al 90 % de su vida útil aparece un aviso.
+- La ficha guarda los montajes, las órdenes de trabajo y lo gastado. En *Llantas* se compara el costo por hora de cada marca con las que ya se dieron de baja.
+
+### Combustible y rendimiento
+- **Despacho:** equipo, producto (diésel, gasolina, aceites, anticongelante o grasa), litros, fecha y, si se tiene, turno, costo por litro, vale y quién despachó. En diésel y gasolina la **lectura es obligatoria** si el equipo tiene medidor.
+- **Totales:** arriba de la lista, litros e importe por producto en el periodo.
+- Un despacho equivocado se elimina y se captura de nuevo. Los que vienen de SISAD no se borran.
+- **Rendimiento:** litros por hora, o kilómetros por litro, de carga a carga. Hacen falta al menos dos cargas con lectura. Se marca como consumo alto al equipo que gasta más de 25 % arriba de la mediana de su familia; para comparar, la familia necesita tres equipos o más con datos.
+
+### Indicadores y costos
+Por omisión muestran el mes actual y los dos anteriores; se filtran por familia y área.
+
+| Indicador | Qué significa |
+|---|---|
+| Disponibilidad | Parte del tiempo del periodo (las 24 horas del día) en que el equipo no estuvo parado por una orden. |
+| MTBF | Horas promedio entre una falla y la siguiente. Mientras más alto, mejor. |
+| MTTR | Horas promedio que tarda en repararse una falla. Mientras más bajo, mejor. |
+| Cumplimiento del preventivo | Equipos con servicio al día o próximo, entre los que tienen gama y lectura. |
+| Fallas por problema y causa | Las más frecuentes primero, con sus horas de paro. |
+
+- El tiempo parado sale de las horas capturadas al **cerrar** cada orden; las abiertas cuentan hasta hoy. Una orden olvidada sin cerrar baja la disponibilidad.
+- **Costo por equipo:** mano de obra, refacciones de órdenes, salidas directas de almacén, servicios externos y combustible, con el costo por hora o kilómetro. Lo que está en otra moneda se muestra aparte.
+
+### Backlog, códigos de falla y mecánicos
+- **Backlog:** piezas que necesita un equipo. Pulsa **Seleccionar equipo** y registra descripción, cantidad, costo, sistema, criticidad y estado: *Requerida*, *Comprada* o *Utilizada*. Abajo aparecen las requisiciones de ese equipo.
+- **Códigos de falla:** problema, causa y solución para cerrar órdenes correctivas. Un código en uso no se borra: se desactiva.
+- **Mecánicos:** se eligen de Personal. Su costo por hora es el sueldo diario entre las horas de su jornada.
 ## 6. Almacén
 
 ### Salidas de material
@@ -144,13 +259,28 @@ Si sobró material o el vale se capturó por error: abre el vale → **Registrar
 ### Entradas, recepción y traspasos
 - **Recepción de pedidos:** recibe lo que Compras pidió, total o parcial.
 - **Imprimir entrada:** al guardar una entrada o una recepción aparece el enlace **Imprimir entrada**. Es el formato "Entrada de material a almacén" (el REA de SISAD): folio, proveedor, pedido, requisición, factura, materiales con costo y firmas de quien entrega y de almacén. También se abre desde el folio en **Entradas por periodo**.
+- **Entrada sin pedido:** en *Entradas y salidas*, elige el almacén (centro de costos), la fecha, la factura y, por cada material, nombre, cantidad, costo y ubicación. Si el material ya existe, **elígelo de la lista** para que se sume su existencia; crear otro con el mismo nombre pide el nombre de quien lo autoriza.
+- **Captura el costo.** Sin costo, el inventario valorizado y el costo de las órdenes de trabajo salen incompletos.
 - **Traspasos:** envía material a otro almacén; el otro almacén lo recibe para que entre a su inventario. Al registrarlo se avisa por correo a los designados del almacén de destino, con origen, quién lo lleva y la lista de material (se configuran en *Notificaciones*).
+
+**Traspaso paso a paso**
+1. **Nuevo traspaso:** almacén de origen y destino, fecha, quién lo lleva y los materiales. Al guardar, el material **sale** del origen y queda *En tránsito*.
+2. El almacén de destino abre el traspaso, revisa la cantidad de cada material, elige ubicación y lo recibe. Llega con el mismo costo que tenía.
+3. Si llegó menos, captura lo que llegó: queda *Recibido con diferencia*. No se puede recibir más de lo enviado.
+4. Mientras está en tránsito, el origen puede usar **Cancelar traspaso**, con motivo, y el material regresa a su inventario.
 
 ### Inventario
 - **Inventario:** existencias por almacén.
 - **Ficha del material:** además de clave, unidad y aplicación, captura **marca/fabricante**, **número de parte del fabricante** y **modelos de equipo compatibles**. Con esos datos los demás encuentran la pieza al requisitar; las **equivalencias** (otros números de parte) también se buscan.
-- **Inventario físico:** conteo, importación desde Excel y ajuste de diferencias.
-- **Mínimos y máximos:** alertas y requisición de lo que falta.
+- **Inventario físico:** conteo y ajuste de diferencias.
+  1. Abre un conteo de todo el almacén o de una categoría. Solo puede haber uno abierto por almacén.
+  2. Captura lo contado y pulsa **Guardar esta página**, o usa **Descargar CSV**, llena la columna *Contado* y vuelve a cargarlo. Deja vacío lo que no contaste; escribe 0 si no hay.
+  3. Revisa *Con diferencia* y *Sin contar*.
+  4. El administrador de Almacén pulsa **Aplicar ajustes**: lo que sobra entra y lo que falta sale. Lo que no se contó no se toca. La diferencia se calcula con la existencia de ese momento, pero conviene no mover material durante el conteo.
+- **Mínimos y máximos:** captura el mínimo y el máximo de cada material en tu almacén. La lista muestra lo que está en el mínimo o abajo y sugiere cuánto pedir para llegar al máximo. Marca lo que quieras, elige la prioridad y pulsa **Generar requisición con lo seleccionado**. Si ya está pedido, aparece el folio de su requisición.
+- **Ubicaciones:** racks o lugares del almacén, cada uno con su nivel. Se piden al recibir material. Las que ya no se usan se desactivan; siempre queda al menos una activa.
+- **Etiquetas:** elige los materiales y cuántas etiquetas de cada uno, y pulsa **Ver etiquetas para imprimir**. El código es el de barras del material o, si no tiene, su clave.
+- **Refacciones:** catálogo que comparten Almacén y Mantenimiento. Solo Almacén lo edita.
 
 ### Reportes
 - **Inventario valorizado:** valor de las existencias a una fecha, con costo PEPS.
@@ -378,7 +508,14 @@ Para trabajos de riesgo: alturas, corte y soldadura, espacio confinado, eléctri
 Un permiso autorizado no se modifica: si cambian las condiciones, usa **Suspender el trabajo** (con motivo) y elabora otro.
 
 ### Accidentes e incidentes
-Informe con fecha, turno, área, equipo, persona involucrada, lesión, causas y acciones preventivas o correctivas con responsable y fecha.
+1. **Seguridad › Accidentes e incidentes**, nuevo informe. Elige el tipo: *Accidente* o *Incidente*.
+2. **Qué pasó:** fecha y hora, y **descripción** (obligatorias); turno, área, lugar exacto y equipo involucrado.
+3. **Persona involucrada:** nombre, puesto, actividad que realizaba y lesión.
+4. **Análisis:** causas, quién informó y observaciones.
+5. **Acciones preventivas y correctivas:** cada una con responsable y fecha compromiso; usa **Agregar acción** para sumar más.
+6. Al guardar recibe su folio. Las acciones aparecen en **Pendientes** hasta que se marcan como **Cumplida**.
+
+La lista se filtra por tipo y se busca por folio, persona, área o descripción.
 
 ## 10. Laboratorio, Producción, Desarrollo
 
@@ -465,6 +602,31 @@ Lo usa el departamento de Sistemas; a otras personas se les da permiso de *ver* 
 
 Los dos botones desaparecen cuando el resguardo ya se firmó en línea o está cancelado.
 
+### Consumibles, Tailscale y Starlink (menú Sistemas)
+- **Consumibles:** existencia de tóner, cartuchos y cintas. En **Registrar entrada o entrega** elige el consumible, el movimiento, la cantidad y la fecha; la entrega pide el departamento. No deja entregar más de lo que hay.
+- **Tailscale:** equipos de la red privada, solo consulta: en línea o fuera de línea, claves por vencer en 30 días y actualizaciones pendientes. Se filtra por estado y se busca por nombre, dirección o etiqueta.
+- **Starlink:** estado de la antena de cada sitio, con latencia, pérdida, obstrucción y tiempo conectada en 24 horas. Un programa en una PC del sitio reporta cada 5 minutos. Sin reportes en 15 minutos, el enlace está caído o esa PC está apagada.
+  - **Registrar y generar clave** da de alta una antena; la clave se muestra una sola vez y se copia al programa del sitio. **Nueva clave** anula la anterior.
+
+### Dar de alta un usuario (Configuración)
+1. *Configuración › Usuarios › Nuevo usuario*: nombre, usuario, contraseña temporal, rol, departamento y sus **centros de costos** (los almacenes a los que entra).
+2. Elige el rol: *Administrador de módulo* controla el módulo de su departamento; *Auxiliar* solo hace las acciones que le marques.
+3. En **Acciones por módulo** marca lo que puede hacer. *Acceso especial completo* da todo un módulo adicional.
+4. Entrega la contraseña temporal en persona.
+
+- Si alguien deja la empresa, **desactiva** su cuenta; no la borres.
+- **Ver el sistema como otro usuario:** toca tu nombre, arriba a la derecha, elige a la persona en *Ver el sistema como* y pulsa **Cambiar vista**. Sirve para revisar qué le aparece. Es solo de lectura. **Volver a mi usuario** regresa a la tuya.
+
+### Otras opciones de Configuración
+- **Centros de costos:** clave, nombre y si está activo. Al crear uno se agrega su primera ubicación de almacén, *General*.
+- **Tabla de vacaciones:** días que se dan según los años de antigüedad. Todos los rangos deben tener días. Los cambios aplican a los aniversarios que falten por cumplirse; no recalculan los anteriores.
+- **Cargas masivas:** descarga la plantilla, llénala y súbela en CSV (máximo 5 MB). Al terminar dice qué renglones se omitieron y por qué.
+  - *Personal*: actualiza por número de empleado. También acepta el .xls de personal que genera SISAD.
+  - *Bajas de personal*: solo da de baja a quienes vienen en el archivo.
+  - *Vehículos*: actualiza por clave, placa o número de serie.
+  - *Refacciones*: actualiza por nombre.
+- **Bitácora del sistema:** quién dio de alta, cambió o borró cada registro, los inicios de sesión y los accesos rechazados. Se filtra por usuario, acción, tipo de registro y fechas; **Ver detalle** muestra el antes y el después.
+- **Eliminar registros:** último recurso para quitar un registro equivocado. Elige la tabla, busca el registro y confirma. **No se puede recuperar.** Si otros registros dependen de él, el sistema no lo deja borrar. Siempre que se pueda, cancela o desactiva.
 ## 13. Compromisos y minutas
 
 Da seguimiento a los compromisos de la reunión diaria, los del Excel *Concentrado de compromisos*.
@@ -498,9 +660,43 @@ Los del Excel llegan así a cada área: *Operación* a Producción y Desarrollo;
 
 ---
 
+## Glosario
+
+| Término | Significado |
+|---|---|
+| **Backlog** | Lista de piezas o trabajos pendientes de un equipo. |
+| **Centro de costos** | Unidad, obra o almacén al que se cargan los gastos. |
+| **DC-3** | Constancia oficial de capacitación del trabajador. |
+| **EPP** | Equipo de protección personal: casco, botas, guantes, lentes… |
+| **Existencia** | Lo que hay de un material según el sistema. |
+| **f'c** | Resistencia de proyecto del concreto, en kg/cm². |
+| **Folio** | Número que el sistema da a cada documento para encontrarlo. |
+| **Gama** | Rutina de servicio preventivo de una familia de equipos. |
+| **Horómetro / odómetro** | Medidor de horas de trabajo / de kilómetros. |
+| **Kárdex** | En Almacén, entradas y salidas de un material. En Recursos Humanos, la clave diaria de asistencia de cada persona. |
+| **PEPS** | Primeras entradas, primeras salidas: cada salida toma el costo del material más antiguo. |
+| **Requisición / pedido** | La solicitud interna de material / la compra que se le hace al proveedor. |
+| **Resguardo** | Documento con el que una persona se hace responsable de un equipo. |
+| **SBC** | Salario base de cotización: el que se registra ante el IMSS. |
+| **SISAD** | El sistema anterior. |
+| **Vale de salida** | Documento con el que Almacén entrega material. |
+
+---
 ## Preguntas frecuentes
 
 **No veo un módulo.** Te falta el permiso; pídelo al administrador de tu área o a Sistemas.
+
+**Capturé algo mal.** Muchos registros se corrigen con *Editar*. Un vale de salida se corrige con una devolución; un pedido o un pago se cancela con motivo. Si no hay opción, pídelo al administrador del área; un SuperAdmin puede eliminarlo como último recurso.
+
+**No me deja sacar material.** La existencia del sistema en ese almacén no alcanza. Revisa que estés en el almacén correcto y que la entrada, la recepción o el traspaso ya estén registrados.
+
+**No encuentro mi requisición en Compras.** Si dice *Por autorizar*, falta que el administrador de tu departamento la autorice.
+
+**Un equipo no aparece en Preventivo.** Su familia no coincide con la de ninguna gama, o está dado de baja. Revísala en la ficha del vehículo.
+
+**No llegó un correo del sistema.** Revisa la carpeta de correo no deseado. Si no está, pide a Sistemas que verifique los destinatarios en *Notificaciones* o que lo reenvíe.
+
+**Tengo una duda de una pantalla.** Pulsa el botón **?** de la esquina inferior derecha. Si no lo resuelve, levanta un ticket en *Inicio › Soporte de Sistemas*.
 
 **Me sacó del sistema.** Alguien entró con tu usuario desde otro equipo, o la sesión expiró.
 
