@@ -553,7 +553,7 @@ return [
         'payroll.workers' => [
             'titulo' => 'Forma de pago de los trabajadores',
             'que' => 'Cada cuánto se paga y cómo se divide entre banco y efectivo.',
-            'pasos' => ['Marca a varios y aplica la misma forma de pago abajo de la lista.', '«Editar» tiene además INFONAVIT, pensión y SBC registrado.', 'El sueldo diario y la cuenta se cambian en Personal. El sueldo es el completo, incluida la parte en efectivo.'],
+            'pasos' => ['Marca a varios y aplica la misma forma de pago abajo de la lista.', 'Con «Neto pactado» captura el neto a pagar y lo que va al banco; el efectivo se completa solo.', '«Editar» tiene además INFONAVIT, pensión y SBC registrado.', 'El sueldo diario y la cuenta se cambian en Personal. El sueldo es el completo, incluida la parte en efectivo.'],
         ],
         'payroll.recurrings' => [
             'titulo' => 'Bonos y descuentos fijos',

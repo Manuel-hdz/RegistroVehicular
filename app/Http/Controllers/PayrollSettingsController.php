@@ -15,6 +15,8 @@ use Illuminate\View\View;
 /** Configuración de nómina: forma de pago por trabajador, bonos y descuentos fijos, conceptos y valores del año. */
 class PayrollSettingsController extends Controller
 {
+    private const PAYMENT_MESSAGES = ['payment_value.lte' => 'Lo que va al banco no puede ser más que el neto a pagar.'];
+
     public function workers(Request $request): View
     {
         $search = trim((string) $request->query('buscar'));
@@ -40,7 +42,7 @@ class PayrollSettingsController extends Controller
             'infonavit_type' => ['nullable', Rule::in(array_keys(PayrollProfile::INFONAVIT_TYPES))],
             'infonavit_value' => ['required_with:infonavit_type', 'nullable', 'numeric', 'min:0.01', $request->input('infonavit_type') === 'porcentaje' ? 'max:30' : 'max:99999'],
             'alimony_percent' => ['nullable', 'numeric', 'min:0', 'max:90'],
-        ], [], ['payment_value' => 'cantidad', 'infonavit_value' => 'valor del INFONAVIT', 'registered_sbc' => 'SBC registrado', 'alimony_percent' => 'pensión alimenticia']);
+        ], self::PAYMENT_MESSAGES, ['payment_value' => 'cantidad', 'agreed_net' => 'neto a pagar', 'infonavit_value' => 'valor del INFONAVIT', 'registered_sbc' => 'SBC registrado', 'alimony_percent' => 'pensión alimenticia']);
         PayrollProfile::updateOrCreate(['personnel_id' => $personnel->id], ['included' => $request->boolean('included')] + $this->withoutUnusedValue($data));
 
         return redirect()->route('payroll.workers', $request->only('unidad', 'buscar', 'page'))->with('status', 'Datos de nómina de '.$personnel->full_name.' guardados.');
@@ -50,7 +52,7 @@ class PayrollSettingsController extends Controller
     public function saveWorkers(Request $request): RedirectResponse
     {
         $data = $request->validate(['personnel' => ['required', 'array', 'max:300'], 'personnel.*' => ['integer', 'exists:personnels,id']] + $this->paymentRules(),
-            ['personnel.required' => 'Marca al menos a un trabajador.'], ['payment_value' => 'cantidad']);
+            ['personnel.required' => 'Marca al menos a un trabajador.'] + self::PAYMENT_MESSAGES, ['payment_value' => 'cantidad', 'agreed_net' => 'neto a pagar']);
         $ids = $data['personnel'];
         unset($data['personnel']);
         foreach ($ids as $id) {
@@ -65,13 +67,16 @@ class PayrollSettingsController extends Controller
         return [
             'frequency' => ['required', Rule::in(array_keys(PayrollProfile::FREQUENCIES))],
             'payment_mode' => ['required', Rule::in(array_keys(PayrollProfile::PAYMENT_MODES))],
-            'payment_value' => ['required_if:payment_mode,'.implode(',', PayrollProfile::MODES_WITH_VALUE), 'nullable', 'numeric', 'min:0.01', request('payment_mode') === 'porcentaje' ? 'max:100' : 'max:999999'],
+            'payment_value' => ['required_if:payment_mode,'.implode(',', PayrollProfile::MODES_WITH_VALUE), 'nullable', 'numeric', request('payment_mode') === 'neto' ? 'min:0' : 'min:0.01', request('payment_mode') === 'porcentaje' ? 'max:100' : 'max:999999',
+                ...(request('payment_mode') === 'neto' ? ['lte:agreed_net'] : [])],
+            'agreed_net' => ['required_if:payment_mode,neto', 'nullable', 'numeric', 'min:0.01', 'max:999999'],
         ];
     }
 
     private function withoutUnusedValue(array $data): array
     {
-        return in_array($data['payment_mode'], PayrollProfile::MODES_WITH_VALUE, true) ? $data : ['payment_value' => null] + $data;
+        return ($data['payment_mode'] === 'neto' ? [] : ['agreed_net' => null])
+            + (in_array($data['payment_mode'], PayrollProfile::MODES_WITH_VALUE, true) ? [] : ['payment_value' => null]) + $data;
     }
 
     public function recurrings(): View
