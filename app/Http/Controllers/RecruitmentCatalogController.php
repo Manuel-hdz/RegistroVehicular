@@ -111,6 +111,6 @@ class RecruitmentCatalogController extends Controller
     private function assignable()
     {
         return User::where('active', true)->orderBy('name')->get()
-            ->filter(fn (User $user) => $user->canAccessModule('reclutamiento') && ! HrUnit::seesAll($user))->values();
+            ->filter(fn (User $user) => ($user->canAccessModule('reclutamiento') || $user->canAccessModule('prenomina')) && ! HrUnit::seesAll($user))->values();
     }
 }

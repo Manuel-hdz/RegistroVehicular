@@ -215,6 +215,18 @@ Menú **Recursos Humanos › Reclutamiento**. Las pestañas llevan a todas las v
 - **Reportes:** el **general** da lo solicitado, contratado y pendiente por unidad y puesto, con gráficas; el **detallado**, cada vacante con sus postulantes, etapas y médicos. Las fechas son las de solicitud de la vacante. **Descargar imagen** guarda una gráfica para presentaciones.
 - **Perfiles de puesto** y **Tabuladores:** los perfiles guardan lo que pide la mina; el tabulador, el sueldo diario mínimo y máximo de un puesto en una unidad. Los tabuladores solo los ve quien tiene ese permiso.
 
+### Pre-nómina
+Menú **Recursos Humanos › Pre-nómina**. Cada unidad captura las incidencias semanales de su gente y las envía a Recursos Humanos. **No muestra sueldos ni importes.**
+
+**Para que una unidad capture:** el administrador le da al usuario los permisos de *Pre-nómina* (consultar y capturar) en *Configuración › Usuarios* y Recursos Humanos lo marca en *Reclutamiento › Unidades*. Cada quien ve solo sus unidades.
+
+1. Elige la semana, de jueves a miércoles, y pulsa *Capturar* en tu unidad.
+2. Las faltas, permisos sin goce, incapacidades y vacaciones vienen del kardex; corrige lo que haga falta. Las horas de más del checador son solo referencia.
+3. Captura horas dobles y triples, descansos o festivos trabajados y domingos trabajados. En *Observaciones* anota guardias, bonos por metro, viáticos y lo que RH deba saber.
+4. *Guardar* conserva el avance. *Guardar y enviar a RH* la cierra: para corregirla, RH la regresa con *Devolver a la unidad*.
+
+**En la nómina:** en el borrador semanal, *Pre-nóminas de las unidades* dice cuáles se enviaron. *Traer las enviadas* sustituye las incidencias de esas personas y recalcula; las observaciones aparecen bajo cada nombre. Los importes de guardias, bonos y viáticos los agrega RH en el recibo. Corregir la pre-nómina no cambia el kardex.
+
 ### Nóminas (confidencial)
 Menú **Recursos Humanos › Nóminas**. Calcula sueldo, horas extra, primas, ISR, subsidio, IMSS, INFONAVIT y descuentos, y divide el pago entre banco y efectivo.
 
