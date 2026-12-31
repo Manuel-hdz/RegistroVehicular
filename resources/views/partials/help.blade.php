@@ -39,6 +39,9 @@
         </ol>
     @endif
     @if(! empty($help['tip']))<p class="helpf-tip"><i class="bi bi-lightbulb" aria-hidden="true"></i> {{ $help['tip'] }}</p>@endif
+    @foreach(\App\Support\Tutorials::forCurrentScreen(auth()->user()) as $slug => $tutorial)
+        <a href="{{ route('tutorials.index', ['video' => $slug]) }}" style="display:block; margin-top:8px; font-weight:600;"><i class="bi bi-play-btn" aria-hidden="true"></i> Ver video: {{ $tutorial['titulo'] }}</a>
+    @endforeach
     @if($assistantOn)
         <div class="helpf-ask">
             <label for="helpfQuestion" style="font-weight:600;">¿Otra duda? Pregúntale al asistente</label>

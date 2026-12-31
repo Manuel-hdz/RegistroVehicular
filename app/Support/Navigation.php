@@ -33,6 +33,7 @@ class Navigation
                 $item('movements.index', 'Movimientos', 'bi-arrow-left-right', ['movements.index', 'movements.checkin.form']),
                 $item('movements.shift-report', 'Reporte de turno', 'bi-printer'),
                 $tickets,
+                $item('tutorials.index', 'Tutoriales', 'bi-play-btn', ['tutorials.*']),
                 $user->canUseChat() ? $item('chat.index', 'Chat', 'bi-chat-dots', ['chat.*']) : null,
             ]))]];
         }
@@ -45,6 +46,7 @@ class Navigation
                 $item('requisitions.index', 'Requisiciones', 'bi-clipboard-check', ['requisitions.index', 'requisitions.create', 'requisitions.show', 'requisitions.edit']),
                 $tickets,
                 $item('directory.index', 'Directorio', 'bi-person-rolodex'),
+                $item('tutorials.index', 'Tutoriales', 'bi-play-btn', ['tutorials.*']),
                 $user->canUseChat() ? $item('chat.index', 'Chat', 'bi-chat-dots', ['chat.*']) : null,
                 $user->managedTeamModules() ? $item('team.index', 'Mi equipo', 'bi-people', ['team.*']) : null,
             ]],
