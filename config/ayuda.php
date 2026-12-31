@@ -77,7 +77,7 @@ return [
         ],
         'requisitions.index' => [
             'titulo' => 'Requisiciones',
-            'que' => 'Tus requisiciones y su estado: autorización, revisión, en proceso, comprada y entregada.',
+            'que' => 'Tus requisiciones y su estado: por autorizar, enviada a compras, cotizando, en proceso, en tránsito, pedido y entregada.',
             'pasos' => ['Filtra por estado o busca por folio, solicitante o material.', 'Abre una para ver el estado de cada material.'],
         ],
         'requisitions.pending' => [
