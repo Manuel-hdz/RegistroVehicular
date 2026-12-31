@@ -55,12 +55,16 @@ Route::get('/comedor', [ComedorController::class, 'index'])->name('comedor.index
 Route::get('/escaner.webmanifest', [\App\Http\Controllers\EquipmentQrController::class, 'manifest'])->name('equipment-qr.manifest');
 Route::post('/comedor', [ComedorController::class, 'store'])->name('comedor.store');
 
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
 Route::prefix('registroVehicular')->group(function () {
     Route::redirect('/', '/registroVehicular/dashboard');
 
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    // Direcciones anteriores del acceso: 307 conserva el formulario de quien tenía la pantalla abierta.
+    Route::redirect('/login', '/login', 307);
+    Route::redirect('/logout', '/logout', 307);
 
     Route::middleware(['auth', \App\Http\Middleware\SingleSession::class])->group(function () {
         Route::get('/movements', [MovementController::class, 'index'])->name('movements.index');
