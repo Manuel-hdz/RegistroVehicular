@@ -136,10 +136,18 @@ class LoginSecurityFeatureTest extends TestCase
                 ->assertHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=(self)');
             $this->assertStringContainsString("default-src 'self'", $response->headers->get('Content-Security-Policy'));
         }
-        $response = $this->get('https://localhost/registroVehicular/login')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+        $response = $this->get('https://localhost/login')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
             ->assertSee('name="_token"', false);
         $this->assertStringContainsString("object-src 'none'", $response->headers->get('Content-Security-Policy'));
         $this->assertStringNotContainsString('upgrade-insecure-requests', $response->headers->get('Content-Security-Policy'));
         $this->assertStringNotContainsString('object-src', $this->get(route('equipment-qr.manifest'))->headers->get('Content-Security-Policy'));
+    }
+
+    public function test_the_previous_login_address_still_works(): void
+    {
+        $this->assertSame('/login', route('login', absolute: false));
+        $this->get('/registroVehicular/login')->assertStatus(307)->assertRedirect('/login');
+        $this->post('/registroVehicular/login', ['username' => 'x', 'password' => 'y'])->assertStatus(307)->assertRedirect('/login');
+        $this->post('/registroVehicular/logout')->assertStatus(307)->assertRedirect('/logout');
     }
 }
