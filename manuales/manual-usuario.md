@@ -13,7 +13,7 @@
 
 ## 1. Entrar al sistema
 
-1. Abre **https://clfmarca.com/registroVehicular/login** desde la computadora o el celular.
+1. Abre **https://clfmarca.com/login** desde la computadora o el celular. La dirección anterior (`/registroVehicular/login`) sigue funcionando.
 2. Escribe tu **usuario** y **contraseña**.
 3. La primera vez el sistema te pide **cambiar la contraseña** (también si Sistemas te asignó una temporal).
 

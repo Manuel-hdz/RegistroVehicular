@@ -12,7 +12,7 @@
 **Del 1 de enero de 2027 en adelante, todo se captura en el sistema nuevo.** SISAD queda solo para consultar lo anterior.
 Nada que se capture en SISAD después del cierre pasará al sistema nuevo.
 
-- Sistema nuevo: **https://clfmarca.com/registroVehicular/login**
+- Sistema nuevo: **https://clfmarca.com/login**
 - Manual de usuario: `manuales/manual-usuario.md` (pantallas y pasos de cada módulo).
 - Dudas y fallas: Sistemas · sistemas@clfmarca.com
 
