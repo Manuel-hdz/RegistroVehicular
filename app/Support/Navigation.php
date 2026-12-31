@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Commitment;
 use App\Models\ItService;
 use App\Models\User;
+use App\Models\UserInvitation;
 
 /**
  * Menú lateral del sistema: grupos por módulo con sus opciones, ya filtrados por los permisos del usuario.
@@ -182,6 +183,7 @@ class Navigation
             // Configuración del sistema: solo superadmin.
             $user->role === 'superadmin' ? ['key' => 'configuracion', 'label' => 'Configuración', 'icon' => 'bi-gear', 'items' => [
                 $item('users.index', 'Usuarios', 'bi-person-gear', ['users.*']),
+                ['badge' => UserInvitation::pendingCount()] + $item('user-invitations.index', 'Invitaciones y solicitudes', 'bi-person-plus', ['user-invitations.*']),
                 $item('notification-settings.index', 'Notificaciones', 'bi-bell', ['notification-settings.*']),
                 $item('chat-settings.index', 'Chat interno', 'bi-chat-square-text', ['chat-settings.*']),
                 $item('assistant-settings.index', 'Asistente de ayuda', 'bi-robot', ['assistant-settings.*']),

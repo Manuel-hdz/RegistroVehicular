@@ -34,6 +34,9 @@ Route::get('/resguardo/firmar/{token}', [EquipmentCustodyController::class, 'sig
 Route::post('/resguardo/firmar/{token}', [EquipmentCustodyController::class, 'sign'])->middleware('throttle:10,1')->name('equipment-custodies.sign.store');
 Route::get('/proyecto/autorizar/{token}', [\App\Http\Controllers\ProjectAuthorizationController::class, 'signForm'])->middleware('throttle:30,1')->name('projects.authorize');
 Route::post('/proyecto/autorizar/{token}', [\App\Http\Controllers\ProjectAuthorizationController::class, 'sign'])->middleware('throttle:10,1')->name('projects.authorize.store');
+// Registro por invitación: el enlace llega por correo. Con su propio contador, porque toda la oficina sale con la misma IP.
+Route::get('/registro/{token}', [\App\Http\Controllers\RegistrationController::class, 'form'])->middleware('throttle:120,1,registro-ver')->name('registration.form');
+Route::post('/registro/{token}', [\App\Http\Controllers\RegistrationController::class, 'store'])->middleware('throttle:60,1,registro-enviar')->name('registration.store');
 // Checadas que manda la PC de la red interna (php artisan checador:enviar). Se autentica con ATTENDANCE_SYNC_TOKEN.
 Route::prefix('checador')->middleware('throttle:60,1')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->group(function () {
     Route::get('/ultima', [\App\Http\Controllers\AttendanceSyncController::class, 'last'])->name('attendance.sync.last');
@@ -516,6 +519,16 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
             ->only(['index', 'create', 'store', 'edit', 'update']);
         Route::patch('/usuarios/{user}/permisos', [UserController::class, 'updatePermissions'])->name('users.permissions');
         Route::patch('/usuarios-seleccionados', [UserController::class, 'bulk'])->name('users.bulk');
+        Route::prefix('invitaciones')->name('user-invitations.')->controller(\App\Http\Controllers\UserInvitationController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('/enviar-pendientes', 'sendPending')->name('send-pending');
+            Route::get('/{invitation}', 'show')->name('show');
+            Route::delete('/{invitation}', 'destroy')->name('destroy');
+            Route::post('/{invitation}/reenviar', 'resend')->name('resend');
+            Route::post('/{invitation}/aceptar', 'accept')->name('accept');
+            Route::post('/{invitation}/denegar', 'reject')->name('reject');
+        });
     });
 
     Route::prefix('rrhh')->group(function () {

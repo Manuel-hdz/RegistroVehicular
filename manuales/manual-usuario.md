@@ -17,6 +17,11 @@
 2. Escribe tu **usuario** y **contraseña**.
 3. La primera vez el sistema te pide **cambiar la contraseña** (también si Sistemas te asignó una temporal).
 
+**¿No tienes cuenta?** Se crea con una invitación que llega a tu correo:
+1. Abre el correo *Invitación para registrarte en el Sistema de Administración Integral* y pulsa **Registrarme**. El enlace es personal, sirve una vez y vence a los 15 días.
+2. Captura tu nombre, usuario, centro de costos, departamento y contraseña (mínimo 8 caracteres, con letras y números) y pulsa **Enviar solicitud**.
+3. Espera el correo de respuesta. Hasta que Sistemas acepte tu solicitud no puedes entrar.
+
 **Una sola sesión por usuario.** Si entras desde otro equipo, la sesión anterior se cierra.
 
 **Recordarme en este equipo.** Si marcas la casilla, no tendrás que volver a entrar en ese equipo durante 30 días. Deja de servir si sales con *Cerrar sesión*, entras desde otro equipo o cambias tu contraseña. No la uses en equipos compartidos.
@@ -49,7 +54,7 @@
 | **Auxiliar** | Solo las acciones que le asignaron (por ejemplo, en Almacén: registrar salidas pero no entradas). |
 | **Gerencia** | Consulta todos los módulos sin modificar, más el **Panel de Gerencia**. |
 | **Sistemas** | Todo, más el menú **Sistemas** (panel, servicios, detectores, resguardo de equipos, consumibles, Tailscale y Starlink). |
-| **Superadministrador** | Todo, más **Configuración** (usuarios, notificaciones, chat, asistente, centros de costos, tabla de vacaciones, cargas masivas, bitácora y eliminar registros). |
+| **Superadministrador** | Todo, más **Configuración** (usuarios, invitaciones, notificaciones, chat, asistente, centros de costos, tabla de vacaciones, cargas masivas, bitácora y eliminar registros). |
 | **Vigilancia** | Registra salidas y entradas de vehículos; también tiene Soporte y Tutoriales. |
 
 **Clínica es confidencial:** ni Sistemas ni Gerencia la ven por su departamento. **Nóminas** tampoco se ve por departamento, ni en Recursos Humanos: el permiso se da persona por persona. En **Compromisos**, Sistemas solo ve los de su área, porque hay datos de salud de trabajadores.
@@ -556,7 +561,7 @@ Historiales clínicos, exámenes periódicos, empresas externas, médico designa
 
 El menú tiene dos grupos:
 - **Sistemas** (departamento de Sistemas y superadministrador): panel, servicios, detectores, resguardo de equipos de cómputo (con firma digital por correo), consumibles de impresión, Tailscale y Starlink.
-- **Configuración** (solo superadministrador): usuarios y permisos, notificaciones, chat interno, asistente de ayuda, centros de costos, tabla de vacaciones, cargas masivas, bitácora del sistema y eliminación de registros.
+- **Configuración** (solo superadministrador): usuarios y permisos, invitaciones y solicitudes de registro, notificaciones, chat interno, asistente de ayuda, centros de costos, tabla de vacaciones, cargas masivas, bitácora del sistema y eliminación de registros.
 
 **Usuarios y permisos.** En la lista de usuarios marca la casilla de cada persona (o la de arriba para toda la página; *Por página* deja ver 50 o 100) y aparece una barra con lo que puedes hacer con todos los seleccionados:
 - *Aplicar los mismos permisos…* abre una ventana con los accesos y acciones por módulo. Lo que marques **reemplaza** sus permisos; si activas *Conservar los permisos que ya tienen*, solo se **agregan**.
@@ -611,6 +616,16 @@ Los dos botones desaparecen cuando el resguardo ya se firmó en línea o está c
 - **Tailscale:** equipos de la red privada, solo consulta: en línea o fuera de línea, claves por vencer en 30 días y actualizaciones pendientes. Se filtra por estado y se busca por nombre, dirección o etiqueta.
 - **Starlink:** estado de la antena de cada sitio, con latencia, pérdida, obstrucción y tiempo conectada en 24 horas. Un programa en una PC del sitio reporta cada 5 minutos. Sin reportes en 15 minutos, el enlace está caído o esa PC está apagada.
   - **Registrar y generar clave** da de alta una antena; la clave se muestra una sola vez y se copia al programa del sitio. **Nueva clave** anula la anterior.
+
+### Invitar usuarios por correo (Configuración)
+1. En *Configuración › Invitaciones y solicitudes*, escribe o pega los correos (uno por renglón) o búscalos en el directorio, y pulsa **Enviar invitaciones**. Cada persona recibe su propio enlace.
+2. Se envían de 20 en 20. Si la lista es más larga, pulsa **Enviar las pendientes** hasta terminar.
+3. Cuando alguien se registra, a todos los superadministradores les aparece un aviso en cualquier pantalla y un número en el menú. Pulsa **Revisar**.
+4. Confirma el departamento y los centros de costos, elige el tipo de usuario, marca sus permisos y pulsa **Aceptar y crear usuario**; o pulsa **Denegar**, con un motivo opcional. La persona recibe la respuesta por correo.
+
+- **Reenviar** manda un enlace nuevo, válido otros 15 días, y anula el anterior. **Cancelar** anula la invitación.
+- Un correo que ya tiene invitación, solicitud o cuenta por este medio se omite. A quien se le denegó se le puede invitar otra vez.
+- El sistema no sabe el correo de las cuentas creadas con *Nuevo usuario*: no invites a quien ya tiene cuenta, o quedará con dos.
 
 ### Dar de alta un usuario (Configuración)
 1. *Configuración › Usuarios › Nuevo usuario*: nombre, usuario, contraseña temporal, rol, departamento y sus **centros de costos** (los almacenes a los que entra).

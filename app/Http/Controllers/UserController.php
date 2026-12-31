@@ -311,7 +311,7 @@ class UserController extends Controller
         return redirect()->route('home')->with('status', 'Vista original restaurada.');
     }
 
-    private function roles(): array
+    public static function roles(): array
     {
         return [
             'superadmin' => 'SuperAdmin (Sistemas)',
@@ -320,7 +320,7 @@ class UserController extends Controller
         ];
     }
 
-    private function departments(): array
+    public static function departments(): array
     {
         return [
             'compras' => 'Compras',
