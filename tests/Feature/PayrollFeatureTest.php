@@ -209,6 +209,55 @@ class PayrollFeatureTest extends TestCase
         $this->assertTrue($run->fresh()->isDraft());
     }
 
+    public function test_agreed_net_is_completed_with_a_taxed_supplement(): void
+    {
+        $agreed = ['payment_mode' => 'neto', 'agreed_net' => 5000.0, 'payment_value' => 3000.0, 'period_days' => 7];
+        foreach ([348.12, 400.0, 500.0] as $daily) {
+            $week = $this->calculate($agreed + ['daily_salary' => $daily]);
+            $this->assertEqualsWithDelta(5000, $week['net'], 0.011);
+            $this->assertSame(3000.0, round($week['bank_amount']));
+            $this->assertSame(2000.0, round($week['cash_amount']));
+            $line = $this->line($week, 'complemento');
+            $this->assertSame($line['amount'], $line['taxable']);
+            // Mismo ISR que ganando todo como sueldo.
+            $this->assertSame(PayrollCalculator::isr($week['gross'], 'semanal', 2027), $week['isr']);
+            $this->assertGreaterThan(0, $week['imss']);
+        }
+        $this->assertGreaterThan(524.65, $week['sbc']);
+
+        // Los descuentos salen del efectivo; una falta baja el complemento en proporción; las horas extra se suman.
+        $loan = ['name' => 'Préstamo', 'kind' => 'deduccion', 'sat_code' => '004', 'taxable' => false, 'integrates' => false, 'amount' => 400.0, 'link' => ['source' => 'fijo']];
+        $less = $this->calculate($agreed + ['movements' => [$loan]]);
+        $this->assertSame([3000.0, 1600.0], [round($less['bank_amount']), round($less['cash_amount'])]);
+        $this->assertEqualsWithDelta($line['amount'] * 5.833 / 7, $this->line($this->calculate($agreed + ['absences' => 1]), 'complemento')['amount'], 0.01);
+        $this->assertGreaterThan(5000, $this->calculate($agreed + ['double_hours' => 2])['net']);
+        // Entró a medio periodo: neto en proporción.
+        $this->assertEqualsWithDelta(5000 * 3 / 7, $this->calculate(['base_days' => 3, 'calendar_days' => 3] + $agreed)['net'], 0.011);
+
+        // Si el sueldo ya da más, no se baja.
+        $more = $this->calculate(['agreed_net' => 2000.0, 'payment_value' => 1000.0] + $agreed);
+        $this->assertSame([3076.67, null], [$more['net'], $this->line($more, 'complemento')]);
+        $this->assertStringContainsString('más que el pactado', implode(' ', $more['warnings']));
+    }
+
+    public function test_agreed_net_is_saved_and_used_in_the_run(): void
+    {
+        $ana = $this->person(500);
+        $data = ['frequency' => 'semanal', 'payment_mode' => 'neto', 'agreed_net' => 4200, 'payment_value' => 2500, 'included' => '1'];
+        $this->actingAs($this->user())->put(route('payroll.workers.update', $ana), ['payment_value' => 4300] + $data)->assertSessionHasErrors('payment_value');
+        $this->put(route('payroll.workers.update', $ana), ['agreed_net' => ''] + $data)->assertSessionHasErrors('agreed_net');
+        $this->put(route('payroll.workers.update', $ana), $data)->assertSessionHasNoErrors();
+        $this->get(route('payroll.workers', ['editar' => $ana->id]))->assertOk()->assertSee('Neto $4,200.00: $2,500.00 al banco, $1,700.00 en efectivo');
+        $slip = $this->payroll()->slips()->first();
+        $this->assertEqualsWithDelta(4200, $slip->net, 0.011);
+        $this->assertEqualsWithDelta(1700, $slip->cash_amount, 1);
+        $this->assertSame(1, $slip->lines()->where('code', 'complemento')->count());
+
+        $this->put(route('payroll.workers.bulk'), ['personnel' => [$ana->id], 'frequency' => 'semanal', 'payment_mode' => 'banco'])->assertSessionHasNoErrors();
+        $profile = PayrollProfile::where('personnel_id', $ana->id)->first();
+        $this->assertSame([null, null], [$profile->agreed_net, $profile->payment_value]);
+    }
+
     public function test_worker_payment_settings(): void
     {
         $ana = $this->person(500);

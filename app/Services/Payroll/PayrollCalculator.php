@@ -44,13 +44,43 @@ class PayrollCalculator
             'efectivo' => $net,
             'porcentaje' => $net * min(100, max(0, (float) $value)) / 100,
             'monto_efectivo' => min($net, (float) $value),
-            'monto_banco' => max(0, $net - (float) $value),
+            'neto', 'monto_banco' => max(0, $net - (float) $value),
             default => 0,
         };
         // Con pago mixto el sobre lleva pesos cerrados y los centavos van al banco.
         $cash = $mode === 'efectivo' ? $cash : floor(round($cash, 2));
 
         return [round($net - $cash, 2), round($cash, 2)];
+    }
+
+    /**
+     * Percepción que falta para que un periodo sin incidencias dé el neto pactado, ya con su ISR e IMSS.
+     * El neto pactado es antes de INFONAVIT, pensión, FONACOT, préstamos y bonos; si entró o salió a medio periodo, va en proporción.
+     */
+    private function complement(array $in, PayrollParameter $p, array &$warnings): float
+    {
+        $target = round((float) ($in['agreed_net'] ?? 0) * $in['base_days'] / max(1, $in['period_days'] ?? $in['base_days']), 2);
+        if ($target <= 0) {
+            return 0;
+        }
+        $plain = ['agreed_net' => null, 'movements' => [], 'infonavit_type' => null, 'alimony_percent' => 0]
+            + array_fill_keys(['absences', 'leave', 'sick', 'vacation', 'double_hours', 'triple_hours', 'rest_worked', 'sundays'], 0) + $in;
+        $net = fn (int $cents) => $this->calculate(['complement' => $cents / 100] + $plain, $p)['net'];
+        if (($alone = $net(0)) >= $target) {
+            if ($alone > $target) {
+                $warnings[] = 'Su sueldo diario da un neto de $'.number_format($alone, 2).', más que el pactado ($'.number_format($target, 2).'): se paga el de su sueldo.';
+            }
+
+            return 0;
+        }
+        // Bisección en centavos: el neto sube con el complemento, salvo saltos hacia abajo al perder el subsidio, que no la confunden.
+        [$low, $high] = [0, (int) round($target * 200)];
+        while ($high - $low > 1) {
+            $middle = intdiv($low + $high, 2);
+            $net($middle) < $target ? $low = $middle : $high = $middle;
+        }
+
+        return $high / 100;
     }
 
     /**
@@ -71,14 +101,17 @@ class PayrollCalculator
             }
         };
         // Con salario mínimo: tiempo extra exento, sin retención si solo gana eso, y la cuota obrera la paga el patrón (LISR 93-I y 96; LSS 36).
-        $minimum = $daily <= $p->minimum_wage;
+        $aguinaldo = $in['type'] === 'aguinaldo';
+        // Lo que falta para el neto pactado es parte del sueldo: grava y cotiza como lo demás.
+        $complement = $in['complement'] ?? ($aguinaldo || $daily <= 0 ? 0.0 : $this->complement($in, $p, $warnings));
+        $complementPerDay = $in['calendar_days'] > 0 ? $complement / $in['calendar_days'] : 0;
+        $minimum = $daily + $complementPerDay <= $p->minimum_wage;
         if ($daily <= 0) {
             $warnings[] = 'Sin sueldo diario en su expediente.';
         } elseif ($daily < $p->minimum_wage) {
             $warnings[] = 'Sueldo diario menor al salario mínimo ($'.number_format($p->minimum_wage, 2).').';
         }
 
-        $aguinaldo = $in['type'] === 'aguinaldo';
         $daysPaid = 0.0;
         if ($aguinaldo) {
             $daysPaid = round($p->aguinaldo_days * min(365, $in['year_days']) / 365, 3);
@@ -90,6 +123,9 @@ class PayrollCalculator
             $vacation = min($in['vacation'], $daysPaid);
             $add('sueldo', 'Sueldo', 'percepcion', '001', $daily * ($daysPaid - $vacation), $daily * ($daysPaid - $vacation), round($daysPaid - $vacation, 3));
             $add('vacaciones', 'Vacaciones', 'percepcion', '001', $daily * $vacation, $daily * $vacation, $vacation);
+
+            $part = $in['base_days'] > 0 ? round($complement * $daysPaid / $in['base_days'], 2) : 0;
+            $add('complemento', 'Complemento a neto pactado', 'percepcion', '038', $part, $part);
 
             $bonus = round($daily * $in['vacation'] * $p->vacation_bonus_percent / 100, 2);
             $add('prima_vacacional', 'Prima vacacional', 'percepcion', '021', $bonus, $bonus - min($bonus, max(0, 15 * $p->uma - $in['used_vacation_bonus'])), $in['vacation']);
@@ -115,7 +151,7 @@ class PayrollCalculator
             }
         }
 
-        $fixedPerDay = 0.0;
+        $fixedPerDay = $complementPerDay;
         foreach ($in['movements'] as $m) {
             if ($m['kind'] === 'percepcion') {
                 $add('concepto', $m['name'], 'percepcion', $m['sat_code'], $m['amount'], $m['taxable'] ? $m['amount'] : 0, null, $m['link']);

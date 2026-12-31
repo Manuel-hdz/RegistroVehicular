@@ -168,6 +168,8 @@ class PayrollRunBuilder
             'service_years' => $person->hire_date ? max(1, (int) floor($person->hire_date->diffInYears($run->ends_on)) + 1) : 1,
             'payment_mode' => $profile->payment_mode,
             'payment_value' => $profile->payment_value,
+            'agreed_net' => $profile->payment_mode === 'neto' ? $profile->agreed_net : null,
+            'period_days' => $run->periodDays(),
             'registered_sbc' => $profile->registered_sbc,
             'infonavit_type' => $profile->infonavit_type,
             'infonavit_value' => (float) $profile->infonavit_value,

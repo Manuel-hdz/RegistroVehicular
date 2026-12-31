@@ -222,7 +222,7 @@ Menú **Recursos Humanos › Nóminas**. Calcula sueldo, horas extra, primas, IS
 
 **Antes de la primera nómina**
 1. En **Personal**, revisa que cada trabajador tenga *Sueldo diario* (el completo, con la parte que se paga en efectivo), jornada, cuenta y fecha de ingreso. En *Trabajadores*, el filtro «Sin sueldo diario» muestra a quién le falta.
-2. En **Trabajadores**, marca a varios y aplica su periodicidad y forma de pago: todo al banco, todo en efectivo, un porcentaje en efectivo, o una cantidad fija al banco o en efectivo y el resto por el otro medio. En *Editar* están su INFONAVIT, pensión alimenticia y SBC registrado.
+2. En **Trabajadores**, marca a varios y aplica su periodicidad y forma de pago: todo al banco, todo en efectivo, un neto pactado, un porcentaje en efectivo, o una cantidad fija al banco o en efectivo y el resto por el otro medio. En *Editar* están su INFONAVIT, pensión alimenticia y SBC registrado.
 3. En **Conceptos y valores**, captura la prima de riesgo de trabajo y el impuesto sobre nómina (solo afectan el costo patronal estimado).
 4. En **Bonos y descuentos fijos**, registra lo que se repite. Un préstamo lleva *Total*: al cubrirse deja de descontarse solo.
 
@@ -248,6 +248,8 @@ Une a las personas por nombre, en cualquier orden; si el nombre es parecido, lo 
 - Cada falta o permiso sin goce descuenta el día y la sexta parte del séptimo. La quincena paga 15 días y el mes 30.
 - Horas dobles y triples se capturan por separado. El valor de la hora es el sueldo diario entre la jornada del expediente, como en el SISAD; se puede fijar otra en *Conceptos y valores*.
 - El efectivo es solo una forma de pago: ISR, IMSS, aguinaldo y vacaciones se calculan sobre el sueldo completo.
+- **Neto pactado:** en *Trabajadores*, elige «Neto pactado», captura el *Neto a pagar* por periodo y cuánto va *Al banco*; el *Efectivo* se completa solo. Es lo que recibe en un periodo sin incidencias, después de ISR e IMSS y antes de INFONAVIT, FONACOT, pensión y préstamos, que se restan del efectivo y, si no alcanza, del banco. Las horas extra y los bonos se suman; las faltas lo bajan en proporción.
+- Si el sueldo diario no alcanza para ese neto, el recibo agrega un *Complemento a neto pactado*, que grava ISR y cotiza al IMSS como el resto del sueldo. Si el sueldo ya da más, se paga lo que da y aparece un aviso. Horas extra, vacaciones y aguinaldo se siguen calculando con el sueldo diario del expediente.
 - Con pago mixto, el efectivo se entrega en pesos cerrados y los centavos van al banco.
 - **Aguinaldo** es otro tipo de nómina: proporcional a los días del año y con su parte exenta.
 
