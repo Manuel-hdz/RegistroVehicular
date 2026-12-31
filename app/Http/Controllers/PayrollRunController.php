@@ -9,7 +9,10 @@ use App\Models\PayrollRun;
 use App\Models\PayrollSlip;
 use App\Models\Personnel;
 use App\Services\Payroll\BbvaPayrollFile;
+use App\Services\Payroll\MicrosipComparison;
+use App\Services\Payroll\MicrosipListing;
 use App\Services\Payroll\PayrollRunBuilder;
+use App\Services\SystemAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -17,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Nóminas: crear, capturar incidencias, calcular, cerrar, pagar y sacar recibos, dispersión y acumulados. */
@@ -100,6 +104,7 @@ class PayrollRunController extends Controller
 
                 return $sum;
             }, []),
+            'presheets' => $run->isDraft() ? $this->builder->presheets($run) : collect(),
             'parameter' => $parameter = PayrollParameter::for($run->pay_on),
             'stale' => $parameter->staleReason($run->pay_on),
         ]);
@@ -132,6 +137,14 @@ class PayrollRunController extends Controller
         $this->builder->recalculate($run);
 
         return back()->with('status', 'Nómina recalculada.'.($added ? " Se agregaron $added trabajador(es)." : ''));
+    }
+
+    /** Trae las incidencias que enviaron las unidades. */
+    public function applyPresheets(PayrollRun $run): RedirectResponse
+    {
+        $count = $this->builder->applyPresheets($run);
+
+        return back()->with('status', $count ? "Incidencias de las unidades aplicadas a $count trabajador(es)." : 'No hay pre-nóminas enviadas con trabajadores de esta nómina.');
     }
 
     public function status(Request $request, PayrollRun $run): RedirectResponse
@@ -260,6 +273,42 @@ class PayrollRunController extends Controller
         }
 
         return $this->csv($run->folio.'-'.$kind.'.csv', $head, $rows);
+    }
+
+    public function compare(PayrollRun $run): View
+    {
+        abort_unless($run->type === 'ordinaria', 404);
+
+        return view('payroll.compare', ['run' => $run, 'result' => null]);
+    }
+
+    /** Compara con el listado de Microsip. El archivo solo se lee: ni él ni el resultado se guardan. */
+    public function compareFile(Request $request, PayrollRun $run, MicrosipListing $reader, MicrosipComparison $comparison, SystemAudit $audit): View|StreamedResponse
+    {
+        abort_unless($run->type === 'ordinaria', 404);
+        $request->validate(['file' => ['required', 'file', 'extensions:xlsx', 'max:15360']], ['file.extensions' => 'El archivo debe ser un Excel .xlsx.'], ['file' => 'listado de Microsip']);
+        try {
+            $listing = $reader->read($request->file('file')->getRealPath(), array_unique([$run->ends_on->toDateString(), $run->pay_on->toDateString()]));
+        } catch (RuntimeException $e) {
+            throw ValidationException::withMessages(['file' => $e->getMessage()]);
+        }
+        $result = $comparison->compare($run, $listing);
+        $audit->record('payroll.compared', 'Comparación de la nómina '.$run->folio.' con Microsip', ['subject_type' => 'payroll_runs', 'subject_id' => (string) $run->id]);
+        if ($request->input('formato') !== 'csv') {
+            return view('payroll.compare', ['run' => $run, 'listing' => $listing, 'result' => $result]);
+        }
+        $groups = MicrosipComparison::GROUPS;
+        $head = ['No. empleado', 'Nombre', 'Unidad', 'Resultado', 'Sueldo diario Microsip', 'Sueldo diario sistema'];
+        foreach ([...array_values($groups), 'Neto'] as $label) {
+            array_push($head, "$label Microsip", "$label sistema");
+        }
+        $blank = array_fill(0, 2 * count($groups), '');
+        $rows = $result['rows']->map(fn ($r) => [$r['number'], $r['name'], $r['unit'], MicrosipComparison::STATUSES[$r['status']], $r['daily_theirs'], $r['daily_ours'],
+            ...collect($groups)->keys()->flatMap(fn ($key) => [$r['groups'][$key]['theirs'] ?? '', $r['groups'][$key]['ours'] ?? ''])->all(), $r['net_theirs'], $r['net_ours']])
+            ->concat($result['only_microsip']->map(fn ($r) => ['', $r['name'], '', 'Solo en Microsip: '.$r['reason'], '', '', ...$blank, $r['net'], '']))
+            ->concat($result['only_system']->map(fn ($s) => [$s->employee_number, $s->name, $s->unit, 'Solo en el sistema', '', $s->daily_salary, ...$blank, '', $s->net]));
+
+        return $this->csv($run->folio.'-microsip.csv', $head, $rows);
     }
 
     /** Acumulado del año por trabajador; solo nóminas cerradas o pagadas. */

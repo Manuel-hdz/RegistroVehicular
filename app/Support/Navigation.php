@@ -77,15 +77,17 @@ class Navigation
                 $item('vehicles.index', 'Consulta de unidades', 'bi-truck', ['vehicles.*']),
                 $item('requisitions.pending', 'Pendientes', 'bi-hourglass-split'),
             ]] : null,
-            // Las unidades solo tienen Reclutamiento (y quien paga, Nóminas): ven el grupo con esas opciones.
-            ! $user->canAccessSection('rrhh') && ($user->canAccessSection('reclutamiento') || $user->canAccessSection('nominas')) ? ['key' => 'rrhh', 'label' => 'Recursos Humanos', 'icon' => 'bi-people', 'items' => [
+            // Las unidades solo tienen Reclutamiento y Pre-nómina (y quien paga, Nóminas): ven el grupo con esas opciones.
+            ! $user->canAccessSection('rrhh') && ($user->canAccessSection('reclutamiento') || $user->canAccessSection('prenomina') || $user->canAccessSection('nominas')) ? ['key' => 'rrhh', 'label' => 'Recursos Humanos', 'icon' => 'bi-people', 'items' => [
                 $user->canAccessSection('reclutamiento') ? $item('recruitment.index', 'Reclutamiento', 'bi-person-plus', ['recruitment.*']) : null,
+                $user->canAccessSection('prenomina') ? $item('presheets.index', 'Pre-nómina', 'bi-clipboard-check', ['presheets.*']) : null,
                 $user->canAccessSection('nominas') ? $item('payroll.index', 'Nóminas', 'bi-cash-coin', ['payroll.*']) : null,
             ]] : null,
             $user->canAccessSection('rrhh') ? ['key' => 'rrhh', 'label' => 'Recursos Humanos', 'icon' => 'bi-people', 'items' => [
                 $item('panels.rrhh', 'Panel', 'bi-speedometer2'),
                 $item('personnel.index', 'Personal', 'bi-person-lines-fill', ['personnel.*', 'hr.*']),
                 $user->canAccessSection('reclutamiento') ? $item('recruitment.index', 'Reclutamiento', 'bi-person-plus', ['recruitment.*']) : null,
+                $user->canAccessSection('prenomina') ? $item('presheets.index', 'Pre-nómina', 'bi-clipboard-check', ['presheets.*']) : null,
                 $user->canAccessSection('nominas') ? $item('payroll.index', 'Nóminas', 'bi-cash-coin', ['payroll.*']) : null,
                 $item('attendance.daily', 'Asistencia', 'bi-fingerprint', ['attendance.daily', 'attendance.period']),
                 $item('attendance.shifts', 'Turnos', 'bi-clock', ['attendance.shifts']),

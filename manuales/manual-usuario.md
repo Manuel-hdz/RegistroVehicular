@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 30/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 31/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -215,6 +215,18 @@ Menú **Recursos Humanos › Reclutamiento**. Las pestañas llevan a todas las v
 - **Reportes:** el **general** da lo solicitado, contratado y pendiente por unidad y puesto, con gráficas; el **detallado**, cada vacante con sus postulantes, etapas y médicos. Las fechas son las de solicitud de la vacante. **Descargar imagen** guarda una gráfica para presentaciones.
 - **Perfiles de puesto** y **Tabuladores:** los perfiles guardan lo que pide la mina; el tabulador, el sueldo diario mínimo y máximo de un puesto en una unidad. Los tabuladores solo los ve quien tiene ese permiso.
 
+### Pre-nómina
+Menú **Recursos Humanos › Pre-nómina**. Cada unidad captura las incidencias semanales de su gente y las envía a Recursos Humanos. **No muestra sueldos ni importes.**
+
+**Para que una unidad capture:** el administrador le da al usuario los permisos de *Pre-nómina* (consultar y capturar) en *Configuración › Usuarios* y Recursos Humanos lo marca en *Reclutamiento › Unidades*. Cada quien ve solo sus unidades.
+
+1. Elige la semana, de jueves a miércoles, y pulsa *Capturar* en tu unidad.
+2. Las faltas, permisos sin goce, incapacidades y vacaciones vienen del kardex; corrige lo que haga falta. Las horas de más del checador son solo referencia.
+3. Captura horas dobles y triples, descansos o festivos trabajados y domingos trabajados. En *Observaciones* anota guardias, bonos por metro, viáticos y lo que RH deba saber.
+4. *Guardar* conserva el avance. *Guardar y enviar a RH* la cierra: para corregirla, RH la regresa con *Devolver a la unidad*.
+
+**En la nómina:** en el borrador semanal, *Pre-nóminas de las unidades* dice cuáles se enviaron. *Traer las enviadas* sustituye las incidencias de esas personas y recalcula; las observaciones aparecen bajo cada nombre. Los importes de guardias, bonos y viáticos los agrega RH en el recibo. Corregir la pre-nómina no cambia el kardex.
+
 ### Nóminas (confidencial)
 Menú **Recursos Humanos › Nóminas**. Calcula sueldo, horas extra, primas, ISR, subsidio, IMSS, INFONAVIT y descuentos, y divide el pago entre banco y efectivo.
 
@@ -222,7 +234,7 @@ Menú **Recursos Humanos › Nóminas**. Calcula sueldo, horas extra, primas, IS
 
 **Antes de la primera nómina**
 1. En **Personal**, revisa que cada trabajador tenga *Sueldo diario* (el completo, con la parte que se paga en efectivo), jornada, cuenta y fecha de ingreso. En *Trabajadores*, el filtro «Sin sueldo diario» muestra a quién le falta.
-2. En **Trabajadores**, marca a varios y aplica su periodicidad y forma de pago: todo al banco, todo en efectivo, un porcentaje en efectivo, o una cantidad fija al banco o en efectivo y el resto por el otro medio. En *Editar* están su INFONAVIT, pensión alimenticia y SBC registrado.
+2. En **Trabajadores**, marca a varios y aplica su periodicidad y forma de pago: todo al banco, todo en efectivo, un neto pactado, un porcentaje en efectivo, o una cantidad fija al banco o en efectivo y el resto por el otro medio. En *Editar* están su INFONAVIT, pensión alimenticia y SBC registrado.
 3. En **Conceptos y valores**, captura la prima de riesgo de trabajo y el impuesto sobre nómina (solo afectan el costo patronal estimado).
 4. En **Bonos y descuentos fijos**, registra lo que se repite. Un préstamo lleva *Total*: al cubrirse deja de descontarse solo.
 
@@ -234,12 +246,22 @@ Menú **Recursos Humanos › Nóminas**. Calcula sueldo, horas extra, primas, IS
 5. **Cerrar nómina** bloquea los importes. Puede reabrirse hasta que se marca como **pagada**.
 6. Saca los *Recibos*, la *Lista de efectivo* (billetes necesarios y espacio para firma), los *TXT* para BBVA, los *Depósitos a Excel* y el *Detalle a Excel*.
 
+**Comparar con Microsip:** en la nómina, *Comparar con Microsip* pide el *Listado de la nómina tabular* en Excel, como sale de Microsip y sin quitarle columnas. Si el libro trae varias semanas, usa la hoja con la fecha de esta nómina. Muestra, por trabajador:
+- **Coincide:** ningún importe cambia más de $1.
+- **Sueldo diario distinto:** el sueldo de Personal no es el de Microsip; por eso cambian los demás importes.
+- **Mismo sueldo, otro importe:** abre el detalle para ver qué concepto cambia (horas extra, premios, ISR…).
+- **Solo en uno de los dos:** dice si falta en Personal, está dado de baja o es de otra unidad.
+
+Une a las personas por nombre, en cualquier orden; si el nombre es parecido, lo avisa para que confirmes. Microsip reparte los días de IMSS del mes entre sus semanas de pago (en un mes de 31 días con 5 semanas, 6.2 por semana) y el sistema cobra 7: la comparación lo ajusta, el recibo no cambia. La *Revisión de impuestos* dice en cuántas personas el sistema obtiene el mismo ISR e IMSS con los datos de Microsip. *Comparar y descargar a Excel* baja la lista completa. El archivo no se guarda. Requiere permiso de calcular.
+
 **Pago por BBVA:** *TXT BBVA* lleva a quienes tienen cuenta de BBVA (10 dígitos) y *TXT otros bancos*, a quienes tienen CLABE de 18 de otro banco. Se suben en BBVA Empresas como dispersión de nómina con layout 108. Quien tenga la cuenta vacía o con otra cantidad de dígitos **no va en ningún archivo**: un aviso rojo dice quién es y cuánto suma. Corrige la cuenta en Personal y pulsa *Recalcular*. Antes de autorizar, compara el total del banco con el de la pantalla. Un TXT de una nómina sin cerrar se descarga con la palabra BORRADOR.
 
 **Cómo calcula**
 - Cada falta o permiso sin goce descuenta el día y la sexta parte del séptimo. La quincena paga 15 días y el mes 30.
 - Horas dobles y triples se capturan por separado. El valor de la hora es el sueldo diario entre la jornada del expediente, como en el SISAD; se puede fijar otra en *Conceptos y valores*.
 - El efectivo es solo una forma de pago: ISR, IMSS, aguinaldo y vacaciones se calculan sobre el sueldo completo.
+- **Neto pactado:** en *Trabajadores*, elige «Neto pactado», captura el *Neto a pagar* por periodo y cuánto va *Al banco*; el *Efectivo* se completa solo. Es lo que recibe en un periodo sin incidencias, después de ISR e IMSS y antes de INFONAVIT, FONACOT, pensión y préstamos, que se restan del efectivo y, si no alcanza, del banco. Las horas extra y los bonos se suman; las faltas lo bajan en proporción.
+- Si el sueldo diario no alcanza para ese neto, el recibo agrega un *Complemento a neto pactado*, que grava ISR y cotiza al IMSS como el resto del sueldo. Si el sueldo ya da más, se paga lo que da y aparece un aviso. Horas extra, vacaciones y aguinaldo se siguen calculando con el sueldo diario del expediente.
 - Con pago mixto, el efectivo se entrega en pesos cerrados y los centavos van al banco.
 - **Aguinaldo** es otro tipo de nómina: proporcional a los días del año y con su parte exenta.
 
