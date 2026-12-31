@@ -14,6 +14,7 @@ Sistema web que unifica Registro Vehicular y el sistema anterior **SISAD** (PHP/
 
 | Pieza | Versión / detalle |
 |---|---|
+| Repositorio | `Manuel-hdz/sistema-integral-marca` en GitHub (hasta el 31/12/2026 se llamó `RegistroVehicular`) |
 | Lenguaje | PHP 8.3 (mínimo 8.2) |
 | Framework | Laravel 12 |
 | Base de datos | MariaDB en producción; SQLite en pruebas |
@@ -203,6 +204,7 @@ Después de editar el `.env` en el servidor: `php artisan config:clear`.
 ## 7. Despliegue
 
 - **Cada push a `main` se publica solo:** Hostinger despliega desde GitHub.
+- **Nombre del repositorio:** GitHub redirige el nombre anterior, `RegistroVehicular`. No crees otro repositorio con ese nombre: se perdería la redirección. En una copia que aún lo use: `git remote set-url origin https://github.com/Manuel-hdz/sistema-integral-marca.git`. La carpeta local puede conservar su nombre; si la cambias, corrige la ruta en la tarea programada que corre `checador:enviar`.
 - `.github/workflows/migrar-produccion.yml` espera a que Hostinger tenga el commit, **respalda la base** (`app:backup-database`, carpeta `~/respaldos-bd`) y corre `migrate --force`. Si el respaldo falla, no migra.
 - Antes de migrar, el flujo comprueba que las dependencias instaladas en el servidor (`vendor`) coincidan con `composer.lock`. Si falla con "Dependencias sin actualizar", entra por SSH a la carpeta del sitio, corre `composer install --no-dev` y relanza el flujo.
 - **Actualizar Laravel** (al menos una vez al mes): en `desarrollo`, `composer audit` para ver avisos, `composer update laravel/framework --with-dependencies`, suite completa y revisión en navegador. Subir siempre `composer.lock`.
