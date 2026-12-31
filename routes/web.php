@@ -143,6 +143,13 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
     Route::get('/requisiciones', [RequisitionController::class, 'index'])->name('requisitions.index');
     Route::get('/directorio', [\App\Http\Controllers\DirectoryController::class, 'index'])->name('directory.index');
 
+    // Videotutoriales: cada quien ve los de sus permisos (config/tutoriales.php); los sube el superadministrador.
+    Route::prefix('tutoriales')->controller(\App\Http\Controllers\TutorialController::class)->name('tutorials.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('role:superadmin')->name('store');
+        Route::get('/{slug}/video', 'video')->name('video');
+    });
+
     // Tickets de soporte: cualquier usuario con sesión; cada quien ve solo los suyos (lo valida el controlador).
     Route::prefix('soporte')->controller(\App\Http\Controllers\TicketController::class)->name('tickets.')->group(function () {
         Route::get('/', 'index')->name('index');

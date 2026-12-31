@@ -50,7 +50,7 @@
 | **Gerencia** | Consulta todos los módulos sin modificar, más el **Panel de Gerencia**. |
 | **Sistemas** | Todo, más el menú **Sistemas** (panel, servicios, detectores, resguardo de equipos, consumibles, Tailscale y Starlink). |
 | **Superadministrador** | Todo, más **Configuración** (usuarios, notificaciones, chat, asistente, centros de costos, tabla de vacaciones, cargas masivas, bitácora y eliminar registros). |
-| **Vigilancia** | Solo registra salidas y entradas de vehículos. |
+| **Vigilancia** | Registra salidas y entradas de vehículos; también tiene Soporte y Tutoriales. |
 
 **Clínica es confidencial:** ni Sistemas ni Gerencia la ven por su departamento. **Nóminas** tampoco se ve por departamento, ni en Recursos Humanos: el permiso se da persona por persona. En **Compromisos**, Sistemas solo ve los de su área, porque hay datos de salud de trabajadores.
 
@@ -105,6 +105,10 @@ Requisiciones, Soporte de Sistemas y Directorio no necesitan permiso: los usa cu
   - Cuando Sistemas contesta o cambia el estado, aparece un número junto a *Soporte de Sistemas* en el menú y la marca *Novedad* en el ticket. No llega correo.
   - Dentro del ticket puedes agregar comentarios. Si está *Resuelto* y sigue fallando, escribe qué pasa y pulsa **Reabrir ticket**.
 - **Directorio:** contactos de la empresa. El icono de copiar, junto a cada correo, lo deja en el portapapeles; la palomita confirma que se copió.
+- **Tutoriales:** videos de alrededor de un minuto, con voz y subtítulos, que enseñan los pasos de cada pantalla. Solo aparecen los de tus permisos: si te dan uno nuevo, sus videos aparecen solos.
+  - Busca por nombre o baja hasta tu área y pulsa el video. En las pantallas que tienen uno, el botón **?** lo ofrece con *Ver video*.
+  - Las personas y los importes de los videos son inventados.
+  - *Subir o cambiar videos* (solo superadministrador): al final de la misma pantalla, selecciona uno o varios MP4 sin cambiarles el nombre y pulsa **Subir**. Si el video ya existe, se reemplaza. *Faltan … por subir* dice cuáles no se han cargado; mientras tanto nadie los ve.
 - **Chat:** mensajes entre usuarios del sistema, pensado para quien no tiene Teams (auxiliares, vigilancia, almacén). Solo aparece si Sistemas lo encendió y tu cuenta lo tiene habilitado.
   - *Ventana flotante:* en cualquier pantalla hay un globo verde en la esquina inferior derecha con el número de mensajes sin leer. Al tocarlo se abre una ventanita con tus conversaciones; eliges una y contestas ahí mismo sin salir de lo que estabas haciendo. La flecha regresa a la lista, *+ Nueva conversación…* abre la plática con otra persona y el ícono de la esquina abre el chat en pantalla completa. Si la dejas abierta, sigue abierta al cambiar de pantalla. En el celular ocupa toda la pantalla.
   - *Pantalla completa* (menú *Inicio › Chat*): además permite crear grupos y ver mensajes anteriores.

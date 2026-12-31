@@ -106,6 +106,12 @@ return [
             'que' => 'Correos y teléfonos de las cuentas activas de la empresa.',
             'pasos' => ['Escribe un nombre o área en el buscador.', 'El icono de copiar, junto al correo, lo deja en el portapapeles; la palomita confirma que se copió.'],
         ],
+        'tutorials.index' => [
+            'titulo' => 'Tutoriales',
+            'que' => 'Videos de un minuto que enseñan los pasos de cada pantalla. Solo aparecen los de tus permisos.',
+            'pasos' => ['Busca por nombre o baja hasta tu área.', 'Pulsa el video para verlo. Tiene voz y subtítulos, así que también se entiende sin sonido.', 'En las pantallas que tienen video, este botón «?» lo ofrece directo.'],
+            'tip' => 'Las personas y los importes de los videos son inventados.',
+        ],
         'team.index' => [
             'titulo' => 'Mi equipo',
             'que' => 'El administrador de área asigna qué acciones puede hacer cada auxiliar.',
