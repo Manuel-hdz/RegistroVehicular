@@ -1,6 +1,6 @@
 # Manual de usuario — Sistema de Administración Integral
 
-**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 30/12/2026
+**Concreto Lanzado de Fresnillo MARCA** · Borrador · Última revisión: 31/12/2026
 
 > Este manual se actualiza junto con el sistema: cada cambio que modifica una pantalla o un procedimiento
 > debe reflejarse aquí en el mismo cambio. Las secciones marcadas **[Por completar]** necesitan revisión del área.
@@ -233,6 +233,14 @@ Menú **Recursos Humanos › Nóminas**. Calcula sueldo, horas extra, primas, IS
 4. Pulsa el nombre para ver el recibo, agregar un bono o descuento de esa vez, o quitar a la persona.
 5. **Cerrar nómina** bloquea los importes. Puede reabrirse hasta que se marca como **pagada**.
 6. Saca los *Recibos*, la *Lista de efectivo* (billetes necesarios y espacio para firma), los *TXT* para BBVA, los *Depósitos a Excel* y el *Detalle a Excel*.
+
+**Comparar con Microsip:** en la nómina, *Comparar con Microsip* pide el *Listado de la nómina tabular* en Excel, como sale de Microsip y sin quitarle columnas. Si el libro trae varias semanas, usa la hoja con la fecha de esta nómina. Muestra, por trabajador:
+- **Coincide:** ningún importe cambia más de $1.
+- **Sueldo diario distinto:** el sueldo de Personal no es el de Microsip; por eso cambian los demás importes.
+- **Mismo sueldo, otro importe:** abre el detalle para ver qué concepto cambia (horas extra, premios, ISR…).
+- **Solo en uno de los dos:** dice si falta en Personal, está dado de baja o es de otra unidad.
+
+Une a las personas por nombre, en cualquier orden; si el nombre es parecido, lo avisa para que confirmes. Microsip reparte los días de IMSS del mes entre sus semanas de pago (en un mes de 31 días con 5 semanas, 6.2 por semana) y el sistema cobra 7: la comparación lo ajusta, el recibo no cambia. La *Revisión de impuestos* dice en cuántas personas el sistema obtiene el mismo ISR e IMSS con los datos de Microsip. *Comparar y descargar a Excel* baja la lista completa. El archivo no se guarda. Requiere permiso de calcular.
 
 **Pago por BBVA:** *TXT BBVA* lleva a quienes tienen cuenta de BBVA (10 dígitos) y *TXT otros bancos*, a quienes tienen CLABE de 18 de otro banco. Se suben en BBVA Empresas como dispersión de nómina con layout 108. Quien tenga la cuenta vacía o con otra cantidad de dígitos **no va en ningún archivo**: un aviso rojo dice quién es y cuánto suma. Corrige la cuenta en Personal y pulsa *Recalcular*. Antes de autorizar, compara el total del banco con el de la pantalla. Un TXT de una nómina sin cerrar se descarga con la palabra BORRADOR.
 

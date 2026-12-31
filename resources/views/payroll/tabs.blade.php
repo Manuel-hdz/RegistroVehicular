@@ -1,7 +1,7 @@
 @php
     $me = auth()->user();
     $tabs = array_filter([
-        'payroll.index' => ['Nóminas', 'bi-cash-stack', ['payroll.index', 'payroll.show', 'payroll.slip']],
+        'payroll.index' => ['Nóminas', 'bi-cash-stack', ['payroll.index', 'payroll.show', 'payroll.slip', 'payroll.compare*']],
         'payroll.workers' => $me->canPerform('nominas', 'configurar') ? ['Trabajadores', 'bi-people', ['payroll.workers']] : null,
         'payroll.recurrings' => $me->canPerform('nominas', 'calcular') ? ['Bonos y descuentos fijos', 'bi-arrow-repeat', ['payroll.recurrings']] : null,
         'payroll.accumulated' => ['Acumulados', 'bi-bar-chart', ['payroll.accumulated']],

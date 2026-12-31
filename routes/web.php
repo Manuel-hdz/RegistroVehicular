@@ -601,6 +601,8 @@ Route::middleware(['auth', \App\Http\Middleware\SingleSession::class, 'impersona
                     Route::delete('/{run}', 'destroy')->name('destroy');
                     Route::post('/{run}/recibos/{slip}/movimientos', 'movement')->name('slips.movement');
                     Route::delete('/{run}/recibos/{slip}', 'removeSlip')->name('slips.destroy');
+                    Route::get('/{run}/comparar', 'compare')->name('compare');
+                    Route::post('/{run}/comparar', 'compareFile')->name('compare.file');
                 });
                 Route::patch('/{run}/estado', 'status')->middleware('module:nominas,cerrar')->name('status');
                 Route::get('/{run}', 'show')->name('show');

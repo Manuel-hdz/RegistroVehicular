@@ -34,6 +34,7 @@
             @if($bank['otros']->isNotEmpty())<a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.export', [$run, 'otros']) }}"><i class="bi bi-bank2"></i> TXT otros bancos ({{ $bank['otros']->count() }})</a>@endif
             <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.export', [$run, 'banco']) }}"><i class="bi bi-list-ul"></i> Depósitos a Excel</a>
             <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.export', [$run, 'detalle']) }}"><i class="bi bi-file-earmark-spreadsheet"></i> Detalle a Excel</a>
+            @if($ordinary && $me->canPerform('nominas', 'calcular'))<a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.compare', $run) }}"><i class="bi bi-arrow-left-right"></i> Comparar con Microsip</a>@endif
         </div>
     </div>
     <div class="stat-grid">
