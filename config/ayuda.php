@@ -540,6 +540,16 @@ return [
             'que' => 'Documentos para pagar y recabar firmas.',
             'pasos' => ['Usa «Imprimir o PDF».', 'La lista de efectivo incluye los billetes que se necesitan.', 'El recibo es interno: no sustituye al CFDI.'],
         ],
+        'payroll.compare|payroll.compare.file' => [
+            'titulo' => 'Comparar con Microsip',
+            'que' => 'Diferencias entre esta nómina y el listado tabular de Microsip, por trabajador.',
+            'pasos' => [
+                'Sube el Excel como sale de Microsip, sin quitarle columnas.',
+                'Revisa primero «Mismo sueldo, otro importe»: abre el detalle para ver qué concepto cambia.',
+                '«Sueldo diario distinto» se corrige en Personal o en Microsip, según cuál esté bien.',
+                'Corrige, recalcula la nómina y vuelve a comparar. El archivo no se guarda.',
+            ],
+        ],
         'payroll.workers' => [
             'titulo' => 'Forma de pago de los trabajadores',
             'que' => 'Cada cuánto se paga y cómo se divide entre banco y efectivo.',
