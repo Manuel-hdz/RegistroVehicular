@@ -5,7 +5,7 @@
 <div class="card">
     <div class="page-head"><div><h2>Unidades y quién captura</h2><p>Recursos Humanos ve todas. Los demás usuarios solo ven y capturan en las unidades que se marquen aquí.</p></div></div>
     @if($users->isEmpty())
-        <div class="alert alert-info"><i class="bi bi-info-circle"></i> Aún no hay usuarios de las unidades con permiso de Reclutamiento o Pre-nómina. El administrador lo da en <strong>Configuración › Usuarios</strong> (consultar y capturar) y después aparecen aquí.</div>
+        <div class="alert alert-info"><i class="bi bi-info-circle"></i> Aún no hay usuarios de las unidades con permiso de Reclutamiento. El administrador lo da en <strong>Configuración › Usuarios</strong> (consultar y capturar) y después aparecen aquí.</div>
     @endif
     <div class="table-responsive">
         <table class="table align-middle" style="width:100%;">

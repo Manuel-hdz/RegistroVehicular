@@ -77,7 +77,7 @@ return [
         ],
         'requisitions.index' => [
             'titulo' => 'Requisiciones',
-            'que' => 'Tus requisiciones y su estado: autorización, revisión, en proceso, comprada y entregada.',
+            'que' => 'Tus requisiciones y su estado: por autorizar, enviada a compras, cotizando, en proceso, en tránsito, pedido y entregada.',
             'pasos' => ['Filtra por estado o busca por folio, solicitante o material.', 'Abre una para ver el estado de cada material.'],
         ],
         'requisitions.pending' => [
@@ -574,7 +574,17 @@ return [
         'presheets.index' => [
             'titulo' => 'Pre-nómina',
             'que' => 'Incidencias semanales de cada unidad para la nómina.',
-            'pasos' => ['Elige la semana (jueves a miércoles) y pulsa «Capturar» en tu unidad.', '«Enviada» significa que Recursos Humanos ya puede usarla.', 'Si no ves tu unidad, pide a Recursos Humanos que te la asigne en Reclutamiento › Unidades.'],
+            'pasos' => ['Elige la semana (jueves a miércoles) y pulsa «Capturar» en tu unidad.', '«Enviada» significa que Recursos Humanos ya puede usarla.', 'Si no ves tu unidad, pide a Recursos Humanos que te designe.', 'Si falta poco para la fecha límite, el aviso sale en todas tus pantallas hasta que la envías.', 'Recursos Humanos: en «Quién captura y fecha límite» designas usuarios y fijas el día y la hora; abajo puedes cambiar la fecha solo de esta semana.'],
+        ],
+        'presheets.settings' => [
+            'titulo' => 'Quién captura y fecha límite',
+            'que' => 'Designa a los usuarios de cada unidad y fija hasta cuándo envían la pre-nómina.',
+            'pasos' => [
+                'Elige el día, la hora y desde cuándo avisar. Sin fecha límite no hay avisos.',
+                'Elige la unidad y el usuario, y pulsa «Designar»: el permiso se le da solo.',
+                'Con correo, le llega un aviso antes de la fecha y otro si se vence. Sin correo, solo lo ve en el sistema.',
+                '«Quitar» le retira la unidad y, si era la última, el permiso.',
+            ],
         ],
         'presheets.edit' => [
             'titulo' => 'Capturar la pre-nómina',

@@ -565,6 +565,7 @@
                 <span>Sesión original: {{ $originalUser->name }}</span>
             </div>
         @endif
+        @includeWhen(auth()->check(), 'presheets.notice')
         @if ($errors->any())
             <div class="error" role="alert">
                 <div>
