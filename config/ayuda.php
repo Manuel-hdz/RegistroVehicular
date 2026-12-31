@@ -524,6 +524,7 @@ return [
             'que' => 'Incidencias, totales, avisos y cierre.',
             'pasos' => [
                 'Captura faltas, horas extra y demás en la tabla y pulsa «Guardar incidencias».',
+                '«Traer las enviadas» pasa a los recibos las incidencias que capturaron las unidades.',
                 'Atiende lo que aparece en «Por revisar».',
                 'Pulsa un nombre para ver su recibo o agregarle un bono o descuento.',
                 '«Cerrar nómina» bloquea los importes; después saca recibos, lista de efectivo y los TXT para BBVA.',
@@ -569,6 +570,21 @@ return [
             'titulo' => 'Conceptos y valores',
             'que' => 'UMA, salario mínimo, subsidio, políticas y conceptos.',
             'pasos' => ['Captura un renglón nuevo en enero y otro en febrero.', 'Recalcula los borradores para que tomen el cambio.', 'En Conceptos agrega bonos o descuentos propios.'],
+        ],
+        'presheets.index' => [
+            'titulo' => 'Pre-nómina',
+            'que' => 'Incidencias semanales de cada unidad para la nómina.',
+            'pasos' => ['Elige la semana (jueves a miércoles) y pulsa «Capturar» en tu unidad.', '«Enviada» significa que Recursos Humanos ya puede usarla.', 'Si no ves tu unidad, pide a Recursos Humanos que te la asigne en Reclutamiento › Unidades.'],
+        ],
+        'presheets.edit' => [
+            'titulo' => 'Capturar la pre-nómina',
+            'que' => 'Faltas, permisos, horas extra y descansos trabajados de tu gente.',
+            'pasos' => [
+                'Revisa lo que viene del kardex y corrige lo que haga falta.',
+                'Captura horas dobles y triples, descansos o festivos y domingos trabajados.',
+                'En Observaciones anota guardias, bonos por metro y viáticos.',
+                '«Guardar» conserva el avance; «Guardar y enviar a RH» la cierra. Para corregir después, pide a RH que la devuelva.',
+            ],
         ],
         'recruitment.index' => [
             'titulo' => 'Reclutamiento',

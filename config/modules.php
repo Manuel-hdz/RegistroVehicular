@@ -62,6 +62,16 @@ return [
                 'tabuladores' => 'Ver y editar los tabuladores de sueldo',
             ],
         ],
+        // Las unidades capturan incidencias sin ver sueldos; por eso no es una acción de Nóminas. Usa las unidades de Reclutamiento.
+        'prenomina' => [
+            'label' => 'Pre-nómina',
+            'departments' => ['recursos humanos', 'rrhh'],
+            'actions' => [
+                'ver' => 'Consultar la pre-nómina de su unidad',
+                'capturar' => 'Capturar y enviar las incidencias de su unidad',
+                'devolver' => 'Devolver a la unidad una pre-nómina enviada',
+            ],
+        ],
         // Sin departamento a propósito: trae sueldos y descuentos de todos. Solo SuperAdmin y a quien se le dé el permiso, también dentro de RH.
         'nominas' => [
             'label' => 'Nóminas',
