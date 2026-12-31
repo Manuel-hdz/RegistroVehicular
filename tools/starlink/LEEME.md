@@ -4,7 +4,7 @@ Corre en una PC (o mini PC) del sitio que esté **conectada a la red de esa ante
 Cada 5 minutos pide el estado a la antena y lo manda al sistema. Si el enlace se cae, el sistema lo marca
 "Sin reporte" a los 15 minutos (el agente reporta por la misma antena).
 
-1. En el sistema: **Configuración → Starlink → Registrar antena**. Copia la clave que aparece (solo se muestra una vez).
+1. En el sistema: **Sistemas → Starlink → Registrar antena**. Copia la clave que aparece (solo se muestra una vez).
 2. En la PC del sitio crea `C:\starlink\` y copia ahí `agente-starlink.ps1`.
 3. Descarga `grpcurl.exe` para Windows x86_64 de https://github.com/fullstorydev/grpcurl/releases y ponlo en `C:\starlink\`.
 4. Crea `C:\starlink\config.json`:
