@@ -2,6 +2,7 @@
 
 namespace App\Services\Payroll;
 
+use App\Models\HrUnit;
 use App\Models\PayrollConcept;
 use App\Models\PayrollParameter;
 use App\Models\PayrollPresheet;
@@ -97,6 +98,12 @@ class PayrollRunBuilder
             $slip->inputs = array_diff_key($slip->inputs ?? [], array_flip([...self::CARDEX, 'clock_extra', 'clock_absences'])) + ($incidents[$slip->personnel_id] ?? []);
             $slip->saveQuietly();
         }
+    }
+
+    /** Gente de pago semanal de una unidad: la de su pre-nómina. */
+    public function unitPeople(HrUnit $unit, Carbon $start): Builder
+    {
+        return $this->candidates(new PayrollRun(['type' => 'ordinaria', 'frequency' => 'semanal', 'unit' => $unit->name, 'starts_on' => $start, 'ends_on' => $start->copy()->addDays(6)]));
     }
 
     /** Pre-nóminas de la semana de esta nómina, por unidad. */

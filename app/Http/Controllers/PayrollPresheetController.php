@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\HrUnit;
 use App\Models\PayrollPresheet;
+use App\Models\PayrollPresheetDesignee;
 use App\Models\PayrollPresheetEntry;
-use App\Models\PayrollRun;
 use App\Models\PayrollSlip;
 use App\Services\Payroll\PayrollRunBuilder;
+use App\Support\PresheetDeadline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -28,7 +29,9 @@ class PayrollPresheetController extends Controller
 
         return view('presheets.index', [
             'start' => $start,
-            'units' => HrUnit::visibleTo($request->user())->where('active', true)->get(),
+            'units' => PayrollPresheetDesignee::units($request->user())->get(),
+            'deadline' => PresheetDeadline::for($start),
+            'custom' => PresheetDeadline::isCustom($start),
             'sheets' => PayrollPresheet::with('submitter')->withCount('entries')->whereDate('starts_on', $start->toDateString())->get()->keyBy('hr_unit_id'),
         ]);
     }
@@ -44,6 +47,7 @@ class PayrollPresheetController extends Controller
             'unit' => $unit, 'start' => $start, 'end' => $start->copy()->addDays(6), 'sheet' => $sheet, 'people' => $people, 'entries' => $entries,
             // Quien aún no se ha guardado toma lo del kardex; el checador siempre se muestra como referencia.
             'suggested' => $this->builder->incidents($start, $start->copy()->addDays(6), $people),
+            'deadline' => PresheetDeadline::for($start),
             'canCapture' => ! $sheet?->isSent() && $request->user()->canPerform('prenomina', 'capturar'),
         ]);
     }
@@ -106,7 +110,7 @@ class PayrollPresheetController extends Controller
 
     private function week(Request $request, HrUnit $unit, string $week): Carbon
     {
-        HrUnit::authorize($request->user(), $unit->id);
+        abort_unless(PayrollPresheetDesignee::units($request->user())->whereKey($unit->id)->exists(), 403);
         abort_unless(Carbon::canBeCreatedFromFormat($week, 'Y-m-d'), 404);
         $start = Carbon::createFromFormat('Y-m-d', $week)->startOfDay();
         abort_unless($start->isThursday() && $start->lte(today()->addWeek()), 404);
@@ -122,7 +126,6 @@ class PayrollPresheetController extends Controller
     /** Los mismos que entrarían a la nómina semanal de la unidad. */
     private function people(HrUnit $unit, Carbon $start): Collection
     {
-        return $this->builder->candidates(new PayrollRun(['type' => 'ordinaria', 'frequency' => 'semanal', 'unit' => $unit->name, 'starts_on' => $start, 'ends_on' => $start->copy()->addDays(6)]))
-            ->orderBy('last_name')->orderBy('middle_name')->orderBy('first_name')->get();
+        return $this->builder->unitPeople($unit, $start)->orderBy('last_name')->orderBy('middle_name')->orderBy('first_name')->get();
     }
 }
