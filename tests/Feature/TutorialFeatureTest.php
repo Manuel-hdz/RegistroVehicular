@@ -74,6 +74,34 @@ class TutorialFeatureTest extends TestCase
         $this->actingAs($guard)->get(route('tutorials.index'))->assertOk()->assertSee('Registrar la salida');
     }
 
+    public function test_screens_without_a_module_permission_use_their_own_condition(): void
+    {
+        $this->uploadAll();
+        $seen = fn (User $user) => array_keys(Tutorials::for($user));
+        $assistant = $this->user('user', 'almacen');
+        $boss = $this->user('admin', 'almacen');
+        $systems = $this->user('user', 'sistemas');
+        $root = $this->user('superadmin', 'sistemas');
+        $guard = $this->user('user', 'vigilancia');
+
+        foreach (['cfg-01-invitar-y-aceptar', 'sis-01-atender-tickets', 'gen-07-mi-equipo', 'gen-05-chat', 'cmp-01-dar-avance'] as $slug) {
+            $this->assertNotContains($slug, $seen($assistant), $slug);
+        }
+        $this->assertContains('gen-07-mi-equipo', $seen($boss));
+        $this->assertNotContains('sis-01-atender-tickets', $seen($boss));
+        $this->assertContains('sis-01-atender-tickets', $seen($systems));
+        $this->assertNotContains('cfg-01-invitar-y-aceptar', $seen($systems));
+        $this->assertContains('cfg-01-invitar-y-aceptar', $seen($root));
+        $this->assertContains('vig-02-entrada-de-visitas', $seen($guard));
+        $this->assertNotContains('gen-04-directorio', $seen($guard));
+
+        \App\Models\AppSetting::set(\App\Models\AppSetting::CHAT_ENABLED, '1');
+        $this->assertContains('gen-05-chat', $seen($assistant));
+        \App\Models\Commitment::create(['code' => 'X1', 'number' => 1, 'department' => 'compras', 'unit' => 'Matriz', 'title' => 'Tarea de ejemplo',
+            'assigned_to' => $assistant->id, 'status' => 'Rojo', 'sheet_status' => 'Rojo']);
+        $this->assertContains('cmp-01-dar-avance', $seen($assistant));
+    }
+
     public function test_the_video_itself_checks_the_permission_and_serves_ranges(): void
     {
         $this->uploadAll();
