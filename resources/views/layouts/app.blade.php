@@ -566,6 +566,7 @@
             </div>
         @endif
         @includeWhen(auth()->check(), 'presheets.notice')
+        @includeWhen(auth()->check(), 'users.invitations-notice')
         @if ($errors->any())
             <div class="error" role="alert">
                 <div>

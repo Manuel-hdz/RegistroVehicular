@@ -873,6 +873,26 @@ return [
                 'Solo se eliminan cuentas sin registros; las demás se desactivan.',
             ],
         ],
+        'user-invitations.show' => [
+            'titulo' => 'Revisar una solicitud de registro',
+            'que' => 'Aceptas o deniegas la cuenta que pidió una persona invitada.',
+            'pasos' => [
+                'Confirma el departamento y el centro de costos: los eligió la persona y definen a qué entra.',
+                'Elige el tipo de usuario, marca los permisos y pulsa «Aceptar y crear usuario».',
+                'Para no crear la cuenta, escribe el motivo si quieres y pulsa «Denegar».',
+                'En ambos casos la persona recibe un correo con la respuesta.',
+            ],
+        ],
+        'user-invitations.*' => [
+            'titulo' => 'Invitaciones y solicitudes',
+            'que' => 'Invita por correo a registrarse y revisa a quienes ya lo hicieron.',
+            'pasos' => [
+                'Escribe o pega los correos, o búscalos en el directorio, y pulsa «Enviar invitaciones».',
+                'Se envían de 20 en 20; si quedan, pulsa «Enviar las pendientes».',
+                'Cuando alguien se registra aparece arriba, en «Solicitudes de registro»: pulsa «Revisar».',
+                '«Reenviar» manda un enlace nuevo y anula el anterior; «Cancelar» anula la invitación.',
+            ],
+        ],
         'notification-settings.*' => [
             'titulo' => 'Notificaciones',
             'que' => 'Define a qué correos llega un aviso cuando se registra un golpe, un hallazgo, material que sale sin pase o un traspaso entre almacenes.',

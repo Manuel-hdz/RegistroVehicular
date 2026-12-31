@@ -7,7 +7,10 @@
             <h2>Usuarios</h2>
             <p>Cuentas de acceso, centros de costos y permisos por módulo.</p>
         </div>
-        <a href="{{ route('users.create') }}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
+        <div class="page-actions">
+            <a href="{{ route('user-invitations.index') }}" class="btn btn-secondary"><i class="bi bi-envelope"></i> Invitar por correo</a>
+            <a href="{{ route('users.create') }}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
+        </div>
     </div>
     <form method="GET" action="{{ route('users.index') }}" class="filter-bar">
         <input type="hidden" name="page" value="1">
