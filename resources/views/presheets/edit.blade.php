@@ -15,7 +15,7 @@
 <div class="card">
     <div class="page-head">
         <div><h2>Pre-nómina · {{ $unit->name }} <span class="pill {{ $sheet?->isSent() ? 'pill-ok' : 'pill-warn' }}">{{ $sheet ? \App\Models\PayrollPresheet::STATUSES[$sheet->status] : 'Sin capturar' }}</span></h2>
-            <p>Semana del {{ $start->format('d/m/Y') }} al {{ $end->format('d/m/Y') }}@if($sheet?->isSent()) · Envió {{ $sheet->submitter?->name }} el {{ $sheet->submitted_at->format('d/m/Y H:i') }}@endif</p></div>
+            <p>Semana del {{ $start->format('d/m/Y') }} al {{ $end->format('d/m/Y') }}@if($deadline) · Fecha límite: {{ $deadline->format('d/m/Y H:i') }}@endif @if($sheet?->isSent()) · Envió {{ $sheet->submitter?->name }} el {{ $sheet->submitted_at->format('d/m/Y H:i') }}@endif</p></div>
         <div class="page-actions">
             <a class="btn btn-sm btn-outline-secondary" href="{{ route('presheets.index', ['semana' => $start->toDateString()]) }}"><i class="bi bi-arrow-left"></i> Unidades</a>
             @if($sheet?->isSent() && auth()->user()->canPerform('prenomina', 'devolver'))
