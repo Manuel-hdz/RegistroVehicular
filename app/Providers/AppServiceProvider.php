@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Mail\GraphTransport;
 use App\Models\User;
 use App\Services\SystemAudit;
 use Illuminate\Auth\Events\CurrentDeviceLogout;
@@ -14,9 +15,13 @@ use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -51,9 +56,19 @@ class AppServiceProvider extends ServiceProvider
         // El sistema usa Bootstrap: sin esto la paginación sale con el estilo de Tailwind (flechas gigantes).
         Paginator::useBootstrapFive();
 
+        // «debe ser anterior a hoy» o «a 15/01/2027»: Laravel pondría la regla tal cual («today», «2027-01-15»).
+        foreach (['after', 'after_or_equal', 'before', 'before_or_equal'] as $rule) {
+            Validator::replacer($rule, fn (string $message, string $attribute, string $name, array $parameters, $validator) => str_replace(':date', match (true) {
+                $parameters[0] === 'today' => 'hoy',
+                $parameters[0] === 'now' => 'este momento',
+                strtotime($parameters[0]) === false => $validator->getDisplayableAttribute($parameters[0]),
+                default => Carbon::parse($parameters[0])->format(strlen($parameters[0]) > 10 ? 'd/m/Y H:i' : 'd/m/Y'),
+            }, $message));
+        }
+
         // @publicAsset('images/x.png'): URL de un archivo de public/ que funciona en Hostinger y en local.
-        \Illuminate\Support\Facades\Mail::extend('graph', fn () => new \App\Mail\GraphTransport());
-        \Illuminate\Support\Facades\Blade::directive('publicAsset', fn (string $path) => "<?php echo e(\\App\\Providers\\AppServiceProvider::publicAsset($path)); ?>");
+        Mail::extend('graph', fn () => new GraphTransport);
+        Blade::directive('publicAsset', fn (string $path) => "<?php echo e(\\App\\Providers\\AppServiceProvider::publicAsset($path)); ?>");
 
         foreach (['created', 'updated', 'deleted'] as $action) {
             Event::listen('eloquent.'.$action.': *', function (string $event, array $payload) use ($action): void {

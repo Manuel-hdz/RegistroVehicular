@@ -9,7 +9,7 @@
         </div>
     </div>
     <div class="stat-grid" style="margin:16px 0 18px; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));">
-        <div class="stat-tile"><small>Salida</small><strong>{{ $movement->departed_at->format('Y-m-d H:i') }}</strong>@include('movements.partials.late', ['m' => $movement, 'side' => 'out'])</div>
+        <div class="stat-tile"><small>Salida</small><strong>{{ $movement->departed_at->format('d/m/Y H:i') }}</strong>@include('movements.partials.late', ['m' => $movement, 'side' => 'out'])</div>
         <div class="stat-tile"><small>Odómetro salida</small><strong>{{ number_format($movement->odometer_out) }} km</strong></div>
         <div class="stat-tile"><small>Combustible salida</small><strong>{{ $movement->fuel_out }}%</strong></div>
         <div class="stat-tile"><small>Destino</small><strong>{{ $movement->destination ?: '—' }}</strong></div>

@@ -4,7 +4,7 @@
 <div class="card">
     <h2 style="margin:0;">Cargar documentos</h2>
     <p style="margin:8px 0 0; color:#4b5563;">
-        Carga un archivo CSV para registrar asistencia de varios empleados en una sola operacion.
+        Carga un archivo CSV para registrar asistencia de varios empleados en una sola operación.
     </p>
 </div>
 
@@ -12,7 +12,7 @@
     <h3 style="margin-top:0;">Formato esperado del CSV</h3>
     <p style="margin:8px 0 10px; color:#4b5563;">
         Encabezados recomendados: <strong>nombre, clave, fecha</strong>.
-        Tambien se acepta el archivo sin encabezado, en ese orden de columnas.
+        También se acepta el archivo sin encabezado, en ese orden de columnas.
     </p>
     <div class="btn-row" style="margin-bottom:12px;">
         <a class="btn btn-secondary" href="{{ route('cardex.import.template') }}">Descargar plantilla CSV</a>
@@ -28,12 +28,12 @@
             </thead>
             <tbody>
                 <tr>
-                    <td>Luis Hernandez Garcia</td>
+                    <td>Luis Hernández García</td>
                     <td>A</td>
-                    <td>2026-03-11</td>
+                    <td>11/03/2026</td>
                 </tr>
                 <tr>
-                    <td>Carla Lopez Ramirez</td>
+                    <td>Carla López Ramírez</td>
                     <td>F</td>
                     <td>11/03/2026</td>
                 </tr>
@@ -61,16 +61,16 @@
         </div>
         <div class="form-actions" style="grid-column:1/-1; margin-top:4px;">
             <button class="btn btn-primary" type="submit">Importar CSV</button>
-            <a class="btn btn-secondary" href="{{ route('cardex.index') }}">Ir a Kardex</a>
+            <a class="btn btn-secondary" href="{{ route('cardex.index') }}">Ir a Kárdex</a>
         </div>
     </form>
 </div>
 
 @if(session('import_errors') && is_array(session('import_errors')))
     <div class="card">
-        <h3 style="margin-top:0;">Lineas con error</h3>
+        <h3 style="margin-top:0;">Líneas con error</h3>
         <p style="margin:8px 0 10px; color:#9a3412;">
-            Algunas lineas no se importaron. Revisa el detalle:
+            Algunas líneas no se importaron. Revisa el detalle:
         </p>
         <ul style="margin:0;">
             @foreach(session('import_errors') as $errorLine)

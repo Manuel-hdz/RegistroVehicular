@@ -507,7 +507,7 @@
             <span class="comedor-kicker"><i class="bi bi-cup-hot-fill"></i> Registro libre</span>
             <h1 class="comedor-title">Comedor</h1>
             <p class="comedor-copy">
-                Presiona el botón rojo, escribe tu nombre para solicitar comida el dia de hoy.
+                Presiona el botón rojo, escribe tu nombre para solicitar comida el día de hoy.
             </p>
         </div>
 

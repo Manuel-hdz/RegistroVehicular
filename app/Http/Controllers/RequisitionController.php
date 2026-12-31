@@ -258,8 +258,8 @@ class RequisitionController extends Controller
                     'status' => $request->input('status_context'),
                 ]))
                 ->with('status', $requisition->isAwaitingAuthorization()
-                    ? 'Esta requisicion aun no esta autorizada.'
-                    : 'Esta requisicion ya esta cerrada y no permite mas cambios de estatus.');
+                    ? 'Esta requisición aún no está autorizada.'
+                    : 'Esta requisición ya está cerrada y no permite más cambios de estatus.');
         }
 
         DB::transaction(function () use ($requisition, $data) {
@@ -307,7 +307,7 @@ class RequisitionController extends Controller
             ->route('requisitions.pending', array_filter([
                 'status' => $request->input('status_context'),
             ]))
-            ->with('status', 'Verificacion del material actualizada correctamente.');
+            ->with('status', 'Verificación del material actualizada correctamente.');
     }
 
     private function needsAuthorization(User $user): bool

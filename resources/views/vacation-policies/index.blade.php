@@ -16,7 +16,7 @@
             <table class="table table-striped align-middle" style="width:100%">
                 <thead>
                     <tr>
-                        <th>Antiguedad</th>
+                        <th>Antigüedad</th>
                         <th>Inicio</th>
                         <th>Días a otorgar</th>
                     </tr>

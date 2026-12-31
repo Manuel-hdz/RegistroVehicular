@@ -98,10 +98,10 @@
                         <th>Material</th>
                         <th>Cantidad</th>
                         <th>Equipo destino / aplicación</th>
-                        <th>Justificacion</th>
+                        <th>Justificación</th>
                         <th>Estado</th>
                         <th>Encargado</th>
-                        <th>En almacen</th>
+                        <th>En almacén</th>
                         @if(auth()->user()?->canDeleteAnyRecord())<th>Acciones</th>@endif
                     </tr>
                 </thead>
@@ -112,11 +112,11 @@
                             <td>{{ $item->material_name }}</td>
                             <td>{{ number_format((float) $item->quantity, 2) }} {{ $item->unit }}</td>
                             <td>
-                                {{ $item->equipmentVehicle?->identifier ?: ($item->legacy_equipment ?: 'Sin equipo especifico') }}
+                                {{ $item->equipmentVehicle?->identifier ?: ($item->legacy_equipment ?: 'Sin equipo específico') }}
                                 {{ $item->equipmentVehicle?->plate ? ' / '.$item->equipmentVehicle->plate : '' }}
                                 @if($item->application)<div style="color:#6b7280; font-size:.85rem;">{{ $item->application }}</div>@endif
                             </td>
-                            <td>{{ $item->justification ?: 'Sin justificacion' }}</td>
+                            <td>{{ $item->justification ?: 'Sin justificación' }}</td>
                             <td>{{ $item->status_label }}</td>
                             <td>
                                 @if($canManageRequisitionItems)
@@ -155,7 +155,7 @@
                                             <input
                                                 type="checkbox"
                                                 class="item-check-toggle"
-                                                data-confirm-check="Este material ya se encuentra en almacen?"
+                                                data-confirm-check="¿Este material ya se encuentra en almacén?"
                                                 {{ $item->is_in_storage ? 'checked' : '' }}
                                             >
                                             <span>{{ $item->is_in_storage ? 'Si' : 'No' }}</span>
@@ -256,7 +256,7 @@
                 }
 
                 if (checkbox.checked) {
-                    var message = checkbox.dataset.confirmCheck || 'Confirmar accion?';
+                    var message = checkbox.dataset.confirmCheck || '¿Confirmar acción?';
                     if (!window.confirm(message)) {
                         checkbox.checked = false;
                         return;
@@ -299,8 +299,8 @@
                 event.preventDefault();
                 activeForm = form;
                 message.textContent = statusField.value === 'delivered'
-                    ? 'Esta requisicion sera marcada como entregada. Deseas continuar?'
-                    : 'Esta requisicion sera marcada como cancelada. Deseas continuar?';
+                    ? 'Esta requisición será marcada como entregada. ¿Deseas continuar?'
+                    : 'Esta requisición será marcada como cancelada. ¿Deseas continuar?';
                 backdrop.setAttribute('aria-hidden', 'false');
             });
         });

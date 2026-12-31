@@ -330,8 +330,8 @@ class WarehouseCostCenterFeatureTest extends TestCase
             ->assertSee('20 metros');
 
         $html = $response->getContent();
-        $this->assertSame(1, preg_match('/<h3>Ultimas 10 entradas<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s', $html, $entryList));
-        $this->assertSame(1, preg_match('/<h3>Ultimas 10 salidas<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s', $html, $exitList));
+        $this->assertSame(1, preg_match('/<h3>Últimas 10 entradas<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s', $html, $entryList));
+        $this->assertSame(1, preg_match('/<h3>Últimas 10 salidas<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s', $html, $exitList));
         $this->assertSame($entry->entry_key, preg_replace('/\s+/', ' ', trim(strip_tags($entryList[1]))));
         $this->assertSame($exit->voucher_number, preg_replace('/\s+/', ' ', trim(strip_tags($exitList[1]))));
     }

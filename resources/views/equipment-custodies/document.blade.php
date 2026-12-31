@@ -17,7 +17,7 @@
         <h1>RESGUARDO DE EQUIPO</h1>
         <div class="meta">
             <div>No. de Resguardo: <b>{{ $custody->folio() }}</b></div>
-            <div>Fecha: <b>{{ $custody->assigned_at?->format('d / m / Y') }}</b></div>
+            <div>Fecha: <b>{{ $custody->assigned_at?->format('d/m/Y') }}</b></div>
         </div>
 
         <h2>DATOS DEL RESPONSABLE</h2>

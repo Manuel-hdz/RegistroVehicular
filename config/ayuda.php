@@ -523,7 +523,7 @@ return [
         'payroll.index' => [
             'titulo' => 'Nóminas',
             'que' => 'Lista de nóminas y alta de una nueva.',
-            'pasos' => ['Elige periodicidad, inicio del periodo y fecha de pago; el fin se pone solo.', 'Se crea en borrador con las faltas y vacaciones del kardex.', 'Pulsa el folio para capturar incidencias, revisar y cerrar.'],
+            'pasos' => ['Elige periodicidad, inicio del periodo y fecha de pago; el fin se pone solo.', 'Se crea en borrador con las faltas y vacaciones del kárdex.', 'Pulsa el folio para capturar incidencias, revisar y cerrar.'],
         ],
         'payroll.show' => [
             'titulo' => 'Preparar una nómina',
@@ -714,12 +714,12 @@ return [
             ],
         ],
         'cardex.import.*' => [
-            'titulo' => 'Cargar documentos (kardex)',
-            'que' => 'Importa claves del kardex desde un CSV.',
+            'titulo' => 'Cargar documentos (kárdex)',
+            'que' => 'Importa claves del kárdex desde un CSV.',
             'pasos' => ['Descarga la plantilla (columnas clave, fecha, nombre).', 'Llénala con las claves permitidas y súbela.'],
         ],
         'cardex.index' => [
-            'titulo' => 'Kardex de asistencias',
+            'titulo' => 'Kárdex de asistencias',
             'que' => 'Claves diarias de cada trabajador activo.',
             'pasos' => [
                 'En Personal escribe nombre o número de empleado y elige de la lista.',

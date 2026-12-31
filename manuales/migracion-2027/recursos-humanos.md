@@ -22,7 +22,7 @@ El expediente de personal, el checador, las capacitaciones (DC-3) y los nombrami
 
 1. Revisar que las altas y bajas de diciembre aparezcan correctas.
 2. Toda alta, baja o cambio: **solo en el sistema nuevo**.
-3. Asistencia, turnos, kardex, capacitaciones y documentos: en el sistema nuevo.
+3. Asistencia, turnos, kárdex, capacitaciones y documentos: en el sistema nuevo.
 4. **Todos checan en el checador web.** El checador anterior valida contra SISAD: no reconoce a quien se dé de alta en enero ni bloquea a quien se dé de baja.
 5. **Requisiciones** de RH: **Inicio › Requisiciones**.
 

@@ -20,7 +20,7 @@ class SystemsOnly
         }
 
         if (!$user->isSystemsUser()) {
-            throw new AccessDeniedHttpException('Sin permisos para esta seccion.');
+            throw new AccessDeniedHttpException('Sin permisos para esta sección.');
         }
 
         return $next($request);

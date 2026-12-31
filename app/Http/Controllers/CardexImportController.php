@@ -68,7 +68,7 @@ class CardexImportController extends Controller
         [$rows] = $this->readCsvRows($request->file('csv_file')->getRealPath());
         if (count($rows) === 0) {
             return back()->withErrors([
-                'csv_file' => 'El archivo CSV esta vacio o no se pudo leer.',
+                'csv_file' => 'El archivo CSV está vacío o no se pudo leer.',
             ]);
         }
 
@@ -109,7 +109,7 @@ class CardexImportController extends Controller
                 $this->appendError(
                     $errorMessages,
                     $maxErrorsToShow,
-                    "Linea {$lineNumber}: faltan datos (nombre, clave o fecha)."
+                    "Línea {$lineNumber}: faltan datos (nombre, clave o fecha)."
                 );
                 continue;
             }
@@ -118,7 +118,7 @@ class CardexImportController extends Controller
                 $this->appendError(
                     $errorMessages,
                     $maxErrorsToShow,
-                    "Linea {$lineNumber}: la clave '{$code}' no es valida."
+                    "Línea {$lineNumber}: la clave '{$code}' no es válida."
                 );
                 continue;
             }
@@ -128,7 +128,7 @@ class CardexImportController extends Controller
                 $this->appendError(
                     $errorMessages,
                     $maxErrorsToShow,
-                    "Linea {$lineNumber}: la fecha '{$rawDate}' no es valida."
+                    "Línea {$lineNumber}: la fecha '{$rawDate}' no es válida."
                 );
                 continue;
             }
@@ -139,7 +139,7 @@ class CardexImportController extends Controller
                 $this->appendError(
                     $errorMessages,
                     $maxErrorsToShow,
-                    "Linea {$lineNumber}: no se encontro personal con nombre '{$name}'."
+                    "Línea {$lineNumber}: no se encontró personal con nombre '{$name}'."
                 );
                 continue;
             }
@@ -147,7 +147,7 @@ class CardexImportController extends Controller
                 $this->appendError(
                     $errorMessages,
                     $maxErrorsToShow,
-                    "Linea {$lineNumber}: nombre '{$name}' duplicado en personal; usa un nombre mas especifico."
+                    "Línea {$lineNumber}: nombre '{$name}' duplicado en personal; usa un nombre más específico."
                 );
                 continue;
             }
@@ -175,14 +175,14 @@ class CardexImportController extends Controller
         if ($processedCount === 0) {
             return back()
                 ->withErrors([
-                    'csv_file' => 'No se importo ningun registro valido.',
+                    'csv_file' => 'No se importó ningún registro válido.',
                 ])
                 ->with('import_errors', $errorMessages);
         }
 
-        $status = "Importacion completada. Nuevos: {$createdCount}. Actualizados: {$updatedCount}.";
+        $status = "Importación completada. Nuevos: {$createdCount}. Actualizados: {$updatedCount}.";
         if (count($errorMessages) > 0) {
-            $status .= ' Se omitieron algunas lineas con error.';
+            $status .= ' Se omitieron algunas líneas con error.';
         }
 
         return redirect()->route('cardex.import.index')

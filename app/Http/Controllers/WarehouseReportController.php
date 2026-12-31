@@ -118,7 +118,7 @@ class WarehouseReportController extends Controller
                 fputcsv($output, $this->sanitizeCsvRow([
                     'Entrada',
                     $selectedCostCenter->name,
-                    $entryMaterial->entry?->entry_date?->format('Y-m-d H:i'),
+                    $entryMaterial->entry?->entry_date?->format('d/m/Y H:i'),
                     $entryMaterial->entry?->entry_key,
                     $entryMaterial->entry?->entry_type,
                     $entryMaterial->part?->clave,
@@ -141,7 +141,7 @@ class WarehouseReportController extends Controller
                 fputcsv($output, $this->sanitizeCsvRow([
                     'Salida',
                     $selectedCostCenter->name,
-                    $exit->exit_date?->format('Y-m-d H:i'),
+                    $exit->exit_date?->format('d/m/Y H:i'),
                     $exit->voucher_number,
                     '',
                     $exit->part?->clave,

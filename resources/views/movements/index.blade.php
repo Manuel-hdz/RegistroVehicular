@@ -74,7 +74,7 @@
                     <td>{{ $m->driver->name }}</td>
                     <td>{{ $m->odometer_out }}</td>
                     <td>{{ $m->fuel_out }}%</td>
-                    <td>{{ $m->departed_at->format('Y-m-d H:i') }}
+                    <td>{{ $m->departed_at->format('d/m/Y H:i') }}
                         @if($m->isOverdue())<span class="pill-danger">{{ (int) $m->departed_at->diffInHours(now()) }} h fuera</span>@endif
                         @include('movements.partials.late', ['side' => 'out'])</td>
                     <td>{{ $m->destination }}@if($m->purpose)<br><small class="form-hint">{{ $m->purpose }}{{ $m->authorized_by ? ' · Autorizó: '.$m->authorized_by : '' }}</small>@endif
@@ -134,8 +134,8 @@
                     <td>{{ $m->id }}</td>
                     <td>{{ $m->vehicle->identifier }}</td>
                     <td>{{ $m->driver->name }}</td>
-                    <td>{{ $m->departed_at?->format('Y-m-d H:i') }} @include('movements.partials.late', ['side' => 'out'])</td>
-                    <td>{{ $m->arrived_at?->format('Y-m-d H:i') }} @include('movements.partials.late', ['side' => 'in'])</td>
+                    <td>{{ $m->departed_at?->format('d/m/Y H:i') }} @include('movements.partials.late', ['side' => 'out'])</td>
+                    <td>{{ $m->arrived_at?->format('d/m/Y H:i') }} @include('movements.partials.late', ['side' => 'in'])</td>
                     <td>{{ ($m->odometer_in ?? 0) - ($m->odometer_out ?? 0) }}</td>
                     <td>
                         @foreach($m->newIssues() as $issue)<span class="pill-danger">{{ \App\Models\Movement::INSPECTION_ITEMS[$issue] ?? $issue }}</span> @endforeach

@@ -23,7 +23,7 @@ class BulkImportFeatureTest extends TestCase
         $response->assertOk();
         $response->assertSee('Cargas masivas');
         $response->assertSee('Personal');
-        $response->assertSee('Vehiculos');
+        $response->assertSee('Vehículos');
         $response->assertSee('Refacciones');
         $response->assertSee('Importar desde formato SISAD');
     }

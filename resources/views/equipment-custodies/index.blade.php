@@ -52,8 +52,8 @@
 <div class="card">
     <h2 style="margin:0;">Resguardos de Equipos</h2>
     <p style="margin:.6rem 0 0;">
-        Aqui puedes registrar y consultar resguardos de laptops, celulares, lamparas y EPP.
-        Flujo: registras el resguardo aqui, el sistema lo envia por correo al responsable para que lo firme en linea,
+        Aquí puedes registrar y consultar resguardos de laptops, celulares, lámparas y EPP.
+        Flujo: registras el resguardo aquí, el sistema lo envía por correo al responsable para que lo firme en línea,
         y al firmar se guarda el formato firmado y se avisa a Sistemas por correo.
         Si no le llegó, reenvíalo desde su renglón. Si firma en papel, imprime el resguardo y sube el escaneado.
     </p>
@@ -99,7 +99,7 @@
                     <input id="model-{{ $type }}" name="model" value="{{ $oldTypeSelected ? old('model') : '' }}" required>
                 </div>
                 <div>
-                    <label for="serial-{{ $type }}">Numero de serie</label>
+                    <label for="serial-{{ $type }}">Número de serie</label>
                     <input id="serial-{{ $type }}" name="serial_number" value="{{ $oldTypeSelected ? old('serial_number') : '' }}" required>
                 </div>
                 <div>
@@ -137,7 +137,7 @@
                     <input id="employee-{{ $type }}" name="employee_number" value="{{ $oldTypeSelected ? old('employee_number') : '' }}">
                 </div>
                 <div>
-                    <label for="condition-{{ $type }}">Estado fisico</label>
+                    <label for="condition-{{ $type }}">Estado físico</label>
                     <select id="condition-{{ $type }}" name="physical_condition">
                         @foreach(\App\Models\EquipmentCustody::CONDITIONS as $condition)
                             <option value="{{ $condition }}" @selected(($oldTypeSelected ? old('physical_condition') : 'Bueno') === $condition)>{{ $condition }}</option>
@@ -159,11 +159,11 @@
                     <button type="button" class="btn btn-secondary btn-sm" data-sign-clear style="margin-top:6px;">Borrar firma</button>
                 </div>
                 <div>
-                    <label for="physical_record-{{ $type }}">Resguardo fisico (PDF o imagen)</label>
+                    <label for="physical_record-{{ $type }}">Resguardo físico (PDF o imagen)</label>
                     <input id="physical_record-{{ $type }}" type="file" name="physical_record" accept=".pdf,.jpg,.jpeg,.png">
                 </div>
                 <div style="grid-column: span 2;">
-                    <label for="email-{{ $type }}">Correo para notificacion</label>
+                    <label for="email-{{ $type }}">Correo para notificación</label>
                     <input
                         id="email-{{ $type }}"
                         type="email"
@@ -172,7 +172,7 @@
                         value="{{ $oldTypeSelected ? old('notification_email') : '' }}"
                         placeholder="correo@empresa.com"
                     >
-                    <small>Escribe un nombre o correo y elige del directorio, o captura otro. Se le envia el resguardo para que lo firme en linea.</small>
+                    <small>Escribe un nombre o correo y elige del directorio, o captura otro. Se le envía el resguardo para que lo firme en línea.</small>
                 </div>
                 <div class="form-actions" style="grid-column:1/-1; margin-top:4px;">
                     <button class="btn btn-primary" type="submit">Registrar resguardo</button>
@@ -187,12 +187,12 @@
                         <th>#</th>
                         <th>Marca</th>
                         <th>Modelo</th>
-                        <th>Numero de serie</th>
+                        <th>Número de serie</th>
                         <th>Accesorios</th>
                         <th>Fecha</th>
                         <th>Responsable</th>
                         <th>Registro sistemas</th>
-                        <th>Correo notificacion</th>
+                        <th>Correo notificación</th>
                         <th class="equipment-actions-header">Acciones</th>
                     </tr>
                 </thead>
@@ -227,8 +227,8 @@
                                             class="btn btn-secondary btn-sm btn-icon"
                                             href="{{ route('equipment-custodies.physical-record', $record) }}"
                                             target="_blank"
-                                            title="Ver resguardo fisico"
-                                            aria-label="Ver resguardo fisico"
+                                            title="Ver resguardo físico"
+                                            aria-label="Ver resguardo físico"
                                         >
                                             <i class="bi bi-paperclip"></i>
                                         </a>
@@ -324,14 +324,14 @@
     <div class="backdrop" id="cancelCustodyBackdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cancelCustodyTitle">
         <div class="modal" role="document">
             <header>
-                <strong id="cancelCustodyTitle">Confirmar cancelacion</strong>
+                <strong id="cancelCustodyTitle">Confirmar cancelación</strong>
                 <button class="close-x" type="button" aria-label="Cerrar" id="btnCloseCancelCustody">×</button>
             </header>
             <div class="content">
                 <p style="margin:0;">
-                    Se cancelara el resguardo de <strong id="cancelCustodyEquipment">{{ $cancelTarget->brand }} {{ $cancelTarget->model }}</strong>
+                    Se cancelará el resguardo de <strong id="cancelCustodyEquipment">{{ $cancelTarget->brand }} {{ $cancelTarget->model }}</strong>
                     con serie <strong id="cancelCustodySerial">{{ $cancelTarget->serial_number }}</strong>.
-                    Este movimiento guardara automaticamente el usuario que confirma y la fecha.
+                    Este movimiento guardará automáticamente el usuario que confirma y la fecha.
                 </p>
             </div>
             <div class="actions">
@@ -339,7 +339,7 @@
                 <form method="POST" action="{{ route('equipment-custodies.cancel', $cancelTarget) }}" id="cancelCustodyForm">
                     @csrf
                     @method('PATCH')
-                    <button class="btn btn-primary" type="submit">Si, cancelar resguardo</button>
+                    <button class="btn btn-primary" type="submit">Sí, cancelar resguardo</button>
                 </form>
             </div>
         </div>

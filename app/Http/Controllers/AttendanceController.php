@@ -226,8 +226,8 @@ class AttendanceController extends Controller
             if ($detail) {
                 fputcsv($out, ['Fecha', 'No. empleado', 'Nombre', 'Turno', 'Entrada', 'Salida', 'Horas', 'Retardo (min)', 'Estado', 'Cardex']);
                 foreach ($rows as $row) {
-                    fputcsv($out, [$row['date']->format('Y-m-d'), $row['personnel']->employee_number, $row['personnel']->full_name, $row['shift']?->name,
-                        $row['entry']?->format('Y-m-d H:i'), $row['exit']?->format('Y-m-d H:i'), $row['hours'], $row['late_minutes'] ?: '',
+                    fputcsv($out, [$row['date']->format('d/m/Y'), $row['personnel']->employee_number, $row['personnel']->full_name, $row['shift']?->name,
+                        $row['entry']?->format('d/m/Y H:i'), $row['exit']?->format('d/m/Y H:i'), $row['hours'], $row['late_minutes'] ?: '',
                         AttendanceCalculator::STATUSES[$row['status']], $row['cardex']]);
                 }
             } else {

@@ -68,7 +68,7 @@
     <div class="card">
         <div style="margin-bottom:14px;">
             <h3 style="margin:0;">Material solicitado</h3>
-            <p style="margin:4px 0 0; color:#6b7280;">Agrega cada material o refaccion por separado.</p>
+            <p style="margin:4px 0 0; color:#6b7280;">Agrega cada material o refacción por separado.</p>
         </div>
 
         <div id="partFinder" data-url="{{ route('requisitions.parts') }}" style="border:1px solid #d7e8de; border-radius:10px; padding:12px; margin-bottom:16px; background:#f8fbf9;">
@@ -95,7 +95,7 @@
                     </div>
                     <div class="grid grid-2">
                         <div>
-                            <label>Material o refaccion</label>
+                            <label>Material o refacción</label>
                             <input name="items[{{ $index }}][material_name]" value="{{ $item['material_name'] ?? '' }}" list="partSuggestions" required>
                         </div>
                         <div>
@@ -113,7 +113,7 @@
                         <div>
                             <label>Equipo destino</label>
                             <select name="items[{{ $index }}][equipment_vehicle_id]">
-                                <option value="">Sin equipo especifico</option>
+                                <option value="">Sin equipo específico</option>
                                 @foreach($vehicles as $vehicle)
                                     <option value="{{ $vehicle->id }}" @selected(($item['equipment_vehicle_id'] ?? '') == $vehicle->id)>
                                         {{ $vehicle->identifier ?: 'Unidad '.$vehicle->id }}{{ $vehicle->plate ? ' / '.$vehicle->plate : '' }}
@@ -122,7 +122,7 @@
                             </select>
                         </div>
                         <div>
-                            <label>Justificacion</label>
+                            <label>Justificación</label>
                             <textarea name="items[{{ $index }}][justification]" maxlength="255" placeholder="Explica brevemente por que se solicita">{{ $item['justification'] ?? '' }}</textarea>
                         </div>
                     </div>
@@ -153,7 +153,7 @@
                 </div>
                 <div class="grid grid-2">
                     <div>
-                        <label>Material o refaccion</label>
+                        <label>Material o refacción</label>
                         <input name="items[__INDEX__][material_name]" value="" list="partSuggestions" required>
                     </div>
                     <div>
@@ -171,7 +171,7 @@
                     <div>
                         <label>Equipo destino</label>
                         <select name="items[__INDEX__][equipment_vehicle_id]">
-                            <option value="">Sin equipo especifico</option>
+                            <option value="">Sin equipo específico</option>
                             @foreach($vehicles as $vehicle)
                                 <option value="{{ $vehicle->id }}">
                                     {{ $vehicle->identifier ?: 'Unidad '.$vehicle->id }}{{ $vehicle->plate ? ' / '.$vehicle->plate : '' }}
@@ -180,7 +180,7 @@
                         </select>
                     </div>
                     <div>
-                        <label>Justificacion</label>
+                        <label>Justificación</label>
                         <textarea name="items[__INDEX__][justification]" maxlength="255" placeholder="Explica brevemente por que se solicita"></textarea>
                     </div>
                 </div>

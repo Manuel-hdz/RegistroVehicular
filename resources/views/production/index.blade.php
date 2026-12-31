@@ -13,7 +13,7 @@
         <div class="stat-grid" style="margin-bottom:16px;">
             @foreach($budgets as $row)
                 <div class="stat-tile">
-                    <small>{{ $row['budget']->destination }} · {{ $row['budget']->starts_on->format('d/m') }}–{{ $row['budget']->ends_on->format('d/m/Y') }}</small>
+                    <small>{{ $row['budget']->destination }} · {{ $row['budget']->starts_on->format('d/m/Y') }}–{{ $row['budget']->ends_on->format('d/m/Y') }}</small>
                     <strong>{{ number_format($row['done'], 1) }} / {{ number_format($row['budget']->volume, 0) }} m³</strong>
                     <div class="progress" style="height:6px; margin-top:6px;" role="progressbar" aria-label="Avance" aria-valuenow="{{ round($row['percent']) }}" aria-valuemin="0" aria-valuemax="100">
                         <div class="progress-bar {{ $row['percent'] >= $row['expected'] ? 'bg-success' : 'bg-warning' }}" style="width:{{ min(100, $row['percent']) }}%"></div>

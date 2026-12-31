@@ -87,7 +87,7 @@ class EquipmentCustodyController extends Controller
         if ($equipmentCustody->notification_email) {
             $statusMessage = $this->sendForSignature($equipmentCustody)
                 ? 'Resguardo registrado y enviado a firma por correo.'
-                : 'Resguardo registrado, pero no se pudo enviar el correo de notificacion.';
+                : 'Resguardo registrado, pero no se pudo enviar el correo de notificación.';
         }
 
         return redirect()
@@ -160,7 +160,7 @@ class EquipmentCustodyController extends Controller
         if ($equipmentCustody->cancelled_at) {
             return redirect()
                 ->route('equipment-custodies.index')
-                ->with('status', 'Este resguardo ya habia sido cancelado.');
+                ->with('status', 'Este resguardo ya había sido cancelado.');
         }
 
         $equipmentCustody->update([
@@ -197,7 +197,7 @@ class EquipmentCustodyController extends Controller
             fwrite($out, '<html><head><meta charset="UTF-8"></head><body>');
             fwrite($out, '<table border="1" cellspacing="0" cellpadding="2">');
             fwrite($out, '<tr><th colspan="13">Resguardos de ' . e($label) . '</th></tr>');
-            fwrite($out, '<tr><th>#</th><th>Marca</th><th>Modelo</th><th>Numero de serie</th><th>Accesorios</th><th>Fecha</th><th>Responsable</th><th>Registro sistemas</th><th>Correo notificacion</th><th>Resguardo fisico</th><th>Estatus</th><th>Cancelado por</th><th>Fecha cancelacion</th></tr>');
+            fwrite($out, '<tr><th>#</th><th>Marca</th><th>Modelo</th><th>Número de serie</th><th>Accesorios</th><th>Fecha</th><th>Responsable</th><th>Registro sistemas</th><th>Correo notificación</th><th>Resguardo físico</th><th>Estatus</th><th>Cancelado por</th><th>Fecha cancelación</th></tr>');
 
             foreach ($rows as $index => $row) {
                 $status = $row->cancelled_at ? 'Cancelado' : 'Activo';
@@ -207,14 +207,14 @@ class EquipmentCustodyController extends Controller
                     e($row->model),
                     e($row->serial_number),
                     e($row->accessories ?: ''),
-                    e(optional($row->assigned_at)->format('Y-m-d')),
+                    e(optional($row->assigned_at)->format('d/m/Y')),
                     e($row->responsible),
                     e($row->registered_by_username),
                     e($row->notification_email ?: ''),
                     e($row->physical_record_path ? 'Adjunto' : ''),
                     e($status),
                     e($row->cancelledBy?->username ?? ''),
-                    e(optional($row->cancelled_at)->format('Y-m-d H:i:s')),
+                    e(optional($row->cancelled_at)->format('d/m/Y H:i:s')),
                 ];
 
                 fwrite($out, '<tr><td>' . implode('</td><td>', $cells) . '</td></tr>');

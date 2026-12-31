@@ -43,7 +43,7 @@
 <div class="filters-top">
   <form method="GET" class="d-flex flex-wrap gap-2 align-items-end w-100">
     <div class="filter-item">
-      <label class="form-label">Vehiculo</label>
+      <label class="form-label">Vehículo</label>
       <select name="vehicle_id" class="form-select form-select-sm">
         <option value="">Todos</option>
         @foreach($vehicles as $v)
@@ -82,7 +82,7 @@
   </div>
   <div class="col-12 col-lg-6">
     <div class="card equal-card">
-      <h5 class="px-2 pt-2" style="margin:0;">Top 5 equipos por kilometros</h5>
+      <h5 class="px-2 pt-2" style="margin:0;">Top 5 equipos por kilómetros</h5>
       <div class="p-2"><canvas id="chartTopKm7"></canvas></div>
     </div>
   </div>
@@ -95,7 +95,7 @@
 </div>
 
 <div class="section-title">
-  <h4 style="margin:0">Ultimos 30 dias</h4>
+  <h4 style="margin:0">Últimos 30 días</h4>
   <small class="text-muted">Comparativo extendido</small>
 </div>
 <div class="row g-2">
@@ -113,7 +113,7 @@
   </div>
   <div class="col-12 col-lg-6">
     <div class="card equal-card">
-      <h5 class="px-2 pt-2" style="margin:0;">Top 5 equipos por kilometros</h5>
+      <h5 class="px-2 pt-2" style="margin:0;">Top 5 equipos por kilómetros</h5>
       <div class="p-2"><canvas id="chartTopKm30"></canvas></div>
     </div>
   </div>
@@ -128,9 +128,9 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-  const days7 = @json($days7 ?? []);
+  const days7 = @json(collect($days7 ?? [])->map(fn($d)=>\Illuminate\Support\Carbon::parse($d)->format('d/m/Y')));
   const series7 = @json($series7 ?? []);
-  const days30 = @json($days30 ?? []);
+  const days30 = @json(collect($days30 ?? [])->map(fn($d)=>\Illuminate\Support\Carbon::parse($d)->format('d/m/Y')));
   const series30 = @json($series30 ?? []);
 
   const tv7 = @json(($topVehicles7 ?? collect())->map(fn($r)=>[$r->vehicle?->identifier ?? 'N/A', (int)$r->total]));

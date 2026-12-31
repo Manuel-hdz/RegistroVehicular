@@ -66,8 +66,8 @@
                             <div class="at-muted">{{ $row['personnel']->employee_number }}{{ $row['personnel']->department ? ' · '.$row['personnel']->department : '' }}</div>
                         </td>
                         <td>{{ $row['shift'] ? $row['shift']->schedule_label : '—' }}</td>
-                        <td>{{ $row['entry']?->format('H:i') ?? '—' }}@if($row['entry'] && ! $row['entry']->isSameDay($date)) <span class="at-muted">({{ $row['entry']->format('d/m') }})</span>@endif</td>
-                        <td>{{ $row['exit']?->format('H:i') ?? '—' }}@if($row['exit'] && ! $row['exit']->isSameDay($date)) <span class="at-muted">({{ $row['exit']->format('d/m') }})</span>@endif</td>
+                        <td>{{ $row['entry']?->format('H:i') ?? '—' }}@if($row['entry'] && ! $row['entry']->isSameDay($date)) <span class="at-muted">({{ $row['entry']->format('d/m/Y') }})</span>@endif</td>
+                        <td>{{ $row['exit']?->format('H:i') ?? '—' }}@if($row['exit'] && ! $row['exit']->isSameDay($date)) <span class="at-muted">({{ $row['exit']->format('d/m/Y') }})</span>@endif</td>
                         <td style="text-align:right;">{{ $row['hours'] !== null ? number_format($row['hours'], 1) : '—' }}</td>
                         <td>
                             <span class="at-badge at-{{ $row['status'] }}">{{ $statuses[$row['status']] }}</span>

@@ -11,7 +11,7 @@
                     <td>{{ $a->company }}</td>
                     <td>{{ $a->driver_name }}</td>
                     <td>{{ $a->visiting }}<br><small class="form-hint">{{ $a->purpose }}</small></td>
-                    <td>{{ $a->arrived_at->format('Y-m-d H:i') }}
+                    <td>{{ $a->arrived_at->format('d/m/Y H:i') }}
                         @if($a->isOverdue())<span class="pill-danger">{{ (int) $a->arrived_at->diffInHours(now()) }} h dentro</span>@endif
                         @include('movements.partials.late', ['m' => $a, 'side' => 'in'])</td>
                     <td>
@@ -52,8 +52,8 @@
                     <td>{{ $a->originLabel() }}</td>
                     <td>{{ $a->driver_name }}</td>
                     <td>{{ $a->purpose }}@if($a->notes)<br><small class="form-hint">{{ $a->notes }}</small>@endif</td>
-                    <td>{{ $a->arrived_at->format('Y-m-d H:i') }} @include('movements.partials.late', ['m' => $a, 'side' => 'in'])</td>
-                    <td>{{ $a->left_at?->format('Y-m-d H:i') ?? '—' }} @include('movements.partials.late', ['m' => $a, 'side' => 'out'])</td>
+                    <td>{{ $a->arrived_at->format('d/m/Y H:i') }} @include('movements.partials.late', ['m' => $a, 'side' => 'in'])</td>
+                    <td>{{ $a->left_at?->format('d/m/Y H:i') ?? '—' }} @include('movements.partials.late', ['m' => $a, 'side' => 'out'])</td>
                     @if(auth()->user()?->canDeleteAnyRecord())<td>@include('partials.delete-record', ['deletableRecord' => $a])</td>@endif
                 </tr>
             @empty

@@ -30,6 +30,6 @@ class VehicleDestroyController extends Controller
 
         $vehicle->delete();
 
-        return redirect()->route('vehicles.index')->with('status', 'Vehiculo eliminado.');
+        return redirect()->route('vehicles.index')->with('status', 'Vehículo eliminado.');
     }
 }

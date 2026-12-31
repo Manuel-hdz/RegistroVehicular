@@ -80,7 +80,7 @@
                         </label>
                     </div>
                     <div style="grid-column:span 2; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-                        <small style="color:#6b7280;">Última actualización: {{ $location->updated_at?->format('Y-m-d H:i') }}{{ $location->updater ? ' por '.$location->updater->name : '' }}</small>
+                        <small style="color:#6b7280;">Última actualización: {{ $location->updated_at?->format('d/m/Y H:i') }}{{ $location->updater ? ' por '.$location->updater->name : '' }}</small>
                         <button class="btn btn-primary" type="submit">Actualizar</button>
                     </div>
                 </div>

@@ -105,7 +105,7 @@
                 <tbody>
                     @forelse($entries as $entryMaterial)
                         <tr>
-                            <td>{{ $entryMaterial->entry?->entry_date?->format('Y-m-d H:i') }}</td>
+                            <td>{{ $entryMaterial->entry?->entry_date?->format('d/m/Y H:i') }}</td>
                             <td>{{ $entryMaterial->entry?->entry_key ?? 'Sin folio' }}</td>
                             <td>{{ $entryMaterial->entry?->entry_type ?? 'Sin tipo' }}</td>
                             <td><strong>{{ $entryMaterial->part?->name ?? 'Material eliminado' }}</strong><br><small>{{ $entryMaterial->part?->clave ?? 'Sin clave' }}</small></td>
@@ -145,7 +145,7 @@
                 <tbody>
                     @forelse($exits as $exit)
                         <tr>
-                            <td>{{ $exit->exit_date?->format('Y-m-d H:i') }}</td>
+                            <td>{{ $exit->exit_date?->format('d/m/Y H:i') }}</td>
                             <td>{{ $exit->voucher_number ?? 'Sin vale' }}</td>
                             <td><strong>{{ $exit->part?->name ?? 'Material eliminado' }}</strong><br><small>{{ $exit->part?->clave ?? 'Sin clave' }}</small></td>
                             <td>{{ $exit->dispatched_by ?: $exit->source ?: 'Sin registrar' }}<br><small>{{ $exit->carried_by ?: 'Sin registrar' }}</small></td>

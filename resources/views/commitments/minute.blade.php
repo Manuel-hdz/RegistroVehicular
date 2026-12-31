@@ -3,7 +3,7 @@
 @section('content')
 <div class="card">
     <div class="page-head">
-        <div><h2>Minuta del {{ $minute->meeting_on->locale('es')->isoFormat('D [de] MMMM [de] YYYY') }}</h2></div>
+        <div><h2>Minuta del {{ $minute->meeting_on->format('d/m/Y') }}</h2></div>
         <a class="btn btn-secondary" href="{{ route('commitments.minutes') }}" style="width:auto;">Todas las minutas</a>
     </div>
     @foreach($minute->lines as $line)

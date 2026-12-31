@@ -318,7 +318,7 @@
 
         <div class="warehouse-history">
             <div class="warehouse-history-card">
-                <h3>Ultimas 10 entradas</h3>
+                <h3>Últimas 10 entradas</h3>
                 <ul class="warehouse-history-list">
                     @forelse($latestEntries as $entry)
                         <li>
@@ -336,7 +336,7 @@
             </div>
 
             <div class="warehouse-history-card">
-                <h3>Ultimas 10 salidas</h3>
+                <h3>Últimas 10 salidas</h3>
                 <ul class="warehouse-history-list">
                     @forelse($latestDepartures as $departure)
                         <li>
@@ -380,7 +380,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title" id="entryTypeModalLabel">Menu de entradas</h3>
+                <h3 class="modal-title" id="entryTypeModalLabel">Menú de entradas</h3>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
@@ -465,7 +465,7 @@
                                         @endforeach
                                     </td>
                                     <td>{{ $entry->entry_type ?? 'Sin tipo' }}</td>
-                                    <td>{{ $entry->entry_date?->format('Y-m-d H:i') }}</td>
+                                    <td>{{ $entry->entry_date?->format('d/m/Y H:i') }}</td>
                                     <td>{{ $entry->registeredBy?->name ?? $entry->registered_by_username ?? 'Registro previo' }}</td>
                                     <td>
                                         @if($entry->invoice_path)
@@ -529,7 +529,7 @@
                                     <td>{{ $departure->part?->name ?? 'Material sin nombre' }}<br><small>{{ $departure->part?->clave ?? 'Sin clave' }}</small></td>
                                     <td>{{ implode(', ', $departure->part?->characteristics ?? []) ?: 'Sin características' }}</td>
                                     <td>{{ number_format((float) $departure->quantity, 2) }}</td>
-                                    <td>{{ $departure->exit_date?->format('Y-m-d H:i') }}</td>
+                                    <td>{{ $departure->exit_date?->format('d/m/Y H:i') }}</td>
                                     <td>{{ $departure->dispatched_by ?: $departure->source ?: 'Sin registrar' }}</td>
                                     <td>{{ $departure->carried_by ?: 'Sin registrar' }}</td>
                                     <td>{{ $departure->destination ?: 'Sin registrar' }}</td>
@@ -610,8 +610,8 @@
                                 </select>
                             </div>
                             <div style="margin-top:10px;">
-                                <label>Caracteristicas</label>
-                                <textarea class="entry-material-characteristics" name="materials[{{ $materialIndex }}][characteristics]" placeholder="Una por linea o separadas por coma">{{ $oldMaterial['characteristics'] ?? '' }}</textarea>
+                                <label>Características</label>
+                                <textarea class="entry-material-characteristics" name="materials[{{ $materialIndex }}][characteristics]" placeholder="Una por línea o separadas por coma">{{ $oldMaterial['characteristics'] ?? '' }}</textarea>
                             </div>
                             <div class="warehouse-generated-id entry-material-clave" style="margin-top:10px;">Escribe el nombre del material</div>
                             <div class="entry-duplicate-authorization" role="alert" style="margin-top:10px; padding:12px; background:#fff4cc; color:#735c00;" hidden>
@@ -644,7 +644,7 @@
                 @csrf
                 <input type="hidden" name="cost_center_id" value="{{ $selectedCostCenter->id }}">
                 <div class="modal-header">
-                    <h3 class="modal-title" id="materialExitModalLabel">Menu de salidas</h3>
+                    <h3 class="modal-title" id="materialExitModalLabel">Menú de salidas</h3>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
@@ -691,7 +691,7 @@
                     <div style="margin-top:14px;">
                         <label for="exitInvoiceFile">Factura</label>
                         <input id="exitInvoiceFile" type="file" name="invoice_file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*">
-                        <div class="warehouse-history-meta" style="margin-top:6px;">Archivo PDF o imagen. Maximo 10 MB.</div>
+                        <div class="warehouse-history-meta" style="margin-top:6px;">Archivo PDF o imagen. Máximo 10 MB.</div>
                     </div>
                     <div class="warehouse-generated-id" style="margin-top:14px;">
                         Al guardar se generara un vale con estos datos.
@@ -722,7 +722,7 @@
                             <tr>
                                 <th style="text-align:left; padding:10px;">Material</th>
                                 <th style="text-align:left; padding:10px;">Clave</th>
-                                <th style="text-align:left; padding:10px;">Caracteristicas</th>
+                                <th style="text-align:left; padding:10px;">Características</th>
                                 <th style="text-align:right; padding:10px;">Existencia</th>
                                 <th style="width:54px;"></th>
                             </tr>
@@ -738,7 +738,7 @@
                                 <tr class="inventory-material-row" data-name="{{ Illuminate\Support\Str::lower($material->name) }}">
                                     <td style="padding:10px; border-top:1px solid rgba(16,52,37,.08); font-weight:800;">{{ $material->name }}</td>
                                     <td style="padding:10px; border-top:1px solid rgba(16,52,37,.08);">{{ $material->clave }}</td>
-                                    <td style="padding:10px; border-top:1px solid rgba(16,52,37,.08);">{{ $characteristics ?: 'Sin caracteristicas' }}</td>
+                                    <td style="padding:10px; border-top:1px solid rgba(16,52,37,.08);">{{ $characteristics ?: 'Sin características' }}</td>
                                     <td style="padding:10px; border-top:1px solid rgba(16,52,37,.08); text-align:right; font-weight:800;">{{ number_format($stock, 2) }}</td>
                                     <td style="padding:8px; border-top:1px solid rgba(16,52,37,.08);">
                                         <button class="btn btn-primary select-inventory-material" type="button" title="Seleccionar material" aria-label="Seleccionar {{ $material->name }}" data-id="{{ $material->id }}" data-name="{{ $material->name }}" data-clave="{{ $material->clave }}" data-stock="{{ number_format($stock, 2, '.', '') }}" {{ $stock <= 0 ? 'disabled' : '' }} style="width:40px; min-width:40px; height:40px; padding:0; justify-content:center;">
@@ -1168,8 +1168,8 @@
                     '<select class="entry-material-location" name="materials[' + index + '][warehouse_location_id]" required></select>' +
                 '</div>' +
                 '<div style="margin-top:10px;">' +
-                    '<label>Caracteristicas</label>' +
-                    '<textarea class="entry-material-characteristics" name="materials[' + index + '][characteristics]" placeholder="Una por linea o separadas por coma"></textarea>' +
+                    '<label>Características</label>' +
+                    '<textarea class="entry-material-characteristics" name="materials[' + index + '][characteristics]" placeholder="Una por línea o separadas por coma"></textarea>' +
                 '</div>' +
                 '<div class="warehouse-generated-id entry-material-clave" style="margin-top:10px;">Escribe el nombre del material</div>' +
                 '<button class="btn btn-secondary remove-entry-material-btn" type="button" style="margin-top:10px;">Quitar material</button>';

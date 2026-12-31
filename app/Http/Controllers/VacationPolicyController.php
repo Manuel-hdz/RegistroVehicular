@@ -24,7 +24,7 @@ class VacationPolicyController extends Controller
         }
 
         $data = $request->validate($rules, [
-            'vacation_days.*.required' => 'Todos los rangos deben tener dias configurados.',
+            'vacation_days.*.required' => 'Todos los rangos deben tener días configurados.',
         ]);
 
         $policies = $this->ensureFixedPolicies();

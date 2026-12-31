@@ -174,7 +174,7 @@ class Personnel extends Model
         $today = Carbon::today();
 
         if ($startDate->gt($today)) {
-            return '0 dias';
+            return '0 días';
         }
 
         $diff = $startDate->diff($today);

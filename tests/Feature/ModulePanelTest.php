@@ -70,12 +70,12 @@ class ModulePanelTest extends TestCase
         $admin = User::create(['name' => 'Admin', 'username' => 'admin', 'password' => 'secret', 'role' => 'superadmin', 'department' => 'sistemas', 'active' => true]);
 
         $this->actingAs($admin)->get(route('panels.seguridad', ['periodo' => 'semana']))->assertOk()
-            ->assertSee('del 8 mar. 2027 al 14 mar. 2027')->assertSee('Accidentes (periodo / año)')->assertSee('1 / 2')
-            ->assertSee('Accidentes e incidentes por semana')->assertSee('Sem 8 mar.')->assertSee('Generar PDF')->assertSee('Incluir Días sin accidentes en el PDF');
-        $this->actingAs($admin)->get(route('panels.seguridad', ['periodo' => 'semana_pasada']))->assertSee('del 1 mar. 2027 al 7 mar. 2027')->assertSee('1 / 2');
+            ->assertSee('del 08/03/2027 al 14/03/2027')->assertSee('Accidentes (periodo / año)')->assertSee('1 / 2')
+            ->assertSee('Accidentes e incidentes por semana')->assertSee('Sem 08\/03')->assertSee('Generar PDF')->assertSee('Incluir Días sin accidentes en el PDF');
+        $this->actingAs($admin)->get(route('panels.seguridad', ['periodo' => 'semana_pasada']))->assertSee('del 01/03/2027 al 07/03/2027')->assertSee('1 / 2');
         $this->actingAs($admin)->get(route('panels.seguridad'))->assertSee('Marzo 2027')->assertSee('2 / 2')->assertSee('Accidentes e incidentes por mes');
         $this->actingAs($admin)->get(route('panels.seguridad', ['periodo' => 'rango', 'desde' => '2027-03-05', 'hasta' => '2027-03-20']))
-            ->assertSee('del 5 mar. 2027 al 20 mar. 2027')->assertSee('1 / 2');
+            ->assertSee('del 05/03/2027 al 20/03/2027')->assertSee('1 / 2');
         // Fechas no válidas o de más de un año: el mes en curso.
         $this->actingAs($admin)->get(route('panels.seguridad', ['periodo' => 'rango', 'desde' => '2025-01-01', 'hasta' => '2027-03-20']))->assertSee('Marzo 2027')->assertSee('2 / 2');
         $this->actingAs($admin)->get(route('panels.seguridad', ['periodo' => 'rango', 'desde' => 'x']))->assertOk()->assertSee('Marzo 2027');

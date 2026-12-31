@@ -59,7 +59,7 @@
         @if($canCalc)
             <form method="POST" action="{{ route('payroll.recalculate', $run) }}" class="btn-row">
                 @csrf
-                @if($ordinary)<label class="btn-row" style="margin:0;"><input type="checkbox" name="kardex" value="1"> Volver a leer el kardex</label>@endif
+                @if($ordinary)<label class="btn-row" style="margin:0;"><input type="checkbox" name="kardex" value="1"> Volver a leer el kárdex</label>@endif
                 <label class="btn-row" style="margin:0;"><input type="checkbox" name="agregar" value="1"> Agregar a quienes falten</label>
                 <button class="btn btn-sm btn-secondary" type="submit"><i class="bi bi-arrow-clockwise"></i> Recalcular</button>
             </form>

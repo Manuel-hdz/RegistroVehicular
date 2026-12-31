@@ -74,7 +74,7 @@
             @foreach($departures as $m)
                 <tr>
                     <td>{{ $m->id }}</td>
-                    <td>{{ $m->departed_at?->format('Y-m-d H:i') }}</td>
+                    <td data-order="{{ $m->departed_at?->format('Y-m-d H:i') }}">{{ $m->departed_at?->format('d/m/Y H:i') }}</td>
                     <td>{{ $m->vehicle->identifier }}</td>
                     <td>{{ $m->driver->name }}</td>
                     <td>{{ $m->guardOut?->name ?? '—' }}</td>

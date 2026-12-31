@@ -327,7 +327,7 @@ class UserController extends Controller
             'mantenimiento' => 'Mantenimiento',
             'recursos humanos' => 'Recursos Humanos',
             'gerencia' => 'Gerencia',
-            'almacen' => 'Almacen',
+            'almacen' => 'Almacén',
             'sistemas' => 'Sistemas',
             'calidad' => 'Calidad',
             // Departamentos que llegan de SISAD; su módulo se agregará al migrarlo.
